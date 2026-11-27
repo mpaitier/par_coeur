@@ -1,0 +1,28 @@
+package com.mpaitier.parcoeur.features.course.domain
+
+import com.mpaitier.parcoeur.features.course.domain.entities.Course
+import com.mpaitier.parcoeur.features.course.domain.repositories.CourseRepository
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
+
+/**
+ * In-memory CourseRepository used to test use cases without the data layer.
+ */
+class FakeCourseRepository : CourseRepository {
+
+    private val courses = MutableStateFlow<List<Course>>(emptyList())
+
+    override fun getCourses(): Flow<List<Course>> = courses
+
+    override fun getCourseById(id: String): Flow<Course?> =
+        courses.map { list -> list.firstOrNull { it.id == id } }
+
+    override suspend fun addCourse(course: Course) {
+        courses.value = courses.value + course
+    }
+
+    override suspend fun deleteCourse(courseId: String) {
+        courses.value = courses.value.filterNot { it.id == courseId }
+    }
+}
