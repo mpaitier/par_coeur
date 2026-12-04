@@ -4,9 +4,7 @@ import com.mpaitier.parcoeur.features.course.domain.entities.Course
 import com.mpaitier.parcoeur.features.course.domain.repositories.CourseRepository
 import java.util.UUID
 
-class AddCourseUseCase(
-    private val repository: CourseRepository
-) {
+class AddCourseUseCase(private val repository: CourseRepository) {
     /**
      * Creates a course from its name and saves it.
      *

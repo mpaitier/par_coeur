@@ -12,6 +12,7 @@ interface CourseRepository {
 
     suspend fun addCourse(course: Course)
 
+    suspend fun renameCourse(courseId: String, name: String)
+
     suspend fun deleteCourse(courseId: String)
 }
-

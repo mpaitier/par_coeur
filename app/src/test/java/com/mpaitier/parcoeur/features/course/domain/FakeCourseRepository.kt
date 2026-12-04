@@ -15,11 +15,14 @@ class FakeCourseRepository : CourseRepository {
 
     override fun getCourses(): Flow<List<Course>> = courses
 
-    override fun getCourseById(id: String): Flow<Course?> =
-        courses.map { list -> list.firstOrNull { it.id == id } }
+    override fun getCourseById(id: String): Flow<Course?> = courses.map { list -> list.firstOrNull { it.id == id } }
 
     override suspend fun addCourse(course: Course) {
         courses.value = courses.value + course
+    }
+
+    override suspend fun renameCourse(courseId: String, name: String) {
+        courses.value = courses.value.map { if (it.id == courseId) it.copy(name = name) else it }
     }
 
     override suspend fun deleteCourse(courseId: String) {
