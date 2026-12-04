@@ -1,0 +1,37 @@
+package com.mpaitier.parcoeur.features.course.data.repositories
+
+import com.mpaitier.parcoeur.features.course.data.datasources.CourseDataSource
+import com.mpaitier.parcoeur.features.course.data.mappers.toEntity
+import com.mpaitier.parcoeur.features.course.data.mappers.toModel
+import com.mpaitier.parcoeur.features.course.domain.entities.Course
+import com.mpaitier.parcoeur.features.course.domain.repositories.CourseRepository
+import java.text.Collator
+import java.util.Locale
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+
+class CourseRepositoryImpl(private val dataSource: CourseDataSource) : CourseRepository {
+    // French collation, so that "Économie" comes before "Histoire"
+    private val collator = Collator.getInstance(Locale.FRENCH)
+
+    // Courses sorted by name
+    override fun getCourses(): Flow<List<Course>> = dataSource.observeCourses().map { models ->
+        models.map { it.toEntity() }.sortedWith(compareBy(collator) { it.name })
+    }
+
+    override fun getCourseById(id: String): Flow<Course?> = dataSource.observeCourses().map { models ->
+        models.firstOrNull { it.id == id }?.toEntity()
+    }
+
+    override suspend fun addCourse(course: Course) {
+        dataSource.insert(course.toModel())
+    }
+
+    override suspend fun renameCourse(courseId: String, name: String) {
+        dataSource.update(Course(id = courseId, name = name).toModel())
+    }
+
+    override suspend fun deleteCourse(courseId: String) {
+        dataSource.delete(courseId)
+    }
+}
