@@ -1,3 +1,9 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="fr">
     <string name="app_name">Par cœur</string>
+
+    <!-- Common -->
+    <string name="action_back">Retour</string>
+
+    <!-- Courses -->
+    <string name="course_list_empty">Aucun cours pour l’instant.</string>
 </resources>
