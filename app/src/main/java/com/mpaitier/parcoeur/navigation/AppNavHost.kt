@@ -60,13 +60,18 @@ fun AppNavHost() {
             DefinitionListScreen(
                 onBack = { navController.navigateUp() },
                 onShowDefinition = { definitionId -> navController.navigate(Route.DefinitionDetail(definitionId)) },
+                onEditDefinition = { definitionId ->
+                    navController.navigate(Route.DefinitionDetail(definitionId, startEditing = true))
+                },
                 onExercise = { definitionId -> navController.navigate(Route.Exercise(definitionId)) }
             )
         }
 
         composable<Route.DefinitionDetail> { backStackEntry ->
-            val definitionId = backStackEntry.toRoute<Route.DefinitionDetail>().definitionId
+            val route = backStackEntry.toRoute<Route.DefinitionDetail>()
+            val definitionId = route.definitionId
             DefinitionDetailScreen(
+                startEditing = route.startEditing,
                 onBack = { navController.navigateUp() },
                 onExercise = { navController.navigate(Route.Exercise(definitionId)) }
             )

@@ -40,6 +40,7 @@ fun DefinitionListScreen(
     onBack: () -> Unit,
     onShowDefinition: (definitionId: String) -> Unit,
     onExercise: (definitionId: String) -> Unit,
+    onEditDefinition: (definitionId: String) -> Unit,
     viewModel: DefinitionListViewModel = viewModel(factory = DefinitionListViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -49,6 +50,7 @@ fun DefinitionListScreen(
         onBack = onBack,
         onShowDefinition = onShowDefinition,
         onExercise = onExercise,
+        onEditDefinition = onEditDefinition,
         onAddDefinition = viewModel::addDefinition
     )
 }
@@ -59,6 +61,7 @@ private fun DefinitionListContent(
     onBack: () -> Unit,
     onShowDefinition: (id: String) -> Unit,
     onExercise: (id: String) -> Unit,
+    onEditDefinition: (id: String) -> Unit,
     onAddDefinition: (term: String, content: String) -> Unit
 ) {
     var showAddDialog by rememberSaveable { mutableStateOf(false) }
@@ -115,6 +118,10 @@ private fun DefinitionListContent(
                 tappedDefinitionId = null
                 onExercise(definition.id)
             },
+            onEdit = {
+                tappedDefinitionId = null
+                onEditDefinition(definition.id)
+            },
             onDismiss = { tappedDefinitionId = null }
         )
     }
@@ -160,6 +167,7 @@ private fun DefinitionListPreview() {
             onBack = {},
             onShowDefinition = {},
             onExercise = {},
+            onEditDefinition = {},
             onAddDefinition = { _, _ -> }
         )
     }

@@ -14,10 +14,10 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -32,6 +32,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mpaitier.parcoeur.R
 import com.mpaitier.parcoeur.core.theme.ParCoeurTheme
 import com.mpaitier.parcoeur.features.definition.domain.entities.Definition
+import com.mpaitier.parcoeur.features.definition.presentation.components.DefinitionFields
 import com.mpaitier.parcoeur.features.definition.presentation.viewmodels.DefinitionDetailUiState
 import com.mpaitier.parcoeur.features.definition.presentation.viewmodels.DefinitionDetailViewModel
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningLevel
@@ -44,6 +45,7 @@ import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
 
 @Composable
 fun DefinitionDetailScreen(
+    startEditing: Boolean,
     onBack: () -> Unit,
     onExercise: () -> Unit,
     viewModel: DefinitionDetailViewModel = viewModel(factory = DefinitionDetailViewModel.Factory)
@@ -52,6 +54,7 @@ fun DefinitionDetailScreen(
 
     DefinitionDetailContent(
         uiState = uiState,
+        startEditing = startEditing,
         onBack = onBack,
         onExercise = onExercise,
         onUpdate = viewModel::updateDefinition,
@@ -62,6 +65,7 @@ fun DefinitionDetailScreen(
 @Composable
 private fun DefinitionDetailContent(
     uiState: DefinitionDetailUiState,
+    startEditing: Boolean,
     onBack: () -> Unit,
     onExercise: () -> Unit,
     onUpdate: (term: String, content: String) -> Unit,
@@ -73,6 +77,16 @@ private fun DefinitionDetailContent(
     var editedTerm by rememberSaveable { mutableStateOf("") }
     var editedContent by rememberSaveable { mutableStateOf("") }
     var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
+    // Opened with "Modifier": edit mode starts once the definition is loaded, only once
+    var startEditingHandled by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(definition) {
+        if (startEditing && !startEditingHandled && definition != null) {
+            editedTerm = definition.term
+            editedContent = definition.content
+            isEditing = true
+            startEditingHandled = true
+        }
+    }
 
     // Back leaves the edit mode without saving
     BackHandler(enabled = isEditing) { isEditing = false }
@@ -142,19 +156,11 @@ private fun DefinitionDetailContent(
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 if (isEditing) {
-                    OutlinedTextField(
-                        value = editedTerm,
-                        onValueChange = { editedTerm = it },
-                        modifier = Modifier.fillMaxWidth(),
-                        label = { Text(text = stringResource(R.string.definition_term_label)) },
-                        singleLine = true
-                    )
-                    OutlinedTextField(
-                        value = editedContent,
-                        onValueChange = { editedContent = it },
-                        modifier = Modifier.fillMaxWidth(),
-                        label = { Text(text = stringResource(R.string.definition_content_label)) },
-                        minLines = 6
+                    DefinitionFields(
+                        term = editedTerm,
+                        onTermChange = { editedTerm = it },
+                        content = editedContent,
+                        onContentChange = { editedContent = it }
                     )
                 } else {
                     Text(text = definition.content, style = MaterialTheme.typography.bodyLarge)
@@ -190,6 +196,7 @@ private fun DefinitionDetailContent(
 private fun DefinitionDetailPreview() {
     ParCoeurTheme {
         DefinitionDetailContent(
+            startEditing = false,
             uiState = DefinitionDetailUiState(
                 definition = Definition(
                     id = "1",

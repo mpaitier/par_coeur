@@ -83,6 +83,7 @@
     <string name="definition_content_label">Définition</string>
     <string name="definition_edit">Modifier la définition</string>
     <string name="definition_show">Afficher la définition</string>
+    <string name="definition_action_next">Niveau suivant</string>
     <string name="definition_last_practice">Dernière révision&#160;: %1$s</string>
     <string name="definition_never_practiced">Jamais révisée</string>
     <string name="definition_not_found">Cette définition n’existe plus.</string>
