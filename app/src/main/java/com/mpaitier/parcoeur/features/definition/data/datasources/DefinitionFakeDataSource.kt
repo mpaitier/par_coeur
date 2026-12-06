@@ -86,36 +86,6 @@ class DefinitionFakeDataSource(initialDefinitions: List<DefinitionModel> = SAMPL
                 content = "Succession de deux divisions qui produit quatre cellules haploïdes, " +
                     "à l’origine des gamètes.",
                 level = "NEW"
-            ),
-            DefinitionModel(
-                id = "definition-legal-personality",
-                chapterId = ChapterFakeDataSource.PERSONS_ID,
-                term = "Personnalité juridique",
-                content = "Aptitude à être titulaire de droits et d’obligations.",
-                level = "FAMILIAR"
-            ),
-            DefinitionModel(
-                id = "definition-legal-capacity",
-                chapterId = ChapterFakeDataSource.PERSONS_ID,
-                term = "Capacité juridique",
-                content = "Aptitude à acquérir des droits et à les exercer soi-même.",
-                level = "NEW"
-            ),
-            DefinitionModel(
-                id = "definition-contract",
-                chapterId = ChapterFakeDataSource.OBLIGATIONS_ID,
-                term = "Contrat",
-                content = "Accord de volontés entre deux ou plusieurs personnes destiné à créer, modifier, " +
-                    "transmettre ou éteindre des obligations (article 1101 du Code civil).",
-                level = "LEARNING"
-            ),
-            DefinitionModel(
-                id = "definition-extinctive-prescription",
-                chapterId = ChapterFakeDataSource.OBLIGATIONS_ID,
-                term = "Prescription extinctive",
-                content = "Mode d’extinction d’un droit résultant de l’inaction de son titulaire pendant " +
-                    "un certain laps de temps (article 2219 du Code civil).",
-                level = "NEW"
             )
         )
     }
