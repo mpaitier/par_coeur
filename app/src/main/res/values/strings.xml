@@ -18,6 +18,7 @@
     <string name="course_name_label">Nom du cours</string>
     <string name="course_edit">Modifier le cours</string>
     <string name="course_color_label">Couleur du cours</string>
+    <string name="course_numbered_chapters">Numéroter automatiquement les chapitres</string>
     <string name="definitions_learned">Définitions apprises&#160;: %1$d / %2$d</string>
     <string name="course_delete_title">Supprimer ce cours&#160;?</string>
     <string name="course_delete_message">«&#160;%1$s&#160;» sera supprimé, avec ses chapitres, leurs définitions et ses échéances.</string>
