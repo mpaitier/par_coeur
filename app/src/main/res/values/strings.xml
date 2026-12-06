@@ -39,6 +39,10 @@
     <string name="chapter_title_label">Titre du chapitre</string>
     <string name="chapter_rename">Renommer le chapitre</string>
     <string name="chapter_numbered_title">%1$d. %2$s</string>
+    <string name="chapter_sort">Trier les chapitres</string>
+    <string name="chapter_sort_creation">Ordre de création</string>
+    <string name="chapter_sort_alphabetical">Ordre alphabétique</string>
+    <string name="chapter_sort_number">Numéro de chapitre</string>
     <string name="chapter_delete_title">Supprimer ce chapitre&#160;?</string>
     <string name="chapter_delete_message">Le chapitre «&#160;%1$s&#160;» et ses définitions seront supprimés.</string>
 

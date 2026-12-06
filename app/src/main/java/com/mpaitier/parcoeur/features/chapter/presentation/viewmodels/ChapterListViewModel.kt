@@ -18,8 +18,10 @@ import com.mpaitier.parcoeur.features.chapter.domain.usecases.GetChaptersProgres
 import com.mpaitier.parcoeur.features.chapter.domain.usecases.GetChaptersUseCase
 import com.mpaitier.parcoeur.features.chapter.domain.usecases.RenameChapterUseCase
 import com.mpaitier.parcoeur.features.chapter.domain.usecases.SortChaptersUseCase
+import com.mpaitier.parcoeur.features.course.domain.entities.ChapterSortOrder
 import com.mpaitier.parcoeur.features.course.domain.entities.Course
 import com.mpaitier.parcoeur.features.course.domain.usecases.GetCourseUseCase
+import com.mpaitier.parcoeur.features.course.domain.usecases.SetChapterSortOrderUseCase
 import com.mpaitier.parcoeur.features.deadline.domain.entities.Deadline
 import com.mpaitier.parcoeur.features.deadline.domain.usecases.GetNextDeadlinesUseCase
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningProgress
@@ -50,7 +52,8 @@ class ChapterListViewModel(
     private val getChapterNumbersUseCase: GetChapterNumbersUseCase,
     private val addChapterUseCase: AddChapterUseCase,
     private val renameChapterUseCase: RenameChapterUseCase,
-    private val deleteChapterUseCase: DeleteChapterUseCase
+    private val deleteChapterUseCase: DeleteChapterUseCase,
+    private val setChapterSortOrderUseCase: SetChapterSortOrderUseCase
 ) : ViewModel() {
     private val courseId = savedStateHandle.toRoute<Route.ChapterList>().courseId
     private val today = LocalDate.now()
@@ -82,6 +85,10 @@ class ChapterListViewModel(
         }
     }
 
+    fun setSortOrder(sortOrder: ChapterSortOrder) {
+        viewModelScope.launch { setChapterSortOrderUseCase(courseId, sortOrder) }
+    }
+
     fun addChapter(title: String) {
         viewModelScope.launch { addChapterUseCase(courseId, title) }
     }
@@ -107,7 +114,8 @@ class ChapterListViewModel(
                     getChapterNumbersUseCase = GetChapterNumbersUseCase(),
                     addChapterUseCase = AddChapterUseCase(AppContainer.chapterRepository),
                     renameChapterUseCase = RenameChapterUseCase(AppContainer.chapterRepository),
-                    deleteChapterUseCase = AppContainer.deleteChapterUseCase()
+                    deleteChapterUseCase = AppContainer.deleteChapterUseCase(),
+                    setChapterSortOrderUseCase = SetChapterSortOrderUseCase(AppContainer.courseRepository)
                 )
             }
         }

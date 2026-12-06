@@ -27,9 +27,11 @@ import com.mpaitier.parcoeur.R
 import com.mpaitier.parcoeur.core.theme.ParCoeurTheme
 import com.mpaitier.parcoeur.features.chapter.domain.entities.Chapter
 import com.mpaitier.parcoeur.features.chapter.presentation.components.ChapterCard
+import com.mpaitier.parcoeur.features.chapter.presentation.components.ChapterSortMenu
 import com.mpaitier.parcoeur.features.chapter.presentation.viewmodels.ChapterListItem
 import com.mpaitier.parcoeur.features.chapter.presentation.viewmodels.ChapterListUiState
 import com.mpaitier.parcoeur.features.chapter.presentation.viewmodels.ChapterListViewModel
+import com.mpaitier.parcoeur.features.course.domain.entities.ChapterSortOrder
 import com.mpaitier.parcoeur.features.course.domain.entities.Course
 import com.mpaitier.parcoeur.features.deadline.domain.entities.Deadline
 import com.mpaitier.parcoeur.features.deadline.presentation.components.NextDeadlineBanner
@@ -55,6 +57,7 @@ fun ChapterListScreen(
         onBack = onBack,
         onChapterClick = onChapterClick,
         onDeadlinesClick = onDeadlinesClick,
+        onSortOrderChange = viewModel::setSortOrder,
         onAddChapter = viewModel::addChapter,
         onRenameChapter = viewModel::renameChapter,
         onDeleteChapter = viewModel::deleteChapter
@@ -67,6 +70,7 @@ private fun ChapterListContent(
     onBack: () -> Unit,
     onChapterClick: (id: String) -> Unit,
     onDeadlinesClick: () -> Unit,
+    onSortOrderChange: (ChapterSortOrder) -> Unit,
     onAddChapter: (title: String) -> Unit,
     onRenameChapter: (id: String, title: String) -> Unit,
     onDeleteChapter: (id: String) -> Unit
@@ -81,6 +85,13 @@ private fun ChapterListContent(
                 title = uiState.course?.name.orEmpty(),
                 onBack = onBack,
                 actions = {
+                    uiState.course?.let { course ->
+                        ChapterSortMenu(
+                            selected = course.chapterSortOrder,
+                            numberedChapters = course.numberedChapters,
+                            onSelect = onSortOrderChange
+                        )
+                    }
                     IconButton(onClick = onDeadlinesClick) {
                         Icon(
                             painter = painterResource(R.drawable.ic_event),
@@ -195,6 +206,7 @@ private fun ChapterListPreview() {
             onBack = {},
             onChapterClick = {},
             onDeadlinesClick = {},
+            onSortOrderChange = {},
             onAddChapter = {},
             onRenameChapter = { _, _ -> },
             onDeleteChapter = {}
