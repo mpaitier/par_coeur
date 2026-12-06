@@ -73,7 +73,11 @@ fun MainMenuButton(items: List<MainMenuItem>, modifier: Modifier = Modifier) {
 
 // The destinations of the main menu, in the same order on every screen
 @Composable
-fun mainMenuItems(onCoursesClick: () -> Unit, onCalendarClick: () -> Unit): List<MainMenuItem> = listOf(
+fun mainMenuItems(
+    onCoursesClick: () -> Unit,
+    onCalendarClick: () -> Unit,
+    onSettingsClick: () -> Unit
+): List<MainMenuItem> = listOf(
     MainMenuItem(
         label = stringResource(R.string.menu_courses),
         iconRes = R.drawable.ic_description,
@@ -83,5 +87,10 @@ fun mainMenuItems(onCoursesClick: () -> Unit, onCalendarClick: () -> Unit): List
         label = stringResource(R.string.menu_calendar),
         iconRes = R.drawable.ic_event,
         onClick = onCalendarClick
+    ),
+    MainMenuItem(
+        label = stringResource(R.string.menu_settings),
+        iconRes = R.drawable.ic_settings,
+        onClick = onSettingsClick
     )
 )
