@@ -15,10 +15,14 @@ import com.mpaitier.parcoeur.features.learning.domain.entities.LearningLevel
 @Composable
 fun levelLabel(level: LearningLevel): String = stringResource(
     when (level) {
-        LearningLevel.NEW -> R.string.level_new
-        LearningLevel.LEARNING -> R.string.level_learning
-        LearningLevel.FAMILIAR -> R.string.level_familiar
-        LearningLevel.LEARNED -> R.string.level_learned
+        LearningLevel.NOT_STARTED -> R.string.level_not_started
+        LearningLevel.LEVEL_1_FEW_BLANKS -> R.string.level_1_few_blanks
+        LearningLevel.LEVEL_1_MANY_BLANKS -> R.string.level_1_many_blanks
+        LearningLevel.LEVEL_2_FEW_BLANKS -> R.string.level_2_few_blanks
+        LearningLevel.LEVEL_2_MANY_BLANKS -> R.string.level_2_many_blanks
+        LearningLevel.LEVEL_3_FEW_BLANKS -> R.string.level_3_few_blanks
+        LearningLevel.LEVEL_3_MANY_BLANKS -> R.string.level_3_many_blanks
+        LearningLevel.LEVEL_4 -> R.string.level_4
     }
 )
 
@@ -26,11 +30,10 @@ fun levelLabel(level: LearningLevel): String = stringResource(
 @Composable
 fun LevelBadge(level: LearningLevel, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
-    val (container, content) = when (level) {
-        LearningLevel.NEW -> colors.surfaceVariant to colors.onSurfaceVariant
-        LearningLevel.LEARNING -> colors.errorContainer to colors.onErrorContainer
-        LearningLevel.FAMILIAR -> colors.tertiaryContainer to colors.onTertiaryContainer
-        LearningLevel.LEARNED -> colors.primaryContainer to colors.onPrimaryContainer
+    val (container, content) = when (level.completedLevels) {
+        0 -> colors.surfaceVariant to colors.onSurfaceVariant
+        LearningLevel.LEVEL_COUNT -> colors.primaryContainer to colors.onPrimaryContainer
+        else -> colors.tertiaryContainer to colors.onTertiaryContainer
     }
 
     LevelBadgeSurface(label = levelLabel(level), container = container, content = content, modifier = modifier)

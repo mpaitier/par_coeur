@@ -12,7 +12,7 @@ interface DefinitionRepository {
 
     fun getDefinition(id: String): Flow<Definition?>
 
-    // Returns the id of the created definition, which starts at LearningLevel.NEW
+    // Returns the id of the created definition, which starts at LearningLevel.NOT_STARTED
     suspend fun addDefinition(chapterId: String, term: String, content: String): String
 
     suspend fun updateDefinition(id: String, term: String, content: String)

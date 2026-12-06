@@ -139,14 +139,14 @@ private fun DefinitionListPreview() {
                         chapterId = "c",
                         term = "Mitochondrie",
                         content = "Organite qui produit l’essentiel de l’énergie de la cellule.",
-                        level = LearningLevel.LEARNED
+                        level = LearningLevel.LEVEL_4
                     ),
                     Definition(
                         id = "2",
                         chapterId = "c",
                         term = "Noyau",
                         content = "Compartiment qui contient l’ADN de la cellule eucaryote.",
-                        level = LearningLevel.NEW
+                        level = LearningLevel.NOT_STARTED
                     )
                 ),
                 isLoading = false

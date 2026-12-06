@@ -35,7 +35,7 @@ class DefinitionUseCasesTest {
         val definition = getDefinition(id).first()
         assertEquals("Atome", definition?.term)
         assertEquals("Plus petite partie d’un élément.", definition?.content)
-        assertEquals(LearningLevel.NEW, definition?.level)
+        assertEquals(LearningLevel.NOT_STARTED, definition?.level)
     }
 
     @Test
@@ -51,12 +51,12 @@ class DefinitionUseCasesTest {
     @Test
     fun updateKeepsTheLevel() = runBlocking {
         val id = addDefinition("chapter", "Atome", "…")
-        setLearningLevel(id, LearningLevel.FAMILIAR)
+        setLearningLevel(id, LearningLevel.LEVEL_2_MANY_BLANKS)
         updateDefinition(id, "Atome", "Nouvelle définition")
 
         val definition = getDefinition(id).first()
         assertEquals("Nouvelle définition", definition?.content)
-        assertEquals(LearningLevel.FAMILIAR, definition?.level)
+        assertEquals(LearningLevel.LEVEL_2_MANY_BLANKS, definition?.level)
     }
 
     @Test
@@ -66,8 +66,8 @@ class DefinitionUseCasesTest {
 
         val newLevel = reviewDefinition(definition, known = true)
 
-        assertEquals(LearningLevel.FAMILIAR, newLevel)
-        assertEquals(LearningLevel.FAMILIAR, getDefinition(id).first()?.level)
+        assertEquals(LearningLevel.LEVEL_1_FEW_BLANKS, newLevel)
+        assertEquals(LearningLevel.LEVEL_1_FEW_BLANKS, getDefinition(id).first()?.level)
     }
 
     @Test

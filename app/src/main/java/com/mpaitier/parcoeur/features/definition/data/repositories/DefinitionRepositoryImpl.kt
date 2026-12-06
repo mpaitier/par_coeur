@@ -26,7 +26,7 @@ class DefinitionRepositoryImpl(private val dataSource: DefinitionDataSource) : D
             chapterId = chapterId,
             term = term,
             content = content,
-            level = LearningLevel.NEW
+            level = LearningLevel.NOT_STARTED
         )
         dataSource.insert(definition.toModel())
         return id

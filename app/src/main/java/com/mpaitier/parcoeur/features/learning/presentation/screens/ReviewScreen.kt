@@ -193,7 +193,7 @@ private fun ReviewPreview() {
                         chapterId = "c",
                         term = "Mitochondrie",
                         content = "Organite qui produit l’essentiel de l’énergie de la cellule.",
-                        level = LearningLevel.NEW
+                        level = LearningLevel.NOT_STARTED
                     )
                 ),
                 isAnswerVisible = true
