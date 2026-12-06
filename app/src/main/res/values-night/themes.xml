@@ -1,0 +1,4 @@
+<resources>
+    <!-- Dark window in dark mode, to avoid a white flash at launch -->
+    <style name="Theme.ParCoeur" parent="android:Theme.Material.NoActionBar" />
+</resources>
