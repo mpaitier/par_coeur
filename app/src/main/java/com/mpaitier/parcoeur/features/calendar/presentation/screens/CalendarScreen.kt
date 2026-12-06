@@ -42,6 +42,7 @@ private const val DEFAULT_DAYS_AHEAD = 7L
 @Composable
 fun CalendarScreen(
     onCoursesClick: () -> Unit,
+    onSettingsClick: () -> Unit,
     viewModel: CalendarViewModel = viewModel(factory = CalendarViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -49,6 +50,7 @@ fun CalendarScreen(
     CalendarContent(
         uiState = uiState,
         onCoursesClick = onCoursesClick,
+        onSettingsClick = onSettingsClick,
         onSelectDay = viewModel::selectDate,
         onDismissDay = viewModel::clearSelection,
         onAddDeadline = viewModel::addDeadline
@@ -59,6 +61,7 @@ fun CalendarScreen(
 private fun CalendarContent(
     uiState: CalendarUiState,
     onCoursesClick: () -> Unit,
+    onSettingsClick: () -> Unit,
     onSelectDay: (LocalDate) -> Unit,
     onDismissDay: () -> Unit,
     onAddDeadline: (courseId: String, form: DeadlineForm) -> Unit
@@ -105,7 +108,11 @@ private fun CalendarContent(
                 )
             }
             MainMenuButton(
-                items = mainMenuItems(onCoursesClick = onCoursesClick, onCalendarClick = {}),
+                items = mainMenuItems(
+                    onCoursesClick = onCoursesClick,
+                    onCalendarClick = {},
+                    onSettingsClick = onSettingsClick
+                ),
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .padding(16.dp)
@@ -163,6 +170,7 @@ private fun CalendarPreview() {
                 isLoading = false
             ),
             onCoursesClick = {},
+            onSettingsClick = {},
             onSelectDay = {},
             onDismissDay = {},
             onAddDeadline = { _, _ -> }

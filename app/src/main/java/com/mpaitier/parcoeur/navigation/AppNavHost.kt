@@ -1,6 +1,7 @@
 package com.mpaitier.parcoeur.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.navigation.NavController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -12,6 +13,7 @@ import com.mpaitier.parcoeur.features.deadline.presentation.screens.DeadlineList
 import com.mpaitier.parcoeur.features.definition.presentation.screens.DefinitionDetailScreen
 import com.mpaitier.parcoeur.features.definition.presentation.screens.DefinitionListScreen
 import com.mpaitier.parcoeur.features.learning.presentation.screens.ReviewScreen
+import com.mpaitier.parcoeur.features.settings.presentation.screens.SettingsScreen
 
 @Composable
 fun AppNavHost() {
@@ -21,13 +23,24 @@ fun AppNavHost() {
         composable<Route.CourseList> {
             CourseListScreen(
                 onCourseClick = { courseId -> navController.navigate(Route.ChapterList(courseId)) },
-                onCalendarClick = { navController.navigate(Route.Calendar) { launchSingleTop = true } }
+                onCalendarClick = { navController.openMainScreen(Route.Calendar) },
+                onSettingsClick = { navController.openMainScreen(Route.Settings) }
             )
         }
 
         // Main screens reached from the menu: going back always leads to the courses
         composable<Route.Calendar> {
-            CalendarScreen(onCoursesClick = { navController.popBackStack<Route.CourseList>(inclusive = false) })
+            CalendarScreen(
+                onCoursesClick = { navController.popBackStack<Route.CourseList>(inclusive = false) },
+                onSettingsClick = { navController.openMainScreen(Route.Settings) }
+            )
+        }
+
+        composable<Route.Settings> {
+            SettingsScreen(
+                onCoursesClick = { navController.popBackStack<Route.CourseList>(inclusive = false) },
+                onCalendarClick = { navController.openMainScreen(Route.Calendar) }
+            )
         }
 
         composable<Route.ChapterList> { backStackEntry ->
@@ -59,5 +72,14 @@ fun AppNavHost() {
         composable<Route.Review> {
             ReviewScreen(onBack = { navController.navigateUp() })
         }
+    }
+}
+
+// Calendar and settings sit right above the courses: switching between them
+// replaces the current one, so going back always leads to the courses
+private fun NavController.openMainScreen(route: Route) {
+    navigate(route) {
+        popUpTo<Route.CourseList>()
+        launchSingleTop = true
     }
 }

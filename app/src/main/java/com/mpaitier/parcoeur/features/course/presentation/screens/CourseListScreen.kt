@@ -45,6 +45,7 @@ import java.time.LocalDate
 fun CourseListScreen(
     onCourseClick: (courseId: String) -> Unit,
     onCalendarClick: () -> Unit,
+    onSettingsClick: () -> Unit,
     viewModel: CourseListViewModel = viewModel(factory = CourseListViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -53,6 +54,7 @@ fun CourseListScreen(
         uiState = uiState,
         onCourseClick = onCourseClick,
         onCalendarClick = onCalendarClick,
+        onSettingsClick = onSettingsClick,
         onAddCourse = { name, color, numbered ->
             viewModel.addCourse(name, color, numbered, onCreated = onCourseClick)
         },
@@ -66,6 +68,7 @@ private fun CourseListContent(
     uiState: CourseListUiState,
     onCourseClick: (id: String) -> Unit,
     onCalendarClick: () -> Unit,
+    onSettingsClick: () -> Unit,
     onAddCourse: (name: String, color: Int, numberedChapters: Boolean) -> Unit,
     onUpdateCourse: (id: String, name: String, color: Int, numberedChapters: Boolean) -> Unit,
     onDeleteCourse: (id: String) -> Unit
@@ -102,7 +105,11 @@ private fun CourseListContent(
                 )
             }
             MainMenuButton(
-                items = mainMenuItems(onCoursesClick = {}, onCalendarClick = onCalendarClick),
+                items = mainMenuItems(
+                    onCoursesClick = {},
+                    onCalendarClick = onCalendarClick,
+                    onSettingsClick = onSettingsClick
+                ),
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .padding(16.dp)
@@ -211,6 +218,7 @@ private fun CourseListPreview() {
             ),
             onCourseClick = {},
             onCalendarClick = {},
+            onSettingsClick = {},
             onAddCourse = { _, _, _ -> },
             onUpdateCourse = { _, _, _, _ -> },
             onDeleteCourse = {}
