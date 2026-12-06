@@ -30,9 +30,12 @@ import com.mpaitier.parcoeur.features.course.domain.entities.Course
 import com.mpaitier.parcoeur.features.deadline.domain.entities.Deadline
 import com.mpaitier.parcoeur.features.deadline.domain.entities.DeadlineDetails
 import com.mpaitier.parcoeur.features.deadline.presentation.viewmodels.DeadlineForm
+import com.mpaitier.parcoeur.shared.components.FloatingAddAction
+import com.mpaitier.parcoeur.shared.components.FloatingButtonsState
 import com.mpaitier.parcoeur.shared.components.MainDestination
-import com.mpaitier.parcoeur.shared.components.MainMenuButton
+import com.mpaitier.parcoeur.shared.components.MainFloatingButtons
 import com.mpaitier.parcoeur.shared.components.mainMenuItems
+import com.mpaitier.parcoeur.shared.components.rememberFloatingButtonsState
 import com.mpaitier.parcoeur.shared.components.rememberNotificationPermissionRequest
 import java.time.LocalDate
 import java.time.YearMonth
@@ -44,6 +47,7 @@ private const val DEFAULT_DAYS_AHEAD = 7L
 fun CalendarScreen(
     onCoursesClick: () -> Unit,
     onSettingsClick: () -> Unit,
+    floatingButtons: FloatingButtonsState,
     viewModel: CalendarViewModel = viewModel(factory = CalendarViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -52,6 +56,7 @@ fun CalendarScreen(
         uiState = uiState,
         onCoursesClick = onCoursesClick,
         onSettingsClick = onSettingsClick,
+        floatingButtons = floatingButtons,
         onSelectDay = viewModel::selectDate,
         onDismissDay = viewModel::clearSelection,
         onAddDeadline = viewModel::addDeadline
@@ -63,6 +68,7 @@ private fun CalendarContent(
     uiState: CalendarUiState,
     onCoursesClick: () -> Unit,
     onSettingsClick: () -> Unit,
+    floatingButtons: FloatingButtonsState,
     onSelectDay: (LocalDate) -> Unit,
     onDismissDay: () -> Unit,
     onAddDeadline: (courseId: String, form: DeadlineForm) -> Unit
@@ -97,27 +103,17 @@ private fun CalendarContent(
                     modifier = Modifier.padding(horizontal = 8.dp)
                 )
             }
-            FloatingActionButton(
-                onClick = { newDeadlineDay = uiState.today.plusDays(DEFAULT_DAYS_AHEAD).toEpochDay() },
-                modifier = Modifier
-                    .align(Alignment.BottomStart)
-                    .padding(16.dp)
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_add),
-                    contentDescription = stringResource(R.string.deadline_add)
-                )
-            }
-            MainMenuButton(
-                items = mainMenuItems(
+            MainFloatingButtons(
+                state = floatingButtons,
+                menuItems = mainMenuItems(
                     current = MainDestination.CALENDAR,
                     onCoursesClick = onCoursesClick,
                     onCalendarClick = {},
                     onSettingsClick = onSettingsClick
                 ),
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(16.dp)
+                addAction = FloatingAddAction(label = stringResource(R.string.deadline_add)) {
+                    newDeadlineDay = uiState.today.plusDays(DEFAULT_DAYS_AHEAD).toEpochDay()
+                }
             )
         }
     }
@@ -173,6 +169,7 @@ private fun CalendarPreview() {
             ),
             onCoursesClick = {},
             onSettingsClick = {},
+            floatingButtons = rememberFloatingButtonsState(),
             onSelectDay = {},
             onDismissDay = {},
             onAddDeadline = { _, _ -> }

@@ -15,17 +15,21 @@ import com.mpaitier.parcoeur.features.definition.presentation.screens.Definition
 import com.mpaitier.parcoeur.features.definition.presentation.screens.DefinitionListScreen
 import com.mpaitier.parcoeur.features.learning.presentation.screens.ExerciseScreen
 import com.mpaitier.parcoeur.features.settings.presentation.screens.SettingsScreen
+import com.mpaitier.parcoeur.shared.components.rememberFloatingButtonsState
 
 @Composable
 fun AppNavHost() {
     val navController = rememberNavController()
+    // The menu and add buttons keep the place chosen by the user on every main screen
+    val floatingButtons = rememberFloatingButtonsState()
 
     NavHost(navController = navController, startDestination = Route.CourseList) {
         composable<Route.CourseList> {
             CourseListScreen(
                 onCourseClick = { courseId -> navController.navigate(Route.ChapterList(courseId)) },
                 onCalendarClick = { navController.openMainScreen(Route.Calendar) },
-                onSettingsClick = { navController.openMainScreen(Route.Settings) }
+                onSettingsClick = { navController.openMainScreen(Route.Settings) },
+                floatingButtons = floatingButtons
             )
         }
 
@@ -33,14 +37,16 @@ fun AppNavHost() {
         composable<Route.Calendar> {
             CalendarScreen(
                 onCoursesClick = { navController.popBackStack<Route.CourseList>(inclusive = false) },
-                onSettingsClick = { navController.openMainScreen(Route.Settings) }
+                onSettingsClick = { navController.openMainScreen(Route.Settings) },
+                floatingButtons = floatingButtons
             )
         }
 
         composable<Route.Settings> {
             SettingsScreen(
                 onCoursesClick = { navController.popBackStack<Route.CourseList>(inclusive = false) },
-                onCalendarClick = { navController.openMainScreen(Route.Calendar) }
+                onCalendarClick = { navController.openMainScreen(Route.Calendar) },
+                floatingButtons = floatingButtons
             )
         }
 

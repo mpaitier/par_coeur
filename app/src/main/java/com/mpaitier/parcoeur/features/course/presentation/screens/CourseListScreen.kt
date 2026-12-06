@@ -47,12 +47,15 @@ import com.mpaitier.parcoeur.features.learning.domain.entities.LearningProgress
 import com.mpaitier.parcoeur.shared.components.ColorPickerDialog
 import com.mpaitier.parcoeur.shared.components.ConfirmDeleteDialog
 import com.mpaitier.parcoeur.shared.components.EmptyState
+import com.mpaitier.parcoeur.shared.components.FloatingAddAction
+import com.mpaitier.parcoeur.shared.components.FloatingButtonsState
 import com.mpaitier.parcoeur.shared.components.InlineCreationCard
 import com.mpaitier.parcoeur.shared.components.MainDestination
-import com.mpaitier.parcoeur.shared.components.MainMenuButton
+import com.mpaitier.parcoeur.shared.components.MainFloatingButtons
 import com.mpaitier.parcoeur.shared.components.ParCoeurLogoTopAppBar
 import com.mpaitier.parcoeur.shared.components.mainMenuItems
 import com.mpaitier.parcoeur.shared.components.presetColors
+import com.mpaitier.parcoeur.shared.components.rememberFloatingButtonsState
 import java.time.LocalDate
 
 private const val NEW_COURSE_KEY = "new-course"
@@ -63,6 +66,7 @@ fun CourseListScreen(
     onCourseClick: (courseId: String) -> Unit,
     onCalendarClick: () -> Unit,
     onSettingsClick: () -> Unit,
+    floatingButtons: FloatingButtonsState,
     viewModel: CourseListViewModel = viewModel(factory = CourseListViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -72,6 +76,7 @@ fun CourseListScreen(
         onCourseClick = onCourseClick,
         onCalendarClick = onCalendarClick,
         onSettingsClick = onSettingsClick,
+        floatingButtons = floatingButtons,
         onAddCourse = viewModel::addCourse,
         onUpdateCourse = viewModel::updateCourse,
         onDeleteCourse = viewModel::deleteCourse
@@ -84,6 +89,7 @@ private fun CourseListContent(
     onCourseClick: (id: String) -> Unit,
     onCalendarClick: () -> Unit,
     onSettingsClick: () -> Unit,
+    floatingButtons: FloatingButtonsState,
     onAddCourse: (name: String, color: Int) -> Unit,
     onUpdateCourse: (id: String, name: String, color: Int, numberedChapters: Boolean) -> Unit,
     onDeleteCourse: (id: String) -> Unit
@@ -127,34 +133,23 @@ private fun CourseListContent(
                 onEdit = { editingCourseId = it },
                 onDelete = { deletingCourseId = it }
             )
-            // Add button on the left, main menu on the right
-            if (!isCreating) {
-                FloatingActionButton(
-                    onClick = {
-                        newName = ""
-                        newColor = presetColors[uiState.courses.size % presetColors.size]
-                        isCreating = true
-                    },
-                    modifier = Modifier
-                        .align(Alignment.BottomStart)
-                        .padding(16.dp)
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_add),
-                        contentDescription = stringResource(R.string.course_add)
-                    )
-                }
-            }
-            MainMenuButton(
-                items = mainMenuItems(
+            MainFloatingButtons(
+                state = floatingButtons,
+                menuItems = mainMenuItems(
                     current = MainDestination.COURSES,
                     onCoursesClick = {},
                     onCalendarClick = onCalendarClick,
                     onSettingsClick = onSettingsClick
                 ),
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(16.dp)
+                addAction = if (isCreating) {
+                    null
+                } else {
+                    FloatingAddAction(label = stringResource(R.string.course_add)) {
+                        newName = ""
+                        newColor = presetColors[uiState.courses.size % presetColors.size]
+                        isCreating = true
+                    }
+                }
             )
         }
     }
@@ -311,6 +306,7 @@ private fun CourseListPreview() {
             onCourseClick = {},
             onCalendarClick = {},
             onSettingsClick = {},
+            floatingButtons = rememberFloatingButtonsState(),
             onAddCourse = { _, _ -> },
             onUpdateCourse = { _, _, _, _ -> },
             onDeleteCourse = {}

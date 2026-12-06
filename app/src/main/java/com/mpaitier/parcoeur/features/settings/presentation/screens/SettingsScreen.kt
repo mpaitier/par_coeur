@@ -32,16 +32,19 @@ import com.mpaitier.parcoeur.core.theme.ParCoeurTheme
 import com.mpaitier.parcoeur.features.settings.domain.entities.AppSettings
 import com.mpaitier.parcoeur.features.settings.domain.entities.ThemeMode
 import com.mpaitier.parcoeur.features.settings.presentation.viewmodels.SettingsViewModel
+import com.mpaitier.parcoeur.shared.components.FloatingButtonsState
 import com.mpaitier.parcoeur.shared.components.MainDestination
-import com.mpaitier.parcoeur.shared.components.MainMenuButton
+import com.mpaitier.parcoeur.shared.components.MainFloatingButtons
 import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
 import com.mpaitier.parcoeur.shared.components.mainMenuItems
+import com.mpaitier.parcoeur.shared.components.rememberFloatingButtonsState
 import com.mpaitier.parcoeur.shared.components.rememberNotificationPermissionRequest
 
 @Composable
 fun SettingsScreen(
     onCoursesClick: () -> Unit,
     onCalendarClick: () -> Unit,
+    floatingButtons: FloatingButtonsState,
     viewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.Factory)
 ) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
@@ -51,6 +54,7 @@ fun SettingsScreen(
         settings = settings,
         onCoursesClick = onCoursesClick,
         onCalendarClick = onCalendarClick,
+        floatingButtons = floatingButtons,
         onThemeModeChange = viewModel::setThemeMode,
         onNotificationsChange = { enabled ->
             viewModel.setNotificationsEnabled(enabled)
@@ -65,6 +69,7 @@ private fun SettingsContent(
     settings: AppSettings,
     onCoursesClick: () -> Unit,
     onCalendarClick: () -> Unit,
+    floatingButtons: FloatingButtonsState,
     onThemeModeChange: (ThemeMode) -> Unit,
     onNotificationsChange: (Boolean) -> Unit
 ) {
@@ -115,16 +120,14 @@ private fun SettingsContent(
                     Switch(checked = settings.notificationsEnabled, onCheckedChange = onNotificationsChange)
                 }
             }
-            MainMenuButton(
-                items = mainMenuItems(
+            MainFloatingButtons(
+                state = floatingButtons,
+                menuItems = mainMenuItems(
                     current = MainDestination.SETTINGS,
                     onCoursesClick = onCoursesClick,
                     onCalendarClick = onCalendarClick,
                     onSettingsClick = {}
-                ),
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(16.dp)
+                )
             )
         }
     }
@@ -172,6 +175,7 @@ private fun SettingsPreview() {
             settings = AppSettings(),
             onCoursesClick = {},
             onCalendarClick = {},
+            floatingButtons = rememberFloatingButtonsState(),
             onThemeModeChange = {},
             onNotificationsChange = {}
         )
