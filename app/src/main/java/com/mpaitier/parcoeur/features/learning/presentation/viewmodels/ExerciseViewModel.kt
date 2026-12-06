@@ -28,6 +28,7 @@ import kotlinx.coroutines.launch
 // answers holds what the user typed in each blank (for FIRST_LETTER, the letters after
 // the given one). placedChoices maps a blank to the index of the word placed in it
 // (PLACE_WORDS). correctBlanks or blankPageResult are set once the exercise is checked.
+// A blank page with differences waits for the user's own verdict (blankPageAccepted).
 data class ExerciseUiState(
     val exercise: Exercise? = null,
     val answers: Map<Int, String> = emptyMap(),
@@ -36,13 +37,22 @@ data class ExerciseUiState(
     val blankPageText: String = "",
     val correctBlanks: Set<Int>? = null,
     val blankPageResult: BlankPageResult? = null,
+    val blankPageAccepted: Boolean? = null,
     val attempt: Int = 0,
     val isLoading: Boolean = true
 ) {
     val isChecked: Boolean get() = correctBlanks != null || blankPageResult != null
 
     val isPassed: Boolean
-        get() = blankPageResult?.passed ?: (correctBlanks != null && correctBlanks.size == exercise?.blanks?.size)
+        get() = if (blankPageResult != null) {
+            blankPageResult.isExact || blankPageAccepted == true
+        } else {
+            correctBlanks != null && correctBlanks.size == exercise?.blanks?.size
+        }
+
+    // The result is known: always for blanks, after the user's verdict for a blank page with errors
+    val isDecided: Boolean
+        get() = correctBlanks != null || blankPageResult?.isExact == true || blankPageAccepted != null
 
     val canCheck: Boolean
         get() = when (exercise?.kind) {
@@ -123,7 +133,19 @@ class ExerciseViewModel(
             state.copy(correctBlanks = checkExerciseUseCase.correctBlanks(exercise, fullAnswers(state, exercise)))
         }
         _uiState.value = checked
-        viewModelScope.launch { reviewDefinitionUseCase(reviewed, known = checked.isPassed) }
+        if (checked.isDecided) {
+            viewModelScope.launch { reviewDefinitionUseCase(reviewed, known = checked.isPassed) }
+        }
+    }
+
+    // The user decides whether the differences of the blank page invalidate it
+    fun judgeBlankPage(accepted: Boolean) {
+        val state = _uiState.value
+        val reviewed = definition ?: return
+        if (state.blankPageResult == null || state.isDecided) return
+        val judged = state.copy(blankPageAccepted = accepted)
+        _uiState.value = judged
+        viewModelScope.launch { reviewDefinitionUseCase(reviewed, known = judged.isPassed) }
     }
 
     // Complete words given by the user, whatever the kind of exercise

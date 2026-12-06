@@ -23,12 +23,19 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mpaitier.parcoeur.R
 import com.mpaitier.parcoeur.core.theme.LevelColors
 import com.mpaitier.parcoeur.features.learning.domain.entities.BlankPageResult
+import com.mpaitier.parcoeur.features.learning.domain.entities.DiffKind
+import com.mpaitier.parcoeur.features.learning.domain.entities.DiffSegment
 import com.mpaitier.parcoeur.features.learning.domain.entities.Exercise
 import com.mpaitier.parcoeur.features.learning.domain.entities.ExerciseKind
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningLevel
@@ -39,8 +46,6 @@ import com.mpaitier.parcoeur.features.learning.presentation.viewmodels.ExerciseU
 import com.mpaitier.parcoeur.features.learning.presentation.viewmodels.ExerciseViewModel
 import com.mpaitier.parcoeur.shared.components.EmptyState
 import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
-
-private const val PERCENT = 100
 
 // Exercise of the next step of a definition, then its correction
 @Composable
@@ -55,6 +60,7 @@ fun ExerciseScreen(onBack: () -> Unit, viewModel: ExerciseViewModel = viewModel(
         onAnswerChange = viewModel::setAnswer,
         onBlankPageChange = viewModel::setBlankPageText,
         onCheck = viewModel::check,
+        onJudgeBlankPage = viewModel::judgeBlankPage,
         onRetry = viewModel::start
     )
 }
@@ -68,6 +74,7 @@ private fun ExerciseContent(
     onAnswerChange: (index: Int, text: String) -> Unit,
     onBlankPageChange: (String) -> Unit,
     onCheck: () -> Unit,
+    onJudgeBlankPage: (accepted: Boolean) -> Unit,
     onRetry: () -> Unit
 ) {
     val exercise = uiState.exercise
@@ -100,6 +107,10 @@ private fun ExerciseContent(
                         content = exercise.content,
                         onTextChange = onBlankPageChange
                     )
+                    val result = uiState.blankPageResult
+                    if (result != null && !result.isExact && !uiState.isDecided) {
+                        BlankPageJudgement(onJudge = onJudgeBlankPage)
+                    }
                 } else {
                     // A new attempt starts from empty fields
                     key(uiState.attempt) {
@@ -123,14 +134,14 @@ private fun ExerciseContent(
                     }
                 }
 
-                if (uiState.isChecked) {
+                if (uiState.isDecided) {
                     ExerciseResult(
                         passed = uiState.isPassed,
                         targetLevel = exercise.targetLevel,
                         onRetry = onRetry,
                         onFinish = onBack
                     )
-                } else {
+                } else if (!uiState.isChecked) {
                     Button(onClick = onCheck, enabled = uiState.canCheck, modifier = Modifier.fillMaxWidth()) {
                         Text(text = stringResource(R.string.exercise_check))
                     }
@@ -178,34 +189,42 @@ private fun WordChoices(choices: List<String>, usedChoices: Set<Int>, onChoiceCl
     }
 }
 
-// Level 4: the definition written from memory, then the important words found or missed
+// Level 4: the definition written from memory, then compared character by character:
+// forgotten characters are underlined in red, extra ones struck through in red
 @Composable
 private fun BlankPage(text: String, result: BlankPageResult?, content: String, onTextChange: (String) -> Unit) {
-    OutlinedTextField(
-        value = text,
-        onValueChange = onTextChange,
-        modifier = Modifier.fillMaxWidth(),
-        enabled = result == null,
-        label = { Text(text = stringResource(R.string.exercise_blank_page_label)) },
-        minLines = 6
-    )
-    if (result != null) {
-        Text(
-            text = stringResource(
-                R.string.exercise_blank_page_score,
-                result.foundWords.size,
-                result.foundWords.size + result.missingWords.size,
-                (result.score * PERCENT).toInt()
-            ),
-            style = MaterialTheme.typography.titleSmall
+    if (result == null) {
+        OutlinedTextField(
+            value = text,
+            onValueChange = onTextChange,
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(text = stringResource(R.string.exercise_blank_page_label)) },
+            minLines = 6
         )
-        if (result.missingWords.isNotEmpty()) {
+        return
+    }
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
-                text = stringResource(R.string.exercise_blank_page_missing, result.missingWords.joinToString(", ")),
-                style = MaterialTheme.typography.bodyMedium,
-                color = LevelColors.first()
+                text = if (result.isExact) {
+                    stringResource(R.string.exercise_blank_page_exact)
+                } else {
+                    stringResource(R.string.exercise_blank_page_errors, result.errorCount)
+                },
+                style = MaterialTheme.typography.titleSmall,
+                color = if (result.isExact) LevelColors.last() else LevelColors.first()
             )
+            Text(text = diffText(result.segments), style = MaterialTheme.typography.bodyLarge)
+            if (!result.isExact) {
+                Text(
+                    text = stringResource(R.string.exercise_blank_page_legend),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
+    }
+    if (!result.isExact) {
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
@@ -214,6 +233,44 @@ private fun BlankPage(text: String, result: BlankPageResult?, content: String, o
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(text = content, style = MaterialTheme.typography.bodyLarge)
+            }
+        }
+    }
+}
+
+private const val MISSING_BACKGROUND_ALPHA = 0.15f
+
+private fun diffText(segments: List<DiffSegment>): AnnotatedString {
+    val errorColor = LevelColors.first()
+    return buildAnnotatedString {
+        segments.forEach { segment ->
+            val style = when (segment.kind) {
+                DiffKind.SAME -> null
+
+                DiffKind.MISSING -> SpanStyle(
+                    color = errorColor,
+                    background = errorColor.copy(alpha = MISSING_BACKGROUND_ALPHA),
+                    textDecoration = TextDecoration.Underline
+                )
+
+                DiffKind.EXTRA -> SpanStyle(color = errorColor, textDecoration = TextDecoration.LineThrough)
+            }
+            if (style == null) append(segment.text) else withStyle(style) { append(segment.text) }
+        }
+    }
+}
+
+// The copy is not exact: the user decides whether the errors invalidate the learning
+@Composable
+private fun BlankPageJudgement(onJudge: (accepted: Boolean) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(text = stringResource(R.string.exercise_blank_page_judge), style = MaterialTheme.typography.titleSmall)
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            OutlinedButton(onClick = { onJudge(false) }, modifier = Modifier.weight(1f)) {
+                Text(text = stringResource(R.string.exercise_blank_page_reject))
+            }
+            Button(onClick = { onJudge(true) }, modifier = Modifier.weight(1f)) {
+                Text(text = stringResource(R.string.exercise_blank_page_accept))
             }
         }
     }
