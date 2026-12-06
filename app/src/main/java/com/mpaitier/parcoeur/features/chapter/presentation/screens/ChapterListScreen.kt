@@ -27,6 +27,7 @@ import com.mpaitier.parcoeur.features.chapter.domain.entities.Chapter
 import com.mpaitier.parcoeur.features.chapter.presentation.components.ChapterCard
 import com.mpaitier.parcoeur.features.chapter.presentation.viewmodels.ChapterListUiState
 import com.mpaitier.parcoeur.features.chapter.presentation.viewmodels.ChapterListViewModel
+import com.mpaitier.parcoeur.shared.components.ConfirmDeleteDialog
 import com.mpaitier.parcoeur.shared.components.EmptyState
 import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
 import com.mpaitier.parcoeur.shared.components.TextInputDialog
@@ -39,12 +40,26 @@ fun ChapterListScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    ChapterListContent(uiState = uiState, onBack = onBack, onAddChapter = viewModel::addChapter)
+    ChapterListContent(
+        uiState = uiState,
+        onBack = onBack,
+        onAddChapter = viewModel::addChapter,
+        onRenameChapter = viewModel::renameChapter,
+        onDeleteChapter = viewModel::deleteChapter
+    )
 }
 
 @Composable
-private fun ChapterListContent(uiState: ChapterListUiState, onBack: () -> Unit, onAddChapter: (title: String) -> Unit) {
+private fun ChapterListContent(
+    uiState: ChapterListUiState,
+    onBack: () -> Unit,
+    onAddChapter: (title: String) -> Unit,
+    onRenameChapter: (id: String, title: String) -> Unit,
+    onDeleteChapter: (id: String) -> Unit
+) {
     var showAddDialog by rememberSaveable { mutableStateOf(false) }
+    var renamingChapterId by rememberSaveable { mutableStateOf<String?>(null) }
+    var deletingChapterId by rememberSaveable { mutableStateOf<String?>(null) }
 
     Scaffold(
         topBar = { ParCoeurTopAppBar(title = uiState.courseName, onBack = onBack) },
@@ -73,7 +88,11 @@ private fun ChapterListContent(uiState: ChapterListUiState, onBack: () -> Unit, 
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 items(items = uiState.chapters, key = { it.id }) { chapter ->
-                    ChapterCard(chapter = chapter)
+                    ChapterCard(
+                        chapter = chapter,
+                        onRename = { renamingChapterId = chapter.id },
+                        onDelete = { deletingChapterId = chapter.id }
+                    )
                 }
             }
         }
@@ -89,6 +108,32 @@ private fun ChapterListContent(uiState: ChapterListUiState, onBack: () -> Unit, 
                 onAddChapter(title)
             },
             onDismiss = { showAddDialog = false }
+        )
+    }
+
+    uiState.chapters.firstOrNull { it.id == renamingChapterId }?.let { chapter ->
+        TextInputDialog(
+            title = stringResource(R.string.chapter_rename),
+            label = stringResource(R.string.chapter_title_label),
+            confirmLabel = stringResource(R.string.action_rename),
+            initialValue = chapter.title,
+            onConfirm = { title ->
+                renamingChapterId = null
+                onRenameChapter(chapter.id, title)
+            },
+            onDismiss = { renamingChapterId = null }
+        )
+    }
+
+    uiState.chapters.firstOrNull { it.id == deletingChapterId }?.let { chapter ->
+        ConfirmDeleteDialog(
+            title = stringResource(R.string.chapter_delete_title),
+            message = stringResource(R.string.chapter_delete_message, chapter.title),
+            onConfirm = {
+                deletingChapterId = null
+                onDeleteChapter(chapter.id)
+            },
+            onDismiss = { deletingChapterId = null }
         )
     }
 }
@@ -107,7 +152,9 @@ private fun ChapterListPreview() {
                 isLoading = false
             ),
             onBack = {},
-            onAddChapter = {}
+            onAddChapter = {},
+            onRenameChapter = { _, _ -> },
+            onDeleteChapter = {}
         )
     }
 }

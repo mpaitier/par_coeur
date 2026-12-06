@@ -27,6 +27,7 @@ import com.mpaitier.parcoeur.features.course.domain.entities.Course
 import com.mpaitier.parcoeur.features.course.presentation.components.CourseCard
 import com.mpaitier.parcoeur.features.course.presentation.viewmodels.CourseListUiState
 import com.mpaitier.parcoeur.features.course.presentation.viewmodels.CourseListViewModel
+import com.mpaitier.parcoeur.shared.components.ConfirmDeleteDialog
 import com.mpaitier.parcoeur.shared.components.EmptyState
 import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
 import com.mpaitier.parcoeur.shared.components.TextInputDialog
@@ -41,17 +42,24 @@ fun CourseListScreen(
     CourseListContent(
         uiState = uiState,
         onCourseClick = onCourseClick,
-        onAddCourse = { name -> viewModel.addCourse(name, onCreated = onCourseClick) }
+        onAddCourse = { name -> viewModel.addCourse(name, onCreated = onCourseClick) },
+        onRenameCourse = viewModel::renameCourse,
+        onDeleteCourse = viewModel::deleteCourse
     )
 }
 
 @Composable
 private fun CourseListContent(
     uiState: CourseListUiState,
-    onCourseClick: (String) -> Unit,
-    onAddCourse: (name: String) -> Unit
+    onCourseClick: (id: String) -> Unit,
+    onAddCourse: (name: String) -> Unit,
+    onRenameCourse: (id: String, name: String) -> Unit,
+    onDeleteCourse: (id: String) -> Unit
 ) {
+    // Only ids are saved: they survive a rotation, unlike Course objects
     var showAddDialog by rememberSaveable { mutableStateOf(false) }
+    var renamingCourseId by rememberSaveable { mutableStateOf<String?>(null) }
+    var deletingCourseId by rememberSaveable { mutableStateOf<String?>(null) }
 
     Scaffold(
         topBar = { ParCoeurTopAppBar(title = stringResource(R.string.app_name)) },
@@ -80,7 +88,12 @@ private fun CourseListContent(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 items(items = uiState.courses, key = { it.id }) { course ->
-                    CourseCard(course = course, onClick = { onCourseClick(course.id) })
+                    CourseCard(
+                        course = course,
+                        onClick = { onCourseClick(course.id) },
+                        onRename = { renamingCourseId = course.id },
+                        onDelete = { deletingCourseId = course.id }
+                    )
                 }
             }
         }
@@ -98,6 +111,32 @@ private fun CourseListContent(
             onDismiss = { showAddDialog = false }
         )
     }
+
+    uiState.courses.firstOrNull { it.id == renamingCourseId }?.let { course ->
+        TextInputDialog(
+            title = stringResource(R.string.course_rename),
+            label = stringResource(R.string.course_name_label),
+            confirmLabel = stringResource(R.string.action_rename),
+            initialValue = course.name,
+            onConfirm = { name ->
+                renamingCourseId = null
+                onRenameCourse(course.id, name)
+            },
+            onDismiss = { renamingCourseId = null }
+        )
+    }
+
+    uiState.courses.firstOrNull { it.id == deletingCourseId }?.let { course ->
+        ConfirmDeleteDialog(
+            title = stringResource(R.string.course_delete_title),
+            message = stringResource(R.string.course_delete_message, course.name),
+            onConfirm = {
+                deletingCourseId = null
+                onDeleteCourse(course.id)
+            },
+            onDismiss = { deletingCourseId = null }
+        )
+    }
 }
 
 @Preview(showBackground = true)
@@ -113,7 +152,9 @@ private fun CourseListPreview() {
                 isLoading = false
             ),
             onCourseClick = {},
-            onAddCourse = {}
+            onAddCourse = {},
+            onRenameCourse = { _, _ -> },
+            onDeleteCourse = {}
         )
     }
 }

@@ -12,7 +12,9 @@ import com.mpaitier.parcoeur.core.di.AppContainer
 import com.mpaitier.parcoeur.core.utils.stateInViewModel
 import com.mpaitier.parcoeur.features.chapter.domain.entities.Chapter
 import com.mpaitier.parcoeur.features.chapter.domain.usecases.AddChapterUseCase
+import com.mpaitier.parcoeur.features.chapter.domain.usecases.DeleteChapterUseCase
 import com.mpaitier.parcoeur.features.chapter.domain.usecases.GetChaptersUseCase
+import com.mpaitier.parcoeur.features.chapter.domain.usecases.RenameChapterUseCase
 import com.mpaitier.parcoeur.features.course.domain.usecases.GetCourseUseCase
 import com.mpaitier.parcoeur.navigation.Route
 import kotlinx.coroutines.flow.StateFlow
@@ -29,7 +31,9 @@ class ChapterListViewModel(
     savedStateHandle: SavedStateHandle,
     getCourseUseCase: GetCourseUseCase,
     getChaptersUseCase: GetChaptersUseCase,
-    private val addChapterUseCase: AddChapterUseCase
+    private val addChapterUseCase: AddChapterUseCase,
+    private val renameChapterUseCase: RenameChapterUseCase,
+    private val deleteChapterUseCase: DeleteChapterUseCase
 ) : ViewModel() {
     private val courseId = savedStateHandle.toRoute<Route.ChapterList>().courseId
 
@@ -44,6 +48,14 @@ class ChapterListViewModel(
         viewModelScope.launch { addChapterUseCase(courseId, title) }
     }
 
+    fun renameChapter(id: String, title: String) {
+        viewModelScope.launch { renameChapterUseCase(id, title) }
+    }
+
+    fun deleteChapter(id: String) {
+        viewModelScope.launch { deleteChapterUseCase(id) }
+    }
+
     companion object {
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
@@ -51,7 +63,9 @@ class ChapterListViewModel(
                     savedStateHandle = createSavedStateHandle(),
                     getCourseUseCase = GetCourseUseCase(AppContainer.courseRepository),
                     getChaptersUseCase = GetChaptersUseCase(AppContainer.chapterRepository),
-                    addChapterUseCase = AddChapterUseCase(AppContainer.chapterRepository)
+                    addChapterUseCase = AddChapterUseCase(AppContainer.chapterRepository),
+                    renameChapterUseCase = RenameChapterUseCase(AppContainer.chapterRepository),
+                    deleteChapterUseCase = AppContainer.deleteChapterUseCase()
                 )
             }
         }
