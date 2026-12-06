@@ -1,10 +1,11 @@
 package com.mpaitier.parcoeur.features.definition.domain.usecases
 
-import com.mpaitier.parcoeur.features.chapter.data.datasources.ChapterFakeDataSource
+import com.mpaitier.parcoeur.core.storage.InMemoryListStore
+import com.mpaitier.parcoeur.features.chapter.data.datasources.ChapterLocalDataSource
 import com.mpaitier.parcoeur.features.chapter.data.repositories.ChapterRepositoryImpl
 import com.mpaitier.parcoeur.features.chapter.domain.usecases.AddChapterUseCase
 import com.mpaitier.parcoeur.features.chapter.domain.usecases.DeleteChapterUseCase
-import com.mpaitier.parcoeur.features.definition.data.datasources.DefinitionFakeDataSource
+import com.mpaitier.parcoeur.features.definition.data.datasources.DefinitionLocalDataSource
 import com.mpaitier.parcoeur.features.definition.data.repositories.DefinitionRepositoryImpl
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningLevel
 import com.mpaitier.parcoeur.features.learning.domain.usecases.ReviewDefinitionUseCase
@@ -16,8 +17,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class DefinitionUseCasesTest {
-    private val chapterRepository = ChapterRepositoryImpl(ChapterFakeDataSource(initialChapters = emptyList()))
-    private val repository = DefinitionRepositoryImpl(DefinitionFakeDataSource(initialDefinitions = emptyList()))
+    private val chapterRepository = ChapterRepositoryImpl(ChapterLocalDataSource(InMemoryListStore()))
+    private val repository = DefinitionRepositoryImpl(DefinitionLocalDataSource(InMemoryListStore()))
     private val addChapter = AddChapterUseCase(chapterRepository)
     private val deleteChapter = DeleteChapterUseCase(chapterRepository, repository)
     private val getDefinitions = GetDefinitionsUseCase(repository)

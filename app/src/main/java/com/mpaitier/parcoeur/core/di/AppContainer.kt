@@ -1,37 +1,79 @@
 package com.mpaitier.parcoeur.core.di
 
-import com.mpaitier.parcoeur.features.chapter.data.datasources.ChapterFakeDataSource
+import android.content.Context
+import android.content.SharedPreferences
+import com.mpaitier.parcoeur.core.storage.SharedPreferencesListStore
+import com.mpaitier.parcoeur.features.chapter.data.datasources.ChapterLocalDataSource
+import com.mpaitier.parcoeur.features.chapter.data.models.ChapterModel
 import com.mpaitier.parcoeur.features.chapter.data.repositories.ChapterRepositoryImpl
 import com.mpaitier.parcoeur.features.chapter.domain.repositories.ChapterRepository
 import com.mpaitier.parcoeur.features.chapter.domain.usecases.DeleteChapterUseCase
-import com.mpaitier.parcoeur.features.course.data.datasources.CourseFakeDataSource
+import com.mpaitier.parcoeur.features.course.data.datasources.CourseLocalDataSource
+import com.mpaitier.parcoeur.features.course.data.models.CourseModel
 import com.mpaitier.parcoeur.features.course.data.repositories.CourseRepositoryImpl
 import com.mpaitier.parcoeur.features.course.domain.repositories.CourseRepository
 import com.mpaitier.parcoeur.features.course.domain.usecases.DeleteCourseUseCase
-import com.mpaitier.parcoeur.features.deadline.data.datasources.DeadlineFakeDataSource
+import com.mpaitier.parcoeur.features.deadline.data.datasources.DeadlineLocalDataSource
+import com.mpaitier.parcoeur.features.deadline.data.models.DeadlineModel
 import com.mpaitier.parcoeur.features.deadline.data.repositories.DeadlineRepositoryImpl
 import com.mpaitier.parcoeur.features.deadline.domain.repositories.DeadlineRepository
-import com.mpaitier.parcoeur.features.definition.data.datasources.DefinitionFakeDataSource
+import com.mpaitier.parcoeur.features.definition.data.datasources.DefinitionLocalDataSource
+import com.mpaitier.parcoeur.features.definition.data.models.DefinitionModel
 import com.mpaitier.parcoeur.features.definition.data.repositories.DefinitionRepositoryImpl
 import com.mpaitier.parcoeur.features.definition.domain.repositories.DefinitionRepository
+import java.time.LocalDate
 
 // Manual dependency injection: one instance of each repository for the whole app.
-// Switching to Firebase in beta only means changing the data sources created here.
+// Data is saved in SharedPreferences; switching to Firebase in beta only means
+// changing the data sources created here.
 object AppContainer {
+    private const val PREFERENCES_NAME = "par_coeur_data"
+
+    private lateinit var preferences: SharedPreferences
+
+    // Called once by ParCoeurApplication, before any screen is shown
+    fun init(context: Context) {
+        preferences = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+    }
+
     val courseRepository: CourseRepository by lazy {
-        CourseRepositoryImpl(CourseFakeDataSource())
+        val store = SharedPreferencesListStore(
+            preferences = preferences,
+            key = "courses",
+            serializer = CourseModel.serializer(),
+            defaultItems = CourseLocalDataSource.SAMPLE_COURSES
+        )
+        CourseRepositoryImpl(CourseLocalDataSource(store))
     }
 
     val chapterRepository: ChapterRepository by lazy {
-        ChapterRepositoryImpl(ChapterFakeDataSource())
+        val store = SharedPreferencesListStore(
+            preferences = preferences,
+            key = "chapters",
+            serializer = ChapterModel.serializer(),
+            defaultItems = ChapterLocalDataSource.SAMPLE_CHAPTERS
+        )
+        ChapterRepositoryImpl(ChapterLocalDataSource(store))
     }
 
     val definitionRepository: DefinitionRepository by lazy {
-        DefinitionRepositoryImpl(DefinitionFakeDataSource())
+        val store = SharedPreferencesListStore(
+            preferences = preferences,
+            key = "definitions",
+            serializer = DefinitionModel.serializer(),
+            defaultItems = DefinitionLocalDataSource.SAMPLE_DEFINITIONS
+        )
+        DefinitionRepositoryImpl(DefinitionLocalDataSource(store))
     }
 
     val deadlineRepository: DeadlineRepository by lazy {
-        DeadlineRepositoryImpl(DeadlineFakeDataSource())
+        val store = SharedPreferencesListStore(
+            preferences = preferences,
+            key = "deadlines",
+            serializer = DeadlineModel.serializer(),
+            defaultItems = DeadlineLocalDataSource.sampleDeadlines(LocalDate.now())
+        )
+        DeadlineRepositoryImpl(DeadlineLocalDataSource(store))
     }
 
     // Use cases that depend on several repositories (cascading deletes)
