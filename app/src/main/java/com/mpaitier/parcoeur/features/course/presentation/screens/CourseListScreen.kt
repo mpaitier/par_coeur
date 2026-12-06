@@ -36,7 +36,7 @@ import com.mpaitier.parcoeur.features.learning.domain.entities.LearningProgress
 import com.mpaitier.parcoeur.shared.components.ConfirmDeleteDialog
 import com.mpaitier.parcoeur.shared.components.EmptyState
 import com.mpaitier.parcoeur.shared.components.MainMenuButton
-import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
+import com.mpaitier.parcoeur.shared.components.ParCoeurLogoTopAppBar
 import com.mpaitier.parcoeur.shared.components.mainMenuItems
 import com.mpaitier.parcoeur.shared.components.presetColors
 import java.time.LocalDate
@@ -79,7 +79,7 @@ private fun CourseListContent(
     var deletingCourseId by rememberSaveable { mutableStateOf<String?>(null) }
 
     Scaffold(
-        topBar = { ParCoeurTopAppBar(title = stringResource(R.string.app_name)) }
+        topBar = { ParCoeurLogoTopAppBar() }
     ) { padding ->
         Box(
             modifier = Modifier
