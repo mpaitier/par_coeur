@@ -1,0 +1,37 @@
+package com.mpaitier.parcoeur.shared.components
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class FloatingButtonAreaTest {
+    // 400 x 800 screen, 16 margin, 56 buttons, 12 gap: tops go from 16 to 728
+    private val area = FloatingButtonArea(width = 400f, height = 800f, margin = 16f, buttonSize = 56f, gap = 12f)
+
+    @Test
+    fun `a dropped button sticks to the closest side inside the screen`() {
+        val left = area.drop(x = 120f, y = -50f, other = null)
+        assertEquals(ButtonSide.START, left.side)
+        assertEquals(1f, left.height)
+
+        val right = area.drop(x = 250f, y = 2000f, other = null)
+        assertEquals(ButtonSide.END, right.side)
+        assertEquals(0f, right.height)
+        assertEquals(328f, area.x(right.side))
+    }
+
+    @Test
+    fun `a dropped button moves away from the other one`() {
+        val menu = FloatingButtonPosition(ButtonSide.END, 0f)
+        val add = area.drop(x = 300f, y = 700f, other = menu)
+        assertEquals(ButtonSide.END, add.side)
+        assertTrue(area.y(menu) - area.y(add) >= 56f + 12f)
+    }
+
+    @Test
+    fun `without room on its side the button goes to the other side`() {
+        val tiny = FloatingButtonArea(width = 400f, height = 100f, margin = 16f, buttonSize = 56f, gap = 12f)
+        val menu = FloatingButtonPosition(ButtonSide.END, 0f)
+        assertEquals(ButtonSide.START, tiny.drop(x = 300f, y = 20f, other = menu).side)
+    }
+}
