@@ -18,6 +18,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mpaitier.parcoeur.R
 import com.mpaitier.parcoeur.core.theme.ParCoeurTheme
 import com.mpaitier.parcoeur.features.calendar.presentation.components.CalendarMonth
+import com.mpaitier.parcoeur.features.calendar.presentation.components.DayDeadlinesSheet
 import com.mpaitier.parcoeur.features.calendar.presentation.viewmodels.CalendarUiState
 import com.mpaitier.parcoeur.features.calendar.presentation.viewmodels.CalendarViewModel
 import com.mpaitier.parcoeur.features.course.domain.entities.Course
@@ -42,7 +43,8 @@ fun CalendarScreen(
         onCoursesClick = onCoursesClick,
         onPreviousMonth = viewModel::showPreviousMonth,
         onNextMonth = viewModel::showNextMonth,
-        onDayClick = viewModel::selectDate
+        onDayClick = viewModel::selectDate,
+        onDismissDay = viewModel::clearSelection
     )
 }
 
@@ -52,7 +54,8 @@ private fun CalendarContent(
     onCoursesClick: () -> Unit,
     onPreviousMonth: () -> Unit,
     onNextMonth: () -> Unit,
-    onDayClick: (LocalDate) -> Unit
+    onDayClick: (LocalDate) -> Unit,
+    onDismissDay: () -> Unit
 ) {
     Scaffold(
         topBar = { ParCoeurTopAppBar(title = stringResource(R.string.calendar_title)) }
@@ -81,6 +84,16 @@ private fun CalendarContent(
             )
         }
     }
+
+    val selectedDate = uiState.selectedDate
+    if (selectedDate != null && uiState.selectedDeadlines.isNotEmpty()) {
+        DayDeadlinesSheet(
+            date = selectedDate,
+            today = uiState.today,
+            deadlines = uiState.selectedDeadlines,
+            onDismiss = onDismissDay
+        )
+    }
 }
 
 @Preview(showBackground = true)
@@ -106,7 +119,8 @@ private fun CalendarPreview() {
             onCoursesClick = {},
             onPreviousMonth = {},
             onNextMonth = {},
-            onDayClick = {}
+            onDayClick = {},
+            onDismissDay = {}
         )
     }
 }
