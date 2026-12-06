@@ -1,6 +1,7 @@
 package com.mpaitier.parcoeur.features.deadline.data.datasources
 
 import com.mpaitier.parcoeur.core.storage.ListStore
+import com.mpaitier.parcoeur.features.chapter.data.datasources.ChapterLocalDataSource
 import com.mpaitier.parcoeur.features.course.data.datasources.CourseLocalDataSource
 import com.mpaitier.parcoeur.features.deadline.data.models.DeadlineModel
 import java.time.LocalDate
@@ -19,8 +20,8 @@ class DeadlineLocalDataSource(private val store: ListStore<DeadlineModel>) : Dea
         store.update { it + deadline }
     }
 
-    override suspend fun update(id: String, title: String, date: String) {
-        store.update { list -> list.map { if (it.id == id) it.copy(title = title, date = date) else it } }
+    override suspend fun update(predicate: (DeadlineModel) -> Boolean, transform: (DeadlineModel) -> DeadlineModel) {
+        store.update { list -> list.map { if (predicate(it)) transform(it) else it } }
     }
 
     override suspend fun delete(id: String) {
@@ -34,13 +35,16 @@ class DeadlineLocalDataSource(private val store: ListStore<DeadlineModel>) : Dea
                 id = "deadline-biology-lab",
                 courseId = CourseLocalDataSource.BIOLOGY_ID,
                 title = "TP noté",
-                date = today.plusDays(5).toString()
+                date = today.plusDays(5).toString(),
+                chapterIds = listOf(ChapterLocalDataSource.CELL_ID)
             ),
             DeadlineModel(
                 id = "deadline-biology-exam",
                 courseId = CourseLocalDataSource.BIOLOGY_ID,
                 title = "Partiel",
-                date = today.plusDays(12).toString()
+                date = today.plusDays(12).toString(),
+                chapterIds = listOf(ChapterLocalDataSource.CELL_ID, ChapterLocalDataSource.CELL_DIVISION_ID),
+                reminderDays = listOf(7, 1)
             ),
             DeadlineModel(
                 id = "deadline-law-oral",
@@ -52,7 +56,8 @@ class DeadlineLocalDataSource(private val store: ListStore<DeadlineModel>) : Dea
                 id = "deadline-law-exam",
                 courseId = CourseLocalDataSource.LAW_ID,
                 title = "Examen final",
-                date = today.plusDays(30).toString()
+                date = today.plusDays(30).toString(),
+                chapterIds = listOf(ChapterLocalDataSource.PERSONS_ID, ChapterLocalDataSource.OBLIGATIONS_ID)
             )
         )
     }

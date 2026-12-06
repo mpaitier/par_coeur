@@ -5,6 +5,8 @@ import com.mpaitier.parcoeur.features.chapter.data.datasources.ChapterLocalDataS
 import com.mpaitier.parcoeur.features.chapter.data.repositories.ChapterRepositoryImpl
 import com.mpaitier.parcoeur.features.chapter.domain.usecases.AddChapterUseCase
 import com.mpaitier.parcoeur.features.chapter.domain.usecases.DeleteChapterUseCase
+import com.mpaitier.parcoeur.features.deadline.data.datasources.DeadlineLocalDataSource
+import com.mpaitier.parcoeur.features.deadline.data.repositories.DeadlineRepositoryImpl
 import com.mpaitier.parcoeur.features.definition.data.datasources.DefinitionLocalDataSource
 import com.mpaitier.parcoeur.features.definition.data.repositories.DefinitionRepositoryImpl
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningLevel
@@ -20,7 +22,11 @@ class DefinitionUseCasesTest {
     private val chapterRepository = ChapterRepositoryImpl(ChapterLocalDataSource(InMemoryListStore()))
     private val repository = DefinitionRepositoryImpl(DefinitionLocalDataSource(InMemoryListStore()))
     private val addChapter = AddChapterUseCase(chapterRepository)
-    private val deleteChapter = DeleteChapterUseCase(chapterRepository, repository)
+    private val deleteChapter = DeleteChapterUseCase(
+        chapterRepository,
+        repository,
+        DeadlineRepositoryImpl(DeadlineLocalDataSource(InMemoryListStore()))
+    )
     private val getDefinitions = GetDefinitionsUseCase(repository)
     private val getDefinition = GetDefinitionUseCase(repository)
     private val addDefinition = AddDefinitionUseCase(repository)

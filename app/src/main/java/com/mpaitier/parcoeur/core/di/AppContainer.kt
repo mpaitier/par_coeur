@@ -92,7 +92,8 @@ object AppContainer {
 
     fun deleteChapterUseCase(): DeleteChapterUseCase = DeleteChapterUseCase(
         chapterRepository = chapterRepository,
-        definitionRepository = definitionRepository
+        definitionRepository = definitionRepository,
+        deadlineRepository = deadlineRepository
     )
 
     fun deleteCourseUseCase(): DeleteCourseUseCase = DeleteCourseUseCase(

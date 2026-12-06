@@ -10,8 +10,8 @@ interface DeadlineDataSource {
 
     suspend fun insert(deadline: DeadlineModel)
 
-    // The course of a deadline never changes
-    suspend fun update(id: String, title: String, date: String)
+    // Replaces every deadline matching predicate by the result of transform
+    suspend fun update(predicate: (DeadlineModel) -> Boolean, transform: (DeadlineModel) -> DeadlineModel)
 
     suspend fun delete(id: String)
 }

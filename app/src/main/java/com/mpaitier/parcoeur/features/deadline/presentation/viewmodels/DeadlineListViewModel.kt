@@ -51,7 +51,10 @@ class DeadlineListViewModel(
     }
 
     fun updateDeadline(id: String, title: String, date: LocalDate) {
-        viewModelScope.launch { updateDeadlineUseCase(id, title, date) }
+        val current = uiState.value.deadlines.firstOrNull { it.id == id } ?: return
+        viewModelScope.launch {
+            updateDeadlineUseCase(id, title, date, current.chapterIds, current.reminderDays)
+        }
     }
 
     fun deleteDeadline(id: String) {

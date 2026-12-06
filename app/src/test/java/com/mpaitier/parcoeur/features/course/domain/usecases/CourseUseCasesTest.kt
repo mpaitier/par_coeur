@@ -24,6 +24,7 @@ class CourseUseCasesTest {
     private val repository = CourseRepositoryImpl(CourseLocalDataSource(InMemoryListStore()))
     private val chapterRepository = ChapterRepositoryImpl(ChapterLocalDataSource(InMemoryListStore()))
     private val definitionRepository = DefinitionRepositoryImpl(DefinitionLocalDataSource(InMemoryListStore()))
+    private val deadlineRepository = DeadlineRepositoryImpl(DeadlineLocalDataSource(InMemoryListStore()))
     private val getCourses = GetCoursesUseCase(repository)
     private val getCourse = GetCourseUseCase(repository)
     private val addCourse = AddCourseUseCase(repository)
@@ -31,10 +32,11 @@ class CourseUseCasesTest {
     private val deleteCourse = DeleteCourseUseCase(
         courseRepository = repository,
         chapterRepository = chapterRepository,
-        deadlineRepository = DeadlineRepositoryImpl(DeadlineLocalDataSource(InMemoryListStore())),
+        deadlineRepository = deadlineRepository,
         deleteChapter = DeleteChapterUseCase(
             chapterRepository = chapterRepository,
-            definitionRepository = definitionRepository
+            definitionRepository = definitionRepository,
+            deadlineRepository = deadlineRepository
         )
     )
     private val getCoursesProgress = GetCoursesProgressUseCase(chapterRepository, definitionRepository)

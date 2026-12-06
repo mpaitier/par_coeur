@@ -11,9 +11,25 @@ interface DeadlineRepository {
     fun getAllDeadlines(): Flow<List<Deadline>>
 
     // Returns the id of the created deadline
-    suspend fun addDeadline(courseId: String, title: String, date: LocalDate): String
+    suspend fun addDeadline(
+        courseId: String,
+        title: String,
+        date: LocalDate,
+        chapterIds: List<String>,
+        reminderDays: List<Int>
+    ): String
 
-    suspend fun updateDeadline(id: String, title: String, date: LocalDate)
+    // The course of a deadline never changes
+    suspend fun updateDeadline(
+        id: String,
+        title: String,
+        date: LocalDate,
+        chapterIds: List<String>,
+        reminderDays: List<Int>
+    )
+
+    // Removes a deleted chapter from the deadlines that list it
+    suspend fun removeChapter(chapterId: String)
 
     suspend fun deleteDeadline(id: String)
 }

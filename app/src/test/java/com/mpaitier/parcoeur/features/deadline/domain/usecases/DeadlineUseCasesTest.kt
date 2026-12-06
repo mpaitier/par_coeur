@@ -52,11 +52,13 @@ class DeadlineUseCasesTest {
     @Test
     fun updateChangesTitleAndDate() = runBlocking {
         val id = addDeadline("course", "Partiel", today)
-        updateDeadline(id, " Examen ", today.plusDays(2))
+        updateDeadline(id, " Examen ", today.plusDays(2), chapterIds = listOf("c1"), reminderDays = listOf(1, 3))
 
         val deadline = getDeadlines("course").first().single()
         assertEquals("Examen", deadline.title)
         assertEquals(today.plusDays(2), deadline.date)
+        assertEquals(listOf("c1"), deadline.chapterIds)
+        assertEquals(listOf(3, 1), deadline.reminderDays)
     }
 
     @Test
@@ -69,12 +71,39 @@ class DeadlineUseCasesTest {
             courseRepository = courseRepository,
             chapterRepository = chapterRepository,
             deadlineRepository = repository,
-            deleteChapter = DeleteChapterUseCase(chapterRepository, definitionRepository)
+            deleteChapter = DeleteChapterUseCase(chapterRepository, definitionRepository, repository)
         )
         val courseId = AddCourseUseCase(courseRepository)("Cours").id
         addDeadline(courseId, "Partiel", today)
         deleteCourse(courseId)
 
         assertTrue(getDeadlines(courseId).first().isEmpty())
+    }
+
+    @Test
+    fun `reminders are positive, unique and the most distant first`() = runBlocking {
+        addDeadline("course", "Partiel", today, reminderDays = listOf(1, 7, 0, 7, -2, 3))
+
+        assertEquals(listOf(7, 3, 1), getDeadlines("course").first().single().reminderDays)
+    }
+
+    @Test
+    fun `a new deadline reminds 7 days before by default`() = runBlocking {
+        addDeadline("course", "Partiel", today)
+
+        assertEquals(listOf(7), getDeadlines("course").first().single().reminderDays)
+    }
+
+    @Test
+    fun `deleting a chapter removes it from the deadlines`() = runBlocking {
+        val chapterRepository = ChapterRepositoryImpl(ChapterLocalDataSource(InMemoryListStore()))
+        val definitionRepository = DefinitionRepositoryImpl(DefinitionLocalDataSource(InMemoryListStore()))
+        val deleteChapter = DeleteChapterUseCase(chapterRepository, definitionRepository, repository)
+        val chapterA = chapterRepository.addChapter("course", "A", position = 1)
+        val chapterB = chapterRepository.addChapter("course", "B", position = 2)
+        addDeadline("course", "Partiel", today, chapterIds = listOf(chapterA, chapterB))
+        deleteChapter(chapterA)
+
+        assertEquals(listOf(chapterB), getDeadlines("course").first().single().chapterIds)
     }
 }
