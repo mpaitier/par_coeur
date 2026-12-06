@@ -121,4 +121,20 @@ class DeadlineUseCasesTest {
         assertEquals("Biologie", details.course.name)
         assertEquals(listOf("La cellule"), details.chapters.map { it.title })
     }
+
+    @Test
+    fun `reminders are sent at 9 am the right number of days before, past ones are skipped`() = runBlocking {
+        val courseRepository = CourseRepositoryImpl(CourseLocalDataSource(InMemoryListStore()))
+        val chapterRepository = ChapterRepositoryImpl(ChapterLocalDataSource(InMemoryListStore()))
+        val getDetails = GetDeadlineDetailsUseCase(repository, courseRepository, chapterRepository)
+        // Now is today at 10:00: the reminder planned for today at 9:00 is already past
+        val getReminders = GetUpcomingRemindersUseCase(getDetails) { today.atTime(10, 0) }
+        val course = AddCourseUseCase(courseRepository)("Biologie")
+        addDeadline(course.id, "Partiel", today.plusDays(7), reminderDays = listOf(7, 3, 1))
+
+        val reminders = getReminders().first()
+        assertEquals(listOf(3, 1), reminders.map { it.daysBefore })
+        assertEquals(today.plusDays(4).atTime(9, 0), reminders.first().triggerAt)
+        assertEquals("Biologie", reminders.first().courseName)
+    }
 }

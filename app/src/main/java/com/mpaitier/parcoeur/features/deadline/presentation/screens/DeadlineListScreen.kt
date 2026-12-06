@@ -32,6 +32,7 @@ import com.mpaitier.parcoeur.features.deadline.presentation.viewmodels.DeadlineL
 import com.mpaitier.parcoeur.shared.components.ConfirmDeleteDialog
 import com.mpaitier.parcoeur.shared.components.EmptyState
 import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
+import com.mpaitier.parcoeur.shared.components.rememberNotificationPermissionRequest
 import java.time.LocalDate
 
 private const val DEFAULT_DAYS_AHEAD = 7L
@@ -65,6 +66,8 @@ private fun DeadlineListContent(
     var deletingDeadlineId by rememberSaveable { mutableStateOf<String?>(null) }
 
     val chapterTitles = uiState.chapters.associate { it.id to it.title }
+    // Reminders need the notification permission: asked when a deadline with reminders is saved
+    val requestNotificationPermission = rememberNotificationPermissionRequest()
 
     Scaffold(
         topBar = {
@@ -119,6 +122,7 @@ private fun DeadlineListContent(
             onConfirm = { form ->
                 showAddDialog = false
                 onAddDeadline(form)
+                if (form.reminderDays.isNotEmpty()) requestNotificationPermission()
             },
             onDismiss = { showAddDialog = false }
         )
@@ -136,6 +140,7 @@ private fun DeadlineListContent(
             onConfirm = { form ->
                 editingDeadlineId = null
                 onUpdateDeadline(deadline.id, form)
+                if (form.reminderDays.isNotEmpty()) requestNotificationPermission()
             },
             onDismiss = { editingDeadlineId = null }
         )

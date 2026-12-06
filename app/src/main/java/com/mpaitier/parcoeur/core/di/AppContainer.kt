@@ -19,6 +19,8 @@ import com.mpaitier.parcoeur.features.deadline.data.datasources.DeadlineLocalDat
 import com.mpaitier.parcoeur.features.deadline.data.models.DeadlineModel
 import com.mpaitier.parcoeur.features.deadline.data.repositories.DeadlineRepositoryImpl
 import com.mpaitier.parcoeur.features.deadline.domain.repositories.DeadlineRepository
+import com.mpaitier.parcoeur.features.deadline.domain.usecases.GetDeadlineDetailsUseCase
+import com.mpaitier.parcoeur.features.deadline.domain.usecases.GetUpcomingRemindersUseCase
 import com.mpaitier.parcoeur.features.definition.data.datasources.DefinitionLocalDataSource
 import com.mpaitier.parcoeur.features.definition.data.models.DefinitionModel
 import com.mpaitier.parcoeur.features.definition.data.repositories.DefinitionRepositoryImpl
@@ -88,7 +90,15 @@ object AppContainer {
         DeadlineRepositoryImpl(DeadlineLocalDataSource(store))
     }
 
-    // Use cases that depend on several repositories (cascading deletes)
+    // Use cases that depend on several repositories
+
+    fun getUpcomingRemindersUseCase(): GetUpcomingRemindersUseCase = GetUpcomingRemindersUseCase(
+        GetDeadlineDetailsUseCase(
+            deadlineRepository = deadlineRepository,
+            courseRepository = courseRepository,
+            chapterRepository = chapterRepository
+        )
+    )
 
     fun deleteChapterUseCase(): DeleteChapterUseCase = DeleteChapterUseCase(
         chapterRepository = chapterRepository,
