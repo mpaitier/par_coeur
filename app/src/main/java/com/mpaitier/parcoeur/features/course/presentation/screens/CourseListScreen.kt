@@ -25,14 +25,16 @@ import com.mpaitier.parcoeur.R
 import com.mpaitier.parcoeur.core.theme.ParCoeurTheme
 import com.mpaitier.parcoeur.features.course.domain.entities.Course
 import com.mpaitier.parcoeur.features.course.presentation.components.CourseCard
+import com.mpaitier.parcoeur.features.course.presentation.components.CourseDialog
 import com.mpaitier.parcoeur.features.course.presentation.viewmodels.CourseListItem
 import com.mpaitier.parcoeur.features.course.presentation.viewmodels.CourseListUiState
 import com.mpaitier.parcoeur.features.course.presentation.viewmodels.CourseListViewModel
 import com.mpaitier.parcoeur.features.deadline.domain.entities.Deadline
+import com.mpaitier.parcoeur.features.learning.domain.entities.LearningProgress
 import com.mpaitier.parcoeur.shared.components.ConfirmDeleteDialog
 import com.mpaitier.parcoeur.shared.components.EmptyState
 import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
-import com.mpaitier.parcoeur.shared.components.TextInputDialog
+import com.mpaitier.parcoeur.shared.components.presetColors
 import java.time.LocalDate
 
 @Composable
@@ -45,8 +47,8 @@ fun CourseListScreen(
     CourseListContent(
         uiState = uiState,
         onCourseClick = onCourseClick,
-        onAddCourse = { name -> viewModel.addCourse(name, onCreated = onCourseClick) },
-        onRenameCourse = viewModel::renameCourse,
+        onAddCourse = { name, color -> viewModel.addCourse(name, color, onCreated = onCourseClick) },
+        onUpdateCourse = viewModel::updateCourse,
         onDeleteCourse = viewModel::deleteCourse
     )
 }
@@ -55,13 +57,13 @@ fun CourseListScreen(
 private fun CourseListContent(
     uiState: CourseListUiState,
     onCourseClick: (id: String) -> Unit,
-    onAddCourse: (name: String) -> Unit,
-    onRenameCourse: (id: String, name: String) -> Unit,
+    onAddCourse: (name: String, color: Int) -> Unit,
+    onUpdateCourse: (id: String, name: String, color: Int) -> Unit,
     onDeleteCourse: (id: String) -> Unit
 ) {
     // Only ids are saved: they survive a rotation, unlike Course objects
     var showAddDialog by rememberSaveable { mutableStateOf(false) }
-    var renamingCourseId by rememberSaveable { mutableStateOf<String?>(null) }
+    var editingCourseId by rememberSaveable { mutableStateOf<String?>(null) }
     var deletingCourseId by rememberSaveable { mutableStateOf<String?>(null) }
 
     Scaffold(
@@ -94,10 +96,11 @@ private fun CourseListContent(
                     val course = item.course
                     CourseCard(
                         course = course,
+                        progress = item.progress,
                         nextDeadline = item.nextDeadline,
                         today = uiState.today,
                         onClick = { onCourseClick(course.id) },
-                        onRename = { renamingCourseId = course.id },
+                        onEdit = { editingCourseId = course.id },
                         onDelete = { deletingCourseId = course.id }
                     )
                 }
@@ -106,29 +109,32 @@ private fun CourseListContent(
     }
 
     if (showAddDialog) {
-        TextInputDialog(
+        CourseDialog(
             title = stringResource(R.string.course_add),
-            label = stringResource(R.string.course_name_label),
             confirmLabel = stringResource(R.string.action_create),
-            onConfirm = { name ->
+            // A different preset color for each new course, the user can change it
+            initialColor = presetColors[uiState.courses.size % presetColors.size],
+            recentColors = uiState.recentColors,
+            onConfirm = { name, color ->
                 showAddDialog = false
-                onAddCourse(name)
+                onAddCourse(name, color)
             },
             onDismiss = { showAddDialog = false }
         )
     }
 
-    uiState.courses.firstOrNull { it.course.id == renamingCourseId }?.course?.let { course ->
-        TextInputDialog(
-            title = stringResource(R.string.course_rename),
-            label = stringResource(R.string.course_name_label),
-            confirmLabel = stringResource(R.string.action_rename),
-            initialValue = course.name,
-            onConfirm = { name ->
-                renamingCourseId = null
-                onRenameCourse(course.id, name)
+    uiState.courses.firstOrNull { it.course.id == editingCourseId }?.course?.let { course ->
+        CourseDialog(
+            title = stringResource(R.string.course_edit),
+            confirmLabel = stringResource(R.string.action_save),
+            initialName = course.name,
+            initialColor = course.color,
+            recentColors = uiState.recentColors,
+            onConfirm = { name, color ->
+                editingCourseId = null
+                onUpdateCourse(course.id, name, color)
             },
-            onDismiss = { renamingCourseId = null }
+            onDismiss = { editingCourseId = null }
         )
     }
 
@@ -154,17 +160,22 @@ private fun CourseListPreview() {
             uiState = CourseListUiState(
                 courses = listOf(
                     CourseListItem(
-                        course = Course(id = "1", name = "Biologie cellulaire"),
+                        course = Course(id = "1", name = "Biologie cellulaire", color = presetColors[8]),
+                        progress = LearningProgress(learned = 3, total = 10),
                         nextDeadline = Deadline(id = "d", courseId = "1", title = "Partiel", date = today.plusDays(5))
                     ),
-                    CourseListItem(course = Course(id = "2", name = "Droit civil"), nextDeadline = null)
+                    CourseListItem(
+                        course = Course(id = "2", name = "Droit civil", color = presetColors[4]),
+                        progress = LearningProgress.EMPTY,
+                        nextDeadline = null
+                    )
                 ),
                 today = today,
                 isLoading = false
             ),
             onCourseClick = {},
-            onAddCourse = {},
-            onRenameCourse = { _, _ -> },
+            onAddCourse = { _, _ -> },
+            onUpdateCourse = { _, _, _ -> },
             onDeleteCourse = {}
         )
     }

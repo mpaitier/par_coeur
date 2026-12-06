@@ -21,8 +21,8 @@ class FakeCourseRepository : CourseRepository {
         courses.value = courses.value + course
     }
 
-    override suspend fun renameCourse(courseId: String, name: String) {
-        courses.value = courses.value.map { if (it.id == courseId) it.copy(name = name) else it }
+    override suspend fun updateCourse(courseId: String, name: String, color: Int) {
+        courses.value = courses.value.map { if (it.id == courseId) it.copy(name = name, color = color) else it }
     }
 
     override suspend fun deleteCourse(courseId: String) {

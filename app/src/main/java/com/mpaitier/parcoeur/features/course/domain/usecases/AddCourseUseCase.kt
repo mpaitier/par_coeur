@@ -12,13 +12,14 @@ class AddCourseUseCase(private val repository: CourseRepository) {
      *
      * @throws IllegalArgumentException if the name is empty or only contains whitespace
      */
-    suspend operator fun invoke(name: String): Course {
+    suspend operator fun invoke(name: String, color: Int = Course.DEFAULT_COLOR): Course {
         val trimmedName = name.trim()
         require(trimmedName.isNotEmpty()) { "Course name must not be empty" }
 
         val course = Course(
             id = UUID.randomUUID().toString(),
-            name = trimmedName
+            name = trimmedName,
+            color = color
         )
         repository.addCourse(course)
         return course

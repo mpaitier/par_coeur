@@ -11,6 +11,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 class DefinitionRepositoryImpl(private val dataSource: DefinitionDataSource) : DefinitionRepository {
+    override fun getAllDefinitions(): Flow<List<Definition>> =
+        dataSource.observeAllDefinitions().map { models -> models.map { it.toEntity() } }
+
     override fun getDefinitions(chapterId: String): Flow<List<Definition>> =
         dataSource.observeDefinitions(chapterId).map { models -> models.map { it.toEntity() } }
 

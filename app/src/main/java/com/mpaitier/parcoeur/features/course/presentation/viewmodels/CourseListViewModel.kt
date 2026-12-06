@@ -7,56 +7,77 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.mpaitier.parcoeur.core.di.AppContainer
 import com.mpaitier.parcoeur.core.utils.stateInViewModel
+import com.mpaitier.parcoeur.features.color.domain.usecases.AddRecentColorUseCase
+import com.mpaitier.parcoeur.features.color.domain.usecases.GetRecentColorsUseCase
 import com.mpaitier.parcoeur.features.course.domain.entities.Course
 import com.mpaitier.parcoeur.features.course.domain.usecases.AddCourseUseCase
 import com.mpaitier.parcoeur.features.course.domain.usecases.DeleteCourseUseCase
+import com.mpaitier.parcoeur.features.course.domain.usecases.GetCoursesProgressUseCase
 import com.mpaitier.parcoeur.features.course.domain.usecases.GetCoursesUseCase
-import com.mpaitier.parcoeur.features.course.domain.usecases.RenameCourseUseCase
+import com.mpaitier.parcoeur.features.course.domain.usecases.UpdateCourseUseCase
 import com.mpaitier.parcoeur.features.deadline.domain.entities.Deadline
 import com.mpaitier.parcoeur.features.deadline.domain.usecases.GetNextDeadlinesUseCase
+import com.mpaitier.parcoeur.features.learning.domain.entities.LearningProgress
 import java.time.LocalDate
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
-data class CourseListItem(val course: Course, val nextDeadline: Deadline?)
+data class CourseListItem(val course: Course, val progress: LearningProgress, val nextDeadline: Deadline?)
 
 data class CourseListUiState(
     val courses: List<CourseListItem> = emptyList(),
+    val recentColors: List<Int> = emptyList(),
     val today: LocalDate = LocalDate.now(),
     val isLoading: Boolean = true
 )
 
 class CourseListViewModel(
     getCoursesUseCase: GetCoursesUseCase,
+    getCoursesProgressUseCase: GetCoursesProgressUseCase,
     getNextDeadlinesUseCase: GetNextDeadlinesUseCase,
+    getRecentColorsUseCase: GetRecentColorsUseCase,
     private val addCourseUseCase: AddCourseUseCase,
-    private val renameCourseUseCase: RenameCourseUseCase,
-    private val deleteCourseUseCase: DeleteCourseUseCase
+    private val updateCourseUseCase: UpdateCourseUseCase,
+    private val deleteCourseUseCase: DeleteCourseUseCase,
+    private val addRecentColorUseCase: AddRecentColorUseCase
 ) : ViewModel() {
     private val today = LocalDate.now()
 
     val uiState: StateFlow<CourseListUiState> = combine(
         getCoursesUseCase(),
-        getNextDeadlinesUseCase(today)
-    ) { courses, nextDeadlines ->
+        getCoursesProgressUseCase(),
+        getNextDeadlinesUseCase(today),
+        getRecentColorsUseCase()
+    ) { courses, progress, nextDeadlines, recentColors ->
         CourseListUiState(
-            courses = courses.map { CourseListItem(course = it, nextDeadline = nextDeadlines[it.id]) },
+            courses = courses.map {
+                CourseListItem(
+                    course = it,
+                    progress = progress[it.id] ?: LearningProgress.EMPTY,
+                    nextDeadline = nextDeadlines[it.id]
+                )
+            },
+            recentColors = recentColors,
             today = today,
             isLoading = false
         )
     }.stateInViewModel(viewModelScope, CourseListUiState())
 
     // onCreated receives the id of the new course: the screen opens it right away
-    fun addCourse(name: String, onCreated: (courseId: String) -> Unit) {
+    fun addCourse(name: String, color: Int, onCreated: (courseId: String) -> Unit) {
         viewModelScope.launch {
-            val course = addCourseUseCase(name)
+            val course = addCourseUseCase(name, color)
+            addRecentColorUseCase(color)
             onCreated(course.id)
         }
     }
 
-    fun renameCourse(id: String, name: String) {
-        viewModelScope.launch { renameCourseUseCase(id, name) }
+    fun updateCourse(id: String, name: String, color: Int) {
+        viewModelScope.launch {
+            updateCourseUseCase(id, name, color)
+            addRecentColorUseCase(color)
+        }
     }
 
     fun deleteCourse(id: String) {
@@ -68,10 +89,16 @@ class CourseListViewModel(
             initializer {
                 CourseListViewModel(
                     getCoursesUseCase = GetCoursesUseCase(AppContainer.courseRepository),
+                    getCoursesProgressUseCase = GetCoursesProgressUseCase(
+                        chapterRepository = AppContainer.chapterRepository,
+                        definitionRepository = AppContainer.definitionRepository
+                    ),
                     getNextDeadlinesUseCase = GetNextDeadlinesUseCase(AppContainer.deadlineRepository),
+                    getRecentColorsUseCase = GetRecentColorsUseCase(AppContainer.recentColorRepository),
                     addCourseUseCase = AddCourseUseCase(AppContainer.courseRepository),
-                    renameCourseUseCase = RenameCourseUseCase(AppContainer.courseRepository),
-                    deleteCourseUseCase = AppContainer.deleteCourseUseCase()
+                    updateCourseUseCase = UpdateCourseUseCase(AppContainer.courseRepository),
+                    deleteCourseUseCase = AppContainer.deleteCourseUseCase(),
+                    addRecentColorUseCase = AddRecentColorUseCase(AppContainer.recentColorRepository)
                 )
             }
         }
