@@ -32,4 +32,17 @@ class MonthGridTest {
         assertEquals(DayOfWeek.SUNDAY, weekDays(DayOfWeek.MONDAY).last())
         assertEquals(DayOfWeek.SATURDAY, weekDays(DayOfWeek.SUNDAY).last())
     }
+
+    @Test
+    fun `calendar months go from one year before to two years after, plus deadline months`() {
+        val current = YearMonth.of(2026, 12)
+
+        val months = calendarMonths(current, deadlineMonths = emptyList())
+        assertEquals(YearMonth.of(2025, 12), months.first())
+        assertEquals(YearMonth.of(2028, 12), months.last())
+        assertEquals(37, months.size)
+
+        val widened = calendarMonths(current, deadlineMonths = listOf(YearMonth.of(2030, 6)))
+        assertEquals(YearMonth.of(2030, 6), widened.last())
+    }
 }

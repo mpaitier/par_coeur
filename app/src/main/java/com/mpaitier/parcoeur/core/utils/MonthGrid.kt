@@ -20,3 +20,16 @@ fun monthGrid(month: YearMonth, firstDayOfWeek: DayOfWeek): List<LocalDate?> {
 // Days of the week in display order, starting on firstDayOfWeek
 fun weekDays(firstDayOfWeek: DayOfWeek): List<DayOfWeek> =
     (0 until DAYS_IN_WEEK).map { firstDayOfWeek.plus(it.toLong()) }
+
+// Months shown by the calendar, in order: from monthsBefore before the current month to
+// monthsAfter after it, widened if needed so that every deadline month is included
+fun calendarMonths(
+    current: YearMonth,
+    deadlineMonths: Collection<YearMonth>,
+    monthsBefore: Long = 12,
+    monthsAfter: Long = 24
+): List<YearMonth> {
+    val first = (deadlineMonths + current.minusMonths(monthsBefore)).min()
+    val last = (deadlineMonths + current.plusMonths(monthsAfter)).max()
+    return generateSequence(first) { it.plusMonths(1) }.takeWhile { !it.isAfter(last) }.toList()
+}

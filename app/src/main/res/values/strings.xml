@@ -24,9 +24,6 @@
     <string name="menu_calendar">Calendrier</string>
 
     <!-- Calendar -->
-    <string name="calendar_title">Calendrier</string>
-    <string name="calendar_previous_month">Mois précédent</string>
-    <string name="calendar_next_month">Mois suivant</string>
     <string name="calendar_no_chapter">Aucun chapitre associé</string>
     <string name="calendar_chapter_item">• %1$s</string>
 

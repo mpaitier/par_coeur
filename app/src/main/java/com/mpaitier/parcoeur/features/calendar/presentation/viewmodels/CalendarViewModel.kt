@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.mpaitier.parcoeur.core.di.AppContainer
+import com.mpaitier.parcoeur.core.utils.calendarMonths
 import com.mpaitier.parcoeur.core.utils.stateInViewModel
 import com.mpaitier.parcoeur.features.deadline.domain.entities.DeadlineDetails
 import com.mpaitier.parcoeur.features.deadline.domain.usecases.GetDeadlineDetailsUseCase
@@ -14,10 +15,11 @@ import java.time.YearMonth
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.update
 
+// months is the list scrolled from top to bottom; currentMonthIndex is where it opens
 data class CalendarUiState(
-    val month: YearMonth = YearMonth.now(),
+    val months: List<YearMonth> = emptyList(),
+    val currentMonthIndex: Int = 0,
     val today: LocalDate = LocalDate.now(),
     val deadlinesByDate: Map<LocalDate, List<DeadlineDetails>> = emptyMap(),
     val selectedDate: LocalDate? = null,
@@ -29,30 +31,23 @@ data class CalendarUiState(
 
 class CalendarViewModel(getDeadlineDetailsUseCase: GetDeadlineDetailsUseCase) : ViewModel() {
     private val today = LocalDate.now()
-    private val month = MutableStateFlow(YearMonth.from(today))
     private val selectedDate = MutableStateFlow<LocalDate?>(null)
 
     val uiState: StateFlow<CalendarUiState> = combine(
         getDeadlineDetailsUseCase(),
-        month,
         selectedDate
-    ) { deadlines, displayedMonth, selected ->
+    ) { deadlines, selected ->
+        val currentMonth = YearMonth.from(today)
+        val months = calendarMonths(currentMonth, deadlines.map { YearMonth.from(it.deadline.date) }.toSet())
         CalendarUiState(
-            month = displayedMonth,
+            months = months,
+            currentMonthIndex = months.indexOf(currentMonth).coerceAtLeast(0),
             today = today,
             deadlinesByDate = deadlines.groupBy { it.deadline.date },
             selectedDate = selected,
             isLoading = false
         )
     }.stateInViewModel(viewModelScope, CalendarUiState())
-
-    fun showPreviousMonth() {
-        month.update { it.minusMonths(1) }
-    }
-
-    fun showNextMonth() {
-        month.update { it.plusMonths(1) }
-    }
 
     // Only days with deadlines can be selected
     fun selectDate(date: LocalDate) {

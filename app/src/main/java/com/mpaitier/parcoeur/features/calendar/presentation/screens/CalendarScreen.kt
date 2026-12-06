@@ -3,21 +3,17 @@ package com.mpaitier.parcoeur.features.calendar.presentation.screens
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.mpaitier.parcoeur.R
 import com.mpaitier.parcoeur.core.theme.ParCoeurTheme
-import com.mpaitier.parcoeur.features.calendar.presentation.components.CalendarMonth
+import com.mpaitier.parcoeur.features.calendar.presentation.components.CalendarList
 import com.mpaitier.parcoeur.features.calendar.presentation.components.DayDeadlinesSheet
 import com.mpaitier.parcoeur.features.calendar.presentation.viewmodels.CalendarUiState
 import com.mpaitier.parcoeur.features.calendar.presentation.viewmodels.CalendarViewModel
@@ -25,7 +21,6 @@ import com.mpaitier.parcoeur.features.course.domain.entities.Course
 import com.mpaitier.parcoeur.features.deadline.domain.entities.Deadline
 import com.mpaitier.parcoeur.features.deadline.domain.entities.DeadlineDetails
 import com.mpaitier.parcoeur.shared.components.MainMenuButton
-import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
 import com.mpaitier.parcoeur.shared.components.mainMenuItems
 import java.time.LocalDate
 import java.time.YearMonth
@@ -41,8 +36,6 @@ fun CalendarScreen(
     CalendarContent(
         uiState = uiState,
         onCoursesClick = onCoursesClick,
-        onPreviousMonth = viewModel::showPreviousMonth,
-        onNextMonth = viewModel::showNextMonth,
         onDayClick = viewModel::selectDate,
         onDismissDay = viewModel::clearSelection
     )
@@ -52,30 +45,27 @@ fun CalendarScreen(
 private fun CalendarContent(
     uiState: CalendarUiState,
     onCoursesClick: () -> Unit,
-    onPreviousMonth: () -> Unit,
-    onNextMonth: () -> Unit,
     onDayClick: (LocalDate) -> Unit,
     onDismissDay: () -> Unit
 ) {
-    Scaffold(
-        topBar = { ParCoeurTopAppBar(title = stringResource(R.string.calendar_title)) }
-    ) { padding ->
+    // No app bar: the name of the visible month stands at the top of the screen
+    Scaffold { padding ->
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
         ) {
-            CalendarMonth(
-                month = uiState.month,
-                today = uiState.today,
-                deadlinesByDate = uiState.deadlinesByDate,
-                onPreviousMonth = onPreviousMonth,
-                onNextMonth = onNextMonth,
-                onDayClick = onDayClick,
-                modifier = Modifier
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 8.dp)
-            )
+            // The list opens on the current month, once the months are known
+            if (!uiState.isLoading) {
+                CalendarList(
+                    months = uiState.months,
+                    initialMonthIndex = uiState.currentMonthIndex,
+                    today = uiState.today,
+                    deadlinesByDate = uiState.deadlinesByDate,
+                    onDayClick = onDayClick,
+                    modifier = Modifier.padding(horizontal = 8.dp)
+                )
+            }
             MainMenuButton(
                 items = mainMenuItems(onCoursesClick = onCoursesClick, onCalendarClick = {}),
                 modifier = Modifier
@@ -106,7 +96,7 @@ private fun CalendarPreview() {
     ParCoeurTheme {
         CalendarContent(
             uiState = CalendarUiState(
-                month = YearMonth.of(2026, 12),
+                months = listOf(YearMonth.of(2026, 12), YearMonth.of(2027, 1)),
                 today = today,
                 deadlinesByDate = mapOf(
                     exam to listOf(
@@ -117,8 +107,6 @@ private fun CalendarPreview() {
                 isLoading = false
             ),
             onCoursesClick = {},
-            onPreviousMonth = {},
-            onNextMonth = {},
             onDayClick = {},
             onDismissDay = {}
         )
