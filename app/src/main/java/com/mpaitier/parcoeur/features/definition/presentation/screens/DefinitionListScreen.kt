@@ -36,17 +36,24 @@ import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
 @Composable
 fun DefinitionListScreen(
     onBack: () -> Unit,
+    onDefinitionClick: (definitionId: String) -> Unit,
     viewModel: DefinitionListViewModel = viewModel(factory = DefinitionListViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    DefinitionListContent(uiState = uiState, onBack = onBack, onAddDefinition = viewModel::addDefinition)
+    DefinitionListContent(
+        uiState = uiState,
+        onBack = onBack,
+        onDefinitionClick = onDefinitionClick,
+        onAddDefinition = viewModel::addDefinition
+    )
 }
 
 @Composable
 private fun DefinitionListContent(
     uiState: DefinitionListUiState,
     onBack: () -> Unit,
+    onDefinitionClick: (id: String) -> Unit,
     onAddDefinition: (term: String, content: String) -> Unit
 ) {
     var showAddDialog by rememberSaveable { mutableStateOf(false) }
@@ -78,7 +85,7 @@ private fun DefinitionListContent(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 items(items = uiState.definitions, key = { it.id }) { definition ->
-                    DefinitionCard(definition = definition)
+                    DefinitionCard(definition = definition, onClick = { onDefinitionClick(definition.id) })
                 }
             }
         }
@@ -123,6 +130,7 @@ private fun DefinitionListPreview() {
                 isLoading = false
             ),
             onBack = {},
+            onDefinitionClick = {},
             onAddDefinition = { _, _ -> }
         )
     }

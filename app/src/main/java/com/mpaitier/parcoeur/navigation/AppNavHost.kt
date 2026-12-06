@@ -6,6 +6,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.mpaitier.parcoeur.features.chapter.presentation.screens.ChapterListScreen
 import com.mpaitier.parcoeur.features.course.presentation.screens.CourseListScreen
+import com.mpaitier.parcoeur.features.definition.presentation.screens.DefinitionDetailScreen
 import com.mpaitier.parcoeur.features.definition.presentation.screens.DefinitionListScreen
 
 @Composable
@@ -27,7 +28,14 @@ fun AppNavHost() {
         }
 
         composable<Route.DefinitionList> {
-            DefinitionListScreen(onBack = { navController.navigateUp() })
+            DefinitionListScreen(
+                onBack = { navController.navigateUp() },
+                onDefinitionClick = { definitionId -> navController.navigate(Route.DefinitionDetail(definitionId)) }
+            )
+        }
+
+        composable<Route.DefinitionDetail> {
+            DefinitionDetailScreen(onBack = { navController.navigateUp() })
         }
     }
 }

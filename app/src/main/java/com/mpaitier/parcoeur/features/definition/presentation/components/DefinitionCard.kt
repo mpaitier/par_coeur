@@ -18,8 +18,8 @@ import com.mpaitier.parcoeur.features.learning.presentation.components.LevelBadg
 
 // Term, start of the content and level of a definition
 @Composable
-fun DefinitionCard(definition: Definition, modifier: Modifier = Modifier) {
-    Card(modifier = modifier.fillMaxWidth()) {
+fun DefinitionCard(definition: Definition, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Card(onClick = onClick, modifier = modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
