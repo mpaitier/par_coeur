@@ -57,6 +57,8 @@
     <string name="definition_content_label">Définition</string>
     <string name="definition_edit">Modifier la définition</string>
     <string name="definition_level_title">Niveau d’apprentissage</string>
+    <string name="definition_last_practice">Dernière révision&#160;: %1$s</string>
+    <string name="definition_never_practiced">Jamais révisée</string>
     <string name="definition_not_found">Cette définition n’existe plus.</string>
     <string name="definition_delete_title">Supprimer cette définition&#160;?</string>
     <string name="definition_delete_message">La définition de «&#160;%1$s&#160;» sera supprimée.</string>
