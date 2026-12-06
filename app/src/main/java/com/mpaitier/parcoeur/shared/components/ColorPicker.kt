@@ -1,14 +1,18 @@
 package com.mpaitier.parcoeur.shared.components
 
 import android.graphics.Color as AndroidColor
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -16,7 +20,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -24,12 +27,19 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.PointerInputScope
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -53,6 +63,7 @@ val presetColors: List<Int> = listOf(
 
 private const val SWATCHES_PER_ROW = 6
 private const val MAX_HUE = 360f
+private const val HUE_STOPS = 12
 private const val RGB_MASK = 0xFFFFFF
 private const val OPAQUE = 0xFF000000.toInt()
 private val hexColorRegex = Regex("^#?[0-9A-Fa-f]{6}$")
@@ -66,6 +77,9 @@ fun String.parseHexColor(): Int? = trim()
     ?.removePrefix("#")
     ?.toInt(16)
     ?.let { OPAQUE or it }
+
+private fun hsvColor(hue: Float, saturation: Float, brightness: Float): Color =
+    Color(AndroidColor.HSVToColor(floatArrayOf(hue, saturation, brightness)))
 
 private fun Int.toHsv(): FloatArray = FloatArray(3).also { AndroidColor.colorToHSV(this, it) }
 
@@ -154,28 +168,35 @@ fun ColorPickerDialog(initialColor: Int, recentColors: List<Int>, onConfirm: (In
                         isError = hexText.parseHexColor() == null
                     )
                 }
-                LabeledSlider(
+                // Each bar shows the colors it can give, the two other values staying as they are
+                GradientSlider(
                     label = stringResource(R.string.color_hue),
                     value = hue,
                     valueRange = 0f..MAX_HUE,
+                    gradient = (0..HUE_STOPS).map { hsvColor(MAX_HUE * it / HUE_STOPS, saturation, brightness) },
+                    thumbColor = selectedColor,
                     onValueChange = {
                         hue = it
                         updateFromSliders()
                     }
                 )
-                LabeledSlider(
+                GradientSlider(
                     label = stringResource(R.string.color_saturation),
                     value = saturation,
                     valueRange = 0f..1f,
+                    gradient = listOf(hsvColor(hue, 0f, brightness), hsvColor(hue, 1f, brightness)),
+                    thumbColor = selectedColor,
                     onValueChange = {
                         saturation = it
                         updateFromSliders()
                     }
                 )
-                LabeledSlider(
+                GradientSlider(
                     label = stringResource(R.string.color_brightness),
                     value = brightness,
                     valueRange = 0f..1f,
+                    gradient = listOf(hsvColor(hue, saturation, 0f), hsvColor(hue, saturation, 1f)),
+                    thumbColor = selectedColor,
                     onValueChange = {
                         brightness = it
                         updateFromSliders()
@@ -214,18 +235,61 @@ private fun SwatchGrid(colors: List<Int>, selectedColor: Int, onSelect: (Int) ->
     }
 }
 
-// The simple Slider(value, onValueChange) overload is deprecated in favor of SliderState,
-// whose exact API still moves between Material 3 versions. This overload does the job here.
-@Suppress("DEPRECATION")
+// Horizontal bar filled with a gradient, with a round thumb placed at the current value.
+// Tap or drag anywhere on the bar to change the value.
 @Composable
-private fun LabeledSlider(
+private fun GradientSlider(
     label: String,
     value: Float,
     valueRange: ClosedFloatingPointRange<Float>,
+    gradient: List<Color>,
+    thumbColor: Int,
     onValueChange: (Float) -> Unit
 ) {
+    val currentOnValueChange by rememberUpdatedState(onValueChange)
+    val span = valueRange.endInclusive - valueRange.start
+    val fraction = ((value - valueRange.start) / span).coerceIn(0f, 1f)
+    val thumbRadius = 11.dp
+    val trackHeight = 12.dp
+
+    // Value under the finger; the thumb stays fully visible at both ends
+    fun PointerInputScope.valueAt(x: Float): Float {
+        val radius = thumbRadius.toPx()
+        val usableWidth = (size.width - 2 * radius).coerceAtLeast(1f)
+        return valueRange.start + ((x - radius) / usableWidth).coerceIn(0f, 1f) * span
+    }
+
     Column {
         Text(text = label, style = MaterialTheme.typography.bodySmall)
-        Slider(value = value, onValueChange = onValueChange, valueRange = valueRange)
+        Canvas(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(thumbRadius * 2 + 8.dp)
+                .pointerInput(valueRange) {
+                    detectTapGestures { offset -> currentOnValueChange(valueAt(offset.x)) }
+                }
+                .pointerInput(valueRange) {
+                    detectHorizontalDragGestures(
+                        onDragStart = { offset -> currentOnValueChange(valueAt(offset.x)) },
+                        onHorizontalDrag = { change, _ ->
+                            change.consume()
+                            currentOnValueChange(valueAt(change.position.x))
+                        }
+                    )
+                }
+        ) {
+            val radius = thumbRadius.toPx()
+            val track = trackHeight.toPx()
+            val usableWidth = size.width - 2 * radius
+            drawRoundRect(
+                brush = Brush.horizontalGradient(colors = gradient, startX = radius, endX = size.width - radius),
+                topLeft = Offset(x = radius, y = center.y - track / 2),
+                size = Size(width = usableWidth, height = track),
+                cornerRadius = CornerRadius(track / 2)
+            )
+            val thumbCenter = Offset(x = radius + fraction * usableWidth, y = center.y)
+            drawCircle(color = Color.White, radius = radius, center = thumbCenter)
+            drawCircle(color = Color(thumbColor), radius = radius - 3.dp.toPx(), center = thumbCenter)
+        }
     }
 }
