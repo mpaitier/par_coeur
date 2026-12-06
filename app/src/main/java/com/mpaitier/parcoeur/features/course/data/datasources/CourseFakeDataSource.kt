@@ -26,11 +26,13 @@ class CourseFakeDataSource(initialCourses: List<CourseModel> = SAMPLE_COURSES) :
 
     companion object {
         // Ids shared with the sample chapters and deadlines
+        const val BIOLOGY_ID = "course-biology"
         const val PSY_ID = "course-psy"
         const val PYSCHOMOT_ID = "course-psychomot"
         const val PHYSIO_ID = "course-physio"
 
         val SAMPLE_COURSES = listOf(
+            CourseModel(id = BIOLOGY_ID, name = "Biologie"),
             CourseModel(id = PSY_ID, name = "Psychologie"),
             CourseModel(id = PYSCHOMOT_ID, name = "Psychomotricité"),
             CourseModel(id = PHYSIO_ID, name = "Physionomie")

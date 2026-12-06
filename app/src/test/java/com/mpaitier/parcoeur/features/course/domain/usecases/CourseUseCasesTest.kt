@@ -1,5 +1,8 @@
 package com.mpaitier.parcoeur.features.course.domain.usecases
 
+import com.mpaitier.parcoeur.features.chapter.data.datasources.ChapterFakeDataSource
+import com.mpaitier.parcoeur.features.chapter.data.repositories.ChapterRepositoryImpl
+import com.mpaitier.parcoeur.features.chapter.domain.usecases.DeleteChapterUseCase
 import com.mpaitier.parcoeur.features.course.data.datasources.CourseFakeDataSource
 import com.mpaitier.parcoeur.features.course.data.repositories.CourseRepositoryImpl
 import kotlinx.coroutines.flow.first
@@ -11,11 +14,16 @@ import org.junit.Test
 // Use cases plugged on the real data layer (in-memory data source)
 class CourseUseCasesTest {
     private val repository = CourseRepositoryImpl(CourseFakeDataSource(initialCourses = emptyList()))
+    private val chapterRepository = ChapterRepositoryImpl(ChapterFakeDataSource(initialChapters = emptyList()))
     private val getCourses = GetCoursesUseCase(repository)
     private val getCourse = GetCourseUseCase(repository)
     private val addCourse = AddCourseUseCase(repository)
     private val renameCourse = RenameCourseUseCase(repository)
-    private val deleteCourse = DeleteCourseUseCase(repository)
+    private val deleteCourse = DeleteCourseUseCase(
+        courseRepository = repository,
+        chapterRepository = chapterRepository,
+        deleteChapter = DeleteChapterUseCase(chapterRepository)
+    )
 
     @Test
     fun `course name is trimmed`() = runTest {

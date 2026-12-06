@@ -6,10 +6,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -21,20 +27,50 @@ import com.mpaitier.parcoeur.features.course.domain.entities.Course
 import com.mpaitier.parcoeur.features.course.presentation.components.CourseCard
 import com.mpaitier.parcoeur.features.course.presentation.viewmodels.CourseListUiState
 import com.mpaitier.parcoeur.features.course.presentation.viewmodels.CourseListViewModel
+import com.mpaitier.parcoeur.shared.components.ConfirmDeleteDialog
 import com.mpaitier.parcoeur.shared.components.EmptyState
 import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
+import com.mpaitier.parcoeur.shared.components.TextInputDialog
 
 @Composable
-fun CourseListScreen(viewModel: CourseListViewModel = viewModel(factory = CourseListViewModel.Factory)) {
+fun CourseListScreen(
+    onCourseClick: (courseId: String) -> Unit,
+    viewModel: CourseListViewModel = viewModel(factory = CourseListViewModel.Factory)
+) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    CourseListContent(uiState = uiState)
+    CourseListContent(
+        uiState = uiState,
+        onCourseClick = onCourseClick,
+        onAddCourse = { name -> viewModel.addCourse(name, onCreated = onCourseClick) },
+        onRenameCourse = viewModel::renameCourse,
+        onDeleteCourse = viewModel::deleteCourse
+    )
 }
 
 @Composable
-private fun CourseListContent(uiState: CourseListUiState) {
+private fun CourseListContent(
+    uiState: CourseListUiState,
+    onCourseClick: (id: String) -> Unit,
+    onAddCourse: (name: String) -> Unit,
+    onRenameCourse: (id: String, name: String) -> Unit,
+    onDeleteCourse: (id: String) -> Unit
+) {
+    // Only ids are saved: they survive a rotation, unlike Course objects
+    var showAddDialog by rememberSaveable { mutableStateOf(false) }
+    var renamingCourseId by rememberSaveable { mutableStateOf<String?>(null) }
+    var deletingCourseId by rememberSaveable { mutableStateOf<String?>(null) }
+
     Scaffold(
-        topBar = { ParCoeurTopAppBar(title = stringResource(R.string.app_name)) }
+        topBar = { ParCoeurTopAppBar(title = stringResource(R.string.app_name)) },
+        floatingActionButton = {
+            FloatingActionButton(onClick = { showAddDialog = true }) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_add),
+                    contentDescription = stringResource(R.string.course_add)
+                )
+            }
+        }
     ) { padding ->
         when {
             uiState.isLoading -> Unit
@@ -52,10 +88,54 @@ private fun CourseListContent(uiState: CourseListUiState) {
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 items(items = uiState.courses, key = { it.id }) { course ->
-                    CourseCard(course = course)
+                    CourseCard(
+                        course = course,
+                        onClick = { onCourseClick(course.id) },
+                        onRename = { renamingCourseId = course.id },
+                        onDelete = { deletingCourseId = course.id }
+                    )
                 }
             }
         }
+    }
+
+    if (showAddDialog) {
+        TextInputDialog(
+            title = stringResource(R.string.course_add),
+            label = stringResource(R.string.course_name_label),
+            confirmLabel = stringResource(R.string.action_create),
+            onConfirm = { name ->
+                showAddDialog = false
+                onAddCourse(name)
+            },
+            onDismiss = { showAddDialog = false }
+        )
+    }
+
+    uiState.courses.firstOrNull { it.id == renamingCourseId }?.let { course ->
+        TextInputDialog(
+            title = stringResource(R.string.course_rename),
+            label = stringResource(R.string.course_name_label),
+            confirmLabel = stringResource(R.string.action_rename),
+            initialValue = course.name,
+            onConfirm = { name ->
+                renamingCourseId = null
+                onRenameCourse(course.id, name)
+            },
+            onDismiss = { renamingCourseId = null }
+        )
+    }
+
+    uiState.courses.firstOrNull { it.id == deletingCourseId }?.let { course ->
+        ConfirmDeleteDialog(
+            title = stringResource(R.string.course_delete_title),
+            message = stringResource(R.string.course_delete_message, course.name),
+            onConfirm = {
+                deletingCourseId = null
+                onDeleteCourse(course.id)
+            },
+            onDismiss = { deletingCourseId = null }
+        )
     }
 }
 
@@ -70,7 +150,11 @@ private fun CourseListPreview() {
                     Course(id = "2", name = "Droit civil")
                 ),
                 isLoading = false
-            )
+            ),
+            onCourseClick = {},
+            onAddCourse = {},
+            onRenameCourse = { _, _ -> },
+            onDeleteCourse = {}
         )
     }
 }

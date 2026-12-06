@@ -2,11 +2,12 @@ package com.mpaitier.parcoeur.navigation
 
 import kotlinx.serialization.Serializable
 
-// Routes type-safe (Navigation Compose 2.8+).
-// Ajoute ici les autres écrans, par exemple :
-// @Serializable data class ChapterList(val courseId: String) : Route
-// @Serializable data class DefinitionList(val chapterId: String) : Route
+// Type-safe routes (Navigation Compose 2.8+).
+// A route only carries ids: each ViewModel loads its own data.
 sealed interface Route {
     @Serializable
     data object CourseList : Route
+
+    @Serializable
+    data class ChapterList(val courseId: String) : Route
 }

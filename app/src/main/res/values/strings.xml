@@ -3,7 +3,25 @@
 
     <!-- Common -->
     <string name="action_back">Retour</string>
+    <string name="action_cancel">Annuler</string>
+    <string name="action_create">Créer</string>
+    <string name="action_rename">Renommer</string>
+    <string name="action_delete">Supprimer</string>
+    <string name="action_more">Plus d’actions</string>
 
     <!-- Courses -->
     <string name="course_list_empty">Aucun cours pour l’instant.</string>
+    <string name="course_add">Nouveau cours</string>
+    <string name="course_name_label">Nom du cours</string>
+    <string name="course_rename">Renommer le cours</string>
+    <string name="course_delete_title">Supprimer ce cours&#160;?</string>
+    <string name="course_delete_message">«&#160;%1$s&#160;» et tous ses chapitres seront supprimés.</string>
+
+    <!-- Chapters -->
+    <string name="chapter_list_empty">Aucun chapitre dans ce cours.</string>
+    <string name="chapter_add">Nouveau chapitre</string>
+    <string name="chapter_title_label">Titre du chapitre</string>
+    <string name="chapter_rename">Renommer le chapitre</string>
+    <string name="chapter_delete_title">Supprimer ce chapitre&#160;?</string>
+    <string name="chapter_delete_message">Le chapitre «&#160;%1$s&#160;» sera supprimé.</string>
 </resources>
