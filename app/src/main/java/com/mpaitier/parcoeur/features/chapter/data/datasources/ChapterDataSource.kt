@@ -4,6 +4,8 @@ import com.mpaitier.parcoeur.features.chapter.data.models.ChapterModel
 import kotlinx.coroutines.flow.Flow
 
 interface ChapterDataSource {
+    fun observeAllChapters(): Flow<List<ChapterModel>>
+
     fun observeChapters(courseId: String): Flow<List<ChapterModel>>
 
     fun observeChapter(id: String): Flow<ChapterModel?>

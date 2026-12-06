@@ -4,6 +4,8 @@ import com.mpaitier.parcoeur.features.definition.data.models.DefinitionModel
 import kotlinx.coroutines.flow.Flow
 
 interface DefinitionDataSource {
+    fun observeAllDefinitions(): Flow<List<DefinitionModel>>
+
     fun observeDefinitions(chapterId: String): Flow<List<DefinitionModel>>
 
     fun observeDefinition(id: String): Flow<DefinitionModel?>

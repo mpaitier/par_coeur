@@ -8,6 +8,8 @@ import kotlinx.coroutines.flow.map
 
 class DefinitionLocalDataSource(private val store: ListStore<DefinitionModel>) : DefinitionDataSource {
 
+    override fun observeAllDefinitions(): Flow<List<DefinitionModel>> = store.items
+
     override fun observeDefinitions(chapterId: String): Flow<List<DefinitionModel>> = store.items.map { list ->
         list.filter { it.chapterId == chapterId }
     }

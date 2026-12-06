@@ -5,6 +5,9 @@ import com.mpaitier.parcoeur.features.learning.domain.entities.LearningLevel
 import kotlinx.coroutines.flow.Flow
 
 interface DefinitionRepository {
+    // Definitions of every chapter
+    fun getAllDefinitions(): Flow<List<Definition>>
+
     fun getDefinitions(chapterId: String): Flow<List<Definition>>
 
     fun getDefinition(id: String): Flow<Definition?>

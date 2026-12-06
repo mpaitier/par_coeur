@@ -4,6 +4,9 @@ import com.mpaitier.parcoeur.features.chapter.domain.entities.Chapter
 import kotlinx.coroutines.flow.Flow
 
 interface ChapterRepository {
+    // Chapters of every course
+    fun getAllChapters(): Flow<List<Chapter>>
+
     // Chapters of a course, sorted by position
     fun getChapters(courseId: String): Flow<List<Chapter>>
 

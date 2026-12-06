@@ -10,6 +10,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 class ChapterRepositoryImpl(private val dataSource: ChapterDataSource) : ChapterRepository {
+    override fun getAllChapters(): Flow<List<Chapter>> =
+        dataSource.observeAllChapters().map { models -> models.map { it.toEntity() } }
+
     override fun getChapters(courseId: String): Flow<List<Chapter>> =
         dataSource.observeChapters(courseId).map { models ->
             models.map { it.toEntity() }.sortedBy { it.position }

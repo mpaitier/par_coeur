@@ -27,8 +27,8 @@ class CourseRepositoryImpl(private val dataSource: CourseDataSource) : CourseRep
         dataSource.insert(course.toModel())
     }
 
-    override suspend fun renameCourse(courseId: String, name: String) {
-        dataSource.update(Course(id = courseId, name = name).toModel())
+    override suspend fun updateCourse(courseId: String, name: String, color: Int) {
+        dataSource.update(Course(id = courseId, name = name, color = color).toModel())
     }
 
     override suspend fun deleteCourse(courseId: String) {

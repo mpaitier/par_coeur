@@ -8,6 +8,8 @@ import kotlinx.coroutines.flow.map
 
 class ChapterLocalDataSource(private val store: ListStore<ChapterModel>) : ChapterDataSource {
 
+    override fun observeAllChapters(): Flow<List<ChapterModel>> = store.items
+
     override fun observeChapters(courseId: String): Flow<List<ChapterModel>> = store.items.map { list ->
         list.filter { it.courseId == courseId }
     }

@@ -8,6 +8,8 @@ import com.mpaitier.parcoeur.features.chapter.data.models.ChapterModel
 import com.mpaitier.parcoeur.features.chapter.data.repositories.ChapterRepositoryImpl
 import com.mpaitier.parcoeur.features.chapter.domain.repositories.ChapterRepository
 import com.mpaitier.parcoeur.features.chapter.domain.usecases.DeleteChapterUseCase
+import com.mpaitier.parcoeur.features.color.data.repositories.RecentColorRepositoryImpl
+import com.mpaitier.parcoeur.features.color.domain.repositories.RecentColorRepository
 import com.mpaitier.parcoeur.features.course.data.datasources.CourseLocalDataSource
 import com.mpaitier.parcoeur.features.course.data.models.CourseModel
 import com.mpaitier.parcoeur.features.course.data.repositories.CourseRepositoryImpl
@@ -22,6 +24,7 @@ import com.mpaitier.parcoeur.features.definition.data.models.DefinitionModel
 import com.mpaitier.parcoeur.features.definition.data.repositories.DefinitionRepositoryImpl
 import com.mpaitier.parcoeur.features.definition.domain.repositories.DefinitionRepository
 import java.time.LocalDate
+import kotlinx.serialization.builtins.serializer
 
 // Manual dependency injection: one instance of each repository for the whole app.
 // Data is saved in SharedPreferences; switching to Firebase in beta only means
@@ -64,6 +67,15 @@ object AppContainer {
             defaultItems = DefinitionLocalDataSource.SAMPLE_DEFINITIONS
         )
         DefinitionRepositoryImpl(DefinitionLocalDataSource(store))
+    }
+
+    val recentColorRepository: RecentColorRepository by lazy {
+        val store = SharedPreferencesListStore(
+            preferences = preferences,
+            key = "recent_colors",
+            serializer = Int.serializer()
+        )
+        RecentColorRepositoryImpl(store)
     }
 
     val deadlineRepository: DeadlineRepository by lazy {

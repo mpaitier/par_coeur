@@ -28,9 +28,9 @@ class CourseLocalDataSource(private val store: ListStore<CourseModel>) : CourseD
         const val HISTORY_ID = "course-history"
 
         val SAMPLE_COURSES = listOf(
-            CourseModel(id = BIOLOGY_ID, name = "Biologie cellulaire"),
-            CourseModel(id = LAW_ID, name = "Droit civil"),
-            CourseModel(id = HISTORY_ID, name = "Histoire contemporaine")
+            CourseModel(id = BIOLOGY_ID, name = "Biologie cellulaire", color = 0xFF4CAF50.toInt()),
+            CourseModel(id = LAW_ID, name = "Droit civil", color = 0xFF3F51B5.toInt()),
+            CourseModel(id = HISTORY_ID, name = "Histoire contemporaine", color = 0xFFFF9800.toInt())
         )
     }
 }
