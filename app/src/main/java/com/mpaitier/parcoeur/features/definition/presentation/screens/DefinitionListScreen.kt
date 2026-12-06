@@ -26,7 +26,6 @@ import com.mpaitier.parcoeur.core.theme.ParCoeurTheme
 import com.mpaitier.parcoeur.features.definition.domain.entities.Definition
 import com.mpaitier.parcoeur.features.definition.presentation.components.DefinitionActionsDialog
 import com.mpaitier.parcoeur.features.definition.presentation.components.DefinitionCard
-import com.mpaitier.parcoeur.features.definition.presentation.components.DefinitionDialog
 import com.mpaitier.parcoeur.features.definition.presentation.viewmodels.DefinitionListUiState
 import com.mpaitier.parcoeur.features.definition.presentation.viewmodels.DefinitionListViewModel
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningLevel
@@ -41,6 +40,7 @@ fun DefinitionListScreen(
     onShowDefinition: (definitionId: String) -> Unit,
     onExercise: (definitionId: String) -> Unit,
     onEditDefinition: (definitionId: String) -> Unit,
+    onAddDefinition: () -> Unit,
     viewModel: DefinitionListViewModel = viewModel(factory = DefinitionListViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -51,7 +51,7 @@ fun DefinitionListScreen(
         onShowDefinition = onShowDefinition,
         onExercise = onExercise,
         onEditDefinition = onEditDefinition,
-        onAddDefinition = viewModel::addDefinition
+        onAddDefinition = onAddDefinition
     )
 }
 
@@ -62,16 +62,15 @@ private fun DefinitionListContent(
     onShowDefinition: (id: String) -> Unit,
     onExercise: (id: String) -> Unit,
     onEditDefinition: (id: String) -> Unit,
-    onAddDefinition: (term: String, content: String) -> Unit
+    onAddDefinition: () -> Unit
 ) {
-    var showAddDialog by rememberSaveable { mutableStateOf(false) }
     // Definition tapped by the user: a dialog asks what to do with it
     var tappedDefinitionId by rememberSaveable { mutableStateOf<String?>(null) }
 
     Scaffold(
         topBar = { ParCoeurTopAppBar(title = uiState.chapterTitle, onBack = onBack) },
         floatingActionButton = {
-            FloatingActionButton(onClick = { showAddDialog = true }) {
+            FloatingActionButton(onClick = onAddDefinition) {
                 Icon(
                     painter = painterResource(R.drawable.ic_add),
                     contentDescription = stringResource(R.string.definition_add)
@@ -125,18 +124,6 @@ private fun DefinitionListContent(
             onDismiss = { tappedDefinitionId = null }
         )
     }
-
-    if (showAddDialog) {
-        DefinitionDialog(
-            title = stringResource(R.string.definition_add),
-            confirmLabel = stringResource(R.string.action_create),
-            onConfirm = { term, content ->
-                showAddDialog = false
-                onAddDefinition(term, content)
-            },
-            onDismiss = { showAddDialog = false }
-        )
-    }
 }
 
 @Preview(showBackground = true)
@@ -168,7 +155,7 @@ private fun DefinitionListPreview() {
             onShowDefinition = {},
             onExercise = {},
             onEditDefinition = {},
-            onAddDefinition = { _, _ -> }
+            onAddDefinition = {}
         )
     }
 }
