@@ -17,6 +17,17 @@
     <string name="action_delete">Supprimer</string>
     <string name="action_more">Plus d’actions</string>
 
+    <!-- Main menu -->
+    <string name="menu_open">Ouvrir le menu</string>
+    <string name="menu_close">Fermer le menu</string>
+    <string name="menu_courses">Cours</string>
+    <string name="menu_calendar">Calendrier</string>
+
+    <!-- Calendar -->
+    <string name="calendar_title">Calendrier</string>
+    <string name="calendar_previous_month">Mois précédent</string>
+    <string name="calendar_next_month">Mois suivant</string>
+
     <!-- Courses -->
     <string name="course_list_empty">Aucun cours pour l’instant.</string>
     <string name="course_add">Nouveau cours</string>

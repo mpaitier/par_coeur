@@ -9,6 +9,9 @@ sealed interface Route {
     data object CourseList : Route
 
     @Serializable
+    data object Calendar : Route
+
+    @Serializable
     data class ChapterList(val courseId: String) : Route
 
     @Serializable

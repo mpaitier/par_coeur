@@ -106,4 +106,19 @@ class DeadlineUseCasesTest {
 
         assertEquals(listOf(chapterB), getDeadlines("course").first().single().chapterIds)
     }
+
+    @Test
+    fun `details give the course and chapters of each deadline, without orphan deadlines`() = runBlocking {
+        val courseRepository = CourseRepositoryImpl(CourseLocalDataSource(InMemoryListStore()))
+        val chapterRepository = ChapterRepositoryImpl(ChapterLocalDataSource(InMemoryListStore()))
+        val getDetails = GetDeadlineDetailsUseCase(repository, courseRepository, chapterRepository)
+        val course = AddCourseUseCase(courseRepository)("Biologie")
+        val chapter = chapterRepository.addChapter(course.id, "La cellule", position = 1)
+        addDeadline(course.id, "Partiel", today.plusDays(2), chapterIds = listOf(chapter))
+        addDeadline("deleted-course", "Orphelin", today)
+
+        val details = getDetails().first().single()
+        assertEquals("Biologie", details.course.name)
+        assertEquals(listOf("La cellule"), details.chapters.map { it.title })
+    }
 }
