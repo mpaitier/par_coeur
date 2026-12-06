@@ -5,8 +5,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -16,7 +18,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -38,7 +43,6 @@ import com.mpaitier.parcoeur.R
 import com.mpaitier.parcoeur.core.theme.ParCoeurTheme
 import com.mpaitier.parcoeur.features.course.domain.entities.Course
 import com.mpaitier.parcoeur.features.course.presentation.components.CourseCard
-import com.mpaitier.parcoeur.features.course.presentation.components.CourseDialog
 import com.mpaitier.parcoeur.features.course.presentation.viewmodels.CourseListItem
 import com.mpaitier.parcoeur.features.course.presentation.viewmodels.CourseListUiState
 import com.mpaitier.parcoeur.features.course.presentation.viewmodels.CourseListViewModel
@@ -90,18 +94,14 @@ private fun CourseListContent(
     onCalendarClick: () -> Unit,
     onSettingsClick: () -> Unit,
     floatingButtons: FloatingButtonsState,
-    onAddCourse: (name: String, color: Int) -> Unit,
+    onAddCourse: (name: String, color: Int, numberedChapters: Boolean) -> Unit,
     onUpdateCourse: (id: String, name: String, color: Int, numberedChapters: Boolean) -> Unit,
     onDeleteCourse: (id: String) -> Unit
 ) {
-    // Only ids are saved: they survive a rotation, unlike Course objects
-    // Inline creation: plain remember, so leaving the screen drops the course being created.
-    // Each new course starts with a different preset color, the stripe opens the color picker.
-    var isCreating by remember { mutableStateOf(false) }
-    var newName by remember { mutableStateOf("") }
-    var newColor by remember { mutableIntStateOf(presetColors.first()) }
+    // Course being created or edited in place. Plain remember: leaving the screen drops it.
+    var draft by remember { mutableStateOf<CourseDraft?>(null) }
     var showColorPicker by remember { mutableStateOf(false) }
-    var editingCourseId by rememberSaveable { mutableStateOf<String?>(null) }
+    // Only ids are saved: they survive a rotation, unlike Course objects
     var deletingCourseId by rememberSaveable { mutableStateOf<String?>(null) }
 
     Scaffold(
@@ -114,23 +114,30 @@ private fun CourseListContent(
         ) {
             CourseListBody(
                 uiState = uiState,
-                creation = if (isCreating) {
-                    CourseCreation(
-                        name = newName,
-                        color = newColor,
-                        onNameChange = { newName = it },
-                        onColorClick = { showColorPicker = true },
-                        onConfirm = {
-                            onAddCourse(newName.trim(), newColor)
-                            isCreating = false
-                        },
-                        onCancel = { isCreating = false }
-                    )
-                } else {
-                    null
-                },
+                draft = draft,
+                draftActions = CourseDraftActions(
+                    onChange = { draft = it },
+                    onColorClick = { showColorPicker = true },
+                    onConfirm = { confirmed ->
+                        val name = confirmed.name.trim()
+                        if (confirmed.courseId == null) {
+                            onAddCourse(name, confirmed.color, confirmed.numberedChapters)
+                        } else {
+                            onUpdateCourse(confirmed.courseId, name, confirmed.color, confirmed.numberedChapters)
+                        }
+                        draft = null
+                    },
+                    onCancel = { draft = null }
+                ),
                 onCourseClick = onCourseClick,
-                onEdit = { editingCourseId = it },
+                onEdit = { course ->
+                    draft = CourseDraft(
+                        courseId = course.id,
+                        name = course.name,
+                        color = course.color,
+                        numberedChapters = course.numberedChapters
+                    )
+                },
                 onDelete = { deletingCourseId = it }
             )
             MainFloatingButtons(
@@ -141,44 +148,28 @@ private fun CourseListContent(
                     onCalendarClick = onCalendarClick,
                     onSettingsClick = onSettingsClick
                 ),
-                addAction = if (isCreating) {
+                addAction = if (draft != null) {
                     null
                 } else {
+                    // Each new course starts with a different preset color
                     FloatingAddAction(label = stringResource(R.string.course_add)) {
-                        newName = ""
-                        newColor = presetColors[uiState.courses.size % presetColors.size]
-                        isCreating = true
+                        draft = CourseDraft(color = presetColors[uiState.courses.size % presetColors.size])
                     }
                 }
             )
         }
     }
 
-    if (isCreating && showColorPicker) {
+    val currentDraft = draft
+    if (currentDraft != null && showColorPicker) {
         ColorPickerDialog(
-            initialColor = newColor,
+            initialColor = currentDraft.color,
             recentColors = uiState.recentColors,
             onConfirm = { color ->
-                newColor = color
+                draft = currentDraft.copy(color = color)
                 showColorPicker = false
             },
             onDismiss = { showColorPicker = false }
-        )
-    }
-
-    uiState.courses.firstOrNull { it.course.id == editingCourseId }?.course?.let { course ->
-        CourseDialog(
-            title = stringResource(R.string.course_edit),
-            confirmLabel = stringResource(R.string.action_save),
-            initialName = course.name,
-            initialColor = course.color,
-            initialNumberedChapters = course.numberedChapters,
-            recentColors = uiState.recentColors,
-            onConfirm = { name, color, numbered ->
-                editingCourseId = null
-                onUpdateCourse(course.id, name, color, numbered)
-            },
-            onDismiss = { editingCourseId = null }
         )
     }
 
@@ -195,33 +186,39 @@ private fun CourseListContent(
     }
 }
 
-// The course being created, shown as the last card of the list
-private class CourseCreation(
-    val name: String,
+// A course being created (courseId null, shown at the end of the list) or edited (shown in place)
+private data class CourseDraft(
+    val courseId: String? = null,
+    val name: String = "",
     val color: Int,
-    val onNameChange: (String) -> Unit,
+    val numberedChapters: Boolean = false
+)
+
+private class CourseDraftActions(
+    val onChange: (CourseDraft) -> Unit,
     val onColorClick: () -> Unit,
-    val onConfirm: () -> Unit,
+    val onConfirm: (CourseDraft) -> Unit,
     val onCancel: () -> Unit
 )
 
 @Composable
 private fun CourseListBody(
     uiState: CourseListUiState,
-    creation: CourseCreation?,
+    draft: CourseDraft?,
+    draftActions: CourseDraftActions,
     onCourseClick: (id: String) -> Unit,
-    onEdit: (id: String) -> Unit,
+    onEdit: (Course) -> Unit,
     onDelete: (id: String) -> Unit
 ) {
     val listState = rememberLazyListState()
-    val isCreating = creation != null
+    val isCreating = draft != null && draft.courseId == null
     LaunchedEffect(isCreating) {
         if (isCreating) listState.animateScrollToItem(uiState.courses.size)
     }
     when {
         uiState.isLoading -> Unit
 
-        uiState.courses.isEmpty() && creation == null -> EmptyState(
+        uiState.courses.isEmpty() && !isCreating -> EmptyState(
             message = stringResource(R.string.course_list_empty)
         )
 
@@ -235,33 +232,62 @@ private fun CourseListBody(
         ) {
             items(items = uiState.courses, key = { it.course.id }) { item ->
                 val course = item.course
-                CourseCard(
-                    course = course,
-                    progress = item.progress,
-                    nextDeadline = item.nextDeadline,
-                    today = uiState.today,
-                    onClick = { onCourseClick(course.id) },
-                    onEdit = { onEdit(course.id) },
-                    onDelete = { onDelete(course.id) }
-                )
-            }
-            if (creation != null) {
-                item(key = NEW_COURSE_KEY) {
-                    InlineCreationCard(
-                        value = creation.name,
-                        onValueChange = creation.onNameChange,
-                        placeholder = stringResource(R.string.course_name_label),
-                        onConfirm = creation.onConfirm,
-                        onCancel = creation.onCancel,
-                        leading = { NewCourseColorStripe(color = creation.color, onClick = creation.onColorClick) }
+                if (draft != null && draft.courseId == course.id) {
+                    CourseDraftCard(draft = draft, actions = draftActions)
+                } else {
+                    CourseCard(
+                        course = course,
+                        progress = item.progress,
+                        nextDeadline = item.nextDeadline,
+                        today = uiState.today,
+                        onClick = { onCourseClick(course.id) },
+                        onEdit = { onEdit(course) },
+                        onDelete = { onDelete(course.id) }
                     )
+                }
+            }
+            if (draft != null && isCreating) {
+                item(key = NEW_COURSE_KEY) {
+                    CourseDraftCard(draft = draft, actions = draftActions)
                 }
             }
         }
     }
 }
 
-// Wide stripe of the new course: a tap opens the color picker
+// Name, color and numbering of a course, typed straight in the list
+@Composable
+private fun CourseDraftCard(draft: CourseDraft, actions: CourseDraftActions) {
+    InlineCreationCard(
+        value = draft.name,
+        onValueChange = { actions.onChange(draft.copy(name = it)) },
+        placeholder = stringResource(R.string.course_name_label),
+        onConfirm = { actions.onConfirm(draft) },
+        onCancel = actions.onCancel,
+        leading = { NewCourseColorStripe(color = draft.color, onClick = actions.onColorClick) },
+        below = {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, end = 8.dp, bottom = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(R.string.course_numbered_chapters),
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Switch(
+                    checked = draft.numberedChapters,
+                    onCheckedChange = { actions.onChange(draft.copy(numberedChapters = it)) }
+                )
+            }
+        }
+    )
+}
+
+// Wide stripe of the course being typed: a tap opens the color picker
 @Composable
 private fun NewCourseColorStripe(color: Int, onClick: () -> Unit) {
     Box(
@@ -307,7 +333,7 @@ private fun CourseListPreview() {
             onCalendarClick = {},
             onSettingsClick = {},
             floatingButtons = rememberFloatingButtonsState(),
-            onAddCourse = { _, _ -> },
+            onAddCourse = { _, _, _ -> },
             onUpdateCourse = { _, _, _, _ -> },
             onDeleteCourse = {}
         )

@@ -65,9 +65,9 @@ class CourseListViewModel(
     }.stateInViewModel(viewModelScope, CourseListUiState())
 
     // onCreated receives the id of the new course: the screen opens it right away
-    fun addCourse(name: String, color: Int) {
+    fun addCourse(name: String, color: Int, numberedChapters: Boolean) {
         viewModelScope.launch {
-            addCourseUseCase(name, color)
+            addCourseUseCase(name, color, numberedChapters)
             addRecentColorUseCase(color)
         }
     }
