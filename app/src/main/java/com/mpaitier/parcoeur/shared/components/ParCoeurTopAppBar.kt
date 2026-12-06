@@ -1,12 +1,12 @@
 package com.mpaitier.parcoeur.shared.components
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -43,17 +43,17 @@ fun ParCoeurTopAppBar(
     )
 }
 
-// Top bar of the home screen: the logo of the app, centered
+// Top bar of the home screen: the logo of the app, centered.
+// Image instead of Icon, so the logo keeps its own colors (Icon would tint it).
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ParCoeurLogoTopAppBar(modifier: Modifier = Modifier) {
     CenterAlignedTopAppBar(
         title = {
-            Icon(
-                painter = painterResource(R.drawable.ic_logo),
+            Image(
+                painter = painterResource(R.drawable.logo_par_coeur),
                 contentDescription = stringResource(R.string.app_name),
-                modifier = Modifier.size(32.dp),
-                tint = MaterialTheme.colorScheme.primary
+                modifier = Modifier.height(40.dp)
             )
         },
         modifier = modifier
