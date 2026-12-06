@@ -43,4 +43,17 @@
     <string name="level_learning">En cours</string>
     <string name="level_familiar">Familière</string>
     <string name="level_learned">Apprise</string>
+    <string name="learning_progress">Apprises&#160;: %1$d / %2$d</string>
+
+    <!-- Review -->
+    <string name="review_start">Réviser</string>
+    <string name="review_empty">Aucune définition à réviser.</string>
+    <string name="review_progress">%1$d / %2$d</string>
+    <string name="review_show_answer">Afficher la réponse</string>
+    <string name="review_known">Je savais</string>
+    <string name="review_forgotten">À revoir</string>
+    <string name="review_finished">Révision terminée</string>
+    <string name="review_known_count">Sues&#160;: %1$d</string>
+    <string name="review_forgotten_count">À revoir&#160;: %1$d</string>
+    <string name="review_done">Terminer</string>
 </resources>

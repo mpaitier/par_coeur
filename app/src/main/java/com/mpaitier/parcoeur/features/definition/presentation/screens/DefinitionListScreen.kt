@@ -9,6 +9,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,6 +31,7 @@ import com.mpaitier.parcoeur.features.definition.presentation.components.Definit
 import com.mpaitier.parcoeur.features.definition.presentation.viewmodels.DefinitionListUiState
 import com.mpaitier.parcoeur.features.definition.presentation.viewmodels.DefinitionListViewModel
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningLevel
+import com.mpaitier.parcoeur.features.learning.presentation.components.LearningProgress
 import com.mpaitier.parcoeur.shared.components.EmptyState
 import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
 
@@ -37,6 +40,7 @@ import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
 fun DefinitionListScreen(
     onBack: () -> Unit,
     onDefinitionClick: (definitionId: String) -> Unit,
+    onReview: () -> Unit,
     viewModel: DefinitionListViewModel = viewModel(factory = DefinitionListViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -45,6 +49,7 @@ fun DefinitionListScreen(
         uiState = uiState,
         onBack = onBack,
         onDefinitionClick = onDefinitionClick,
+        onReview = onReview,
         onAddDefinition = viewModel::addDefinition
     )
 }
@@ -54,12 +59,23 @@ private fun DefinitionListContent(
     uiState: DefinitionListUiState,
     onBack: () -> Unit,
     onDefinitionClick: (id: String) -> Unit,
+    onReview: () -> Unit,
     onAddDefinition: (term: String, content: String) -> Unit
 ) {
     var showAddDialog by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
-        topBar = { ParCoeurTopAppBar(title = uiState.chapterTitle, onBack = onBack) },
+        topBar = {
+            ParCoeurTopAppBar(
+                title = uiState.chapterTitle,
+                onBack = onBack,
+                actions = {
+                    TextButton(onClick = onReview, enabled = uiState.definitions.isNotEmpty()) {
+                        Text(text = stringResource(R.string.review_start))
+                    }
+                }
+            )
+        },
         floatingActionButton = {
             FloatingActionButton(onClick = { showAddDialog = true }) {
                 Icon(
@@ -84,6 +100,12 @@ private fun DefinitionListContent(
                 contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 88.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                item(key = "progress") {
+                    LearningProgress(
+                        definitions = uiState.definitions,
+                        modifier = Modifier.padding(bottom = 8.dp)
+                    )
+                }
                 items(items = uiState.definitions, key = { it.id }) { definition ->
                     DefinitionCard(definition = definition, onClick = { onDefinitionClick(definition.id) })
                 }
@@ -131,6 +153,7 @@ private fun DefinitionListPreview() {
             ),
             onBack = {},
             onDefinitionClick = {},
+            onReview = {},
             onAddDefinition = { _, _ -> }
         )
     }
