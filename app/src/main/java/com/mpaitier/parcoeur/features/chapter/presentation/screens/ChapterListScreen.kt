@@ -1,5 +1,6 @@
 package com.mpaitier.parcoeur.features.chapter.presentation.screens
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -7,10 +8,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,6 +32,7 @@ import com.mpaitier.parcoeur.core.theme.ParCoeurTheme
 import com.mpaitier.parcoeur.features.chapter.domain.entities.Chapter
 import com.mpaitier.parcoeur.features.chapter.presentation.components.ChapterCard
 import com.mpaitier.parcoeur.features.chapter.presentation.components.ChapterSortMenu
+import com.mpaitier.parcoeur.features.chapter.presentation.components.ReorderChapterRow
 import com.mpaitier.parcoeur.features.chapter.presentation.viewmodels.ChapterListItem
 import com.mpaitier.parcoeur.features.chapter.presentation.viewmodels.ChapterListUiState
 import com.mpaitier.parcoeur.features.chapter.presentation.viewmodels.ChapterListViewModel
@@ -58,6 +63,9 @@ fun ChapterListScreen(
         onChapterClick = onChapterClick,
         onDeadlinesClick = onDeadlinesClick,
         onSortOrderChange = viewModel::setSortOrder,
+        onMoveChapter = viewModel::moveChapter,
+        onConfirmReorder = viewModel::confirmReordering,
+        onCancelReorder = viewModel::cancelReordering,
         onAddChapter = viewModel::addChapter,
         onRenameChapter = viewModel::renameChapter,
         onDeleteChapter = viewModel::deleteChapter
@@ -71,10 +79,24 @@ private fun ChapterListContent(
     onChapterClick: (id: String) -> Unit,
     onDeadlinesClick: () -> Unit,
     onSortOrderChange: (ChapterSortOrder) -> Unit,
+    onMoveChapter: (id: String, offset: Int) -> Unit,
+    onConfirmReorder: () -> Unit,
+    onCancelReorder: () -> Unit,
     onAddChapter: (title: String) -> Unit,
     onRenameChapter: (id: String, title: String) -> Unit,
     onDeleteChapter: (id: String) -> Unit
 ) {
+    val reorderChapters = uiState.reorderChapters
+    if (reorderChapters != null) {
+        ReorderChaptersContent(
+            chapters = reorderChapters,
+            onMove = onMoveChapter,
+            onConfirm = onConfirmReorder,
+            onCancel = onCancelReorder
+        )
+        return
+    }
+
     var showAddDialog by rememberSaveable { mutableStateOf(false) }
     var renamingChapterId by rememberSaveable { mutableStateOf<String?>(null) }
     var deletingChapterId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -180,6 +202,50 @@ private fun ChapterListContent(
     }
 }
 
+// Chapters in their future numbered order, with arrows to move them, until "Valider"
+@Composable
+private fun ReorderChaptersContent(
+    chapters: List<Chapter>,
+    onMove: (id: String, offset: Int) -> Unit,
+    onConfirm: () -> Unit,
+    onCancel: () -> Unit
+) {
+    BackHandler(onBack = onCancel)
+
+    Scaffold(
+        topBar = {
+            ParCoeurTopAppBar(
+                title = stringResource(R.string.chapter_reorder_title),
+                onBack = onCancel,
+                actions = {
+                    TextButton(onClick = onConfirm) {
+                        Text(text = stringResource(R.string.action_validate))
+                    }
+                }
+            )
+        }
+    ) { padding ->
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            itemsIndexed(items = chapters, key = { _, chapter -> chapter.id }) { index, chapter ->
+                ReorderChapterRow(
+                    number = index + 1,
+                    title = chapter.title,
+                    canMoveUp = index > 0,
+                    canMoveDown = index < chapters.lastIndex,
+                    onMoveUp = { onMove(chapter.id, -1) },
+                    onMoveDown = { onMove(chapter.id, 1) }
+                )
+            }
+        }
+    }
+}
+
 @Preview(showBackground = true)
 @Composable
 private fun ChapterListPreview() {
@@ -207,6 +273,9 @@ private fun ChapterListPreview() {
             onChapterClick = {},
             onDeadlinesClick = {},
             onSortOrderChange = {},
+            onMoveChapter = { _, _ -> },
+            onConfirmReorder = {},
+            onCancelReorder = {},
             onAddChapter = {},
             onRenameChapter = { _, _ -> },
             onDeleteChapter = {}
