@@ -1,15 +1,16 @@
 package com.mpaitier.parcoeur.features.deadline.domain.usecases
 
-import com.mpaitier.parcoeur.features.chapter.data.datasources.ChapterFakeDataSource
+import com.mpaitier.parcoeur.core.storage.InMemoryListStore
+import com.mpaitier.parcoeur.features.chapter.data.datasources.ChapterLocalDataSource
 import com.mpaitier.parcoeur.features.chapter.data.repositories.ChapterRepositoryImpl
 import com.mpaitier.parcoeur.features.chapter.domain.usecases.DeleteChapterUseCase
-import com.mpaitier.parcoeur.features.course.data.datasources.CourseFakeDataSource
+import com.mpaitier.parcoeur.features.course.data.datasources.CourseLocalDataSource
 import com.mpaitier.parcoeur.features.course.data.repositories.CourseRepositoryImpl
 import com.mpaitier.parcoeur.features.course.domain.usecases.AddCourseUseCase
 import com.mpaitier.parcoeur.features.course.domain.usecases.DeleteCourseUseCase
-import com.mpaitier.parcoeur.features.deadline.data.datasources.DeadlineFakeDataSource
+import com.mpaitier.parcoeur.features.deadline.data.datasources.DeadlineLocalDataSource
 import com.mpaitier.parcoeur.features.deadline.data.repositories.DeadlineRepositoryImpl
-import com.mpaitier.parcoeur.features.definition.data.datasources.DefinitionFakeDataSource
+import com.mpaitier.parcoeur.features.definition.data.datasources.DefinitionLocalDataSource
 import com.mpaitier.parcoeur.features.definition.data.repositories.DefinitionRepositoryImpl
 import java.time.LocalDate
 import kotlinx.coroutines.flow.first
@@ -21,7 +22,7 @@ import org.junit.Test
 
 class DeadlineUseCasesTest {
     private val today = LocalDate.of(2027, 1, 10)
-    private val repository = DeadlineRepositoryImpl(DeadlineFakeDataSource(initialDeadlines = emptyList()))
+    private val repository = DeadlineRepositoryImpl(DeadlineLocalDataSource(InMemoryListStore()))
     private val getDeadlines = GetDeadlinesUseCase(repository)
     private val getNextDeadlines = GetNextDeadlinesUseCase(repository)
     private val addDeadline = AddDeadlineUseCase(repository)
@@ -60,10 +61,10 @@ class DeadlineUseCasesTest {
 
     @Test
     fun deleteCourseDeletesItsDeadlines() = runBlocking {
-        val courseRepository = CourseRepositoryImpl(CourseFakeDataSource(initialCourses = emptyList()))
-        val chapterRepository = ChapterRepositoryImpl(ChapterFakeDataSource(initialChapters = emptyList()))
+        val courseRepository = CourseRepositoryImpl(CourseLocalDataSource(InMemoryListStore()))
+        val chapterRepository = ChapterRepositoryImpl(ChapterLocalDataSource(InMemoryListStore()))
         val definitionRepository =
-            DefinitionRepositoryImpl(DefinitionFakeDataSource(initialDefinitions = emptyList()))
+            DefinitionRepositoryImpl(DefinitionLocalDataSource(InMemoryListStore()))
         val deleteCourse = DeleteCourseUseCase(
             courseRepository = courseRepository,
             chapterRepository = chapterRepository,
