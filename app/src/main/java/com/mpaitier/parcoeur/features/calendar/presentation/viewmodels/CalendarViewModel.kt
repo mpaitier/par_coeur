@@ -16,6 +16,7 @@ import com.mpaitier.parcoeur.features.course.domain.usecases.GetCoursesUseCase
 import com.mpaitier.parcoeur.features.deadline.domain.entities.DeadlineDetails
 import com.mpaitier.parcoeur.features.deadline.domain.usecases.AddDeadlineUseCase
 import com.mpaitier.parcoeur.features.deadline.domain.usecases.GetDeadlineDetailsUseCase
+import com.mpaitier.parcoeur.features.deadline.domain.usecases.UpdateDeadlineUseCase
 import com.mpaitier.parcoeur.features.deadline.presentation.viewmodels.DeadlineForm
 import java.time.LocalDate
 import java.time.YearMonth
@@ -44,7 +45,8 @@ class CalendarViewModel(
     getCoursesUseCase: GetCoursesUseCase,
     getAllChaptersUseCase: GetAllChaptersUseCase,
     private val sortChaptersUseCase: SortChaptersUseCase,
-    private val addDeadlineUseCase: AddDeadlineUseCase
+    private val addDeadlineUseCase: AddDeadlineUseCase,
+    private val updateDeadlineUseCase: UpdateDeadlineUseCase
 ) : ViewModel() {
     private val today = LocalDate.now()
     private val selectedDate = MutableStateFlow<LocalDate?>(null)
@@ -87,6 +89,12 @@ class CalendarViewModel(
         }
     }
 
+    fun updateDeadline(id: String, form: DeadlineForm) {
+        viewModelScope.launch {
+            updateDeadlineUseCase(id, form.title, form.date, form.chapterIds, form.reminderDays)
+        }
+    }
+
     companion object {
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
@@ -99,7 +107,8 @@ class CalendarViewModel(
                     getCoursesUseCase = GetCoursesUseCase(AppContainer.courseRepository),
                     getAllChaptersUseCase = GetAllChaptersUseCase(AppContainer.chapterRepository),
                     sortChaptersUseCase = SortChaptersUseCase(),
-                    addDeadlineUseCase = AddDeadlineUseCase(AppContainer.deadlineRepository)
+                    addDeadlineUseCase = AddDeadlineUseCase(AppContainer.deadlineRepository),
+                    updateDeadlineUseCase = UpdateDeadlineUseCase(AppContainer.deadlineRepository)
                 )
             }
         }

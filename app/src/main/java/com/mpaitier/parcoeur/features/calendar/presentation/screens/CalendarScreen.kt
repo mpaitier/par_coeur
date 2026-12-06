@@ -29,6 +29,7 @@ import com.mpaitier.parcoeur.features.calendar.presentation.viewmodels.CalendarV
 import com.mpaitier.parcoeur.features.course.domain.entities.Course
 import com.mpaitier.parcoeur.features.deadline.domain.entities.Deadline
 import com.mpaitier.parcoeur.features.deadline.domain.entities.DeadlineDetails
+import com.mpaitier.parcoeur.features.deadline.presentation.components.DeadlineDialog
 import com.mpaitier.parcoeur.features.deadline.presentation.viewmodels.DeadlineForm
 import com.mpaitier.parcoeur.shared.components.FloatingAddAction
 import com.mpaitier.parcoeur.shared.components.FloatingButtonsState
@@ -59,7 +60,8 @@ fun CalendarScreen(
         floatingButtons = floatingButtons,
         onSelectDay = viewModel::selectDate,
         onDismissDay = viewModel::clearSelection,
-        onAddDeadline = viewModel::addDeadline
+        onAddDeadline = viewModel::addDeadline,
+        onUpdateDeadline = viewModel::updateDeadline
     )
 }
 
@@ -71,10 +73,13 @@ private fun CalendarContent(
     floatingButtons: FloatingButtonsState,
     onSelectDay: (LocalDate) -> Unit,
     onDismissDay: () -> Unit,
-    onAddDeadline: (courseId: String, form: DeadlineForm) -> Unit
+    onAddDeadline: (courseId: String, form: DeadlineForm) -> Unit,
+    onUpdateDeadline: (id: String, form: DeadlineForm) -> Unit
 ) {
     // Date of the deadline being created (epoch day), null when the dialog is closed
     var newDeadlineDay by rememberSaveable { mutableStateOf<Long?>(null) }
+    // Deadline tapped in the sheet of a day, edited in the usual dialog
+    var editingDeadlineId by rememberSaveable { mutableStateOf<String?>(null) }
     val requestNotificationPermission = rememberNotificationPermissionRequest()
 
     // A day with deadlines shows them; a free day to come opens the creation on that date
@@ -128,7 +133,30 @@ private fun CalendarContent(
                 onDismissDay()
                 newDeadlineDay = selectedDate.toEpochDay()
             },
+            onEditDeadline = { details ->
+                onDismissDay()
+                editingDeadlineId = details.deadline.id
+            },
             onDismiss = onDismissDay
+        )
+    }
+
+    uiState.deadlinesByDate.values.flatten().firstOrNull { it.deadline.id == editingDeadlineId }?.let { details ->
+        val deadline = details.deadline
+        DeadlineDialog(
+            title = stringResource(R.string.deadline_edit),
+            confirmLabel = stringResource(R.string.action_save),
+            chapters = uiState.chaptersByCourse[deadline.courseId].orEmpty(),
+            initialTitle = deadline.title,
+            initialDate = deadline.date,
+            initialChapterIds = deadline.chapterIds,
+            initialReminderDays = deadline.reminderDays,
+            onConfirm = { form ->
+                editingDeadlineId = null
+                onUpdateDeadline(deadline.id, form)
+                if (form.reminderDays.isNotEmpty()) requestNotificationPermission()
+            },
+            onDismiss = { editingDeadlineId = null }
         )
     }
 
@@ -172,7 +200,8 @@ private fun CalendarPreview() {
             floatingButtons = rememberFloatingButtonsState(),
             onSelectDay = {},
             onDismissDay = {},
-            onAddDeadline = { _, _ -> }
+            onAddDeadline = { _, _ -> },
+            onUpdateDeadline = { _, _ -> }
         )
     }
 }
