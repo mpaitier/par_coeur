@@ -15,7 +15,7 @@
     <string name="course_name_label">Nom du cours</string>
     <string name="course_rename">Renommer le cours</string>
     <string name="course_delete_title">Supprimer ce cours&#160;?</string>
-    <string name="course_delete_message">«&#160;%1$s&#160;» et tous ses chapitres seront supprimés.</string>
+    <string name="course_delete_message">«&#160;%1$s&#160;» sera supprimé, avec ses chapitres et leurs définitions.</string>
 
     <!-- Chapters -->
     <string name="chapter_list_empty">Aucun chapitre dans ce cours.</string>
@@ -23,10 +23,13 @@
     <string name="chapter_title_label">Titre du chapitre</string>
     <string name="chapter_rename">Renommer le chapitre</string>
     <string name="chapter_delete_title">Supprimer ce chapitre&#160;?</string>
-    <string name="chapter_delete_message">Le chapitre «&#160;%1$s&#160;» sera supprimé.</string>
+    <string name="chapter_delete_message">Le chapitre «&#160;%1$s&#160;» et ses définitions seront supprimés.</string>
 
     <!-- Definitions -->
     <string name="definition_list_empty">Aucune définition dans ce chapitre.</string>
+    <string name="definition_add">Nouvelle définition</string>
+    <string name="definition_term_label">Terme</string>
+    <string name="definition_content_label">Définition</string>
 
     <!-- Learning levels -->
     <string name="level_new">Nouvelle</string>

@@ -6,10 +6,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -19,6 +25,7 @@ import com.mpaitier.parcoeur.R
 import com.mpaitier.parcoeur.core.theme.ParCoeurTheme
 import com.mpaitier.parcoeur.features.definition.domain.entities.Definition
 import com.mpaitier.parcoeur.features.definition.presentation.components.DefinitionCard
+import com.mpaitier.parcoeur.features.definition.presentation.components.DefinitionDialog
 import com.mpaitier.parcoeur.features.definition.presentation.viewmodels.DefinitionListUiState
 import com.mpaitier.parcoeur.features.definition.presentation.viewmodels.DefinitionListViewModel
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningLevel
@@ -33,13 +40,27 @@ fun DefinitionListScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    DefinitionListContent(uiState = uiState, onBack = onBack)
+    DefinitionListContent(uiState = uiState, onBack = onBack, onAddDefinition = viewModel::addDefinition)
 }
 
 @Composable
-private fun DefinitionListContent(uiState: DefinitionListUiState, onBack: () -> Unit) {
+private fun DefinitionListContent(
+    uiState: DefinitionListUiState,
+    onBack: () -> Unit,
+    onAddDefinition: (term: String, content: String) -> Unit
+) {
+    var showAddDialog by rememberSaveable { mutableStateOf(false) }
+
     Scaffold(
-        topBar = { ParCoeurTopAppBar(title = uiState.chapterTitle, onBack = onBack) }
+        topBar = { ParCoeurTopAppBar(title = uiState.chapterTitle, onBack = onBack) },
+        floatingActionButton = {
+            FloatingActionButton(onClick = { showAddDialog = true }) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_add),
+                    contentDescription = stringResource(R.string.definition_add)
+                )
+            }
+        }
     ) { padding ->
         when {
             uiState.isLoading -> Unit
@@ -61,6 +82,18 @@ private fun DefinitionListContent(uiState: DefinitionListUiState, onBack: () -> 
                 }
             }
         }
+    }
+
+    if (showAddDialog) {
+        DefinitionDialog(
+            title = stringResource(R.string.definition_add),
+            confirmLabel = stringResource(R.string.action_create),
+            onConfirm = { term, content ->
+                showAddDialog = false
+                onAddDefinition(term, content)
+            },
+            onDismiss = { showAddDialog = false }
+        )
     }
 }
 
@@ -89,7 +122,8 @@ private fun DefinitionListPreview() {
                 ),
                 isLoading = false
             ),
-            onBack = {}
+            onBack = {},
+            onAddDefinition = { _, _ -> }
         )
     }
 }
