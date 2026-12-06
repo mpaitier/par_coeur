@@ -1,11 +1,8 @@
 package com.mpaitier.parcoeur.shared.components
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,16 +25,19 @@ fun ItemActionsMenu(editLabel: String, onEdit: () -> Unit, onDelete: () -> Unit,
                 contentDescription = stringResource(R.string.action_more)
             )
         }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            DropdownMenuItem(
-                text = { Text(text = editLabel) },
+        AppDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            AppMenuItem(
+                text = editLabel,
+                iconRes = R.drawable.ic_edit,
                 onClick = {
                     expanded = false
                     onEdit()
                 }
             )
-            DropdownMenuItem(
-                text = { Text(text = stringResource(R.string.action_delete)) },
+            AppMenuItem(
+                text = stringResource(R.string.action_delete),
+                iconRes = R.drawable.ic_delete,
+                destructive = true,
                 onClick = {
                     expanded = false
                     onDelete()

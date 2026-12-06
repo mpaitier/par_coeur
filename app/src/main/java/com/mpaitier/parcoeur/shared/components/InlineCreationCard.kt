@@ -1,6 +1,8 @@
 package com.mpaitier.parcoeur.shared.components
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -29,7 +31,8 @@ import com.mpaitier.parcoeur.R
 
 // Card of an item being created, straight in its list: the name is typed in place,
 // the check validates and the cross cancels (as does going back).
-// leading is drawn before the field (the color of a course for instance).
+// leading is drawn before the field (the color of a course for instance),
+// below under it (extra settings of the item).
 @Composable
 fun InlineCreationCard(
     value: String,
@@ -38,7 +41,8 @@ fun InlineCreationCard(
     onConfirm: () -> Unit,
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
-    leading: @Composable RowScope.() -> Unit = {}
+    leading: @Composable RowScope.() -> Unit = {},
+    below: (@Composable ColumnScope.() -> Unit)? = null
 ) {
     val focusRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
@@ -48,37 +52,61 @@ fun InlineCreationCard(
         Card(modifier = Modifier.fillMaxWidth()) {
             Row(modifier = Modifier.height(IntrinsicSize.Min), verticalAlignment = Alignment.CenterVertically) {
                 leading()
-                TextField(
-                    value = value,
-                    onValueChange = onValueChange,
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(start = 4.dp)
-                        .focusRequester(focusRequester),
-                    placeholder = { Text(text = placeholder) },
-                    textStyle = MaterialTheme.typography.titleMedium,
-                    singleLine = true,
-                    colors = TextFieldDefaults.colors(
-                        focusedContainerColor = Color.Transparent,
-                        unfocusedContainerColor = Color.Transparent,
-                        focusedIndicatorColor = Color.Transparent,
-                        unfocusedIndicatorColor = Color.Transparent
-                    )
-                )
-                IconButton(onClick = onConfirm, enabled = value.isNotBlank()) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_check),
-                        contentDescription = stringResource(R.string.action_validate),
-                        tint = if (value.isNotBlank()) MaterialTheme.colorScheme.primary else Color.Unspecified
-                    )
-                }
-                IconButton(onClick = onCancel, modifier = Modifier.padding(end = 4.dp)) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_close),
-                        contentDescription = stringResource(R.string.action_cancel)
-                    )
+                Column(modifier = Modifier.weight(1f)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        InlineField(
+                            value = value,
+                            onValueChange = onValueChange,
+                            placeholder = placeholder,
+                            focusRequester = focusRequester,
+                            onConfirm = onConfirm,
+                            onCancel = onCancel
+                        )
+                    }
+                    below?.invoke(this)
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun RowScope.InlineField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    placeholder: String,
+    focusRequester: FocusRequester,
+    onConfirm: () -> Unit,
+    onCancel: () -> Unit
+) {
+    TextField(
+        value = value,
+        onValueChange = onValueChange,
+        modifier = Modifier
+            .weight(1f)
+            .padding(start = 4.dp)
+            .focusRequester(focusRequester),
+        placeholder = { Text(text = placeholder) },
+        textStyle = MaterialTheme.typography.titleMedium,
+        singleLine = true,
+        colors = TextFieldDefaults.colors(
+            focusedContainerColor = Color.Transparent,
+            unfocusedContainerColor = Color.Transparent,
+            focusedIndicatorColor = Color.Transparent,
+            unfocusedIndicatorColor = Color.Transparent
+        )
+    )
+    IconButton(onClick = onConfirm, enabled = value.isNotBlank()) {
+        Icon(
+            painter = painterResource(R.drawable.ic_check),
+            contentDescription = stringResource(R.string.action_validate),
+            tint = if (value.isNotBlank()) MaterialTheme.colorScheme.primary else Color.Unspecified
+        )
+    }
+    IconButton(onClick = onCancel, modifier = Modifier.padding(end = 4.dp)) {
+        Icon(
+            painter = painterResource(R.drawable.ic_close),
+            contentDescription = stringResource(R.string.action_cancel)
+        )
     }
 }
