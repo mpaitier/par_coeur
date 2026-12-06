@@ -25,12 +25,15 @@ import com.mpaitier.parcoeur.R
 import com.mpaitier.parcoeur.core.theme.ParCoeurTheme
 import com.mpaitier.parcoeur.features.course.domain.entities.Course
 import com.mpaitier.parcoeur.features.course.presentation.components.CourseCard
+import com.mpaitier.parcoeur.features.course.presentation.viewmodels.CourseListItem
 import com.mpaitier.parcoeur.features.course.presentation.viewmodels.CourseListUiState
 import com.mpaitier.parcoeur.features.course.presentation.viewmodels.CourseListViewModel
+import com.mpaitier.parcoeur.features.deadline.domain.entities.Deadline
 import com.mpaitier.parcoeur.shared.components.ConfirmDeleteDialog
 import com.mpaitier.parcoeur.shared.components.EmptyState
 import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
 import com.mpaitier.parcoeur.shared.components.TextInputDialog
+import java.time.LocalDate
 
 @Composable
 fun CourseListScreen(
@@ -87,9 +90,12 @@ private fun CourseListContent(
                 contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 88.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                items(items = uiState.courses, key = { it.id }) { course ->
+                items(items = uiState.courses, key = { it.course.id }) { item ->
+                    val course = item.course
                     CourseCard(
                         course = course,
+                        nextDeadline = item.nextDeadline,
+                        today = uiState.today,
                         onClick = { onCourseClick(course.id) },
                         onRename = { renamingCourseId = course.id },
                         onDelete = { deletingCourseId = course.id }
@@ -112,7 +118,7 @@ private fun CourseListContent(
         )
     }
 
-    uiState.courses.firstOrNull { it.id == renamingCourseId }?.let { course ->
+    uiState.courses.firstOrNull { it.course.id == renamingCourseId }?.course?.let { course ->
         TextInputDialog(
             title = stringResource(R.string.course_rename),
             label = stringResource(R.string.course_name_label),
@@ -126,7 +132,7 @@ private fun CourseListContent(
         )
     }
 
-    uiState.courses.firstOrNull { it.id == deletingCourseId }?.let { course ->
+    uiState.courses.firstOrNull { it.course.id == deletingCourseId }?.course?.let { course ->
         ConfirmDeleteDialog(
             title = stringResource(R.string.course_delete_title),
             message = stringResource(R.string.course_delete_message, course.name),
@@ -142,13 +148,18 @@ private fun CourseListContent(
 @Preview(showBackground = true)
 @Composable
 private fun CourseListPreview() {
+    val today = LocalDate.of(2027, 1, 10)
     ParCoeurTheme {
         CourseListContent(
             uiState = CourseListUiState(
                 courses = listOf(
-                    Course(id = "1", name = "Biologie cellulaire"),
-                    Course(id = "2", name = "Droit civil")
+                    CourseListItem(
+                        course = Course(id = "1", name = "Biologie cellulaire"),
+                        nextDeadline = Deadline(id = "d", courseId = "1", title = "Partiel", date = today.plusDays(5))
+                    ),
+                    CourseListItem(course = Course(id = "2", name = "Droit civil"), nextDeadline = null)
                 ),
+                today = today,
                 isLoading = false
             ),
             onCourseClick = {},

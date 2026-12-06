@@ -6,6 +6,8 @@ import com.mpaitier.parcoeur.features.course.data.datasources.CourseFakeDataSour
 import com.mpaitier.parcoeur.features.course.data.repositories.CourseRepositoryImpl
 import com.mpaitier.parcoeur.features.course.domain.usecases.AddCourseUseCase
 import com.mpaitier.parcoeur.features.course.domain.usecases.DeleteCourseUseCase
+import com.mpaitier.parcoeur.features.deadline.data.datasources.DeadlineFakeDataSource
+import com.mpaitier.parcoeur.features.deadline.data.repositories.DeadlineRepositoryImpl
 import com.mpaitier.parcoeur.features.definition.data.datasources.DefinitionFakeDataSource
 import com.mpaitier.parcoeur.features.definition.data.repositories.DefinitionRepositoryImpl
 import kotlinx.coroutines.flow.first
@@ -25,7 +27,12 @@ class ChapterUseCasesTest {
     private val definitionRepository =
         DefinitionRepositoryImpl(DefinitionFakeDataSource(initialDefinitions = emptyList()))
     private val deleteChapter = DeleteChapterUseCase(chapterRepository, definitionRepository)
-    private val deleteCourse = DeleteCourseUseCase(courseRepository, chapterRepository, deleteChapter)
+    private val deleteCourse = DeleteCourseUseCase(
+        courseRepository = courseRepository,
+        chapterRepository = chapterRepository,
+        deadlineRepository = DeadlineRepositoryImpl(DeadlineFakeDataSource(initialDeadlines = emptyList())),
+        deleteChapter = deleteChapter
+    )
 
     @Test
     fun newChaptersGoAtTheEndOfTheirCourse() = runBlocking {

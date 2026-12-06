@@ -8,6 +8,9 @@ import com.mpaitier.parcoeur.features.course.data.datasources.CourseFakeDataSour
 import com.mpaitier.parcoeur.features.course.data.repositories.CourseRepositoryImpl
 import com.mpaitier.parcoeur.features.course.domain.repositories.CourseRepository
 import com.mpaitier.parcoeur.features.course.domain.usecases.DeleteCourseUseCase
+import com.mpaitier.parcoeur.features.deadline.data.datasources.DeadlineFakeDataSource
+import com.mpaitier.parcoeur.features.deadline.data.repositories.DeadlineRepositoryImpl
+import com.mpaitier.parcoeur.features.deadline.domain.repositories.DeadlineRepository
 import com.mpaitier.parcoeur.features.definition.data.datasources.DefinitionFakeDataSource
 import com.mpaitier.parcoeur.features.definition.data.repositories.DefinitionRepositoryImpl
 import com.mpaitier.parcoeur.features.definition.domain.repositories.DefinitionRepository
@@ -27,6 +30,10 @@ object AppContainer {
         DefinitionRepositoryImpl(DefinitionFakeDataSource())
     }
 
+    val deadlineRepository: DeadlineRepository by lazy {
+        DeadlineRepositoryImpl(DeadlineFakeDataSource())
+    }
+
     // Use cases that depend on several repositories (cascading deletes)
 
     fun deleteChapterUseCase(): DeleteChapterUseCase = DeleteChapterUseCase(
@@ -37,6 +44,7 @@ object AppContainer {
     fun deleteCourseUseCase(): DeleteCourseUseCase = DeleteCourseUseCase(
         courseRepository = courseRepository,
         chapterRepository = chapterRepository,
+        deadlineRepository = deadlineRepository,
         deleteChapter = deleteChapterUseCase()
     )
 }

@@ -5,6 +5,8 @@ import com.mpaitier.parcoeur.features.chapter.data.repositories.ChapterRepositor
 import com.mpaitier.parcoeur.features.chapter.domain.usecases.DeleteChapterUseCase
 import com.mpaitier.parcoeur.features.course.data.datasources.CourseFakeDataSource
 import com.mpaitier.parcoeur.features.course.data.repositories.CourseRepositoryImpl
+import com.mpaitier.parcoeur.features.deadline.data.datasources.DeadlineFakeDataSource
+import com.mpaitier.parcoeur.features.deadline.data.repositories.DeadlineRepositoryImpl
 import com.mpaitier.parcoeur.features.definition.data.datasources.DefinitionFakeDataSource
 import com.mpaitier.parcoeur.features.definition.data.repositories.DefinitionRepositoryImpl
 import kotlinx.coroutines.flow.first
@@ -24,6 +26,7 @@ class CourseUseCasesTest {
     private val deleteCourse = DeleteCourseUseCase(
         courseRepository = repository,
         chapterRepository = chapterRepository,
+        deadlineRepository = DeadlineRepositoryImpl(DeadlineFakeDataSource(initialDeadlines = emptyList())),
         deleteChapter = DeleteChapterUseCase(
             chapterRepository = chapterRepository,
             definitionRepository = DefinitionRepositoryImpl(DefinitionFakeDataSource(initialDefinitions = emptyList()))

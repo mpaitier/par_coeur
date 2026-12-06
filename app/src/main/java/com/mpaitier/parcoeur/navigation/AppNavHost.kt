@@ -7,6 +7,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.mpaitier.parcoeur.features.chapter.presentation.screens.ChapterListScreen
 import com.mpaitier.parcoeur.features.course.presentation.screens.CourseListScreen
+import com.mpaitier.parcoeur.features.deadline.presentation.screens.DeadlineListScreen
 import com.mpaitier.parcoeur.features.definition.presentation.screens.DefinitionDetailScreen
 import com.mpaitier.parcoeur.features.definition.presentation.screens.DefinitionListScreen
 import com.mpaitier.parcoeur.features.learning.presentation.screens.ReviewScreen
@@ -22,11 +23,17 @@ fun AppNavHost() {
             )
         }
 
-        composable<Route.ChapterList> {
+        composable<Route.ChapterList> { backStackEntry ->
+            val courseId = backStackEntry.toRoute<Route.ChapterList>().courseId
             ChapterListScreen(
                 onBack = { navController.navigateUp() },
-                onChapterClick = { chapterId -> navController.navigate(Route.DefinitionList(chapterId)) }
+                onChapterClick = { chapterId -> navController.navigate(Route.DefinitionList(chapterId)) },
+                onDeadlinesClick = { navController.navigate(Route.DeadlineList(courseId)) }
             )
+        }
+
+        composable<Route.DeadlineList> {
+            DeadlineListScreen(onBack = { navController.navigateUp() })
         }
 
         composable<Route.DefinitionList> { backStackEntry ->

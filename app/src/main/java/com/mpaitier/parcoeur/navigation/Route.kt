@@ -12,6 +12,9 @@ sealed interface Route {
     data class ChapterList(val courseId: String) : Route
 
     @Serializable
+    data class DeadlineList(val courseId: String) : Route
+
+    @Serializable
     data class DefinitionList(val chapterId: String) : Route
 
     @Serializable
