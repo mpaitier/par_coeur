@@ -20,10 +20,24 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.mpaitier.parcoeur.R
 
-data class MainMenuItem(val label: String, @DrawableRes val iconRes: Int, val onClick: () -> Unit)
+// The screens reached from the main menu
+enum class MainDestination {
+    COURSES,
+    CALENDAR,
+    SETTINGS
+}
+
+// isCurrent marks the screen the user is already on
+data class MainMenuItem(
+    val label: String,
+    @DrawableRes val iconRes: Int,
+    val isCurrent: Boolean,
+    val onClick: () -> Unit
+)
 
 // Round button at the bottom right of the main screens. A tap unfolds the destinations
 // above it (courses, calendar, settings), each with its label.
@@ -39,15 +53,19 @@ fun MainMenuButton(items: List<MainMenuItem>, modifier: Modifier = Modifier) {
         if (expanded) {
             items.forEach { item ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    // The current screen is filled with the main color, the others stay light
+                    val colors = MaterialTheme.colorScheme
                     Surface(
                         shape = MaterialTheme.shapes.small,
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        color = if (item.isCurrent) colors.primary else colors.surfaceContainerHigh,
+                        contentColor = if (item.isCurrent) colors.onPrimary else colors.onSurface,
                         shadowElevation = 2.dp
                     ) {
                         Text(
                             text = item.label,
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                            style = MaterialTheme.typography.labelLarge
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = if (item.isCurrent) FontWeight.Bold else null
                         )
                     }
                     SmallFloatingActionButton(
@@ -55,7 +73,9 @@ fun MainMenuButton(items: List<MainMenuItem>, modifier: Modifier = Modifier) {
                             expanded = false
                             item.onClick()
                         },
-                        modifier = Modifier.padding(start = 12.dp, end = 4.dp)
+                        modifier = Modifier.padding(start = 12.dp, end = 4.dp),
+                        containerColor = if (item.isCurrent) colors.primary else colors.primaryContainer,
+                        contentColor = if (item.isCurrent) colors.onPrimary else colors.onPrimaryContainer
                     ) {
                         Icon(painter = painterResource(item.iconRes), contentDescription = null)
                     }
@@ -71,9 +91,11 @@ fun MainMenuButton(items: List<MainMenuItem>, modifier: Modifier = Modifier) {
     }
 }
 
-// The destinations of the main menu, in the same order on every screen
+// The destinations of the main menu, in the same order on every screen.
+// Choosing the current screen only closes the menu.
 @Composable
 fun mainMenuItems(
+    current: MainDestination,
     onCoursesClick: () -> Unit,
     onCalendarClick: () -> Unit,
     onSettingsClick: () -> Unit
@@ -81,16 +103,19 @@ fun mainMenuItems(
     MainMenuItem(
         label = stringResource(R.string.menu_courses),
         iconRes = R.drawable.ic_description,
+        isCurrent = current == MainDestination.COURSES,
         onClick = onCoursesClick
     ),
     MainMenuItem(
         label = stringResource(R.string.menu_calendar),
         iconRes = R.drawable.ic_event,
+        isCurrent = current == MainDestination.CALENDAR,
         onClick = onCalendarClick
     ),
     MainMenuItem(
         label = stringResource(R.string.menu_settings),
         iconRes = R.drawable.ic_settings,
+        isCurrent = current == MainDestination.SETTINGS,
         onClick = onSettingsClick
     )
 )

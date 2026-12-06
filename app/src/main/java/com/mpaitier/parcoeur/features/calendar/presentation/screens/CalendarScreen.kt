@@ -30,6 +30,7 @@ import com.mpaitier.parcoeur.features.course.domain.entities.Course
 import com.mpaitier.parcoeur.features.deadline.domain.entities.Deadline
 import com.mpaitier.parcoeur.features.deadline.domain.entities.DeadlineDetails
 import com.mpaitier.parcoeur.features.deadline.presentation.viewmodels.DeadlineForm
+import com.mpaitier.parcoeur.shared.components.MainDestination
 import com.mpaitier.parcoeur.shared.components.MainMenuButton
 import com.mpaitier.parcoeur.shared.components.mainMenuItems
 import com.mpaitier.parcoeur.shared.components.rememberNotificationPermissionRequest
@@ -109,6 +110,7 @@ private fun CalendarContent(
             }
             MainMenuButton(
                 items = mainMenuItems(
+                    current = MainDestination.CALENDAR,
                     onCoursesClick = onCoursesClick,
                     onCalendarClick = {},
                     onSettingsClick = onSettingsClick

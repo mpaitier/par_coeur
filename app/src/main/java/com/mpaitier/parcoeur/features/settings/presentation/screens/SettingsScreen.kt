@@ -32,6 +32,7 @@ import com.mpaitier.parcoeur.core.theme.ParCoeurTheme
 import com.mpaitier.parcoeur.features.settings.domain.entities.AppSettings
 import com.mpaitier.parcoeur.features.settings.domain.entities.ThemeMode
 import com.mpaitier.parcoeur.features.settings.presentation.viewmodels.SettingsViewModel
+import com.mpaitier.parcoeur.shared.components.MainDestination
 import com.mpaitier.parcoeur.shared.components.MainMenuButton
 import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
 import com.mpaitier.parcoeur.shared.components.mainMenuItems
@@ -116,6 +117,7 @@ private fun SettingsContent(
             }
             MainMenuButton(
                 items = mainMenuItems(
+                    current = MainDestination.SETTINGS,
                     onCoursesClick = onCoursesClick,
                     onCalendarClick = onCalendarClick,
                     onSettingsClick = {}
