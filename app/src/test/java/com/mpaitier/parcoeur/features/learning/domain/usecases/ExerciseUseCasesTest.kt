@@ -1,6 +1,7 @@
 package com.mpaitier.parcoeur.features.learning.domain.usecases
 
 import com.mpaitier.parcoeur.features.definition.domain.entities.Definition
+import com.mpaitier.parcoeur.features.learning.domain.entities.DiffKind
 import com.mpaitier.parcoeur.features.learning.domain.entities.ExerciseKind
 import com.mpaitier.parcoeur.features.learning.domain.entities.ExercisePart
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningLevel
@@ -69,15 +70,17 @@ class ExerciseUseCasesTest {
     }
 
     @Test
-    fun `a blank page passes with 80 percent of the important words`() {
-        val passed = check.checkBlankPage(
-            content,
-            "organite qui produit l'essentiel de l'energie de la cellule par respiration"
-        )
-        assertTrue(passed.passed)
-        assertEquals(listOf("cellulaire"), passed.missingWords)
+    fun `a blank page must be an exact copy`() {
+        assertTrue(check.checkBlankPage(content, "  $content\n").isExact)
 
-        val failed = check.checkBlankPage(content, "organite de la cellule")
-        assertFalse(failed.passed)
+        val result = check.checkBlankPage("la cellule", "la celulle")
+        assertFalse(result.isExact)
+        assertEquals("la cellule", result.segments.filter { it.kind != DiffKind.EXTRA }.joinToString("") { it.text })
+        assertEquals("la celulle", result.segments.filter { it.kind != DiffKind.MISSING }.joinToString("") { it.text })
+    }
+
+    @Test
+    fun `accents and case count in a blank page`() {
+        assertFalse(check.checkBlankPage("Énergie", "energie").isExact)
     }
 }

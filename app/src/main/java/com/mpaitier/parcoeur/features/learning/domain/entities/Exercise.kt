@@ -36,13 +36,19 @@ data class Exercise(
     val blanks: List<ExercisePart.Blank> get() = parts.filterIsInstance<ExercisePart.Blank>()
 }
 
-// Result of a blank page: the important words of the definition found or missing
-data class BlankPageResult(val foundWords: List<String>, val missingWords: List<String>, val passed: Boolean) {
-    val score: Float get() = if (foundWords.isEmpty() &&
-        missingWords.isEmpty()
-    ) {
-        1f
-    } else {
-        foundWords.size.toFloat() / (foundWords.size + missingWords.size)
-    }
+// SAME: written as expected, MISSING: forgotten, EXTRA: written but not expected
+enum class DiffKind {
+    SAME,
+    MISSING,
+    EXTRA
+}
+
+data class DiffSegment(val text: String, val kind: DiffKind)
+
+// Result of a blank page: the differences with the definition, character by character.
+// An exact copy passes at once; otherwise the user judges the errors.
+data class BlankPageResult(val segments: List<DiffSegment>) {
+    val isExact: Boolean get() = segments.all { it.kind == DiffKind.SAME }
+
+    val errorCount: Int get() = segments.count { it.kind != DiffKind.SAME }
 }

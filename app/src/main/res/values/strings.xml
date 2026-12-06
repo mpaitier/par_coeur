@@ -112,10 +112,14 @@
     <string name="exercise_instruction_place_words">Touche un mot pour le placer dans le premier trou libre, ou touche d’abord un trou pour le choisir.</string>
     <string name="exercise_instruction_first_letter">Complète chaque mot à partir de sa première lettre.</string>
     <string name="exercise_instruction_empty_blanks">Retrouve les mots manquants.</string>
-    <string name="exercise_instruction_blank_page">Écris la définition de mémoire. Les mots importants comptent, pas leur ordre.</string>
+    <string name="exercise_instruction_blank_page">Écris la définition de mémoire, au caractère près.</string>
     <string name="exercise_blank_page_label">Ta définition</string>
-    <string name="exercise_blank_page_score">Mots importants retrouvés&#160;: %1$d / %2$d (%3$d&#160;%%)</string>
-    <string name="exercise_blank_page_missing">Manquants&#160;: %1$s</string>
+    <string name="exercise_blank_page_exact">Recopie parfaite, au caractère près&#160;!</string>
+    <string name="exercise_blank_page_errors">Différences avec la définition&#160;: %1$d</string>
+    <string name="exercise_blank_page_legend">Souligné&#160;: oublié. Barré&#160;: en trop.</string>
+    <string name="exercise_blank_page_judge">Ces erreurs remettent-elles en cause ce que tu as appris&#160;?</string>
+    <string name="exercise_blank_page_reject">À revoir</string>
+    <string name="exercise_blank_page_accept">Je valide</string>
     <string name="exercise_blank_page_answer">Définition attendue</string>
 
 
