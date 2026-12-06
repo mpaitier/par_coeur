@@ -1,12 +1,8 @@
 package com.mpaitier.parcoeur.features.chapter.presentation.components
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -17,6 +13,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.mpaitier.parcoeur.R
 import com.mpaitier.parcoeur.features.course.domain.entities.ChapterSortOrder
+import com.mpaitier.parcoeur.shared.components.AppDropdownMenu
+import com.mpaitier.parcoeur.shared.components.AppMenuItem
 
 // Sort button of the course screen. "By number" is only offered when chapters are numbered.
 @Composable
@@ -36,11 +34,11 @@ fun ChapterSortMenu(
                 contentDescription = stringResource(R.string.chapter_sort)
             )
         }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+        AppDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             options.forEach { option ->
-                DropdownMenuItem(
-                    text = { Text(text = sortLabel(option)) },
-                    leadingIcon = { RadioButton(selected = option == selected, onClick = null) },
+                AppMenuItem(
+                    text = sortLabel(option),
+                    selected = option == selected,
                     onClick = {
                         expanded = false
                         onSelect(option)
