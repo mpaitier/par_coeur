@@ -82,8 +82,6 @@ android {
             "NewerVersionAvailable",
             "OldTargetApi"
         )
-        // TODO : à retirer quand l'icône de l'app sera ajoutée
-        disable += "MissingApplicationIcon"
     }
 }
 
