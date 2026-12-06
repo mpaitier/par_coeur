@@ -34,8 +34,8 @@ class ChapterFakeDataSource(initialChapters: List<ChapterModel> = SAMPLE_CHAPTER
         // Ids shared with the sample definitions
         const val CELL_ID = "chapter-cell"
         const val CELL_DIVISION_ID = "chapter-cell-division"
-        const val PERSONS_ID = "chapter-persons"
-        const val OBLIGATIONS_ID = "chapter-obligations"
+        const val FINE_ID = "chapter-fine"
+        const val TONUS_ID = "chapter-tonus"
 
         val SAMPLE_CHAPTERS = listOf(
             ChapterModel(
@@ -51,15 +51,15 @@ class ChapterFakeDataSource(initialChapters: List<ChapterModel> = SAMPLE_CHAPTER
                 position = 2
             ),
             ChapterModel(
-                id = PERSONS_ID,
-                courseId = CourseFakeDataSource.LAW_ID,
-                title = "Les personnes",
+                id = FINE_ID,
+                courseId = CourseFakeDataSource.PYSCHOMOT_ID,
+                title = "Motricité fine",
                 position = 1
             ),
             ChapterModel(
-                id = OBLIGATIONS_ID,
-                courseId = CourseFakeDataSource.LAW_ID,
-                title = "Les obligations",
+                id = TONUS_ID,
+                courseId = CourseFakeDataSource.PYSCHOMOT_ID,
+                title = "Le tonus",
                 position = 2
             )
         )
