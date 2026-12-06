@@ -76,6 +76,12 @@ Un enfant référence son parent par identifiant (`Chapter.courseId`, `Definitio
 
 Les identifiants sont des `String` (UUID en alpha, identifiants de documents Firestore en beta).
 
+## Injection de dépendances
+
+Pas de framework : `core/di/AppContainer.kt` crée une seule instance de chaque repository, avec ses datasources. Les ViewModels construisent leurs use cases dans leur `Factory` à partir de ces repositories. Les use cases qui touchent plusieurs features (suppressions en cascade) sont fournis directement par `AppContainer`.
+
+Passer à Firebase en beta revient à changer les datasources instanciées dans `AppContainer`.
+
 ## Navigation
 
 Navigation Compose avec des routes type-safe déclarées dans `navigation/Route.kt` :
