@@ -1,9 +1,11 @@
 package com.mpaitier.parcoeur.shared.components
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
@@ -44,7 +46,7 @@ fun InlineCreationCard(
 
     DashedOutline(color = MaterialTheme.colorScheme.primary, modifier = modifier.fillMaxWidth()) {
         Card(modifier = Modifier.fillMaxWidth()) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(modifier = Modifier.height(IntrinsicSize.Min), verticalAlignment = Alignment.CenterVertically) {
                 leading()
                 TextField(
                     value = value,
