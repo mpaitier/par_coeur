@@ -17,6 +17,7 @@
     <string name="course_add">Nouveau cours</string>
     <string name="course_name_label">Nom du cours</string>
     <string name="course_rename">Renommer le cours</string>
+    <string name="course_next_deadline">%1$s · %2$s</string>
     <string name="course_delete_title">Supprimer ce cours&#160;?</string>
     <string name="course_delete_message">«&#160;%1$s&#160;» sera supprimé, avec ses chapitres, leurs définitions et ses échéances.</string>
 
