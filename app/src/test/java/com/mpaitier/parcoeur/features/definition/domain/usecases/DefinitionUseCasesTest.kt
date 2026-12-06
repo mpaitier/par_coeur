@@ -1,0 +1,81 @@
+package com.mpaitier.parcoeur.features.definition.domain.usecases
+
+import com.mpaitier.parcoeur.features.chapter.data.datasources.ChapterFakeDataSource
+import com.mpaitier.parcoeur.features.chapter.data.repositories.ChapterRepositoryImpl
+import com.mpaitier.parcoeur.features.chapter.domain.usecases.AddChapterUseCase
+import com.mpaitier.parcoeur.features.chapter.domain.usecases.DeleteChapterUseCase
+import com.mpaitier.parcoeur.features.definition.data.datasources.DefinitionFakeDataSource
+import com.mpaitier.parcoeur.features.definition.data.repositories.DefinitionRepositoryImpl
+import com.mpaitier.parcoeur.features.learning.domain.entities.LearningLevel
+import com.mpaitier.parcoeur.features.learning.domain.usecases.ReviewDefinitionUseCase
+import com.mpaitier.parcoeur.features.learning.domain.usecases.SetLearningLevelUseCase
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class DefinitionUseCasesTest {
+    private val chapterRepository = ChapterRepositoryImpl(ChapterFakeDataSource(initialChapters = emptyList()))
+    private val repository = DefinitionRepositoryImpl(DefinitionFakeDataSource(initialDefinitions = emptyList()))
+    private val addChapter = AddChapterUseCase(chapterRepository)
+    private val deleteChapter = DeleteChapterUseCase(chapterRepository, repository)
+    private val getDefinitions = GetDefinitionsUseCase(repository)
+    private val getDefinition = GetDefinitionUseCase(repository)
+    private val addDefinition = AddDefinitionUseCase(repository)
+    private val updateDefinition = UpdateDefinitionUseCase(repository)
+    private val reviewDefinition = ReviewDefinitionUseCase(repository)
+    private val setLearningLevel = SetLearningLevelUseCase(repository)
+
+    @Test
+    fun newDefinitionIsTrimmedAndStartsAtNew() = runBlocking {
+        val id = addDefinition("chapter", "  Atome ", " Plus petite partie d’un élément. ")
+
+        val definition = getDefinition(id).first()
+        assertEquals("Atome", definition?.term)
+        assertEquals("Plus petite partie d’un élément.", definition?.content)
+        assertEquals(LearningLevel.NEW, definition?.level)
+    }
+
+    @Test
+    fun definitionsAreSortedByTerm() = runBlocking {
+        addDefinition("chapter", "Noyau", "…")
+        addDefinition("chapter", "électron", "…")
+        addDefinition("chapter", "Atome", "…")
+        addDefinition("other", "Autre chapitre", "…")
+
+        assertEquals(listOf("Atome", "électron", "Noyau"), getDefinitions("chapter").first().map { it.term })
+    }
+
+    @Test
+    fun updateKeepsTheLevel() = runBlocking {
+        val id = addDefinition("chapter", "Atome", "…")
+        setLearningLevel(id, LearningLevel.FAMILIAR)
+        updateDefinition(id, "Atome", "Nouvelle définition")
+
+        val definition = getDefinition(id).first()
+        assertEquals("Nouvelle définition", definition?.content)
+        assertEquals(LearningLevel.FAMILIAR, definition?.level)
+    }
+
+    @Test
+    fun reviewStoresTheNewLevel() = runBlocking {
+        val id = addDefinition("chapter", "Atome", "…")
+        val definition = getDefinition(id).first()!!
+
+        val newLevel = reviewDefinition(definition, known = true)
+
+        assertEquals(LearningLevel.FAMILIAR, newLevel)
+        assertEquals(LearningLevel.FAMILIAR, getDefinition(id).first()?.level)
+    }
+
+    @Test
+    fun deleteChapterDeletesItsDefinitions() = runBlocking {
+        val chapterId = addChapter("course", "Chapitre")
+        addDefinition(chapterId, "Atome", "…")
+        addDefinition(chapterId, "Noyau", "…")
+        deleteChapter(chapterId)
+
+        assertTrue(getDefinitions(chapterId).first().isEmpty())
+    }
+}

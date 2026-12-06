@@ -1,0 +1,19 @@
+package com.mpaitier.parcoeur.features.definition.data.datasources
+
+import com.mpaitier.parcoeur.features.definition.data.models.DefinitionModel
+import kotlinx.coroutines.flow.Flow
+
+interface DefinitionDataSource {
+    fun observeDefinitions(chapterId: String): Flow<List<DefinitionModel>>
+
+    fun observeDefinition(id: String): Flow<DefinitionModel?>
+
+    suspend fun insert(definition: DefinitionModel)
+
+    // Replaces the term and the content
+    suspend fun updateText(id: String, term: String, content: String)
+
+    suspend fun updateLevel(id: String, level: String)
+
+    suspend fun delete(id: String)
+}

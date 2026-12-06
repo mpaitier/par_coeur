@@ -1,0 +1,122 @@
+package com.mpaitier.parcoeur.features.definition.data.datasources
+
+import com.mpaitier.parcoeur.features.chapter.data.datasources.ChapterFakeDataSource
+import com.mpaitier.parcoeur.features.definition.data.models.DefinitionModel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
+
+class DefinitionFakeDataSource(initialDefinitions: List<DefinitionModel> = SAMPLE_DEFINITIONS) :
+    DefinitionDataSource {
+    private val definitions = MutableStateFlow(initialDefinitions)
+
+    override fun observeDefinitions(chapterId: String): Flow<List<DefinitionModel>> = definitions.map { list ->
+        list.filter { it.chapterId == chapterId }
+    }
+
+    override fun observeDefinition(id: String): Flow<DefinitionModel?> = definitions.map { list ->
+        list.firstOrNull { it.id == id }
+    }
+
+    override suspend fun insert(definition: DefinitionModel) {
+        definitions.update { it + definition }
+    }
+
+    override suspend fun updateText(id: String, term: String, content: String) {
+        definitions.update { list ->
+            list.map { if (it.id == id) it.copy(term = term, content = content) else it }
+        }
+    }
+
+    override suspend fun updateLevel(id: String, level: String) {
+        definitions.update { list -> list.map { if (it.id == id) it.copy(level = level) else it } }
+    }
+
+    override suspend fun delete(id: String) {
+        definitions.update { list -> list.filterNot { it.id == id } }
+    }
+
+    companion object {
+        val SAMPLE_DEFINITIONS = listOf(
+            DefinitionModel(
+                id = "definition-mitochondria",
+                chapterId = ChapterFakeDataSource.CELL_ID,
+                term = "Mitochondrie",
+                content = "Organite qui produit l’essentiel de l’énergie de la cellule, sous forme d’ATP, " +
+                    "par la respiration cellulaire.",
+                level = "LEARNED"
+            ),
+            DefinitionModel(
+                id = "definition-ribosome",
+                chapterId = ChapterFakeDataSource.CELL_ID,
+                term = "Ribosome",
+                content = "Complexe d’ARN et de protéines qui assure la synthèse des protéines " +
+                    "à partir d’un ARN messager.",
+                level = "FAMILIAR"
+            ),
+            DefinitionModel(
+                id = "definition-nucleus",
+                chapterId = ChapterFakeDataSource.CELL_ID,
+                term = "Noyau",
+                content = "Compartiment délimité par une double membrane, qui contient l’ADN " +
+                    "de la cellule eucaryote.",
+                level = "LEARNING"
+            ),
+            DefinitionModel(
+                id = "definition-plasma-membrane",
+                chapterId = ChapterFakeDataSource.CELL_ID,
+                term = "Membrane plasmique",
+                content = "Double couche de lipides associée à des protéines, qui délimite la cellule " +
+                    "et contrôle les échanges avec le milieu extérieur.",
+                level = "NEW"
+            ),
+            DefinitionModel(
+                id = "definition-mitosis",
+                chapterId = ChapterFakeDataSource.CELL_DIVISION_ID,
+                term = "Mitose",
+                content = "Division d’une cellule en deux cellules filles génétiquement identiques " +
+                    "à la cellule mère.",
+                level = "NEW"
+            ),
+            DefinitionModel(
+                id = "definition-meiosis",
+                chapterId = ChapterFakeDataSource.CELL_DIVISION_ID,
+                term = "Méiose",
+                content = "Succession de deux divisions qui produit quatre cellules haploïdes, " +
+                    "à l’origine des gamètes.",
+                level = "NEW"
+            ),
+            DefinitionModel(
+                id = "definition-legal-personality",
+                chapterId = ChapterFakeDataSource.PERSONS_ID,
+                term = "Personnalité juridique",
+                content = "Aptitude à être titulaire de droits et d’obligations.",
+                level = "FAMILIAR"
+            ),
+            DefinitionModel(
+                id = "definition-legal-capacity",
+                chapterId = ChapterFakeDataSource.PERSONS_ID,
+                term = "Capacité juridique",
+                content = "Aptitude à acquérir des droits et à les exercer soi-même.",
+                level = "NEW"
+            ),
+            DefinitionModel(
+                id = "definition-contract",
+                chapterId = ChapterFakeDataSource.OBLIGATIONS_ID,
+                term = "Contrat",
+                content = "Accord de volontés entre deux ou plusieurs personnes destiné à créer, modifier, " +
+                    "transmettre ou éteindre des obligations (article 1101 du Code civil).",
+                level = "LEARNING"
+            ),
+            DefinitionModel(
+                id = "definition-extinctive-prescription",
+                chapterId = ChapterFakeDataSource.OBLIGATIONS_ID,
+                term = "Prescription extinctive",
+                content = "Mode d’extinction d’un droit résultant de l’inaction de son titulaire pendant " +
+                    "un certain laps de temps (article 2219 du Code civil).",
+                level = "NEW"
+            )
+        )
+    }
+}

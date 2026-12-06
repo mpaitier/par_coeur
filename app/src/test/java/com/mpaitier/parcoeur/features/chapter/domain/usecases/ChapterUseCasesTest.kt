@@ -6,6 +6,8 @@ import com.mpaitier.parcoeur.features.course.data.datasources.CourseFakeDataSour
 import com.mpaitier.parcoeur.features.course.data.repositories.CourseRepositoryImpl
 import com.mpaitier.parcoeur.features.course.domain.usecases.AddCourseUseCase
 import com.mpaitier.parcoeur.features.course.domain.usecases.DeleteCourseUseCase
+import com.mpaitier.parcoeur.features.definition.data.datasources.DefinitionFakeDataSource
+import com.mpaitier.parcoeur.features.definition.data.repositories.DefinitionRepositoryImpl
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -20,7 +22,9 @@ class ChapterUseCasesTest {
     private val getChapter = GetChapterUseCase(chapterRepository)
     private val addChapter = AddChapterUseCase(chapterRepository)
     private val renameChapter = RenameChapterUseCase(chapterRepository)
-    private val deleteChapter = DeleteChapterUseCase(chapterRepository)
+    private val definitionRepository =
+        DefinitionRepositoryImpl(DefinitionFakeDataSource(initialDefinitions = emptyList()))
+    private val deleteChapter = DeleteChapterUseCase(chapterRepository, definitionRepository)
     private val deleteCourse = DeleteCourseUseCase(courseRepository, chapterRepository, deleteChapter)
 
     @Test

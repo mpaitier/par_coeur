@@ -5,6 +5,8 @@ import com.mpaitier.parcoeur.features.chapter.data.repositories.ChapterRepositor
 import com.mpaitier.parcoeur.features.chapter.domain.usecases.DeleteChapterUseCase
 import com.mpaitier.parcoeur.features.course.data.datasources.CourseFakeDataSource
 import com.mpaitier.parcoeur.features.course.data.repositories.CourseRepositoryImpl
+import com.mpaitier.parcoeur.features.definition.data.datasources.DefinitionFakeDataSource
+import com.mpaitier.parcoeur.features.definition.data.repositories.DefinitionRepositoryImpl
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -22,7 +24,10 @@ class CourseUseCasesTest {
     private val deleteCourse = DeleteCourseUseCase(
         courseRepository = repository,
         chapterRepository = chapterRepository,
-        deleteChapter = DeleteChapterUseCase(chapterRepository)
+        deleteChapter = DeleteChapterUseCase(
+            chapterRepository = chapterRepository,
+            definitionRepository = DefinitionRepositoryImpl(DefinitionFakeDataSource(initialDefinitions = emptyList()))
+        )
     )
 
     @Test
