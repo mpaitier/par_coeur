@@ -40,6 +40,10 @@ class DefinitionRepositoryImpl(private val dataSource: DefinitionDataSource) : D
         dataSource.updateLevel(id = id, level = level.name)
     }
 
+    override suspend fun recordExercise(id: String, level: LearningLevel, practicedAt: Long) {
+        dataSource.recordExercise(id = id, level = level.name, practicedAt = practicedAt)
+    }
+
     override suspend fun deleteDefinition(id: String) {
         dataSource.delete(id)
     }

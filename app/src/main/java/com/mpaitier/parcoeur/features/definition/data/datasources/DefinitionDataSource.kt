@@ -17,5 +17,8 @@ interface DefinitionDataSource {
 
     suspend fun updateLevel(id: String, level: String)
 
+    // Saves the new level and adds the exercise time to the history
+    suspend fun recordExercise(id: String, level: String, practicedAt: Long)
+
     suspend fun delete(id: String)
 }

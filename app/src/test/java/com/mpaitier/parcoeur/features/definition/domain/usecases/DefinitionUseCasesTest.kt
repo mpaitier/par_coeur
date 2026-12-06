@@ -79,4 +79,19 @@ class DefinitionUseCasesTest {
 
         assertTrue(getDefinitions(chapterId).first().isEmpty())
     }
+
+    @Test
+    fun exerciseIsAddedToTheHistoryEvenWhenFailed() = runBlocking {
+        var now = 1_000L
+        val review = ReviewDefinitionUseCase(repository) { now }
+        val id = addDefinition("chapter", "Atome", "…")
+        review(getDefinition(id).first()!!, known = false)
+        now = 2_000L
+        review(getDefinition(id).first()!!, known = true)
+
+        val definition = getDefinition(id).first()
+        assertEquals(listOf(1_000L, 2_000L), definition?.practiceDates)
+        assertEquals(2_000L, definition?.lastPracticedAt)
+        assertEquals(LearningLevel.LEVEL_1_FEW_BLANKS, definition?.level)
+    }
 }

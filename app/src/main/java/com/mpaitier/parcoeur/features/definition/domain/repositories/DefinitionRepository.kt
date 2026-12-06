@@ -19,5 +19,8 @@ interface DefinitionRepository {
 
     suspend fun updateLevel(id: String, level: LearningLevel)
 
+    // Result of an exercise: new level, and the exercise time added to the history
+    suspend fun recordExercise(id: String, level: LearningLevel, practicedAt: Long)
+
     suspend fun deleteDefinition(id: String)
 }

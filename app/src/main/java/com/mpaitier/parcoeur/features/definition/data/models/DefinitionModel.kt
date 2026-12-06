@@ -9,5 +9,6 @@ data class DefinitionModel(
     val chapterId: String,
     val term: String,
     val content: String,
-    val level: String
+    val level: String,
+    val practiceDates: List<Long> = emptyList()
 )

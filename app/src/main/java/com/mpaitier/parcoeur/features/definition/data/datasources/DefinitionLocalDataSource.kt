@@ -32,6 +32,12 @@ class DefinitionLocalDataSource(private val store: ListStore<DefinitionModel>) :
         store.update { list -> list.map { if (it.id == id) it.copy(level = level) else it } }
     }
 
+    override suspend fun recordExercise(id: String, level: String, practicedAt: Long) {
+        store.update { list ->
+            list.map { if (it.id == id) it.copy(level = level, practiceDates = it.practiceDates + practicedAt) else it }
+        }
+    }
+
     override suspend fun delete(id: String) {
         store.update { list -> list.filterNot { it.id == id } }
     }

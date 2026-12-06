@@ -21,7 +21,8 @@ fun DefinitionModel.toEntity(): Definition = Definition(
     chapterId = chapterId,
     term = term,
     content = content,
-    level = level.toLearningLevel()
+    level = level.toLearningLevel(),
+    practiceDates = practiceDates
 )
 
 fun Definition.toModel(): DefinitionModel = DefinitionModel(
@@ -29,5 +30,6 @@ fun Definition.toModel(): DefinitionModel = DefinitionModel(
     chapterId = chapterId,
     term = term,
     content = content,
-    level = level.name
+    level = level.name,
+    practiceDates = practiceDates
 )
