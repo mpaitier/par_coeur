@@ -12,6 +12,7 @@ import com.mpaitier.parcoeur.features.deadline.data.datasources.DeadlineLocalDat
 import com.mpaitier.parcoeur.features.deadline.data.repositories.DeadlineRepositoryImpl
 import com.mpaitier.parcoeur.features.definition.data.datasources.DefinitionLocalDataSource
 import com.mpaitier.parcoeur.features.definition.data.repositories.DefinitionRepositoryImpl
+import com.mpaitier.parcoeur.features.settings.data.repositories.SettingsRepositoryImpl
 import java.time.LocalDate
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -128,7 +129,8 @@ class DeadlineUseCasesTest {
         val chapterRepository = ChapterRepositoryImpl(ChapterLocalDataSource(InMemoryListStore()))
         val getDetails = GetDeadlineDetailsUseCase(repository, courseRepository, chapterRepository)
         // Now is today at 10:00: the reminder planned for today at 9:00 is already past
-        val getReminders = GetUpcomingRemindersUseCase(getDetails) { today.atTime(10, 0) }
+        val settings = SettingsRepositoryImpl(InMemoryListStore())
+        val getReminders = GetUpcomingRemindersUseCase(getDetails, settings) { today.atTime(10, 0) }
         val course = AddCourseUseCase(courseRepository)("Biologie")
         addDeadline(course.id, "Partiel", today.plusDays(7), reminderDays = listOf(7, 3, 1))
 
@@ -136,5 +138,8 @@ class DeadlineUseCasesTest {
         assertEquals(listOf(3, 1), reminders.map { it.daysBefore })
         assertEquals(today.plusDays(4).atTime(9, 0), reminders.first().triggerAt)
         assertEquals("Biologie", reminders.first().courseName)
+
+        settings.setNotificationsEnabled(false)
+        assertTrue(getReminders().first().isEmpty())
     }
 }

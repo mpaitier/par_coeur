@@ -25,6 +25,9 @@ import com.mpaitier.parcoeur.features.definition.data.datasources.DefinitionLoca
 import com.mpaitier.parcoeur.features.definition.data.models.DefinitionModel
 import com.mpaitier.parcoeur.features.definition.data.repositories.DefinitionRepositoryImpl
 import com.mpaitier.parcoeur.features.definition.domain.repositories.DefinitionRepository
+import com.mpaitier.parcoeur.features.settings.data.models.SettingsModel
+import com.mpaitier.parcoeur.features.settings.data.repositories.SettingsRepositoryImpl
+import com.mpaitier.parcoeur.features.settings.domain.repositories.SettingsRepository
 import java.time.LocalDate
 import kotlinx.serialization.builtins.serializer
 
@@ -80,6 +83,15 @@ object AppContainer {
         RecentColorRepositoryImpl(store)
     }
 
+    val settingsRepository: SettingsRepository by lazy {
+        val store = SharedPreferencesListStore(
+            preferences = preferences,
+            key = "settings",
+            serializer = SettingsModel.serializer()
+        )
+        SettingsRepositoryImpl(store)
+    }
+
     val deadlineRepository: DeadlineRepository by lazy {
         val store = SharedPreferencesListStore(
             preferences = preferences,
@@ -97,7 +109,8 @@ object AppContainer {
             deadlineRepository = deadlineRepository,
             courseRepository = courseRepository,
             chapterRepository = chapterRepository
-        )
+        ),
+        settingsRepository = settingsRepository
     )
 
     fun deleteChapterUseCase(): DeleteChapterUseCase = DeleteChapterUseCase(
