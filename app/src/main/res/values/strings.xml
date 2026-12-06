@@ -13,4 +13,6 @@
 
     <!-- Chapters -->
     <string name="chapter_list_empty">Aucun chapitre dans ce cours.</string>
+    <string name="chapter_add">Nouveau chapitre</string>
+    <string name="chapter_title_label">Titre du chapitre</string>
 </resources>
