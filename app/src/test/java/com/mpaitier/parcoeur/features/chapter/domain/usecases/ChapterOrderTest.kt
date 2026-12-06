@@ -61,7 +61,7 @@ class ChapterOrderTest {
         val learned = definitions.addDefinition("chapter-a", "Atome", "…")
         definitions.addDefinition("chapter-a", "Noyau", "…")
         definitions.addDefinition("chapter-b", "Contrat", "…")
-        definitions.updateLevel(learned, LearningLevel.LEARNED)
+        definitions.updateLevel(learned, LearningLevel.LEVEL_4)
 
         val progress = GetChaptersProgressUseCase(definitions)().first()
         assertEquals(LearningProgress(learned = 1, total = 2), progress["chapter-a"])

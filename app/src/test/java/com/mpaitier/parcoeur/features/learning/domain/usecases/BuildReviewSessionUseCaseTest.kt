@@ -11,7 +11,16 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class BuildReviewSessionUseCaseTest {
-    private val levels = listOf("LEARNED", "NEW", "FAMILIAR", "LEARNING", "NEW", "LEARNED", "FAMILIAR")
+    private val levels =
+        listOf(
+            "LEVEL_4",
+            "NOT_STARTED",
+            "LEVEL_2_MANY_BLANKS",
+            "LEVEL_1_FEW_BLANKS",
+            "NOT_STARTED",
+            "LEVEL_4",
+            "LEVEL_2_MANY_BLANKS"
+        )
     private val definitions = levels.mapIndexed { index, level ->
         DefinitionModel(id = "$index", chapterId = "chapter", term = "T$index", content = "C", level = level)
     }
@@ -24,7 +33,7 @@ class BuildReviewSessionUseCaseTest {
 
         assertEquals(levels.size, session.size)
         assertEquals(session.map { it.level }.sortedBy { it.ordinal }, session.map { it.level })
-        assertEquals(LearningLevel.NEW, session.first().level)
+        assertEquals(LearningLevel.NOT_STARTED, session.first().level)
     }
 
     @Test

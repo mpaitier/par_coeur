@@ -88,7 +88,7 @@ class CourseUseCasesTest {
         val learned = definitionRepository.addDefinition(chapterA, "Atome", "…")
         definitionRepository.addDefinition(chapterB, "Noyau", "…")
         definitionRepository.addDefinition(otherChapter, "Contrat", "…")
-        definitionRepository.updateLevel(learned, LearningLevel.LEARNED)
+        definitionRepository.updateLevel(learned, LearningLevel.LEVEL_4)
 
         val progress = getCoursesProgress().first()
         assertEquals(LearningProgress(learned = 1, total = 2), progress[course.id])

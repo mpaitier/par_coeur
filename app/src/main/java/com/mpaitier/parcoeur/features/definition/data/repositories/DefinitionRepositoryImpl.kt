@@ -26,7 +26,7 @@ class DefinitionRepositoryImpl(private val dataSource: DefinitionDataSource) : D
             chapterId = chapterId,
             term = term,
             content = content,
-            level = LearningLevel.NEW
+            level = LearningLevel.NOT_STARTED
         )
         dataSource.insert(definition.toModel())
         return id
@@ -38,6 +38,10 @@ class DefinitionRepositoryImpl(private val dataSource: DefinitionDataSource) : D
 
     override suspend fun updateLevel(id: String, level: LearningLevel) {
         dataSource.updateLevel(id = id, level = level.name)
+    }
+
+    override suspend fun recordExercise(id: String, level: LearningLevel, practicedAt: Long) {
+        dataSource.recordExercise(id = id, level = level.name, practicedAt = practicedAt)
     }
 
     override suspend fun deleteDefinition(id: String) {

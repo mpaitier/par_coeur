@@ -1,7 +1,6 @@
 package com.mpaitier.parcoeur.features.chapter.domain.usecases
 
 import com.mpaitier.parcoeur.features.definition.domain.repositories.DefinitionRepository
-import com.mpaitier.parcoeur.features.learning.domain.entities.LearningLevel
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningProgress
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -13,7 +12,7 @@ class GetChaptersProgressUseCase(private val definitionRepository: DefinitionRep
         definitionRepository.getAllDefinitions().map { definitions ->
             definitions.groupBy { it.chapterId }.mapValues { (_, chapterDefinitions) ->
                 LearningProgress(
-                    learned = chapterDefinitions.count { it.level == LearningLevel.LEARNED },
+                    learned = chapterDefinitions.count { it.level.isLearned },
                     total = chapterDefinitions.size
                 )
             }

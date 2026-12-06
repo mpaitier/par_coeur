@@ -32,6 +32,12 @@ class DefinitionLocalDataSource(private val store: ListStore<DefinitionModel>) :
         store.update { list -> list.map { if (it.id == id) it.copy(level = level) else it } }
     }
 
+    override suspend fun recordExercise(id: String, level: String, practicedAt: Long) {
+        store.update { list ->
+            list.map { if (it.id == id) it.copy(level = level, practiceDates = it.practiceDates + practicedAt) else it }
+        }
+    }
+
     override suspend fun delete(id: String) {
         store.update { list -> list.filterNot { it.id == id } }
     }
@@ -44,7 +50,7 @@ class DefinitionLocalDataSource(private val store: ListStore<DefinitionModel>) :
                 term = "Mitochondrie",
                 content = "Organite qui produit l’essentiel de l’énergie de la cellule, sous forme d’ATP, " +
                     "par la respiration cellulaire.",
-                level = "LEARNED"
+                level = "LEVEL_4"
             ),
             DefinitionModel(
                 id = "definition-ribosome",
@@ -52,7 +58,7 @@ class DefinitionLocalDataSource(private val store: ListStore<DefinitionModel>) :
                 term = "Ribosome",
                 content = "Complexe d’ARN et de protéines qui assure la synthèse des protéines " +
                     "à partir d’un ARN messager.",
-                level = "FAMILIAR"
+                level = "LEVEL_2_MANY_BLANKS"
             ),
             DefinitionModel(
                 id = "definition-nucleus",
@@ -60,7 +66,7 @@ class DefinitionLocalDataSource(private val store: ListStore<DefinitionModel>) :
                 term = "Noyau",
                 content = "Compartiment délimité par une double membrane, qui contient l’ADN " +
                     "de la cellule eucaryote.",
-                level = "LEARNING"
+                level = "LEVEL_1_FEW_BLANKS"
             ),
             DefinitionModel(
                 id = "definition-plasma-membrane",
@@ -68,7 +74,7 @@ class DefinitionLocalDataSource(private val store: ListStore<DefinitionModel>) :
                 term = "Membrane plasmique",
                 content = "Double couche de lipides associée à des protéines, qui délimite la cellule " +
                     "et contrôle les échanges avec le milieu extérieur.",
-                level = "NEW"
+                level = "NOT_STARTED"
             ),
             DefinitionModel(
                 id = "definition-mitosis",
@@ -76,7 +82,7 @@ class DefinitionLocalDataSource(private val store: ListStore<DefinitionModel>) :
                 term = "Mitose",
                 content = "Division d’une cellule en deux cellules filles génétiquement identiques " +
                     "à la cellule mère.",
-                level = "NEW"
+                level = "NOT_STARTED"
             ),
             DefinitionModel(
                 id = "definition-meiosis",
@@ -84,21 +90,21 @@ class DefinitionLocalDataSource(private val store: ListStore<DefinitionModel>) :
                 term = "Méiose",
                 content = "Succession de deux divisions qui produit quatre cellules haploïdes, " +
                     "à l’origine des gamètes.",
-                level = "NEW"
+                level = "NOT_STARTED"
             ),
             DefinitionModel(
                 id = "definition-legal-personality",
                 chapterId = ChapterLocalDataSource.PERSONS_ID,
                 term = "Personnalité juridique",
                 content = "Aptitude à être titulaire de droits et d’obligations.",
-                level = "FAMILIAR"
+                level = "LEVEL_3_FEW_BLANKS"
             ),
             DefinitionModel(
                 id = "definition-legal-capacity",
                 chapterId = ChapterLocalDataSource.PERSONS_ID,
                 term = "Capacité juridique",
                 content = "Aptitude à acquérir des droits et à les exercer soi-même.",
-                level = "NEW"
+                level = "NOT_STARTED"
             ),
             DefinitionModel(
                 id = "definition-contract",
@@ -106,7 +112,7 @@ class DefinitionLocalDataSource(private val store: ListStore<DefinitionModel>) :
                 term = "Contrat",
                 content = "Accord de volontés entre deux ou plusieurs personnes destiné à créer, modifier, " +
                     "transmettre ou éteindre des obligations (article 1101 du Code civil).",
-                level = "LEARNING"
+                level = "LEVEL_1_MANY_BLANKS"
             ),
             DefinitionModel(
                 id = "definition-extinctive-prescription",
@@ -114,7 +120,7 @@ class DefinitionLocalDataSource(private val store: ListStore<DefinitionModel>) :
                 term = "Prescription extinctive",
                 content = "Mode d’extinction d’un droit résultant de l’inaction de son titulaire pendant " +
                     "un certain laps de temps (article 2219 du Code civil).",
-                level = "NEW"
+                level = "NOT_STARTED"
             )
         )
     }

@@ -31,6 +31,8 @@ import com.mpaitier.parcoeur.features.definition.presentation.viewmodels.Definit
 import com.mpaitier.parcoeur.features.definition.presentation.viewmodels.DefinitionDetailViewModel
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningLevel
 import com.mpaitier.parcoeur.features.learning.presentation.components.LevelSelector
+import com.mpaitier.parcoeur.features.learning.presentation.components.LevelTimeline
+import com.mpaitier.parcoeur.features.learning.presentation.components.lastPracticeLabel
 import com.mpaitier.parcoeur.shared.components.ConfirmDeleteDialog
 import com.mpaitier.parcoeur.shared.components.EmptyState
 import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
@@ -104,6 +106,12 @@ private fun DefinitionDetailContent(
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 Text(text = definition.content, style = MaterialTheme.typography.bodyLarge)
+                LevelTimeline(level = definition.level)
+                Text(
+                    text = lastPracticeLabel(definition.lastPracticedAt),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
                 Text(
                     text = stringResource(R.string.definition_level_title),
                     style = MaterialTheme.typography.titleSmall,
@@ -152,7 +160,7 @@ private fun DefinitionDetailPreview() {
                     chapterId = "c",
                     term = "Mitochondrie",
                     content = "Organite qui produit l’essentiel de l’énergie de la cellule.",
-                    level = LearningLevel.FAMILIAR
+                    level = LearningLevel.LEVEL_2_MANY_BLANKS
                 ),
                 isLoading = false
             ),

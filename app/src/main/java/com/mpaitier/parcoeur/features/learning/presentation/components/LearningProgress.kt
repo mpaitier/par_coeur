@@ -12,12 +12,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.mpaitier.parcoeur.R
 import com.mpaitier.parcoeur.features.definition.domain.entities.Definition
-import com.mpaitier.parcoeur.features.learning.domain.entities.LearningLevel
 
 // Share of learned definitions in a list
 @Composable
 fun LearningProgress(definitions: List<Definition>, modifier: Modifier = Modifier) {
-    val learned = definitions.count { it.level == LearningLevel.LEARNED }
+    val learned = definitions.count { it.level.isLearned }
     val total = definitions.size
 
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
