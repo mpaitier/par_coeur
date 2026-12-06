@@ -1,14 +1,20 @@
 package com.mpaitier.parcoeur.features.definition.presentation.screens
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,12 +32,11 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mpaitier.parcoeur.R
 import com.mpaitier.parcoeur.core.theme.ParCoeurTheme
 import com.mpaitier.parcoeur.features.definition.domain.entities.Definition
-import com.mpaitier.parcoeur.features.definition.presentation.components.DefinitionDialog
 import com.mpaitier.parcoeur.features.definition.presentation.viewmodels.DefinitionDetailUiState
 import com.mpaitier.parcoeur.features.definition.presentation.viewmodels.DefinitionDetailViewModel
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningLevel
-import com.mpaitier.parcoeur.features.learning.presentation.components.LevelSelector
 import com.mpaitier.parcoeur.features.learning.presentation.components.LevelTimeline
+import com.mpaitier.parcoeur.features.learning.presentation.components.exerciseActionRes
 import com.mpaitier.parcoeur.features.learning.presentation.components.lastPracticeLabel
 import com.mpaitier.parcoeur.shared.components.ConfirmDeleteDialog
 import com.mpaitier.parcoeur.shared.components.EmptyState
@@ -40,6 +45,7 @@ import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
 @Composable
 fun DefinitionDetailScreen(
     onBack: () -> Unit,
+    onExercise: () -> Unit,
     viewModel: DefinitionDetailViewModel = viewModel(factory = DefinitionDetailViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -47,8 +53,8 @@ fun DefinitionDetailScreen(
     DefinitionDetailContent(
         uiState = uiState,
         onBack = onBack,
+        onExercise = onExercise,
         onUpdate = viewModel::updateDefinition,
-        onSelectLevel = viewModel::setLevel,
         onDelete = { viewModel.deleteDefinition(onDeleted = onBack) }
     )
 }
@@ -57,22 +63,34 @@ fun DefinitionDetailScreen(
 private fun DefinitionDetailContent(
     uiState: DefinitionDetailUiState,
     onBack: () -> Unit,
+    onExercise: () -> Unit,
     onUpdate: (term: String, content: String) -> Unit,
-    onSelectLevel: (LearningLevel) -> Unit,
     onDelete: () -> Unit
 ) {
     val definition = uiState.definition
-    var showEditDialog by rememberSaveable { mutableStateOf(false) }
+    // Edit mode stays on this screen: the learning part is hidden and the fields replace the text
+    var isEditing by rememberSaveable { mutableStateOf(false) }
+    var editedTerm by rememberSaveable { mutableStateOf("") }
+    var editedContent by rememberSaveable { mutableStateOf("") }
     var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
+
+    // Back leaves the edit mode without saving
+    BackHandler(enabled = isEditing) { isEditing = false }
 
     Scaffold(
         topBar = {
             ParCoeurTopAppBar(
-                title = definition?.term.orEmpty(),
-                onBack = onBack,
+                title = if (isEditing) stringResource(R.string.definition_edit) else definition?.term.orEmpty(),
+                onBack = if (isEditing) ({ isEditing = false }) else onBack,
                 actions = {
-                    if (definition != null) {
-                        IconButton(onClick = { showEditDialog = true }) {
+                    if (definition != null && !isEditing) {
+                        IconButton(
+                            onClick = {
+                                editedTerm = definition.term
+                                editedContent = definition.content
+                                isEditing = true
+                            }
+                        ) {
                             Icon(
                                 painter = painterResource(R.drawable.ic_edit),
                                 contentDescription = stringResource(R.string.action_edit)
@@ -87,6 +105,24 @@ private fun DefinitionDetailContent(
                     }
                 }
             )
+        },
+        bottomBar = {
+            if (isEditing) {
+                Button(
+                    onClick = {
+                        isEditing = false
+                        onUpdate(editedTerm.trim(), editedContent.trim())
+                    },
+                    enabled = editedTerm.isNotBlank() && editedContent.isNotBlank(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .imePadding()
+                        .padding(16.dp)
+                ) {
+                    Text(text = stringResource(R.string.action_save))
+                }
+            }
         }
     ) { padding ->
         when {
@@ -105,35 +141,35 @@ private fun DefinitionDetailContent(
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                Text(text = definition.content, style = MaterialTheme.typography.bodyLarge)
-                LevelTimeline(level = definition.level)
-                Text(
-                    text = lastPracticeLabel(definition.lastPracticedAt),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Text(
-                    text = stringResource(R.string.definition_level_title),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                LevelSelector(selected = definition.level, onSelect = onSelectLevel)
+                if (isEditing) {
+                    OutlinedTextField(
+                        value = editedTerm,
+                        onValueChange = { editedTerm = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text(text = stringResource(R.string.definition_term_label)) },
+                        singleLine = true
+                    )
+                    OutlinedTextField(
+                        value = editedContent,
+                        onValueChange = { editedContent = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text(text = stringResource(R.string.definition_content_label)) },
+                        minLines = 6
+                    )
+                } else {
+                    Text(text = definition.content, style = MaterialTheme.typography.bodyLarge)
+                    LevelTimeline(level = definition.level)
+                    Text(
+                        text = lastPracticeLabel(definition.lastPracticedAt),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Button(onClick = onExercise, modifier = Modifier.fillMaxWidth()) {
+                        Text(text = stringResource(exerciseActionRes(definition.level)))
+                    }
+                }
             }
         }
-    }
-
-    if (showEditDialog && definition != null) {
-        DefinitionDialog(
-            title = stringResource(R.string.definition_edit),
-            confirmLabel = stringResource(R.string.action_save),
-            initialTerm = definition.term,
-            initialContent = definition.content,
-            onConfirm = { term, content ->
-                showEditDialog = false
-                onUpdate(term, content)
-            },
-            onDismiss = { showEditDialog = false }
-        )
     }
 
     if (showDeleteDialog && definition != null) {
@@ -165,8 +201,8 @@ private fun DefinitionDetailPreview() {
                 isLoading = false
             ),
             onBack = {},
+            onExercise = {},
             onUpdate = { _, _ -> },
-            onSelectLevel = {},
             onDelete = {}
         )
     }

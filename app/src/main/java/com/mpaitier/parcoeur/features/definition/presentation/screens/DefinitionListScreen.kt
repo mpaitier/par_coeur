@@ -9,8 +9,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,6 +24,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mpaitier.parcoeur.R
 import com.mpaitier.parcoeur.core.theme.ParCoeurTheme
 import com.mpaitier.parcoeur.features.definition.domain.entities.Definition
+import com.mpaitier.parcoeur.features.definition.presentation.components.DefinitionActionsDialog
 import com.mpaitier.parcoeur.features.definition.presentation.components.DefinitionCard
 import com.mpaitier.parcoeur.features.definition.presentation.components.DefinitionDialog
 import com.mpaitier.parcoeur.features.definition.presentation.viewmodels.DefinitionListUiState
@@ -39,8 +38,8 @@ import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
 @Composable
 fun DefinitionListScreen(
     onBack: () -> Unit,
-    onDefinitionClick: (definitionId: String) -> Unit,
-    onReview: () -> Unit,
+    onShowDefinition: (definitionId: String) -> Unit,
+    onExercise: (definitionId: String) -> Unit,
     viewModel: DefinitionListViewModel = viewModel(factory = DefinitionListViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -48,8 +47,8 @@ fun DefinitionListScreen(
     DefinitionListContent(
         uiState = uiState,
         onBack = onBack,
-        onDefinitionClick = onDefinitionClick,
-        onReview = onReview,
+        onShowDefinition = onShowDefinition,
+        onExercise = onExercise,
         onAddDefinition = viewModel::addDefinition
     )
 }
@@ -58,24 +57,16 @@ fun DefinitionListScreen(
 private fun DefinitionListContent(
     uiState: DefinitionListUiState,
     onBack: () -> Unit,
-    onDefinitionClick: (id: String) -> Unit,
-    onReview: () -> Unit,
+    onShowDefinition: (id: String) -> Unit,
+    onExercise: (id: String) -> Unit,
     onAddDefinition: (term: String, content: String) -> Unit
 ) {
     var showAddDialog by rememberSaveable { mutableStateOf(false) }
+    // Definition tapped by the user: a dialog asks what to do with it
+    var tappedDefinitionId by rememberSaveable { mutableStateOf<String?>(null) }
 
     Scaffold(
-        topBar = {
-            ParCoeurTopAppBar(
-                title = uiState.chapterTitle,
-                onBack = onBack,
-                actions = {
-                    TextButton(onClick = onReview, enabled = uiState.definitions.isNotEmpty()) {
-                        Text(text = stringResource(R.string.review_start))
-                    }
-                }
-            )
-        },
+        topBar = { ParCoeurTopAppBar(title = uiState.chapterTitle, onBack = onBack) },
         floatingActionButton = {
             FloatingActionButton(onClick = { showAddDialog = true }) {
                 Icon(
@@ -107,10 +98,25 @@ private fun DefinitionListContent(
                     )
                 }
                 items(items = uiState.definitions, key = { it.id }) { definition ->
-                    DefinitionCard(definition = definition, onClick = { onDefinitionClick(definition.id) })
+                    DefinitionCard(definition = definition, onClick = { tappedDefinitionId = definition.id })
                 }
             }
         }
+    }
+
+    uiState.definitions.firstOrNull { it.id == tappedDefinitionId }?.let { definition ->
+        DefinitionActionsDialog(
+            definition = definition,
+            onShowDefinition = {
+                tappedDefinitionId = null
+                onShowDefinition(definition.id)
+            },
+            onExercise = {
+                tappedDefinitionId = null
+                onExercise(definition.id)
+            },
+            onDismiss = { tappedDefinitionId = null }
+        )
     }
 
     if (showAddDialog) {
@@ -152,8 +158,8 @@ private fun DefinitionListPreview() {
                 isLoading = false
             ),
             onBack = {},
-            onDefinitionClick = {},
-            onReview = {},
+            onShowDefinition = {},
+            onExercise = {},
             onAddDefinition = { _, _ -> }
         )
     }
