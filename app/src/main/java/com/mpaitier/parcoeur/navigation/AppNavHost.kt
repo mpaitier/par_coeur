@@ -13,7 +13,6 @@ import com.mpaitier.parcoeur.features.deadline.presentation.screens.DeadlineList
 import com.mpaitier.parcoeur.features.definition.presentation.screens.DefinitionDetailScreen
 import com.mpaitier.parcoeur.features.definition.presentation.screens.DefinitionListScreen
 import com.mpaitier.parcoeur.features.learning.presentation.screens.ExerciseScreen
-import com.mpaitier.parcoeur.features.learning.presentation.screens.ReviewScreen
 import com.mpaitier.parcoeur.features.settings.presentation.screens.SettingsScreen
 
 @Composable
@@ -57,12 +56,11 @@ fun AppNavHost() {
             DeadlineListScreen(onBack = { navController.navigateUp() })
         }
 
-        composable<Route.DefinitionList> { backStackEntry ->
-            val chapterId = backStackEntry.toRoute<Route.DefinitionList>().chapterId
+        composable<Route.DefinitionList> {
             DefinitionListScreen(
                 onBack = { navController.navigateUp() },
-                onDefinitionClick = { definitionId -> navController.navigate(Route.DefinitionDetail(definitionId)) },
-                onReview = { navController.navigate(Route.Review(chapterId)) }
+                onShowDefinition = { definitionId -> navController.navigate(Route.DefinitionDetail(definitionId)) },
+                onExercise = { definitionId -> navController.navigate(Route.Exercise(definitionId)) }
             )
         }
 
@@ -76,10 +74,6 @@ fun AppNavHost() {
 
         composable<Route.Exercise> {
             ExerciseScreen(onBack = { navController.navigateUp() })
-        }
-
-        composable<Route.Review> {
-            ReviewScreen(onBack = { navController.navigateUp() })
         }
     }
 }

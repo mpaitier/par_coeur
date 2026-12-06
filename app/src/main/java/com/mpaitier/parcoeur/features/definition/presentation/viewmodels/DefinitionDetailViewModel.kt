@@ -14,8 +14,6 @@ import com.mpaitier.parcoeur.features.definition.domain.entities.Definition
 import com.mpaitier.parcoeur.features.definition.domain.usecases.DeleteDefinitionUseCase
 import com.mpaitier.parcoeur.features.definition.domain.usecases.GetDefinitionUseCase
 import com.mpaitier.parcoeur.features.definition.domain.usecases.UpdateDefinitionUseCase
-import com.mpaitier.parcoeur.features.learning.domain.entities.LearningLevel
-import com.mpaitier.parcoeur.features.learning.domain.usecases.SetLearningLevelUseCase
 import com.mpaitier.parcoeur.navigation.Route
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
@@ -28,7 +26,6 @@ class DefinitionDetailViewModel(
     savedStateHandle: SavedStateHandle,
     getDefinitionUseCase: GetDefinitionUseCase,
     private val updateDefinitionUseCase: UpdateDefinitionUseCase,
-    private val setLearningLevelUseCase: SetLearningLevelUseCase,
     private val deleteDefinitionUseCase: DeleteDefinitionUseCase
 ) : ViewModel() {
     private val definitionId = savedStateHandle.toRoute<Route.DefinitionDetail>().definitionId
@@ -39,10 +36,6 @@ class DefinitionDetailViewModel(
 
     fun updateDefinition(term: String, content: String) {
         viewModelScope.launch { updateDefinitionUseCase(definitionId, term, content) }
-    }
-
-    fun setLevel(level: LearningLevel) {
-        viewModelScope.launch { setLearningLevelUseCase(definitionId, level) }
     }
 
     // onDeleted is called once the definition is gone, to leave the screen
@@ -61,7 +54,6 @@ class DefinitionDetailViewModel(
                     savedStateHandle = createSavedStateHandle(),
                     getDefinitionUseCase = GetDefinitionUseCase(repository),
                     updateDefinitionUseCase = UpdateDefinitionUseCase(repository),
-                    setLearningLevelUseCase = SetLearningLevelUseCase(repository),
                     deleteDefinitionUseCase = DeleteDefinitionUseCase(repository)
                 )
             }

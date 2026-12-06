@@ -82,6 +82,7 @@
     <string name="definition_term_label">Terme</string>
     <string name="definition_content_label">Définition</string>
     <string name="definition_edit">Modifier la définition</string>
+    <string name="definition_show">Afficher la définition</string>
     <string name="definition_level_title">Niveau d’apprentissage</string>
     <string name="definition_last_practice">Dernière révision&#160;: %1$s</string>
     <string name="definition_never_practiced">Jamais révisée</string>
@@ -117,17 +118,6 @@
     <string name="exercise_blank_page_missing">Manquants&#160;: %1$s</string>
     <string name="exercise_blank_page_answer">Définition attendue</string>
 
-    <!-- Review -->
-    <string name="review_start">Réviser</string>
-    <string name="review_empty">Aucune définition à réviser.</string>
-    <string name="review_progress">%1$d / %2$d</string>
-    <string name="review_show_answer">Afficher la réponse</string>
-    <string name="review_known">Je savais</string>
-    <string name="review_forgotten">À revoir</string>
-    <string name="review_finished">Révision terminée</string>
-    <string name="review_known_count">Sues&#160;: %1$d</string>
-    <string name="review_forgotten_count">À revoir&#160;: %1$d</string>
-    <string name="review_done">Terminer</string>
 
     <!-- Reminders -->
     <string name="reminder_channel_name">Rappels d’échéances</string>

@@ -32,7 +32,6 @@ import com.mpaitier.parcoeur.features.definition.presentation.components.Definit
 import com.mpaitier.parcoeur.features.definition.presentation.viewmodels.DefinitionDetailUiState
 import com.mpaitier.parcoeur.features.definition.presentation.viewmodels.DefinitionDetailViewModel
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningLevel
-import com.mpaitier.parcoeur.features.learning.presentation.components.LevelSelector
 import com.mpaitier.parcoeur.features.learning.presentation.components.LevelTimeline
 import com.mpaitier.parcoeur.features.learning.presentation.components.exerciseActionRes
 import com.mpaitier.parcoeur.features.learning.presentation.components.lastPracticeLabel
@@ -53,7 +52,6 @@ fun DefinitionDetailScreen(
         onBack = onBack,
         onExercise = onExercise,
         onUpdate = viewModel::updateDefinition,
-        onSelectLevel = viewModel::setLevel,
         onDelete = { viewModel.deleteDefinition(onDeleted = onBack) }
     )
 }
@@ -64,7 +62,6 @@ private fun DefinitionDetailContent(
     onBack: () -> Unit,
     onExercise: () -> Unit,
     onUpdate: (term: String, content: String) -> Unit,
-    onSelectLevel: (LearningLevel) -> Unit,
     onDelete: () -> Unit
 ) {
     val definition = uiState.definition
@@ -123,7 +120,6 @@ private fun DefinitionDetailContent(
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                LevelSelector(selected = definition.level, onSelect = onSelectLevel)
                 Button(onClick = onExercise, modifier = Modifier.fillMaxWidth()) {
                     Text(text = stringResource(exerciseActionRes(definition.level)))
                 }
@@ -176,7 +172,6 @@ private fun DefinitionDetailPreview() {
             onBack = {},
             onExercise = {},
             onUpdate = { _, _ -> },
-            onSelectLevel = {},
             onDelete = {}
         )
     }
