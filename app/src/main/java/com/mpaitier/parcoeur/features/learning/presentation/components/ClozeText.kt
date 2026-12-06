@@ -3,7 +3,6 @@ package com.mpaitier.parcoeur.features.learning.presentation.components
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -13,7 +12,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -24,6 +22,8 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.dp
@@ -34,8 +34,9 @@ import com.mpaitier.parcoeur.features.learning.domain.entities.ExercisePart
 private val SuccessColor: Color = LevelColors.last()
 private val ErrorColor: Color = LevelColors.first()
 
-// Width of a blank: about one character per letter of the answer, so its size gives a hint
-private fun blankWidth(answer: String) = (answer.length * 11 + 16).dp
+// A blank starts short, whatever the length of the word, and grows with what is typed or placed
+private val MinBlankWidth = 36.dp
+private val UnderlineWidth = 1.5.dp
 
 // The definition text with its blanks, wrapped like a paragraph.
 // correctBlanks is null until the exercise is checked; then each blank turns green or red,
@@ -72,13 +73,11 @@ fun ClozeText(
 
                         kind == ExerciseKind.PLACE_WORDS -> PlacedWordBlank(
                             word = placedWords[part.index],
-                            answer = part.answer,
                             selected = selectedBlank == part.index,
                             onClick = { onBlankClick(part.index) }
                         )
 
                         else -> TypedBlank(
-                            answer = part.answer,
                             prefix = if (kind == ExerciseKind.FIRST_LETTER) part.answer.take(1) else "",
                             value = answers[part.index].orEmpty(),
                             enabled = correctBlanks == null,
@@ -94,12 +93,12 @@ fun ClozeText(
 
 // Level 1: an empty slot, or the word placed in it. Tapping it selects it.
 @Composable
-private fun PlacedWordBlank(word: String?, answer: String, selected: Boolean, onClick: () -> Unit) {
+private fun PlacedWordBlank(word: String?, selected: Boolean, onClick: () -> Unit) {
     val borderColor = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
     Surface(
         modifier = Modifier
             .padding(horizontal = 2.dp)
-            .widthIn(min = blankWidth(answer))
+            .widthIn(min = MinBlankWidth)
             .border(width = if (selected) 2.dp else 1.dp, color = borderColor, shape = RoundedCornerShape(6.dp))
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(6.dp),
@@ -117,7 +116,6 @@ private fun PlacedWordBlank(word: String?, answer: String, selected: Boolean, on
 // The field keeps its own text state (it survives a rotation) and reports every change.
 @Composable
 private fun TypedBlank(
-    answer: String,
     prefix: String,
     value: String,
     enabled: Boolean,
@@ -125,6 +123,7 @@ private fun TypedBlank(
     onValueChange: (String) -> Unit
 ) {
     val color = if (correct) SuccessColor else MaterialTheme.colorScheme.onSurface
+    val underlineColor = if (correct) SuccessColor else MaterialTheme.colorScheme.primary
     val state = rememberTextFieldState(initialText = value)
     val currentOnValueChange by rememberUpdatedState(onValueChange)
     LaunchedEffect(state) {
@@ -135,19 +134,25 @@ private fun TypedBlank(
         if (prefix.isNotEmpty()) {
             Text(text = prefix, style = MaterialTheme.typography.bodyLarge.copy(color = color))
         }
+        // The field takes the width of its text (at least MinBlankWidth), underlined like
+        // a blank in a printed exercise, so it reads as part of the sentence
         BasicTextField(
             state = state,
-            modifier = Modifier.widthIn(min = blankWidth(answer)),
+            modifier = Modifier
+                .widthIn(min = MinBlankWidth)
+                .drawBehind {
+                    val y = size.height - UnderlineWidth.toPx() / 2
+                    drawLine(
+                        color = underlineColor,
+                        start = Offset(0f, y),
+                        end = Offset(size.width, y),
+                        strokeWidth = UnderlineWidth.toPx()
+                    )
+                },
             enabled = enabled,
             textStyle = MaterialTheme.typography.bodyLarge.copy(color = color),
             lineLimits = TextFieldLineLimits.SingleLine,
-            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-            decorator = { innerTextField ->
-                Column {
-                    innerTextField()
-                    HorizontalDivider(color = if (correct) SuccessColor else MaterialTheme.colorScheme.primary)
-                }
-            }
+            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary)
         )
     }
 }
