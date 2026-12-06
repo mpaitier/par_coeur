@@ -4,10 +4,12 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import com.mpaitier.parcoeur.features.chapter.presentation.screens.ChapterListScreen
 import com.mpaitier.parcoeur.features.course.presentation.screens.CourseListScreen
 import com.mpaitier.parcoeur.features.definition.presentation.screens.DefinitionDetailScreen
 import com.mpaitier.parcoeur.features.definition.presentation.screens.DefinitionListScreen
+import com.mpaitier.parcoeur.features.learning.presentation.screens.ReviewScreen
 
 @Composable
 fun AppNavHost() {
@@ -27,15 +29,21 @@ fun AppNavHost() {
             )
         }
 
-        composable<Route.DefinitionList> {
+        composable<Route.DefinitionList> { backStackEntry ->
+            val chapterId = backStackEntry.toRoute<Route.DefinitionList>().chapterId
             DefinitionListScreen(
                 onBack = { navController.navigateUp() },
-                onDefinitionClick = { definitionId -> navController.navigate(Route.DefinitionDetail(definitionId)) }
+                onDefinitionClick = { definitionId -> navController.navigate(Route.DefinitionDetail(definitionId)) },
+                onReview = { navController.navigate(Route.Review(chapterId)) }
             )
         }
 
         composable<Route.DefinitionDetail> {
             DefinitionDetailScreen(onBack = { navController.navigateUp() })
+        }
+
+        composable<Route.Review> {
+            ReviewScreen(onBack = { navController.navigateUp() })
         }
     }
 }
