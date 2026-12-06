@@ -15,6 +15,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,7 +32,13 @@ import java.time.LocalDate
 // and, for each of them, the chapters to revise
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DayDeadlinesSheet(date: LocalDate, today: LocalDate, deadlines: List<DeadlineDetails>, onDismiss: () -> Unit) {
+fun DayDeadlinesSheet(
+    date: LocalDate,
+    today: LocalDate,
+    deadlines: List<DeadlineDetails>,
+    onAddDeadline: () -> Unit,
+    onDismiss: () -> Unit
+) {
     val formatter = rememberFullDateFormatter()
 
     ModalBottomSheet(onDismissRequest = onDismiss) {
@@ -46,6 +53,11 @@ fun DayDeadlinesSheet(date: LocalDate, today: LocalDate, deadlines: List<Deadlin
                 style = MaterialTheme.typography.titleMedium
             )
             deadlines.forEach { details -> DeadlineBlock(details = details, today = today) }
+            if (!date.isBefore(today)) {
+                TextButton(onClick = onAddDeadline) {
+                    Text(text = stringResource(R.string.calendar_add_on_day))
+                }
+            }
         }
     }
 }

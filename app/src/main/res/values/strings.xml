@@ -25,6 +25,9 @@
 
     <!-- Calendar -->
     <string name="calendar_no_chapter">Aucun chapitre associé</string>
+    <string name="calendar_add_on_day">Ajouter une échéance ce jour</string>
+    <string name="calendar_course_label">Cours</string>
+    <string name="calendar_no_course">Crée d’abord un cours depuis la liste des cours.</string>
     <string name="calendar_chapter_item">• %1$s</string>
 
     <!-- Courses -->

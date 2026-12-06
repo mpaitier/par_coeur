@@ -53,7 +53,8 @@ private fun <T : Any> rememberSaveableList(initial: List<T>): SnapshotStateList<
 ) { initial.toMutableStateList() }
 
 // Creates or edits a deadline: title, date picked in a calendar, chapters to revise
-// among those of the course, and reminders (days before the date)
+// among those of the course, and reminders (days before the date).
+// header is shown above the fields (the calendar puts the course choice there).
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DeadlineDialog(
@@ -65,7 +66,9 @@ fun DeadlineDialog(
     onDismiss: () -> Unit,
     initialTitle: String = "",
     initialChapterIds: List<String> = emptyList(),
-    initialReminderDays: List<Int> = Deadline.DEFAULT_REMINDER_DAYS
+    initialReminderDays: List<Int> = Deadline.DEFAULT_REMINDER_DAYS,
+    canConfirm: Boolean = true,
+    header: (@Composable () -> Unit)? = null
 ) {
     var deadlineTitle by rememberSaveable { mutableStateOf(initialTitle) }
     // Stored as an epoch day, which survives a rotation
@@ -95,6 +98,7 @@ fun DeadlineDialog(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                header?.invoke()
                 OutlinedTextField(
                     value = deadlineTitle,
                     onValueChange = { deadlineTitle = it },
@@ -186,7 +190,7 @@ fun DeadlineDialog(
                         )
                     )
                 },
-                enabled = deadlineTitle.isNotBlank()
+                enabled = canConfirm && deadlineTitle.isNotBlank()
             ) {
                 Text(text = confirmLabel)
             }
