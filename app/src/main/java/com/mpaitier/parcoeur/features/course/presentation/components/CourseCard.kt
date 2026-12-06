@@ -33,6 +33,9 @@ import com.mpaitier.parcoeur.shared.components.ItemActionsMenu
 import com.mpaitier.parcoeur.shared.components.countdownLabel
 import java.time.LocalDate
 
+// Width of the colored stripe of a course card
+val CourseStripeWidth = 12.dp
+
 // Colored stripe, name, learned definitions and next deadline of a course
 @Composable
 fun CourseCard(
@@ -49,7 +52,7 @@ fun CourseCard(
         Row(modifier = Modifier.height(IntrinsicSize.Min)) {
             Box(
                 modifier = Modifier
-                    .width(6.dp)
+                    .width(CourseStripeWidth)
                     .fillMaxHeight()
                     .background(Color(course.color))
             )

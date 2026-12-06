@@ -4,11 +4,15 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -16,8 +20,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -43,9 +49,12 @@ import com.mpaitier.parcoeur.features.deadline.presentation.components.NextDeadl
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningProgress
 import com.mpaitier.parcoeur.shared.components.ConfirmDeleteDialog
 import com.mpaitier.parcoeur.shared.components.EmptyState
+import com.mpaitier.parcoeur.shared.components.InlineCreationCard
 import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
 import com.mpaitier.parcoeur.shared.components.TextInputDialog
 import java.time.LocalDate
+
+private const val NEW_CHAPTER_KEY = "new-chapter"
 
 // Screen of a course: its chapters
 @Composable
@@ -97,7 +106,13 @@ private fun ChapterListContent(
         return
     }
 
-    var showAddDialog by rememberSaveable { mutableStateOf(false) }
+    // Inline creation: plain remember, so leaving the screen drops the chapter being created
+    var isCreating by remember { mutableStateOf(false) }
+    var newTitle by remember { mutableStateOf("") }
+    val listState = rememberLazyListState()
+    LaunchedEffect(isCreating) {
+        if (isCreating) listState.animateScrollToItem(uiState.chapters.size)
+    }
     var renamingChapterId by rememberSaveable { mutableStateOf<String?>(null) }
     var deletingChapterId by rememberSaveable { mutableStateOf<String?>(null) }
 
@@ -124,11 +139,18 @@ private fun ChapterListContent(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = { showAddDialog = true }) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_add),
-                    contentDescription = stringResource(R.string.chapter_add)
-                )
+            if (!isCreating) {
+                FloatingActionButton(
+                    onClick = {
+                        newTitle = ""
+                        isCreating = true
+                    }
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_add),
+                        contentDescription = stringResource(R.string.chapter_add)
+                    )
+                }
             }
         }
     ) { padding ->
@@ -139,10 +161,15 @@ private fun ChapterListContent(
             when {
                 uiState.isLoading -> Unit
 
-                uiState.chapters.isEmpty() -> EmptyState(message = stringResource(R.string.chapter_list_empty))
+                uiState.chapters.isEmpty() && !isCreating -> EmptyState(
+                    message = stringResource(R.string.chapter_list_empty)
+                )
 
                 else -> LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .imePadding(),
+                    state = listState,
                     contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 88.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
@@ -157,22 +184,24 @@ private fun ChapterListContent(
                             onDelete = { deletingChapterId = chapter.id }
                         )
                     }
+                    if (isCreating) {
+                        item(key = NEW_CHAPTER_KEY) {
+                            InlineCreationCard(
+                                value = newTitle,
+                                onValueChange = { newTitle = it },
+                                placeholder = stringResource(R.string.chapter_title_label),
+                                onConfirm = {
+                                    onAddChapter(newTitle.trim())
+                                    isCreating = false
+                                },
+                                onCancel = { isCreating = false },
+                                leading = { Spacer(modifier = Modifier.width(12.dp)) }
+                            )
+                        }
+                    }
                 }
             }
         }
-    }
-
-    if (showAddDialog) {
-        TextInputDialog(
-            title = stringResource(R.string.chapter_add),
-            label = stringResource(R.string.chapter_title_label),
-            confirmLabel = stringResource(R.string.action_create),
-            onConfirm = { title ->
-                showAddDialog = false
-                onAddChapter(title)
-            },
-            onDismiss = { showAddDialog = false }
-        )
     }
 
     uiState.chapters.firstOrNull { it.chapter.id == renamingChapterId }?.chapter?.let { chapter ->
