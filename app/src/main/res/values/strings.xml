@@ -24,4 +24,13 @@
     <string name="chapter_rename">Renommer le chapitre</string>
     <string name="chapter_delete_title">Supprimer ce chapitre&#160;?</string>
     <string name="chapter_delete_message">Le chapitre «&#160;%1$s&#160;» sera supprimé.</string>
+
+    <!-- Definitions -->
+    <string name="definition_list_empty">Aucune définition dans ce chapitre.</string>
+
+    <!-- Learning levels -->
+    <string name="level_new">Nouvelle</string>
+    <string name="level_learning">En cours</string>
+    <string name="level_familiar">Familière</string>
+    <string name="level_learned">Apprise</string>
 </resources>

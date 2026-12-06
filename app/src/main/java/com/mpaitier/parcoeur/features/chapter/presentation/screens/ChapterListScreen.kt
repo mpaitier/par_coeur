@@ -36,6 +36,7 @@ import com.mpaitier.parcoeur.shared.components.TextInputDialog
 @Composable
 fun ChapterListScreen(
     onBack: () -> Unit,
+    onChapterClick: (chapterId: String) -> Unit,
     viewModel: ChapterListViewModel = viewModel(factory = ChapterListViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -43,6 +44,7 @@ fun ChapterListScreen(
     ChapterListContent(
         uiState = uiState,
         onBack = onBack,
+        onChapterClick = onChapterClick,
         onAddChapter = viewModel::addChapter,
         onRenameChapter = viewModel::renameChapter,
         onDeleteChapter = viewModel::deleteChapter
@@ -53,6 +55,7 @@ fun ChapterListScreen(
 private fun ChapterListContent(
     uiState: ChapterListUiState,
     onBack: () -> Unit,
+    onChapterClick: (id: String) -> Unit,
     onAddChapter: (title: String) -> Unit,
     onRenameChapter: (id: String, title: String) -> Unit,
     onDeleteChapter: (id: String) -> Unit
@@ -90,6 +93,7 @@ private fun ChapterListContent(
                 items(items = uiState.chapters, key = { it.id }) { chapter ->
                     ChapterCard(
                         chapter = chapter,
+                        onClick = { onChapterClick(chapter.id) },
                         onRename = { renamingChapterId = chapter.id },
                         onDelete = { deletingChapterId = chapter.id }
                     )
@@ -152,6 +156,7 @@ private fun ChapterListPreview() {
                 isLoading = false
             ),
             onBack = {},
+            onChapterClick = {},
             onAddChapter = {},
             onRenameChapter = { _, _ -> },
             onDeleteChapter = {}
