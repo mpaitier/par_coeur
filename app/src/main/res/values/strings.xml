@@ -3,9 +3,13 @@
 
     <!-- Common -->
     <string name="action_back">Retour</string>
+    <string name="action_cancel">Annuler</string>
+    <string name="action_create">Créer</string>
 
     <!-- Courses -->
     <string name="course_list_empty">Aucun cours pour l’instant.</string>
+    <string name="course_add">Nouveau cours</string>
+    <string name="course_name_label">Nom du cours</string>
 
     <!-- Chapters -->
     <string name="chapter_list_empty">Aucun chapitre dans ce cours.</string>
