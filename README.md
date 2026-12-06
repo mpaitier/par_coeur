@@ -2,13 +2,15 @@
 
 Application Android pour apprendre des définitions par cœur. Les définitions sont rangées par cours, puis par chapitre, et chacune a un niveau d'apprentissage qui évolue au fil des révisions. On peut aussi associer des échéances à un cours (partiels, examens, oraux) pour savoir quoi réviser en priorité.
 
-> Projet en cours de développement, version alpha.
+> Projet en cours de développement, version alpha : les données sont gardées en mémoire et disparaissent à la fermeture de l'app. Quelques cours d'exemple sont chargés au démarrage.
 
-## Fonctionnalités prévues
+## Fonctionnalités
 
-- Liste des cours, des chapitres d'un cours et des définitions d'un chapitre
-- Niveau d'apprentissage pour chaque définition
-- Échéances liées à un cours
+- Cours, chapitres et définitions : création, modification, suppression (la suppression d'un cours emporte ses chapitres, ses définitions et ses échéances)
+- Quatre niveaux d'apprentissage par définition : nouvelle, en cours, familière, apprise
+- Révision d'un chapitre sous forme de cartes : le terme s'affiche, on révèle la définition, puis on indique si on la connaissait. Une définition sue monte d'un niveau, une définition oubliée repasse « en cours »
+- Progression d'un chapitre (part des définitions apprises)
+- Échéances d'un cours (partiels, oraux) avec compte à rebours, et prochaine échéance affichée sur la liste des cours
 
 ## Stack
 
