@@ -1,6 +1,7 @@
 package com.mpaitier.parcoeur.features.calendar.presentation.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,6 +13,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
@@ -19,7 +21,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.mpaitier.parcoeur.R
@@ -29,7 +33,7 @@ import com.mpaitier.parcoeur.shared.components.rememberFullDateFormatter
 import java.time.LocalDate
 
 // Sheet stuck to the bottom of the screen with the deadlines of one day
-// and, for each of them, the chapters to revise
+// and, for each of them, the chapters to revise. A tap on a deadline opens its edition.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DayDeadlinesSheet(
@@ -37,6 +41,7 @@ fun DayDeadlinesSheet(
     today: LocalDate,
     deadlines: List<DeadlineDetails>,
     onAddDeadline: () -> Unit,
+    onEditDeadline: (DeadlineDetails) -> Unit,
     onDismiss: () -> Unit
 ) {
     val formatter = rememberFullDateFormatter()
@@ -52,7 +57,9 @@ fun DayDeadlinesSheet(
                 text = formatter.format(date).replaceFirstChar { it.titlecase() },
                 style = MaterialTheme.typography.titleMedium
             )
-            deadlines.forEach { details -> DeadlineBlock(details = details, today = today) }
+            deadlines.forEach { details ->
+                DeadlineBlock(details = details, today = today, onClick = { onEditDeadline(details) })
+            }
             if (!date.isBefore(today)) {
                 TextButton(onClick = onAddDeadline) {
                     Text(text = stringResource(R.string.calendar_add_on_day))
@@ -63,8 +70,15 @@ fun DayDeadlinesSheet(
 }
 
 @Composable
-private fun DeadlineBlock(details: DeadlineDetails, today: LocalDate) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+private fun DeadlineBlock(details: DeadlineDetails, today: LocalDate, onClick: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.medium)
+            .clickable(onClick = onClick)
+            .padding(8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 modifier = Modifier
@@ -87,6 +101,14 @@ private fun DeadlineBlock(details: DeadlineDetails, today: LocalDate) {
                 text = countdownLabel(details.deadline.date, today),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary
+            )
+            Icon(
+                painter = painterResource(R.drawable.ic_edit),
+                contentDescription = stringResource(R.string.deadline_edit),
+                modifier = Modifier
+                    .padding(start = 12.dp)
+                    .size(18.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
         if (details.chapters.isEmpty()) {

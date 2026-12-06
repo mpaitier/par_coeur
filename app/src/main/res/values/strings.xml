@@ -10,7 +10,6 @@
     <string name="action_save">Enregistrer</string>
     <string name="action_ok">OK</string>
     <string name="action_validate">Valider</string>
-    <string name="action_add">Ajouter</string>
     <string name="action_remove">Retirer</string>
     <string name="action_move_up">Monter</string>
     <string name="action_move_down">Descendre</string>
@@ -140,7 +139,9 @@
     <string name="deadline_no_chapter">Ce cours n’a pas encore de chapitre.</string>
     <string name="deadline_reminders_label">Rappels</string>
     <string name="deadline_no_reminder">Aucun rappel</string>
-    <string name="deadline_reminder_item">Rappel à J-%1$d</string>
+    <string name="deadline_reminder_item">J-%1$d</string>
+    <string name="deadline_reminder_add">Ajouter le rappel</string>
+    <string name="deadline_chapters_count">%1$d&#160;/&#160;%2$d</string>
     <string name="deadline_reminder_days_label">Jours avant</string>
     <string name="deadline_delete_title">Supprimer cette échéance&#160;?</string>
     <string name="deadline_delete_message">L’échéance «&#160;%1$s&#160;» sera supprimée.</string>
