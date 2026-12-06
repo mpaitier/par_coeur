@@ -9,7 +9,8 @@ interface CourseDataSource {
 
     suspend fun insert(course: CourseModel)
 
-    suspend fun update(course: CourseModel)
+    // Replaces the course with the given id by the result of transform
+    suspend fun update(id: String, transform: (CourseModel) -> CourseModel)
 
     suspend fun delete(id: String)
 }

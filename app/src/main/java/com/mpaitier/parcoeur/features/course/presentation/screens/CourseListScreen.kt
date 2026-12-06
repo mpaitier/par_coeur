@@ -48,7 +48,7 @@ fun CourseListScreen(
         uiState = uiState,
         onCourseClick = onCourseClick,
         onAddCourse = { name, color -> viewModel.addCourse(name, color, onCreated = onCourseClick) },
-        onUpdateCourse = viewModel::updateCourse,
+        onUpdateCourse = { id, name, color -> viewModel.updateCourse(id, name, color, numberedChapters = false) },
         onDeleteCourse = viewModel::deleteCourse
     )
 }

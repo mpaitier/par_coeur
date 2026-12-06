@@ -73,9 +73,9 @@ class CourseListViewModel(
         }
     }
 
-    fun updateCourse(id: String, name: String, color: Int) {
+    fun updateCourse(id: String, name: String, color: Int, numberedChapters: Boolean) {
         viewModelScope.launch {
-            updateCourseUseCase(id, name, color)
+            updateCourseUseCase(id, name, color, numberedChapters)
             addRecentColorUseCase(color)
         }
     }

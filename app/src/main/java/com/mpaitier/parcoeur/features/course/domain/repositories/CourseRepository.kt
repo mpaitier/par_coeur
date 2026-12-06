@@ -3,6 +3,7 @@
 // ============================================================================
 package com.mpaitier.parcoeur.features.course.domain.repositories
 
+import com.mpaitier.parcoeur.features.course.domain.entities.ChapterSortOrder
 import com.mpaitier.parcoeur.features.course.domain.entities.Course
 import kotlinx.coroutines.flow.Flow
 
@@ -12,8 +13,10 @@ interface CourseRepository {
 
     suspend fun addCourse(course: Course)
 
-    // Changes the name and the color
-    suspend fun updateCourse(courseId: String, name: String, color: Int)
+    // Changes the name, the color and the chapter numbering
+    suspend fun updateCourse(courseId: String, name: String, color: Int, numberedChapters: Boolean)
+
+    suspend fun updateChapterSortOrder(courseId: String, sortOrder: ChapterSortOrder)
 
     suspend fun deleteCourse(courseId: String)
 }
