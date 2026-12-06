@@ -1,0 +1,153 @@
+package com.mpaitier.parcoeur.features.learning.presentation.viewmodels
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import androidx.navigation.toRoute
+import com.mpaitier.parcoeur.core.di.AppContainer
+import com.mpaitier.parcoeur.features.definition.domain.entities.Definition
+import com.mpaitier.parcoeur.features.definition.domain.usecases.GetDefinitionUseCase
+import com.mpaitier.parcoeur.features.learning.domain.entities.BlankPageResult
+import com.mpaitier.parcoeur.features.learning.domain.entities.Exercise
+import com.mpaitier.parcoeur.features.learning.domain.entities.ExerciseKind
+import com.mpaitier.parcoeur.features.learning.domain.usecases.BuildExerciseUseCase
+import com.mpaitier.parcoeur.features.learning.domain.usecases.CheckExerciseUseCase
+import com.mpaitier.parcoeur.features.learning.domain.usecases.ReviewDefinitionUseCase
+import com.mpaitier.parcoeur.navigation.Route
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+// answers holds what the user typed in each blank (for FIRST_LETTER, the letters after
+// the given one). placedChoices maps a blank to the index of the word placed in it
+// (PLACE_WORDS). correctBlanks or blankPageResult are set once the exercise is checked.
+data class ExerciseUiState(
+    val exercise: Exercise? = null,
+    val answers: Map<Int, String> = emptyMap(),
+    val placedChoices: Map<Int, Int> = emptyMap(),
+    val selectedBlank: Int? = null,
+    val blankPageText: String = "",
+    val correctBlanks: Set<Int>? = null,
+    val blankPageResult: BlankPageResult? = null,
+    val attempt: Int = 0,
+    val isLoading: Boolean = true
+) {
+    val isChecked: Boolean get() = correctBlanks != null || blankPageResult != null
+
+    val isPassed: Boolean
+        get() = blankPageResult?.passed ?: (correctBlanks != null && correctBlanks.size == exercise?.blanks?.size)
+
+    val canCheck: Boolean
+        get() = when (exercise?.kind) {
+            null -> false
+            ExerciseKind.BLANK_PAGE -> blankPageText.isNotBlank()
+            ExerciseKind.PLACE_WORDS -> exercise.blanks.all { it.index in placedChoices }
+            else -> exercise.blanks.all { answers[it.index].orEmpty().isNotBlank() }
+        }
+}
+
+class ExerciseViewModel(
+    savedStateHandle: SavedStateHandle,
+    private val getDefinitionUseCase: GetDefinitionUseCase,
+    private val buildExerciseUseCase: BuildExerciseUseCase,
+    private val checkExerciseUseCase: CheckExerciseUseCase,
+    private val reviewDefinitionUseCase: ReviewDefinitionUseCase
+) : ViewModel() {
+    private val definitionId = savedStateHandle.toRoute<Route.Exercise>().definitionId
+    private var definition: Definition? = null
+
+    private val _uiState = MutableStateFlow(ExerciseUiState())
+    val uiState: StateFlow<ExerciseUiState> = _uiState.asStateFlow()
+
+    init {
+        start()
+    }
+
+    // Reads the definition and builds a new exercise (also used by "try again")
+    fun start() {
+        viewModelScope.launch {
+            val current = getDefinitionUseCase(definitionId).first()
+            definition = current
+            _uiState.value = ExerciseUiState(
+                exercise = current?.let { buildExerciseUseCase(it) },
+                attempt = _uiState.value.attempt + 1,
+                isLoading = false
+            )
+        }
+    }
+
+    fun selectBlank(index: Int) {
+        _uiState.update { state ->
+            if (state.isChecked) return@update state
+            // Tapping a filled blank sends its word back to the list
+            state.copy(selectedBlank = index, placedChoices = state.placedChoices - index)
+        }
+    }
+
+    // The word goes to the selected blank, or to the first empty one
+    fun placeChoice(choiceIndex: Int) {
+        _uiState.update { state ->
+            val exercise = state.exercise ?: return@update state
+            if (state.isChecked || choiceIndex in state.placedChoices.values) return@update state
+            val target = state.selectedBlank ?: exercise.blanks.firstOrNull { it.index !in state.placedChoices }?.index
+            if (target == null) return@update state
+            state.copy(placedChoices = state.placedChoices + (target to choiceIndex), selectedBlank = null)
+        }
+    }
+
+    fun setAnswer(index: Int, text: String) {
+        _uiState.update { if (it.isChecked) it else it.copy(answers = it.answers + (index to text)) }
+    }
+
+    fun setBlankPageText(text: String) {
+        _uiState.update { if (it.isChecked) it else it.copy(blankPageText = text) }
+    }
+
+    // Corrects the exercise and records the result: the level goes up if it is passed
+    fun check() {
+        val state = _uiState.value
+        val exercise = state.exercise ?: return
+        val reviewed = definition ?: return
+        if (state.isChecked || !state.canCheck) return
+
+        val checked = if (exercise.kind == ExerciseKind.BLANK_PAGE) {
+            state.copy(blankPageResult = checkExerciseUseCase.checkBlankPage(exercise.content, state.blankPageText))
+        } else {
+            state.copy(correctBlanks = checkExerciseUseCase.correctBlanks(exercise, fullAnswers(state, exercise)))
+        }
+        _uiState.value = checked
+        viewModelScope.launch { reviewDefinitionUseCase(reviewed, known = checked.isPassed) }
+    }
+
+    // Complete words given by the user, whatever the kind of exercise
+    private fun fullAnswers(state: ExerciseUiState, exercise: Exercise): Map<Int, String> = when (exercise.kind) {
+        ExerciseKind.PLACE_WORDS -> state.placedChoices.mapValues { (_, choice) -> exercise.choices[choice] }
+
+        ExerciseKind.FIRST_LETTER -> exercise.blanks.associate { blank ->
+            blank.index to blank.answer.take(1) + state.answers[blank.index].orEmpty()
+        }
+
+        else -> state.answers
+    }
+
+    companion object {
+        val Factory: ViewModelProvider.Factory = viewModelFactory {
+            initializer {
+                ExerciseViewModel(
+                    savedStateHandle = createSavedStateHandle(),
+                    getDefinitionUseCase = GetDefinitionUseCase(AppContainer.definitionRepository),
+                    buildExerciseUseCase = BuildExerciseUseCase(),
+                    checkExerciseUseCase = CheckExerciseUseCase(),
+                    reviewDefinitionUseCase = ReviewDefinitionUseCase(AppContainer.definitionRepository)
+                )
+            }
+        }
+    }
+}

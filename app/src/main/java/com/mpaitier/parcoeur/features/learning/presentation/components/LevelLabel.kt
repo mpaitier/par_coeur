@@ -1,5 +1,6 @@
 package com.mpaitier.parcoeur.features.learning.presentation.components
 
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
@@ -23,6 +24,11 @@ fun levelLabel(level: LearningLevel): String = stringResource(
         LearningLevel.LEVEL_4 -> R.string.level_4
     }
 )
+
+// "Passer au niveau suivant", or "S'entraîner" once the definition is learned
+@StringRes
+fun exerciseActionRes(level: LearningLevel): Int =
+    if (level.isLearned) R.string.exercise_action_train else R.string.exercise_action_next_level
 
 // "Dernière révision : 6 déc. 2026", or "Jamais révisée"
 @Composable

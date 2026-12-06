@@ -3,9 +3,11 @@ package com.mpaitier.parcoeur.features.definition.presentation.screens
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -32,6 +34,7 @@ import com.mpaitier.parcoeur.features.definition.presentation.viewmodels.Definit
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningLevel
 import com.mpaitier.parcoeur.features.learning.presentation.components.LevelSelector
 import com.mpaitier.parcoeur.features.learning.presentation.components.LevelTimeline
+import com.mpaitier.parcoeur.features.learning.presentation.components.exerciseActionRes
 import com.mpaitier.parcoeur.features.learning.presentation.components.lastPracticeLabel
 import com.mpaitier.parcoeur.shared.components.ConfirmDeleteDialog
 import com.mpaitier.parcoeur.shared.components.EmptyState
@@ -40,6 +43,7 @@ import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
 @Composable
 fun DefinitionDetailScreen(
     onBack: () -> Unit,
+    onExercise: () -> Unit,
     viewModel: DefinitionDetailViewModel = viewModel(factory = DefinitionDetailViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -47,6 +51,7 @@ fun DefinitionDetailScreen(
     DefinitionDetailContent(
         uiState = uiState,
         onBack = onBack,
+        onExercise = onExercise,
         onUpdate = viewModel::updateDefinition,
         onSelectLevel = viewModel::setLevel,
         onDelete = { viewModel.deleteDefinition(onDeleted = onBack) }
@@ -57,6 +62,7 @@ fun DefinitionDetailScreen(
 private fun DefinitionDetailContent(
     uiState: DefinitionDetailUiState,
     onBack: () -> Unit,
+    onExercise: () -> Unit,
     onUpdate: (term: String, content: String) -> Unit,
     onSelectLevel: (LearningLevel) -> Unit,
     onDelete: () -> Unit
@@ -118,6 +124,9 @@ private fun DefinitionDetailContent(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 LevelSelector(selected = definition.level, onSelect = onSelectLevel)
+                Button(onClick = onExercise, modifier = Modifier.fillMaxWidth()) {
+                    Text(text = stringResource(exerciseActionRes(definition.level)))
+                }
             }
         }
     }
@@ -165,6 +174,7 @@ private fun DefinitionDetailPreview() {
                 isLoading = false
             ),
             onBack = {},
+            onExercise = {},
             onUpdate = { _, _ -> },
             onSelectLevel = {},
             onDelete = {}

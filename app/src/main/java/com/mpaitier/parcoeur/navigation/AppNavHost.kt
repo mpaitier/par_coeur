@@ -12,6 +12,7 @@ import com.mpaitier.parcoeur.features.course.presentation.screens.CourseListScre
 import com.mpaitier.parcoeur.features.deadline.presentation.screens.DeadlineListScreen
 import com.mpaitier.parcoeur.features.definition.presentation.screens.DefinitionDetailScreen
 import com.mpaitier.parcoeur.features.definition.presentation.screens.DefinitionListScreen
+import com.mpaitier.parcoeur.features.learning.presentation.screens.ExerciseScreen
 import com.mpaitier.parcoeur.features.learning.presentation.screens.ReviewScreen
 import com.mpaitier.parcoeur.features.settings.presentation.screens.SettingsScreen
 
@@ -65,8 +66,16 @@ fun AppNavHost() {
             )
         }
 
-        composable<Route.DefinitionDetail> {
-            DefinitionDetailScreen(onBack = { navController.navigateUp() })
+        composable<Route.DefinitionDetail> { backStackEntry ->
+            val definitionId = backStackEntry.toRoute<Route.DefinitionDetail>().definitionId
+            DefinitionDetailScreen(
+                onBack = { navController.navigateUp() },
+                onExercise = { navController.navigate(Route.Exercise(definitionId)) }
+            )
+        }
+
+        composable<Route.Exercise> {
+            ExerciseScreen(onBack = { navController.navigateUp() })
         }
 
         composable<Route.Review> {

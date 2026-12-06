@@ -28,4 +28,7 @@ sealed interface Route {
 
     @Serializable
     data class Review(val chapterId: String) : Route
+
+    @Serializable
+    data class Exercise(val definitionId: String) : Route
 }
