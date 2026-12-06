@@ -8,6 +8,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -37,6 +38,7 @@ import com.mpaitier.parcoeur.shared.components.TextInputDialog
 fun ChapterListScreen(
     onBack: () -> Unit,
     onChapterClick: (chapterId: String) -> Unit,
+    onDeadlinesClick: () -> Unit,
     viewModel: ChapterListViewModel = viewModel(factory = ChapterListViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -45,6 +47,7 @@ fun ChapterListScreen(
         uiState = uiState,
         onBack = onBack,
         onChapterClick = onChapterClick,
+        onDeadlinesClick = onDeadlinesClick,
         onAddChapter = viewModel::addChapter,
         onRenameChapter = viewModel::renameChapter,
         onDeleteChapter = viewModel::deleteChapter
@@ -56,6 +59,7 @@ private fun ChapterListContent(
     uiState: ChapterListUiState,
     onBack: () -> Unit,
     onChapterClick: (id: String) -> Unit,
+    onDeadlinesClick: () -> Unit,
     onAddChapter: (title: String) -> Unit,
     onRenameChapter: (id: String, title: String) -> Unit,
     onDeleteChapter: (id: String) -> Unit
@@ -65,7 +69,20 @@ private fun ChapterListContent(
     var deletingChapterId by rememberSaveable { mutableStateOf<String?>(null) }
 
     Scaffold(
-        topBar = { ParCoeurTopAppBar(title = uiState.courseName, onBack = onBack) },
+        topBar = {
+            ParCoeurTopAppBar(
+                title = uiState.courseName,
+                onBack = onBack,
+                actions = {
+                    IconButton(onClick = onDeadlinesClick) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_event),
+                            contentDescription = stringResource(R.string.deadline_list_open)
+                        )
+                    }
+                }
+            )
+        },
         floatingActionButton = {
             FloatingActionButton(onClick = { showAddDialog = true }) {
                 Icon(
@@ -157,6 +174,7 @@ private fun ChapterListPreview() {
             ),
             onBack = {},
             onChapterClick = {},
+            onDeadlinesClick = {},
             onAddChapter = {},
             onRenameChapter = { _, _ -> },
             onDeleteChapter = {}
