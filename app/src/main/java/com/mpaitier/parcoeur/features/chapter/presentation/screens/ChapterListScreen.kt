@@ -1,6 +1,7 @@
 package com.mpaitier.parcoeur.features.chapter.presentation.screens
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -26,12 +27,18 @@ import com.mpaitier.parcoeur.R
 import com.mpaitier.parcoeur.core.theme.ParCoeurTheme
 import com.mpaitier.parcoeur.features.chapter.domain.entities.Chapter
 import com.mpaitier.parcoeur.features.chapter.presentation.components.ChapterCard
+import com.mpaitier.parcoeur.features.chapter.presentation.viewmodels.ChapterListItem
 import com.mpaitier.parcoeur.features.chapter.presentation.viewmodels.ChapterListUiState
 import com.mpaitier.parcoeur.features.chapter.presentation.viewmodels.ChapterListViewModel
+import com.mpaitier.parcoeur.features.course.domain.entities.Course
+import com.mpaitier.parcoeur.features.deadline.domain.entities.Deadline
+import com.mpaitier.parcoeur.features.deadline.presentation.components.NextDeadlineBanner
+import com.mpaitier.parcoeur.features.learning.domain.entities.LearningProgress
 import com.mpaitier.parcoeur.shared.components.ConfirmDeleteDialog
 import com.mpaitier.parcoeur.shared.components.EmptyState
 import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
 import com.mpaitier.parcoeur.shared.components.TextInputDialog
+import java.time.LocalDate
 
 // Screen of a course: its chapters
 @Composable
@@ -71,7 +78,7 @@ private fun ChapterListContent(
     Scaffold(
         topBar = {
             ParCoeurTopAppBar(
-                title = uiState.courseName,
+                title = uiState.course?.name.orEmpty(),
                 onBack = onBack,
                 actions = {
                     IconButton(onClick = onDeadlinesClick) {
@@ -92,28 +99,31 @@ private fun ChapterListContent(
             }
         }
     ) { padding ->
-        when {
-            uiState.isLoading -> Unit
+        Column(modifier = Modifier.padding(padding)) {
+            uiState.nextDeadline?.let { deadline ->
+                NextDeadlineBanner(deadline = deadline, today = uiState.today, onClick = onDeadlinesClick)
+            }
+            when {
+                uiState.isLoading -> Unit
 
-            uiState.chapters.isEmpty() -> EmptyState(
-                message = stringResource(R.string.chapter_list_empty),
-                modifier = Modifier.padding(padding)
-            )
+                uiState.chapters.isEmpty() -> EmptyState(message = stringResource(R.string.chapter_list_empty))
 
-            else -> LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
-                contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 88.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                items(items = uiState.chapters, key = { it.id }) { chapter ->
-                    ChapterCard(
-                        chapter = chapter,
-                        onClick = { onChapterClick(chapter.id) },
-                        onRename = { renamingChapterId = chapter.id },
-                        onDelete = { deletingChapterId = chapter.id }
-                    )
+                else -> LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 88.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(items = uiState.chapters, key = { it.chapter.id }) { item ->
+                        val chapter = item.chapter
+                        ChapterCard(
+                            chapter = chapter,
+                            number = item.number,
+                            progress = item.progress,
+                            onClick = { onChapterClick(chapter.id) },
+                            onRename = { renamingChapterId = chapter.id },
+                            onDelete = { deletingChapterId = chapter.id }
+                        )
+                    }
                 }
             }
         }
@@ -132,7 +142,7 @@ private fun ChapterListContent(
         )
     }
 
-    uiState.chapters.firstOrNull { it.id == renamingChapterId }?.let { chapter ->
+    uiState.chapters.firstOrNull { it.chapter.id == renamingChapterId }?.chapter?.let { chapter ->
         TextInputDialog(
             title = stringResource(R.string.chapter_rename),
             label = stringResource(R.string.chapter_title_label),
@@ -146,7 +156,7 @@ private fun ChapterListContent(
         )
     }
 
-    uiState.chapters.firstOrNull { it.id == deletingChapterId }?.let { chapter ->
+    uiState.chapters.firstOrNull { it.chapter.id == deletingChapterId }?.chapter?.let { chapter ->
         ConfirmDeleteDialog(
             title = stringResource(R.string.chapter_delete_title),
             message = stringResource(R.string.chapter_delete_message, chapter.title),
@@ -165,11 +175,21 @@ private fun ChapterListPreview() {
     ParCoeurTheme {
         ChapterListContent(
             uiState = ChapterListUiState(
-                courseName = "Biologie cellulaire",
+                course = Course(id = "c", name = "Biologie cellulaire", numberedChapters = true),
                 chapters = listOf(
-                    Chapter(id = "1", courseId = "c", title = "La cellule", position = 1),
-                    Chapter(id = "2", courseId = "c", title = "La division cellulaire", position = 2)
+                    ChapterListItem(
+                        chapter = Chapter(id = "1", courseId = "c", title = "La cellule", position = 1),
+                        number = 1,
+                        progress = LearningProgress(learned = 2, total = 4)
+                    ),
+                    ChapterListItem(
+                        chapter = Chapter(id = "2", courseId = "c", title = "La division cellulaire", position = 2),
+                        number = 2,
+                        progress = LearningProgress.EMPTY
+                    )
                 ),
+                nextDeadline = Deadline(id = "d", courseId = "c", title = "Partiel", date = LocalDate.of(2027, 1, 15)),
+                today = LocalDate.of(2027, 1, 10),
                 isLoading = false
             ),
             onBack = {},

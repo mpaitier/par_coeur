@@ -18,7 +18,7 @@
     <string name="course_name_label">Nom du cours</string>
     <string name="course_edit">Modifier le cours</string>
     <string name="course_color_label">Couleur du cours</string>
-    <string name="course_learned">Définitions apprises&#160;: %1$d / %2$d</string>
+    <string name="definitions_learned">Définitions apprises&#160;: %1$d / %2$d</string>
     <string name="course_delete_title">Supprimer ce cours&#160;?</string>
     <string name="course_delete_message">«&#160;%1$s&#160;» sera supprimé, avec ses chapitres, leurs définitions et ses échéances.</string>
 
@@ -37,6 +37,7 @@
     <string name="chapter_add">Nouveau chapitre</string>
     <string name="chapter_title_label">Titre du chapitre</string>
     <string name="chapter_rename">Renommer le chapitre</string>
+    <string name="chapter_numbered_title">%1$d. %2$s</string>
     <string name="chapter_delete_title">Supprimer ce chapitre&#160;?</string>
     <string name="chapter_delete_message">Le chapitre «&#160;%1$s&#160;» et ses définitions seront supprimés.</string>
 
@@ -72,6 +73,7 @@
 
     <!-- Deadlines -->
     <string name="deadline_list_open">Échéances</string>
+    <string name="next_deadline_banner">Prochaine échéance&#160;: %1$s</string>
     <string name="deadline_list_title">Échéances · %1$s</string>
     <string name="deadline_list_empty">Aucune échéance pour ce cours.</string>
     <string name="deadline_add">Nouvelle échéance</string>

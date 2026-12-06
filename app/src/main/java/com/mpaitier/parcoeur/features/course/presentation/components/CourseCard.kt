@@ -62,7 +62,7 @@ fun CourseCard(
                 Text(text = course.name, style = MaterialTheme.typography.titleMedium)
                 IconLine(
                     iconRes = R.drawable.ic_description,
-                    text = stringResource(R.string.course_learned, progress.learned, progress.total)
+                    text = stringResource(R.string.definitions_learned, progress.learned, progress.total)
                 )
                 if (nextDeadline != null) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
