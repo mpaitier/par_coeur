@@ -27,11 +27,12 @@ class ChapterUseCasesTest {
     private val renameChapter = RenameChapterUseCase(chapterRepository)
     private val definitionRepository =
         DefinitionRepositoryImpl(DefinitionLocalDataSource(InMemoryListStore()))
-    private val deleteChapter = DeleteChapterUseCase(chapterRepository, definitionRepository)
+    private val deadlineRepository = DeadlineRepositoryImpl(DeadlineLocalDataSource(InMemoryListStore()))
+    private val deleteChapter = DeleteChapterUseCase(chapterRepository, definitionRepository, deadlineRepository)
     private val deleteCourse = DeleteCourseUseCase(
         courseRepository = courseRepository,
         chapterRepository = chapterRepository,
-        deadlineRepository = DeadlineRepositoryImpl(DeadlineLocalDataSource(InMemoryListStore())),
+        deadlineRepository = deadlineRepository,
         deleteChapter = deleteChapter
     )
 

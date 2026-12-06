@@ -1,6 +1,7 @@
 package com.mpaitier.parcoeur.features.course.presentation.screens
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -14,6 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -33,13 +35,16 @@ import com.mpaitier.parcoeur.features.deadline.domain.entities.Deadline
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningProgress
 import com.mpaitier.parcoeur.shared.components.ConfirmDeleteDialog
 import com.mpaitier.parcoeur.shared.components.EmptyState
+import com.mpaitier.parcoeur.shared.components.MainMenuButton
 import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
+import com.mpaitier.parcoeur.shared.components.mainMenuItems
 import com.mpaitier.parcoeur.shared.components.presetColors
 import java.time.LocalDate
 
 @Composable
 fun CourseListScreen(
     onCourseClick: (courseId: String) -> Unit,
+    onCalendarClick: () -> Unit,
     viewModel: CourseListViewModel = viewModel(factory = CourseListViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -47,6 +52,7 @@ fun CourseListScreen(
     CourseListContent(
         uiState = uiState,
         onCourseClick = onCourseClick,
+        onCalendarClick = onCalendarClick,
         onAddCourse = { name, color, numbered ->
             viewModel.addCourse(name, color, numbered, onCreated = onCourseClick)
         },
@@ -59,6 +65,7 @@ fun CourseListScreen(
 private fun CourseListContent(
     uiState: CourseListUiState,
     onCourseClick: (id: String) -> Unit,
+    onCalendarClick: () -> Unit,
     onAddCourse: (name: String, color: Int, numberedChapters: Boolean) -> Unit,
     onUpdateCourse: (id: String, name: String, color: Int, numberedChapters: Boolean) -> Unit,
     onDeleteCourse: (id: String) -> Unit
@@ -69,44 +76,37 @@ private fun CourseListContent(
     var deletingCourseId by rememberSaveable { mutableStateOf<String?>(null) }
 
     Scaffold(
-        topBar = { ParCoeurTopAppBar(title = stringResource(R.string.app_name)) },
-        floatingActionButton = {
-            FloatingActionButton(onClick = { showAddDialog = true }) {
+        topBar = { ParCoeurTopAppBar(title = stringResource(R.string.app_name)) }
+    ) { padding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+        ) {
+            CourseListBody(
+                uiState = uiState,
+                onCourseClick = onCourseClick,
+                onEdit = { editingCourseId = it },
+                onDelete = { deletingCourseId = it }
+            )
+            // Add button on the left, main menu on the right
+            FloatingActionButton(
+                onClick = { showAddDialog = true },
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(16.dp)
+            ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_add),
                     contentDescription = stringResource(R.string.course_add)
                 )
             }
-        }
-    ) { padding ->
-        when {
-            uiState.isLoading -> Unit
-
-            uiState.courses.isEmpty() -> EmptyState(
-                message = stringResource(R.string.course_list_empty),
-                modifier = Modifier.padding(padding)
-            )
-
-            else -> LazyColumn(
+            MainMenuButton(
+                items = mainMenuItems(onCoursesClick = {}, onCalendarClick = onCalendarClick),
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
-                contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 88.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                items(items = uiState.courses, key = { it.course.id }) { item ->
-                    val course = item.course
-                    CourseCard(
-                        course = course,
-                        progress = item.progress,
-                        nextDeadline = item.nextDeadline,
-                        today = uiState.today,
-                        onClick = { onCourseClick(course.id) },
-                        onEdit = { editingCourseId = course.id },
-                        onDelete = { deletingCourseId = course.id }
-                    )
-                }
-            }
+                    .align(Alignment.BottomEnd)
+                    .padding(16.dp)
+            )
         }
     }
 
@@ -154,6 +154,39 @@ private fun CourseListContent(
     }
 }
 
+@Composable
+private fun CourseListBody(
+    uiState: CourseListUiState,
+    onCourseClick: (id: String) -> Unit,
+    onEdit: (id: String) -> Unit,
+    onDelete: (id: String) -> Unit
+) {
+    when {
+        uiState.isLoading -> Unit
+
+        uiState.courses.isEmpty() -> EmptyState(message = stringResource(R.string.course_list_empty))
+
+        else -> LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 88.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            items(items = uiState.courses, key = { it.course.id }) { item ->
+                val course = item.course
+                CourseCard(
+                    course = course,
+                    progress = item.progress,
+                    nextDeadline = item.nextDeadline,
+                    today = uiState.today,
+                    onClick = { onCourseClick(course.id) },
+                    onEdit = { onEdit(course.id) },
+                    onDelete = { onDelete(course.id) }
+                )
+            }
+        }
+    }
+}
+
 @Preview(showBackground = true)
 @Composable
 private fun CourseListPreview() {
@@ -177,6 +210,7 @@ private fun CourseListPreview() {
                 isLoading = false
             ),
             onCourseClick = {},
+            onCalendarClick = {},
             onAddCourse = { _, _, _ -> },
             onUpdateCourse = { _, _, _, _ -> },
             onDeleteCourse = {}

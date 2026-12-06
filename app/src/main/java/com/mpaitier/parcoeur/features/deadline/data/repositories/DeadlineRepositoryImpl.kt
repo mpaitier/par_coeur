@@ -17,14 +17,42 @@ class DeadlineRepositoryImpl(private val dataSource: DeadlineDataSource) : Deadl
     override fun getAllDeadlines(): Flow<List<Deadline>> =
         dataSource.observeDeadlines().map { models -> models.map { it.toEntity() } }
 
-    override suspend fun addDeadline(courseId: String, title: String, date: LocalDate): String {
+    override suspend fun addDeadline(
+        courseId: String,
+        title: String,
+        date: LocalDate,
+        chapterIds: List<String>,
+        reminderDays: List<Int>
+    ): String {
         val id = UUID.randomUUID().toString()
-        dataSource.insert(Deadline(id = id, courseId = courseId, title = title, date = date).toModel())
+        val deadline = Deadline(
+            id = id,
+            courseId = courseId,
+            title = title,
+            date = date,
+            chapterIds = chapterIds,
+            reminderDays = reminderDays
+        )
+        dataSource.insert(deadline.toModel())
         return id
     }
 
-    override suspend fun updateDeadline(id: String, title: String, date: LocalDate) {
-        dataSource.update(id = id, title = title, date = date.toString())
+    override suspend fun updateDeadline(
+        id: String,
+        title: String,
+        date: LocalDate,
+        chapterIds: List<String>,
+        reminderDays: List<Int>
+    ) {
+        dataSource.update(predicate = { it.id == id }) {
+            it.copy(title = title, date = date.toString(), chapterIds = chapterIds, reminderDays = reminderDays)
+        }
+    }
+
+    override suspend fun removeChapter(chapterId: String) {
+        dataSource.update(predicate = { chapterId in it.chapterIds }) {
+            it.copy(chapterIds = it.chapterIds - chapterId)
+        }
     }
 
     override suspend fun deleteDeadline(id: String) {

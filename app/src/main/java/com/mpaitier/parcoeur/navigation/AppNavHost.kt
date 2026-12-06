@@ -5,6 +5,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.mpaitier.parcoeur.features.calendar.presentation.screens.CalendarScreen
 import com.mpaitier.parcoeur.features.chapter.presentation.screens.ChapterListScreen
 import com.mpaitier.parcoeur.features.course.presentation.screens.CourseListScreen
 import com.mpaitier.parcoeur.features.deadline.presentation.screens.DeadlineListScreen
@@ -19,8 +20,14 @@ fun AppNavHost() {
     NavHost(navController = navController, startDestination = Route.CourseList) {
         composable<Route.CourseList> {
             CourseListScreen(
-                onCourseClick = { courseId -> navController.navigate(Route.ChapterList(courseId)) }
+                onCourseClick = { courseId -> navController.navigate(Route.ChapterList(courseId)) },
+                onCalendarClick = { navController.navigate(Route.Calendar) { launchSingleTop = true } }
             )
+        }
+
+        // Main screens reached from the menu: going back always leads to the courses
+        composable<Route.Calendar> {
+            CalendarScreen(onCoursesClick = { navController.popBackStack<Route.CourseList>(inclusive = false) })
         }
 
         composable<Route.ChapterList> { backStackEntry ->

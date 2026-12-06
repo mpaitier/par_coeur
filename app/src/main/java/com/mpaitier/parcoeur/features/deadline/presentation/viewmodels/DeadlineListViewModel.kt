@@ -10,6 +10,8 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.toRoute
 import com.mpaitier.parcoeur.core.di.AppContainer
 import com.mpaitier.parcoeur.core.utils.stateInViewModel
+import com.mpaitier.parcoeur.features.chapter.domain.entities.Chapter
+import com.mpaitier.parcoeur.features.chapter.domain.usecases.GetChaptersUseCase
 import com.mpaitier.parcoeur.features.course.domain.usecases.GetCourseUseCase
 import com.mpaitier.parcoeur.features.deadline.domain.entities.Deadline
 import com.mpaitier.parcoeur.features.deadline.domain.usecases.AddDeadlineUseCase
@@ -24,6 +26,7 @@ import kotlinx.coroutines.launch
 
 data class DeadlineListUiState(
     val courseName: String = "",
+    val chapters: List<Chapter> = emptyList(),
     val deadlines: List<Deadline> = emptyList(),
     val today: LocalDate = LocalDate.now(),
     val isLoading: Boolean = true
@@ -33,6 +36,7 @@ class DeadlineListViewModel(
     savedStateHandle: SavedStateHandle,
     getCourseUseCase: GetCourseUseCase,
     getDeadlinesUseCase: GetDeadlinesUseCase,
+    getChaptersUseCase: GetChaptersUseCase,
     private val addDeadlineUseCase: AddDeadlineUseCase,
     private val updateDeadlineUseCase: UpdateDeadlineUseCase,
     private val deleteDeadlineUseCase: DeleteDeadlineUseCase
@@ -41,17 +45,27 @@ class DeadlineListViewModel(
 
     val uiState: StateFlow<DeadlineListUiState> = combine(
         getCourseUseCase(courseId),
-        getDeadlinesUseCase(courseId)
-    ) { course, deadlines ->
-        DeadlineListUiState(courseName = course?.name.orEmpty(), deadlines = deadlines, isLoading = false)
+        getDeadlinesUseCase(courseId),
+        getChaptersUseCase(courseId)
+    ) { course, deadlines, chapters ->
+        DeadlineListUiState(
+            courseName = course?.name.orEmpty(),
+            chapters = chapters,
+            deadlines = deadlines,
+            isLoading = false
+        )
     }.stateInViewModel(viewModelScope, DeadlineListUiState())
 
-    fun addDeadline(title: String, date: LocalDate) {
-        viewModelScope.launch { addDeadlineUseCase(courseId, title, date) }
+    fun addDeadline(form: DeadlineForm) {
+        viewModelScope.launch {
+            addDeadlineUseCase(courseId, form.title, form.date, form.chapterIds, form.reminderDays)
+        }
     }
 
-    fun updateDeadline(id: String, title: String, date: LocalDate) {
-        viewModelScope.launch { updateDeadlineUseCase(id, title, date) }
+    fun updateDeadline(id: String, form: DeadlineForm) {
+        viewModelScope.launch {
+            updateDeadlineUseCase(id, form.title, form.date, form.chapterIds, form.reminderDays)
+        }
     }
 
     fun deleteDeadline(id: String) {
@@ -66,6 +80,7 @@ class DeadlineListViewModel(
                     savedStateHandle = createSavedStateHandle(),
                     getCourseUseCase = GetCourseUseCase(AppContainer.courseRepository),
                     getDeadlinesUseCase = GetDeadlinesUseCase(repository),
+                    getChaptersUseCase = GetChaptersUseCase(AppContainer.chapterRepository),
                     addDeadlineUseCase = AddDeadlineUseCase(repository),
                     updateDeadlineUseCase = UpdateDeadlineUseCase(repository),
                     deleteDeadlineUseCase = DeleteDeadlineUseCase(repository)

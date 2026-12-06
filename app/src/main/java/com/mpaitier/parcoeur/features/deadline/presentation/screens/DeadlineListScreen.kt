@@ -26,11 +26,13 @@ import com.mpaitier.parcoeur.core.theme.ParCoeurTheme
 import com.mpaitier.parcoeur.features.deadline.domain.entities.Deadline
 import com.mpaitier.parcoeur.features.deadline.presentation.components.DeadlineCard
 import com.mpaitier.parcoeur.features.deadline.presentation.components.DeadlineDialog
+import com.mpaitier.parcoeur.features.deadline.presentation.viewmodels.DeadlineForm
 import com.mpaitier.parcoeur.features.deadline.presentation.viewmodels.DeadlineListUiState
 import com.mpaitier.parcoeur.features.deadline.presentation.viewmodels.DeadlineListViewModel
 import com.mpaitier.parcoeur.shared.components.ConfirmDeleteDialog
 import com.mpaitier.parcoeur.shared.components.EmptyState
 import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
+import com.mpaitier.parcoeur.shared.components.rememberNotificationPermissionRequest
 import java.time.LocalDate
 
 private const val DEFAULT_DAYS_AHEAD = 7L
@@ -55,13 +57,17 @@ fun DeadlineListScreen(
 private fun DeadlineListContent(
     uiState: DeadlineListUiState,
     onBack: () -> Unit,
-    onAddDeadline: (title: String, date: LocalDate) -> Unit,
-    onUpdateDeadline: (id: String, title: String, date: LocalDate) -> Unit,
+    onAddDeadline: (DeadlineForm) -> Unit,
+    onUpdateDeadline: (id: String, form: DeadlineForm) -> Unit,
     onDeleteDeadline: (id: String) -> Unit
 ) {
     var showAddDialog by rememberSaveable { mutableStateOf(false) }
     var editingDeadlineId by rememberSaveable { mutableStateOf<String?>(null) }
     var deletingDeadlineId by rememberSaveable { mutableStateOf<String?>(null) }
+
+    val chapterTitles = uiState.chapters.associate { it.id to it.title }
+    // Reminders need the notification permission: asked when a deadline with reminders is saved
+    val requestNotificationPermission = rememberNotificationPermissionRequest()
 
     Scaffold(
         topBar = {
@@ -97,6 +103,7 @@ private fun DeadlineListContent(
                 items(items = uiState.deadlines, key = { it.id }) { deadline ->
                     DeadlineCard(
                         deadline = deadline,
+                        chapterTitles = deadline.chapterIds.mapNotNull { id -> chapterTitles[id] },
                         today = uiState.today,
                         onEdit = { editingDeadlineId = deadline.id },
                         onDelete = { deletingDeadlineId = deadline.id }
@@ -110,10 +117,12 @@ private fun DeadlineListContent(
         DeadlineDialog(
             title = stringResource(R.string.deadline_add),
             confirmLabel = stringResource(R.string.action_create),
+            chapters = uiState.chapters,
             initialDate = uiState.today.plusDays(DEFAULT_DAYS_AHEAD),
-            onConfirm = { title, date ->
+            onConfirm = { form ->
                 showAddDialog = false
-                onAddDeadline(title, date)
+                onAddDeadline(form)
+                if (form.reminderDays.isNotEmpty()) requestNotificationPermission()
             },
             onDismiss = { showAddDialog = false }
         )
@@ -123,11 +132,15 @@ private fun DeadlineListContent(
         DeadlineDialog(
             title = stringResource(R.string.deadline_edit),
             confirmLabel = stringResource(R.string.action_save),
+            chapters = uiState.chapters,
             initialTitle = deadline.title,
             initialDate = deadline.date,
-            onConfirm = { title, date ->
+            initialChapterIds = deadline.chapterIds,
+            initialReminderDays = deadline.reminderDays,
+            onConfirm = { form ->
                 editingDeadlineId = null
-                onUpdateDeadline(deadline.id, title, date)
+                onUpdateDeadline(deadline.id, form)
+                if (form.reminderDays.isNotEmpty()) requestNotificationPermission()
             },
             onDismiss = { editingDeadlineId = null }
         )
@@ -162,8 +175,8 @@ private fun DeadlineListPreview() {
                 isLoading = false
             ),
             onBack = {},
-            onAddDeadline = { _, _ -> },
-            onUpdateDeadline = { _, _, _ -> },
+            onAddDeadline = {},
+            onUpdateDeadline = { _, _ -> },
             onDeleteDeadline = {}
         )
     }
