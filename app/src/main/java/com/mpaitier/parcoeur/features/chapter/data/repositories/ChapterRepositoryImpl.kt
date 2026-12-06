@@ -9,7 +9,11 @@ import java.util.UUID
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-class ChapterRepositoryImpl(private val dataSource: ChapterDataSource) : ChapterRepository {
+// clock gives the current time in epoch milliseconds; tests replace it to control creation dates
+class ChapterRepositoryImpl(
+    private val dataSource: ChapterDataSource,
+    private val clock: () -> Long = System::currentTimeMillis
+) : ChapterRepository {
     override fun getAllChapters(): Flow<List<Chapter>> =
         dataSource.observeAllChapters().map { models -> models.map { it.toEntity() } }
 
@@ -22,12 +26,24 @@ class ChapterRepositoryImpl(private val dataSource: ChapterDataSource) : Chapter
 
     override suspend fun addChapter(courseId: String, title: String, position: Int): String {
         val id = UUID.randomUUID().toString()
-        dataSource.insert(Chapter(id = id, courseId = courseId, title = title, position = position).toModel())
+        dataSource.insert(
+            Chapter(
+                id = id,
+                courseId = courseId,
+                title = title,
+                position = position,
+                createdAt = clock()
+            ).toModel()
+        )
         return id
     }
 
     override suspend fun renameChapter(id: String, title: String) {
         dataSource.updateTitle(id, title)
+    }
+
+    override suspend fun reorderChapters(orderedIds: List<String>) {
+        dataSource.updatePositions(orderedIds.withIndex().associate { (index, id) -> id to index + 1 })
     }
 
     override suspend fun deleteChapter(id: String) {

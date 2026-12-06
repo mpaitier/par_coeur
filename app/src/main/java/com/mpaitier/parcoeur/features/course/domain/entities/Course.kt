@@ -1,7 +1,14 @@
 package com.mpaitier.parcoeur.features.course.domain.entities
 
-// color is an ARGB value (0xAARRGGBB), shown as a stripe on the course card
-data class Course(val id: String, val name: String, val color: Int = DEFAULT_COLOR) {
+// color is an ARGB value (0xAARRGGBB), shown as a stripe on the course card.
+// numberedChapters shows a number before each chapter title, in the order chosen by the user.
+data class Course(
+    val id: String,
+    val name: String,
+    val color: Int = DEFAULT_COLOR,
+    val numberedChapters: Boolean = false,
+    val chapterSortOrder: ChapterSortOrder = ChapterSortOrder.CREATION
+) {
     companion object {
         const val DEFAULT_COLOR: Int = 0xFF2196F3.toInt()
     }

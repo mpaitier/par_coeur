@@ -3,6 +3,7 @@ package com.mpaitier.parcoeur.features.course.data.repositories
 import com.mpaitier.parcoeur.features.course.data.datasources.CourseDataSource
 import com.mpaitier.parcoeur.features.course.data.mappers.toEntity
 import com.mpaitier.parcoeur.features.course.data.mappers.toModel
+import com.mpaitier.parcoeur.features.course.domain.entities.ChapterSortOrder
 import com.mpaitier.parcoeur.features.course.domain.entities.Course
 import com.mpaitier.parcoeur.features.course.domain.repositories.CourseRepository
 import java.text.Collator
@@ -27,8 +28,12 @@ class CourseRepositoryImpl(private val dataSource: CourseDataSource) : CourseRep
         dataSource.insert(course.toModel())
     }
 
-    override suspend fun updateCourse(courseId: String, name: String, color: Int) {
-        dataSource.update(Course(id = courseId, name = name, color = color).toModel())
+    override suspend fun updateCourse(courseId: String, name: String, color: Int, numberedChapters: Boolean) {
+        dataSource.update(courseId) { it.copy(name = name, color = color, numberedChapters = numberedChapters) }
+    }
+
+    override suspend fun updateChapterSortOrder(courseId: String, sortOrder: ChapterSortOrder) {
+        dataSource.update(courseId) { it.copy(chapterSortOrder = sortOrder.name) }
     }
 
     override suspend fun deleteCourse(courseId: String) {

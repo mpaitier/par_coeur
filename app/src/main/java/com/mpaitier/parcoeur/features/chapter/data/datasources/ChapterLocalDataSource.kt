@@ -26,6 +26,15 @@ class ChapterLocalDataSource(private val store: ListStore<ChapterModel>) : Chapt
         store.update { list -> list.map { if (it.id == id) it.copy(title = title) else it } }
     }
 
+    override suspend fun updatePositions(positions: Map<String, Int>) {
+        store.update { list ->
+            list.map { chapter ->
+                positions[chapter.id]?.let { chapter.copy(position = it) }
+                    ?: chapter
+            }
+        }
+    }
+
     override suspend fun delete(id: String) {
         store.update { list -> list.filterNot { it.id == id } }
     }
@@ -37,30 +46,37 @@ class ChapterLocalDataSource(private val store: ListStore<ChapterModel>) : Chapt
         const val PERSONS_ID = "chapter-persons"
         const val OBLIGATIONS_ID = "chapter-obligations"
 
+        // Arbitrary creation time of the samples (2026-01-01), one millisecond apart
+        private const val SAMPLE_CREATED_AT = 1_767_225_600_000L
+
         val SAMPLE_CHAPTERS = listOf(
             ChapterModel(
                 id = CELL_ID,
                 courseId = CourseLocalDataSource.BIOLOGY_ID,
                 title = "La cellule",
-                position = 1
+                position = 1,
+                createdAt = SAMPLE_CREATED_AT
             ),
             ChapterModel(
                 id = CELL_DIVISION_ID,
                 courseId = CourseLocalDataSource.BIOLOGY_ID,
                 title = "La division cellulaire",
-                position = 2
+                position = 2,
+                createdAt = SAMPLE_CREATED_AT + 1
             ),
             ChapterModel(
                 id = PERSONS_ID,
                 courseId = CourseLocalDataSource.LAW_ID,
                 title = "Les personnes",
-                position = 1
+                position = 1,
+                createdAt = SAMPLE_CREATED_AT + 2
             ),
             ChapterModel(
                 id = OBLIGATIONS_ID,
                 courseId = CourseLocalDataSource.LAW_ID,
                 title = "Les obligations",
-                position = 2
+                position = 2,
+                createdAt = SAMPLE_CREATED_AT + 3
             )
         )
     }

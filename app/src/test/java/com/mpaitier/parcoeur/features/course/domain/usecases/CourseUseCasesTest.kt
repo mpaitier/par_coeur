@@ -6,6 +6,7 @@ import com.mpaitier.parcoeur.features.chapter.data.repositories.ChapterRepositor
 import com.mpaitier.parcoeur.features.chapter.domain.usecases.DeleteChapterUseCase
 import com.mpaitier.parcoeur.features.course.data.datasources.CourseLocalDataSource
 import com.mpaitier.parcoeur.features.course.data.repositories.CourseRepositoryImpl
+import com.mpaitier.parcoeur.features.course.domain.entities.ChapterSortOrder
 import com.mpaitier.parcoeur.features.deadline.data.datasources.DeadlineLocalDataSource
 import com.mpaitier.parcoeur.features.deadline.data.repositories.DeadlineRepositoryImpl
 import com.mpaitier.parcoeur.features.definition.data.datasources.DefinitionLocalDataSource
@@ -62,7 +63,7 @@ class CourseUseCasesTest {
     @Test
     fun `update changes name and color but keeps the id`() = runTest {
         val course = addCourse("Maths", color = 1)
-        updateCourse(course.id, " Mathématiques ", color = 2)
+        updateCourse(course.id, " Mathématiques ", color = 2, numberedChapters = false)
 
         val updated = getCourse(course.id).first()
         assertEquals("Mathématiques", updated?.name)
@@ -92,5 +93,14 @@ class CourseUseCasesTest {
         val progress = getCoursesProgress().first()
         assertEquals(LearningProgress(learned = 1, total = 2), progress[course.id])
         assertEquals(LearningProgress(learned = 0, total = 1), progress[other.id])
+    }
+
+    @Test
+    fun `turning numbering off leaves the sort by number`() = runTest {
+        val course = addCourse("Maths", numberedChapters = true)
+        repository.updateChapterSortOrder(course.id, ChapterSortOrder.NUMBER)
+        updateCourse(course.id, "Maths", color = course.color, numberedChapters = false)
+
+        assertEquals(ChapterSortOrder.CREATION, getCourse(course.id).first()?.chapterSortOrder)
     }
 }

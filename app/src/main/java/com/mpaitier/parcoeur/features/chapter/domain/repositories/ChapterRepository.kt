@@ -17,5 +17,8 @@ interface ChapterRepository {
 
     suspend fun renameChapter(id: String, title: String)
 
+    // Gives each chapter of the list the position matching its index, starting at 1
+    suspend fun reorderChapters(orderedIds: List<String>)
+
     suspend fun deleteChapter(id: String)
 }

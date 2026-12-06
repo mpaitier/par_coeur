@@ -13,8 +13,8 @@ class CourseLocalDataSource(private val store: ListStore<CourseModel>) : CourseD
         store.update { it + course }
     }
 
-    override suspend fun update(course: CourseModel) {
-        store.update { list -> list.map { if (it.id == course.id) course else it } }
+    override suspend fun update(id: String, transform: (CourseModel) -> CourseModel) {
+        store.update { list -> list.map { if (it.id == id) transform(it) else it } }
     }
 
     override suspend fun delete(id: String) {

@@ -1,15 +1,20 @@
 package com.mpaitier.parcoeur.features.chapter.presentation.screens
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,12 +31,21 @@ import com.mpaitier.parcoeur.R
 import com.mpaitier.parcoeur.core.theme.ParCoeurTheme
 import com.mpaitier.parcoeur.features.chapter.domain.entities.Chapter
 import com.mpaitier.parcoeur.features.chapter.presentation.components.ChapterCard
+import com.mpaitier.parcoeur.features.chapter.presentation.components.ChapterSortMenu
+import com.mpaitier.parcoeur.features.chapter.presentation.components.ReorderChapterRow
+import com.mpaitier.parcoeur.features.chapter.presentation.viewmodels.ChapterListItem
 import com.mpaitier.parcoeur.features.chapter.presentation.viewmodels.ChapterListUiState
 import com.mpaitier.parcoeur.features.chapter.presentation.viewmodels.ChapterListViewModel
+import com.mpaitier.parcoeur.features.course.domain.entities.ChapterSortOrder
+import com.mpaitier.parcoeur.features.course.domain.entities.Course
+import com.mpaitier.parcoeur.features.deadline.domain.entities.Deadline
+import com.mpaitier.parcoeur.features.deadline.presentation.components.NextDeadlineBanner
+import com.mpaitier.parcoeur.features.learning.domain.entities.LearningProgress
 import com.mpaitier.parcoeur.shared.components.ConfirmDeleteDialog
 import com.mpaitier.parcoeur.shared.components.EmptyState
 import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
 import com.mpaitier.parcoeur.shared.components.TextInputDialog
+import java.time.LocalDate
 
 // Screen of a course: its chapters
 @Composable
@@ -48,6 +62,10 @@ fun ChapterListScreen(
         onBack = onBack,
         onChapterClick = onChapterClick,
         onDeadlinesClick = onDeadlinesClick,
+        onSortOrderChange = viewModel::setSortOrder,
+        onMoveChapter = viewModel::moveChapter,
+        onConfirmReorder = viewModel::confirmReordering,
+        onCancelReorder = viewModel::cancelReordering,
         onAddChapter = viewModel::addChapter,
         onRenameChapter = viewModel::renameChapter,
         onDeleteChapter = viewModel::deleteChapter
@@ -60,10 +78,25 @@ private fun ChapterListContent(
     onBack: () -> Unit,
     onChapterClick: (id: String) -> Unit,
     onDeadlinesClick: () -> Unit,
+    onSortOrderChange: (ChapterSortOrder) -> Unit,
+    onMoveChapter: (id: String, offset: Int) -> Unit,
+    onConfirmReorder: () -> Unit,
+    onCancelReorder: () -> Unit,
     onAddChapter: (title: String) -> Unit,
     onRenameChapter: (id: String, title: String) -> Unit,
     onDeleteChapter: (id: String) -> Unit
 ) {
+    val reorderChapters = uiState.reorderChapters
+    if (reorderChapters != null) {
+        ReorderChaptersContent(
+            chapters = reorderChapters,
+            onMove = onMoveChapter,
+            onConfirm = onConfirmReorder,
+            onCancel = onCancelReorder
+        )
+        return
+    }
+
     var showAddDialog by rememberSaveable { mutableStateOf(false) }
     var renamingChapterId by rememberSaveable { mutableStateOf<String?>(null) }
     var deletingChapterId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -71,9 +104,16 @@ private fun ChapterListContent(
     Scaffold(
         topBar = {
             ParCoeurTopAppBar(
-                title = uiState.courseName,
+                title = uiState.course?.name.orEmpty(),
                 onBack = onBack,
                 actions = {
+                    uiState.course?.let { course ->
+                        ChapterSortMenu(
+                            selected = course.chapterSortOrder,
+                            numberedChapters = course.numberedChapters,
+                            onSelect = onSortOrderChange
+                        )
+                    }
                     IconButton(onClick = onDeadlinesClick) {
                         Icon(
                             painter = painterResource(R.drawable.ic_event),
@@ -92,28 +132,31 @@ private fun ChapterListContent(
             }
         }
     ) { padding ->
-        when {
-            uiState.isLoading -> Unit
+        Column(modifier = Modifier.padding(padding)) {
+            uiState.nextDeadline?.let { deadline ->
+                NextDeadlineBanner(deadline = deadline, today = uiState.today, onClick = onDeadlinesClick)
+            }
+            when {
+                uiState.isLoading -> Unit
 
-            uiState.chapters.isEmpty() -> EmptyState(
-                message = stringResource(R.string.chapter_list_empty),
-                modifier = Modifier.padding(padding)
-            )
+                uiState.chapters.isEmpty() -> EmptyState(message = stringResource(R.string.chapter_list_empty))
 
-            else -> LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
-                contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 88.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                items(items = uiState.chapters, key = { it.id }) { chapter ->
-                    ChapterCard(
-                        chapter = chapter,
-                        onClick = { onChapterClick(chapter.id) },
-                        onRename = { renamingChapterId = chapter.id },
-                        onDelete = { deletingChapterId = chapter.id }
-                    )
+                else -> LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 88.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(items = uiState.chapters, key = { it.chapter.id }) { item ->
+                        val chapter = item.chapter
+                        ChapterCard(
+                            chapter = chapter,
+                            number = item.number,
+                            progress = item.progress,
+                            onClick = { onChapterClick(chapter.id) },
+                            onRename = { renamingChapterId = chapter.id },
+                            onDelete = { deletingChapterId = chapter.id }
+                        )
+                    }
                 }
             }
         }
@@ -132,7 +175,7 @@ private fun ChapterListContent(
         )
     }
 
-    uiState.chapters.firstOrNull { it.id == renamingChapterId }?.let { chapter ->
+    uiState.chapters.firstOrNull { it.chapter.id == renamingChapterId }?.chapter?.let { chapter ->
         TextInputDialog(
             title = stringResource(R.string.chapter_rename),
             label = stringResource(R.string.chapter_title_label),
@@ -146,7 +189,7 @@ private fun ChapterListContent(
         )
     }
 
-    uiState.chapters.firstOrNull { it.id == deletingChapterId }?.let { chapter ->
+    uiState.chapters.firstOrNull { it.chapter.id == deletingChapterId }?.chapter?.let { chapter ->
         ConfirmDeleteDialog(
             title = stringResource(R.string.chapter_delete_title),
             message = stringResource(R.string.chapter_delete_message, chapter.title),
@@ -159,22 +202,80 @@ private fun ChapterListContent(
     }
 }
 
+// Chapters in their future numbered order, with arrows to move them, until "Valider"
+@Composable
+private fun ReorderChaptersContent(
+    chapters: List<Chapter>,
+    onMove: (id: String, offset: Int) -> Unit,
+    onConfirm: () -> Unit,
+    onCancel: () -> Unit
+) {
+    BackHandler(onBack = onCancel)
+
+    Scaffold(
+        topBar = {
+            ParCoeurTopAppBar(
+                title = stringResource(R.string.chapter_reorder_title),
+                onBack = onCancel,
+                actions = {
+                    TextButton(onClick = onConfirm) {
+                        Text(text = stringResource(R.string.action_validate))
+                    }
+                }
+            )
+        }
+    ) { padding ->
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            itemsIndexed(items = chapters, key = { _, chapter -> chapter.id }) { index, chapter ->
+                ReorderChapterRow(
+                    number = index + 1,
+                    title = chapter.title,
+                    canMoveUp = index > 0,
+                    canMoveDown = index < chapters.lastIndex,
+                    onMoveUp = { onMove(chapter.id, -1) },
+                    onMoveDown = { onMove(chapter.id, 1) }
+                )
+            }
+        }
+    }
+}
+
 @Preview(showBackground = true)
 @Composable
 private fun ChapterListPreview() {
     ParCoeurTheme {
         ChapterListContent(
             uiState = ChapterListUiState(
-                courseName = "Biologie cellulaire",
+                course = Course(id = "c", name = "Biologie cellulaire", numberedChapters = true),
                 chapters = listOf(
-                    Chapter(id = "1", courseId = "c", title = "La cellule", position = 1),
-                    Chapter(id = "2", courseId = "c", title = "La division cellulaire", position = 2)
+                    ChapterListItem(
+                        chapter = Chapter(id = "1", courseId = "c", title = "La cellule", position = 1),
+                        number = 1,
+                        progress = LearningProgress(learned = 2, total = 4)
+                    ),
+                    ChapterListItem(
+                        chapter = Chapter(id = "2", courseId = "c", title = "La division cellulaire", position = 2),
+                        number = 2,
+                        progress = LearningProgress.EMPTY
+                    )
                 ),
+                nextDeadline = Deadline(id = "d", courseId = "c", title = "Partiel", date = LocalDate.of(2027, 1, 15)),
+                today = LocalDate.of(2027, 1, 10),
                 isLoading = false
             ),
             onBack = {},
             onChapterClick = {},
             onDeadlinesClick = {},
+            onSortOrderChange = {},
+            onMoveChapter = { _, _ -> },
+            onConfirmReorder = {},
+            onCancelReorder = {},
             onAddChapter = {},
             onRenameChapter = { _, _ -> },
             onDeleteChapter = {}

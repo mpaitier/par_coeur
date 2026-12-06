@@ -1,5 +1,7 @@
 package com.mpaitier.parcoeur.features.chapter.presentation.components
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -13,11 +15,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.mpaitier.parcoeur.R
 import com.mpaitier.parcoeur.features.chapter.domain.entities.Chapter
+import com.mpaitier.parcoeur.features.learning.domain.entities.LearningProgress
 import com.mpaitier.parcoeur.shared.components.ItemActionsMenu
 
+// number is shown before the title when the course numbers its chapters
 @Composable
 fun ChapterCard(
     chapter: Chapter,
+    number: Int?,
+    progress: LearningProgress,
     onClick: () -> Unit,
     onRename: () -> Unit,
     onDelete: () -> Unit,
@@ -28,11 +34,17 @@ fun ChapterCard(
             modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 4.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = chapter.title,
-                modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.titleMedium
-            )
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = chapterTitle(chapter, number),
+                    style = MaterialTheme.typography.titleMedium
+                )
+                Text(
+                    text = stringResource(R.string.definitions_learned, progress.learned, progress.total),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
             ItemActionsMenu(
                 editLabel = stringResource(R.string.action_rename),
                 onEdit = onRename,
@@ -41,3 +53,8 @@ fun ChapterCard(
         }
     }
 }
+
+// "3. Title" when the chapter has a number, "Title" otherwise
+@Composable
+fun chapterTitle(chapter: Chapter, number: Int?): String =
+    if (number == null) chapter.title else stringResource(R.string.chapter_numbered_title, number, chapter.title)

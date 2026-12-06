@@ -13,17 +13,37 @@ import com.mpaitier.parcoeur.core.utils.stateInViewModel
 import com.mpaitier.parcoeur.features.chapter.domain.entities.Chapter
 import com.mpaitier.parcoeur.features.chapter.domain.usecases.AddChapterUseCase
 import com.mpaitier.parcoeur.features.chapter.domain.usecases.DeleteChapterUseCase
+import com.mpaitier.parcoeur.features.chapter.domain.usecases.GetChapterNumbersUseCase
+import com.mpaitier.parcoeur.features.chapter.domain.usecases.GetChaptersProgressUseCase
 import com.mpaitier.parcoeur.features.chapter.domain.usecases.GetChaptersUseCase
 import com.mpaitier.parcoeur.features.chapter.domain.usecases.RenameChapterUseCase
+import com.mpaitier.parcoeur.features.chapter.domain.usecases.ReorderChaptersUseCase
+import com.mpaitier.parcoeur.features.chapter.domain.usecases.SortChaptersUseCase
+import com.mpaitier.parcoeur.features.course.domain.entities.ChapterSortOrder
+import com.mpaitier.parcoeur.features.course.domain.entities.Course
 import com.mpaitier.parcoeur.features.course.domain.usecases.GetCourseUseCase
+import com.mpaitier.parcoeur.features.course.domain.usecases.SetChapterSortOrderUseCase
+import com.mpaitier.parcoeur.features.deadline.domain.entities.Deadline
+import com.mpaitier.parcoeur.features.deadline.domain.usecases.GetNextDeadlinesUseCase
+import com.mpaitier.parcoeur.features.learning.domain.entities.LearningProgress
 import com.mpaitier.parcoeur.navigation.Route
+import java.time.LocalDate
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+// number is null when the course does not number its chapters
+data class ChapterListItem(val chapter: Chapter, val number: Int?, val progress: LearningProgress)
+
+// reorderChapters is not null while the user reorders the chapters, in the order being built
 data class ChapterListUiState(
-    val courseName: String = "",
-    val chapters: List<Chapter> = emptyList(),
+    val course: Course? = null,
+    val chapters: List<ChapterListItem> = emptyList(),
+    val reorderChapters: List<Chapter>? = null,
+    val nextDeadline: Deadline? = null,
+    val today: LocalDate = LocalDate.now(),
     val isLoading: Boolean = true
 )
 
@@ -31,18 +51,90 @@ class ChapterListViewModel(
     savedStateHandle: SavedStateHandle,
     getCourseUseCase: GetCourseUseCase,
     getChaptersUseCase: GetChaptersUseCase,
+    getChaptersProgressUseCase: GetChaptersProgressUseCase,
+    getNextDeadlinesUseCase: GetNextDeadlinesUseCase,
+    private val sortChaptersUseCase: SortChaptersUseCase,
+    private val getChapterNumbersUseCase: GetChapterNumbersUseCase,
     private val addChapterUseCase: AddChapterUseCase,
     private val renameChapterUseCase: RenameChapterUseCase,
-    private val deleteChapterUseCase: DeleteChapterUseCase
+    private val deleteChapterUseCase: DeleteChapterUseCase,
+    private val setChapterSortOrderUseCase: SetChapterSortOrderUseCase,
+    private val reorderChaptersUseCase: ReorderChaptersUseCase
 ) : ViewModel() {
     private val courseId = savedStateHandle.toRoute<Route.ChapterList>().courseId
+    private val today = LocalDate.now()
+
+    // Ids in the order chosen so far, null outside reorder mode
+    private val reorderIds = MutableStateFlow<List<String>?>(null)
 
     val uiState: StateFlow<ChapterListUiState> = combine(
         getCourseUseCase(courseId),
-        getChaptersUseCase(courseId)
-    ) { course, chapters ->
-        ChapterListUiState(courseName = course?.name.orEmpty(), chapters = chapters, isLoading = false)
+        getChaptersUseCase(courseId),
+        getChaptersProgressUseCase(),
+        getNextDeadlinesUseCase(today),
+        reorderIds
+    ) { course, chapters, progress, nextDeadlines, ids ->
+        val chaptersById = chapters.associateBy { it.id }
+        ChapterListUiState(
+            course = course,
+            chapters = buildItems(course, chapters, progress),
+            reorderChapters = ids?.mapNotNull { chaptersById[it] },
+            nextDeadline = nextDeadlines[courseId],
+            today = today,
+            isLoading = false
+        )
     }.stateInViewModel(viewModelScope, ChapterListUiState())
+
+    private fun buildItems(
+        course: Course?,
+        chapters: List<Chapter>,
+        progress: Map<String, LearningProgress>
+    ): List<ChapterListItem> {
+        val numbers = if (course?.numberedChapters == true) getChapterNumbersUseCase(chapters) else emptyMap()
+        val sortOrder = course?.chapterSortOrder ?: return emptyList()
+        return sortChaptersUseCase(chapters, sortOrder).map {
+            ChapterListItem(chapter = it, number = numbers[it.id], progress = progress[it.id] ?: LearningProgress.EMPTY)
+        }
+    }
+
+    // Sorting by number first lets the user check and change the order
+    fun setSortOrder(sortOrder: ChapterSortOrder) {
+        if (sortOrder == ChapterSortOrder.NUMBER) {
+            startReordering()
+        } else {
+            viewModelScope.launch { setChapterSortOrderUseCase(courseId, sortOrder) }
+        }
+    }
+
+    private fun startReordering() {
+        val byNumber = sortChaptersUseCase(uiState.value.chapters.map { it.chapter }, ChapterSortOrder.NUMBER)
+        reorderIds.value = byNumber.map { it.id }
+    }
+
+    // offset is -1 to move up, +1 to move down
+    fun moveChapter(id: String, offset: Int) {
+        reorderIds.update { ids ->
+            val list = ids?.toMutableList() ?: return@update ids
+            val from = list.indexOf(id)
+            val to = from + offset
+            if (from == -1 || to !in list.indices) return@update ids
+            list.add(to, list.removeAt(from))
+            list
+        }
+    }
+
+    fun confirmReordering() {
+        val ids = reorderIds.value ?: return
+        reorderIds.value = null
+        viewModelScope.launch {
+            reorderChaptersUseCase(ids)
+            setChapterSortOrderUseCase(courseId, ChapterSortOrder.NUMBER)
+        }
+    }
+
+    fun cancelReordering() {
+        reorderIds.value = null
+    }
 
     fun addChapter(title: String) {
         viewModelScope.launch { addChapterUseCase(courseId, title) }
@@ -63,9 +155,15 @@ class ChapterListViewModel(
                     savedStateHandle = createSavedStateHandle(),
                     getCourseUseCase = GetCourseUseCase(AppContainer.courseRepository),
                     getChaptersUseCase = GetChaptersUseCase(AppContainer.chapterRepository),
+                    getChaptersProgressUseCase = GetChaptersProgressUseCase(AppContainer.definitionRepository),
+                    getNextDeadlinesUseCase = GetNextDeadlinesUseCase(AppContainer.deadlineRepository),
+                    sortChaptersUseCase = SortChaptersUseCase(),
+                    getChapterNumbersUseCase = GetChapterNumbersUseCase(),
                     addChapterUseCase = AddChapterUseCase(AppContainer.chapterRepository),
                     renameChapterUseCase = RenameChapterUseCase(AppContainer.chapterRepository),
-                    deleteChapterUseCase = AppContainer.deleteChapterUseCase()
+                    deleteChapterUseCase = AppContainer.deleteChapterUseCase(),
+                    setChapterSortOrderUseCase = SetChapterSortOrderUseCase(AppContainer.courseRepository),
+                    reorderChaptersUseCase = ReorderChaptersUseCase(AppContainer.chapterRepository)
                 )
             }
         }

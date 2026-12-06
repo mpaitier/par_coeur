@@ -47,7 +47,9 @@ fun CourseListScreen(
     CourseListContent(
         uiState = uiState,
         onCourseClick = onCourseClick,
-        onAddCourse = { name, color -> viewModel.addCourse(name, color, onCreated = onCourseClick) },
+        onAddCourse = { name, color, numbered ->
+            viewModel.addCourse(name, color, numbered, onCreated = onCourseClick)
+        },
         onUpdateCourse = viewModel::updateCourse,
         onDeleteCourse = viewModel::deleteCourse
     )
@@ -57,8 +59,8 @@ fun CourseListScreen(
 private fun CourseListContent(
     uiState: CourseListUiState,
     onCourseClick: (id: String) -> Unit,
-    onAddCourse: (name: String, color: Int) -> Unit,
-    onUpdateCourse: (id: String, name: String, color: Int) -> Unit,
+    onAddCourse: (name: String, color: Int, numberedChapters: Boolean) -> Unit,
+    onUpdateCourse: (id: String, name: String, color: Int, numberedChapters: Boolean) -> Unit,
     onDeleteCourse: (id: String) -> Unit
 ) {
     // Only ids are saved: they survive a rotation, unlike Course objects
@@ -115,9 +117,9 @@ private fun CourseListContent(
             // A different preset color for each new course, the user can change it
             initialColor = presetColors[uiState.courses.size % presetColors.size],
             recentColors = uiState.recentColors,
-            onConfirm = { name, color ->
+            onConfirm = { name, color, numbered ->
                 showAddDialog = false
-                onAddCourse(name, color)
+                onAddCourse(name, color, numbered)
             },
             onDismiss = { showAddDialog = false }
         )
@@ -129,10 +131,11 @@ private fun CourseListContent(
             confirmLabel = stringResource(R.string.action_save),
             initialName = course.name,
             initialColor = course.color,
+            initialNumberedChapters = course.numberedChapters,
             recentColors = uiState.recentColors,
-            onConfirm = { name, color ->
+            onConfirm = { name, color, numbered ->
                 editingCourseId = null
-                onUpdateCourse(course.id, name, color)
+                onUpdateCourse(course.id, name, color, numbered)
             },
             onDismiss = { editingCourseId = null }
         )
@@ -174,8 +177,8 @@ private fun CourseListPreview() {
                 isLoading = false
             ),
             onCourseClick = {},
-            onAddCourse = { _, _ -> },
-            onUpdateCourse = { _, _, _ -> },
+            onAddCourse = { _, _, _ -> },
+            onUpdateCourse = { _, _, _, _ -> },
             onDeleteCourse = {}
         )
     }
