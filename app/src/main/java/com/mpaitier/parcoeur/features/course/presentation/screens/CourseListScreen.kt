@@ -35,6 +35,7 @@ import com.mpaitier.parcoeur.features.deadline.domain.entities.Deadline
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningProgress
 import com.mpaitier.parcoeur.shared.components.ConfirmDeleteDialog
 import com.mpaitier.parcoeur.shared.components.EmptyState
+import com.mpaitier.parcoeur.shared.components.MainDestination
 import com.mpaitier.parcoeur.shared.components.MainMenuButton
 import com.mpaitier.parcoeur.shared.components.ParCoeurLogoTopAppBar
 import com.mpaitier.parcoeur.shared.components.mainMenuItems
@@ -106,6 +107,7 @@ private fun CourseListContent(
             }
             MainMenuButton(
                 items = mainMenuItems(
+                    current = MainDestination.COURSES,
                     onCoursesClick = {},
                     onCalendarClick = onCalendarClick,
                     onSettingsClick = onSettingsClick
