@@ -24,7 +24,11 @@ sealed interface Route {
     data class DefinitionList(val chapterId: String) : Route
 
     @Serializable
-    data class DefinitionDetail(val definitionId: String) : Route
+    data class DefinitionCreation(val chapterId: String) : Route
+
+    // startEditing opens the definition directly in edit mode
+    @Serializable
+    data class DefinitionDetail(val definitionId: String, val startEditing: Boolean = false) : Route
 
     @Serializable
     data class Exercise(val definitionId: String) : Route

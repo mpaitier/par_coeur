@@ -10,6 +10,7 @@ import com.mpaitier.parcoeur.features.calendar.presentation.screens.CalendarScre
 import com.mpaitier.parcoeur.features.chapter.presentation.screens.ChapterListScreen
 import com.mpaitier.parcoeur.features.course.presentation.screens.CourseListScreen
 import com.mpaitier.parcoeur.features.deadline.presentation.screens.DeadlineListScreen
+import com.mpaitier.parcoeur.features.definition.presentation.screens.DefinitionCreationScreen
 import com.mpaitier.parcoeur.features.definition.presentation.screens.DefinitionDetailScreen
 import com.mpaitier.parcoeur.features.definition.presentation.screens.DefinitionListScreen
 import com.mpaitier.parcoeur.features.learning.presentation.screens.ExerciseScreen
@@ -56,17 +57,28 @@ fun AppNavHost() {
             DeadlineListScreen(onBack = { navController.navigateUp() })
         }
 
-        composable<Route.DefinitionList> {
+        composable<Route.DefinitionList> { backStackEntry ->
+            val chapterId = backStackEntry.toRoute<Route.DefinitionList>().chapterId
             DefinitionListScreen(
                 onBack = { navController.navigateUp() },
+                onAddDefinition = { navController.navigate(Route.DefinitionCreation(chapterId)) },
                 onShowDefinition = { definitionId -> navController.navigate(Route.DefinitionDetail(definitionId)) },
+                onEditDefinition = { definitionId ->
+                    navController.navigate(Route.DefinitionDetail(definitionId, startEditing = true))
+                },
                 onExercise = { definitionId -> navController.navigate(Route.Exercise(definitionId)) }
             )
         }
 
+        composable<Route.DefinitionCreation> {
+            DefinitionCreationScreen(onBack = { navController.navigateUp() })
+        }
+
         composable<Route.DefinitionDetail> { backStackEntry ->
-            val definitionId = backStackEntry.toRoute<Route.DefinitionDetail>().definitionId
+            val route = backStackEntry.toRoute<Route.DefinitionDetail>()
+            val definitionId = route.definitionId
             DefinitionDetailScreen(
+                startEditing = route.startEditing,
                 onBack = { navController.navigateUp() },
                 onExercise = { navController.navigate(Route.Exercise(definitionId)) }
             )
