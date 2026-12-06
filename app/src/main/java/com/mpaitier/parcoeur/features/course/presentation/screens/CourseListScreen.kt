@@ -25,14 +25,17 @@ import com.mpaitier.parcoeur.shared.components.EmptyState
 import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
 
 @Composable
-fun CourseListScreen(viewModel: CourseListViewModel = viewModel(factory = CourseListViewModel.Factory)) {
+fun CourseListScreen(
+    onCourseClick: (courseId: String) -> Unit,
+    viewModel: CourseListViewModel = viewModel(factory = CourseListViewModel.Factory)
+) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    CourseListContent(uiState = uiState)
+    CourseListContent(uiState = uiState, onCourseClick = onCourseClick)
 }
 
 @Composable
-private fun CourseListContent(uiState: CourseListUiState) {
+private fun CourseListContent(uiState: CourseListUiState, onCourseClick: (String) -> Unit) {
     Scaffold(
         topBar = { ParCoeurTopAppBar(title = stringResource(R.string.app_name)) }
     ) { padding ->
@@ -52,7 +55,7 @@ private fun CourseListContent(uiState: CourseListUiState) {
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 items(items = uiState.courses, key = { it.id }) { course ->
-                    CourseCard(course = course)
+                    CourseCard(course = course, onClick = { onCourseClick(course.id) })
                 }
             }
         }
@@ -70,7 +73,8 @@ private fun CourseListPreview() {
                     Course(id = "2", name = "Droit civil")
                 ),
                 isLoading = false
-            )
+            ),
+            onCourseClick = {}
         )
     }
 }

@@ -11,8 +11,8 @@ import androidx.compose.ui.unit.dp
 import com.mpaitier.parcoeur.features.course.domain.entities.Course
 
 @Composable
-fun CourseCard(course: Course, modifier: Modifier = Modifier) {
-    Card(modifier = modifier.fillMaxWidth()) {
+fun CourseCard(course: Course, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Card(onClick = onClick, modifier = modifier.fillMaxWidth()) {
         Text(
             text = course.name,
             modifier = Modifier.padding(16.dp),

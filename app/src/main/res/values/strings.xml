@@ -6,4 +6,7 @@
 
     <!-- Courses -->
     <string name="course_list_empty">Aucun cours pour l’instant.</string>
+
+    <!-- Chapters -->
+    <string name="chapter_list_empty">Aucun chapitre dans ce cours.</string>
 </resources>
