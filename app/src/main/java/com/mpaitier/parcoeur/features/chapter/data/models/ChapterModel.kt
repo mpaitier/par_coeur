@@ -8,5 +8,6 @@ data class ChapterModel(
     val courseId: String,
     val title: String,
     val position: Int,
-    val createdAt: Long = 0L
+    val createdAt: Long = 0L,
+    val teacherIds: List<String> = emptyList()
 )

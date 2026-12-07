@@ -1,8 +1,10 @@
 package com.mpaitier.parcoeur.features.course.data.mappers
 
 import com.mpaitier.parcoeur.features.course.data.models.CourseModel
+import com.mpaitier.parcoeur.features.course.data.models.TeacherModel
 import com.mpaitier.parcoeur.features.course.domain.entities.ChapterSortOrder
 import com.mpaitier.parcoeur.features.course.domain.entities.Course
+import com.mpaitier.parcoeur.features.course.domain.entities.Teacher
 
 // An unknown sort order is read as CREATION instead of crashing
 fun CourseModel.toEntity(): Course = Course(
@@ -10,7 +12,10 @@ fun CourseModel.toEntity(): Course = Course(
     name = name,
     color = color,
     numberedChapters = numberedChapters,
-    chapterSortOrder = ChapterSortOrder.entries.firstOrNull { it.name == chapterSortOrder } ?: ChapterSortOrder.CREATION
+    chapterSortOrder = ChapterSortOrder.entries.firstOrNull {
+        it.name == chapterSortOrder
+    } ?: ChapterSortOrder.CREATION,
+    teachers = teachers.map { Teacher(id = it.id, name = it.name) }
 )
 
 fun Course.toModel(): CourseModel = CourseModel(
@@ -18,5 +23,6 @@ fun Course.toModel(): CourseModel = CourseModel(
     name = name,
     color = color,
     numberedChapters = numberedChapters,
-    chapterSortOrder = chapterSortOrder.name
+    chapterSortOrder = chapterSortOrder.name,
+    teachers = teachers.map { TeacherModel(id = it.id, name = it.name) }
 )
