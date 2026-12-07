@@ -149,4 +149,27 @@
     <string name="countdown_tomorrow">Demain</string>
     <string name="countdown_days">J-%1$d</string>
     <string name="countdown_past">Passée</string>
+    <!-- Authentication -->
+    <string name="auth_email">Adresse e-mail</string>
+    <string name="auth_password">Mot de passe</string>
+    <string name="auth_password_confirmation">Confirmer le mot de passe</string>
+    <!-- Same value as MIN_PASSWORD_LENGTH in AuthValidation.kt -->
+    <string name="auth_password_rule">Au moins 6 caractères</string>
+    <string name="auth_sign_in">Se connecter</string>
+    <string name="auth_sign_up_title">Créer un compte</string>
+    <string name="auth_sign_up">Créer mon compte</string>
+    <string name="auth_go_to_sign_up">Pas encore de compte ? Créer un compte</string>
+    <string name="auth_forgot_password">Mot de passe oublié ?</string>
+    <string name="auth_reset_sent">E-mail de réinitialisation envoyé à %1$s</string>
+    <string name="auth_verification_info">Un e-mail de vérification sera envoyé à cette adresse.</string>
+    <string name="auth_or">ou</string>
+    <string name="auth_continue_with_google">Continuer avec Google</string>
+    <string name="auth_error_invalid_credentials">E-mail ou mot de passe incorrect</string>
+    <string name="auth_error_invalid_email">Adresse e-mail invalide</string>
+    <string name="auth_error_email_already_used">Un compte existe déjà avec cette adresse</string>
+    <string name="auth_error_weak_password">Mot de passe trop court (6 caractères minimum)</string>
+    <string name="auth_error_too_many_requests">Trop de tentatives. Nouvel essai possible dans quelques minutes.</string>
+    <string name="auth_error_network">Pas de connexion internet</string>
+    <string name="auth_error_unknown">Une erreur est survenue, merci de réessayer</string>
+    <string name="auth_error_passwords_mismatch">Les mots de passe ne correspondent pas</string>
 </resources>
