@@ -9,6 +9,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -36,7 +37,6 @@ import com.mpaitier.parcoeur.shared.components.FloatingButtonsState
 import com.mpaitier.parcoeur.shared.components.MainDestination
 import com.mpaitier.parcoeur.shared.components.MainFloatingButtons
 import com.mpaitier.parcoeur.shared.components.mainMenuItems
-import com.mpaitier.parcoeur.shared.components.rememberFloatingButtonsState
 import com.mpaitier.parcoeur.shared.components.rememberNotificationPermissionRequest
 import java.time.LocalDate
 import java.time.YearMonth
@@ -202,7 +202,7 @@ private fun CalendarPreview() {
             onCoursesClick = {},
             onLibraryClick = {},
             onSettingsClick = {},
-            floatingButtons = rememberFloatingButtonsState(),
+            floatingButtons = remember { FloatingButtonsState(emptyMap()) },
             onSelectDay = {},
             onDismissDay = {},
             onAddDeadline = { _, _ -> },

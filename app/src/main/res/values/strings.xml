@@ -120,6 +120,15 @@
     <string name="exercise_check">Vérifier</string>
     <string name="exercise_retry">Réessayer</string>
     <string name="exercise_finish">Terminer</string>
+    <string name="exercise_next">Définition suivante</string>
+    <string name="exercise_continue">Suivant</string>
+    <string name="exercise_stop_series">Arrêter la série</string>
+    <string name="exercise_recap">Récap</string>
+    <string name="exercise_recap_title">Récapitulatif</string>
+    <string name="exercise_recap_score">Réussies&#160;: %1$d sur %2$d</string>
+    <string name="exercise_recap_passed">Réussi</string>
+    <string name="exercise_recap_failed">À revoir</string>
+    <string name="exercise_series_position">Définition %1$d sur %2$d</string>
     <string name="exercise_passed">Réussi&#160;!</string>
     <string name="exercise_failed">Pas encore… Le niveau ne change pas.</string>
     <string name="exercise_instruction_place_words">Touche un mot pour le placer dans le premier trou libre, ou touche d’abord un trou pour le choisir.</string>
@@ -164,8 +173,25 @@
     <string name="countdown_tomorrow">Demain</string>
     <string name="countdown_days">J-%1$d</string>
     <string name="countdown_past">Passée</string>
+    <!-- Learning games -->
+    <string name="games_title">Mini-jeux</string>
+    <string name="games_cloze_title">Textes à trous</string>
+    <string name="games_cloze_description">Chaque définition tirée est interrogée au niveau où tu en es. Garde seulement les niveaux voulus avec les deux curseurs.</string>
+    <string name="games_chapters">Chapitres</string>
+    <string name="games_from_level">Du niveau&#160;: %1$s</string>
+    <string name="games_to_level">Au niveau&#160;: %1$s</string>
+    <string name="games_matching">Définitions concernées&#160;: %1$d</string>
+    <string name="games_one_random">Une définition au hasard</string>
+    <string name="games_all_random">Toutes, dans le désordre</string>
+    <string name="games_more">D’autres mini-jeux</string>
+    <string name="games_more_soon">D’autres mini-jeux arrivent bientôt.</string>
+
     <!-- Chapter tabs -->
     <string name="chapter_tab_definitions">Définitions</string>
+
+    <!-- Definition creation -->
+    <string name="definition_add_another">En ajouter une autre&#160;?</string>
+    <string name="definition_added">«&#160;%1$s&#160;» ajoutée</string>
 
     <!-- Definition detail -->
     <string name="definition_reveal">Toucher pour afficher la définition</string>

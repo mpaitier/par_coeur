@@ -34,4 +34,45 @@ class FloatingButtonAreaTest {
         val menu = FloatingButtonPosition(ButtonSide.END, 0f)
         assertEquals(ButtonSide.START, tiny.drop(x = 300f, y = 20f, other = menu).side)
     }
+
+    @Test
+    fun `a dropped button finds a place between several other buttons`() {
+        val bottom = FloatingButtonPosition(ButtonSide.END, 0f)
+        val above = area.drop(x = 300f, y = 728f, other = bottom)
+        val third = area.drop(x = 300f, y = 700f, others = listOf(bottom, above))
+
+        assertEquals(ButtonSide.END, third.side)
+        listOf(bottom, above).forEach { assertTrue(kotlin.math.abs(area.y(it) - area.y(third)) >= 56f + 12f - 0.5f) }
+    }
+
+    @Test
+    fun `the open menu pushes the button under its entries above them`() {
+        val menu = FloatingButtonPosition(ButtonSide.END, 0f)
+        val add = area.drop(x = 300f, y = 700f, other = menu)
+        // Entries from 728 - 12 - 228 = 488 up to 716
+        val moved = area.clearMenu(menu, menuLength = 228f, upwards = true, buttons = mapOf("add" to add))
+
+        val pushed = moved.getValue("add")
+        assertEquals(ButtonSide.END, pushed.side)
+        assertEquals(488f - 12f - 56f, area.y(pushed), 0.5f)
+    }
+
+    @Test
+    fun `buttons away from the menu entries do not move`() {
+        val menu = FloatingButtonPosition(ButtonSide.END, 0f)
+        val add = FloatingButtonPosition(ButtonSide.START, 0f)
+        val high = FloatingButtonPosition(ButtonSide.END, 1f)
+        val buttons = mapOf("add" to add, "high" to high)
+
+        assertEquals(buttons, area.clearMenu(menu, menuLength = 228f, upwards = true, buttons = buttons))
+    }
+
+    @Test
+    fun `without room past the entries the button goes to the other side`() {
+        val menu = FloatingButtonPosition(ButtonSide.END, 0f)
+        val add = area.drop(x = 300f, y = 600f, other = menu)
+        val moved = area.clearMenu(menu, menuLength = 700f, upwards = true, buttons = mapOf("add" to add))
+
+        assertEquals(ButtonSide.START, moved.getValue("add").side)
+    }
 }

@@ -61,7 +61,6 @@ import com.mpaitier.parcoeur.shared.components.MainFloatingButtons
 import com.mpaitier.parcoeur.shared.components.ParCoeurLogoTopAppBar
 import com.mpaitier.parcoeur.shared.components.mainMenuItems
 import com.mpaitier.parcoeur.shared.components.presetColors
-import com.mpaitier.parcoeur.shared.components.rememberFloatingButtonsState
 import java.time.LocalDate
 
 private const val NEW_COURSE_KEY = "new-course"
@@ -375,7 +374,7 @@ private fun CourseListPreview() {
             onCalendarClick = {},
             onLibraryClick = {},
             onSettingsClick = {},
-            floatingButtons = rememberFloatingButtonsState(),
+            floatingButtons = remember { FloatingButtonsState(emptyMap()) },
             onAddCourse = { _, _, _ -> },
             onUpdateCourse = { _, _, _, _ -> },
             onDeleteCourse = {},

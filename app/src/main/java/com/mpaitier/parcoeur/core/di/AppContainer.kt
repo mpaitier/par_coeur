@@ -10,6 +10,7 @@ import com.google.firebase.firestore.PersistentCacheSettings
 import com.mpaitier.parcoeur.core.firebase.FirestoreListStore
 import com.mpaitier.parcoeur.core.session.FirebaseUserSession
 import com.mpaitier.parcoeur.core.session.UserSession
+import com.mpaitier.parcoeur.core.storage.FloatingButtonsStore
 import com.mpaitier.parcoeur.core.storage.SharedPreferencesListStore
 import com.mpaitier.parcoeur.features.account.data.datasources.FirestoreProfileDataSource
 import com.mpaitier.parcoeur.features.account.data.datasources.UserDataDataSource
@@ -194,6 +195,8 @@ object AppContainer {
             DeadlineLocalDataSource(firestoreStore(DEADLINES, DeadlineModel.serializer()) { it.id })
         )
     }
+
+    val floatingButtonsStore: FloatingButtonsStore by lazy { FloatingButtonsStore(preferences) }
 
     val recentColorRepository: RecentColorRepository by lazy {
         val store = SharedPreferencesListStore(

@@ -30,12 +30,18 @@ import com.mpaitier.parcoeur.features.course.domain.usecases.RenameTeacherUseCas
 import com.mpaitier.parcoeur.features.course.domain.usecases.SetChapterSortOrderUseCase
 import com.mpaitier.parcoeur.features.deadline.domain.entities.Deadline
 import com.mpaitier.parcoeur.features.deadline.domain.usecases.GetNextDeadlinesUseCase
+import com.mpaitier.parcoeur.features.definition.domain.entities.Definition
+import com.mpaitier.parcoeur.features.learning.domain.entities.ExerciseFilter
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningProgress
+import com.mpaitier.parcoeur.features.learning.domain.usecases.GetCourseDefinitionsUseCase
+import com.mpaitier.parcoeur.features.learning.domain.usecases.PickExerciseDefinitionsUseCase
 import com.mpaitier.parcoeur.navigation.Route
 import java.time.LocalDate
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -75,13 +81,20 @@ class ChapterListViewModel(
     private val renameTeacherUseCase: RenameTeacherUseCase,
     private val removeTeacherUseCase: RemoveTeacherUseCase,
     private val setChapterTeachersUseCase: SetChapterTeachersUseCase,
-    private val setChapterVisibilityUseCase: SetChapterVisibilityUseCase
+    private val setChapterVisibilityUseCase: SetChapterVisibilityUseCase,
+    getCourseDefinitionsUseCase: GetCourseDefinitionsUseCase,
+    private val pickExerciseDefinitionsUseCase: PickExerciseDefinitionsUseCase
 ) : ViewModel() {
     private val courseId = savedStateHandle.toRoute<Route.ChapterList>().courseId
     private val today = LocalDate.now()
 
     // Ids in the order chosen so far, null outside reorder mode
     private val reorderIds = MutableStateFlow<List<String>?>(null)
+
+    // Definitions of the whole course, for the learning games. Read on demand
+    // by the games dialog, so kept up to date even without a collector.
+    private val courseDefinitions: StateFlow<List<Definition>> =
+        getCourseDefinitionsUseCase(courseId).stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     val uiState: StateFlow<ChapterListUiState> = combine(
         getCourseUseCase(courseId),
@@ -186,6 +199,16 @@ class ChapterListViewModel(
         viewModelScope.launch { setChapterTeachersUseCase(chapterId, teacherIds) }
     }
 
+    fun countDefinitions(filter: ExerciseFilter): Int =
+        pickExerciseDefinitionsUseCase.count(courseDefinitions.value, filter)
+
+    // Ids of the definitions to practice, in order: one at random or all of them shuffled
+    fun pickDefinitions(filter: ExerciseFilter, all: Boolean): List<String> = if (all) {
+        pickExerciseDefinitionsUseCase.all(courseDefinitions.value, filter)
+    } else {
+        pickExerciseDefinitionsUseCase.one(courseDefinitions.value, filter)
+    }
+
     fun setChapterVisibility(chapterId: String, isPublic: Boolean) {
         viewModelScope.launch { setChapterVisibilityUseCase(chapterId, isPublic) }
     }
@@ -220,7 +243,12 @@ class ChapterListViewModel(
                         AppContainer.chapterRepository,
                         AppContainer.courseRepository,
                         AppContainer.definitionRepository
-                    )
+                    ),
+                    getCourseDefinitionsUseCase = GetCourseDefinitionsUseCase(
+                        AppContainer.chapterRepository,
+                        AppContainer.definitionRepository
+                    ),
+                    pickExerciseDefinitionsUseCase = PickExerciseDefinitionsUseCase()
                 )
             }
         }

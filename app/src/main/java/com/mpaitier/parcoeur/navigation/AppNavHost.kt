@@ -12,6 +12,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.mpaitier.parcoeur.core.di.AppContainer
 import com.mpaitier.parcoeur.features.auth.presentation.screens.SignInScreen
 import com.mpaitier.parcoeur.features.auth.presentation.screens.SignUpScreen
 import com.mpaitier.parcoeur.features.auth.presentation.viewmodels.SessionState
@@ -46,7 +47,7 @@ fun AppNavHost(sessionViewModel: SessionViewModel = viewModel(factory = SessionV
 private fun AppNavGraph(signedIn: Boolean) {
     val navController = rememberNavController()
     // The menu and add buttons keep the place chosen by the user on every main screen
-    val floatingButtons = rememberFloatingButtonsState()
+    val floatingButtons = rememberFloatingButtonsState(AppContainer.floatingButtonsStore)
     // Chosen once: later sign ins and sign outs navigate instead of rebuilding the graph
     val startDestination: Route = remember { if (signedIn) Route.CourseList else Route.SignIn }
 
@@ -124,7 +125,9 @@ private fun AppNavGraph(signedIn: Boolean) {
                 ChapterListScreen(
                     onBack = { navController.navigateUp() },
                     onChapterClick = { chapterId -> navController.navigate(Route.DefinitionList(chapterId)) },
-                    onDeadlinesClick = { navController.navigate(Route.DeadlineList(courseId)) }
+                    onDeadlinesClick = { navController.navigate(Route.DeadlineList(courseId)) },
+                    floatingButtons = floatingButtons,
+                    onStartExercises = { definitionIds -> navController.navigate(Route.Exercise.series(definitionIds)) }
                 )
             }
         }
@@ -132,7 +135,7 @@ private fun AppNavGraph(signedIn: Boolean) {
         composable<Route.DeadlineList> { backStackEntry ->
             val courseId = backStackEntry.toRoute<Route.DeadlineList>().courseId
             CourseThemed(CourseColorSource.Course(courseId)) {
-                DeadlineListScreen(onBack = { navController.navigateUp() })
+                DeadlineListScreen(onBack = { navController.navigateUp() }, floatingButtons = floatingButtons)
             }
         }
 
@@ -142,7 +145,9 @@ private fun AppNavGraph(signedIn: Boolean) {
                 DefinitionListScreen(
                     onBack = { navController.navigateUp() },
                     onAddDefinition = { navController.navigate(Route.DefinitionCreation(chapterId)) },
-                    onShowDefinition = { definitionId -> navController.navigate(Route.DefinitionDetail(definitionId)) }
+                    onShowDefinition = { definitionId -> navController.navigate(Route.DefinitionDetail(definitionId)) },
+                    floatingButtons = floatingButtons,
+                    onStartExercises = { definitionIds -> navController.navigate(Route.Exercise.series(definitionIds)) }
                 )
             }
         }

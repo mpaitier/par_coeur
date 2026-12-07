@@ -5,16 +5,27 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import com.mpaitier.parcoeur.R
 
-// Term and content fields, shared by the creation screen and the edit mode of a definition
+// Term and content fields, shared by the creation screen and the edit mode of a definition.
+// termFocusRequester lets the creation screen put the cursor back in the term.
 @Composable
-fun DefinitionFields(term: String, onTermChange: (String) -> Unit, content: String, onContentChange: (String) -> Unit) {
+fun DefinitionFields(
+    term: String,
+    onTermChange: (String) -> Unit,
+    content: String,
+    onContentChange: (String) -> Unit,
+    termFocusRequester: FocusRequester? = null
+) {
     OutlinedTextField(
         value = term,
         onValueChange = onTermChange,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(if (termFocusRequester != null) Modifier.focusRequester(termFocusRequester) else Modifier),
         label = { Text(text = stringResource(R.string.definition_term_label)) },
         singleLine = true
     )

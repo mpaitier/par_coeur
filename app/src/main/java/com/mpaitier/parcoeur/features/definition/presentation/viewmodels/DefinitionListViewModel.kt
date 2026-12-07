@@ -13,6 +13,8 @@ import com.mpaitier.parcoeur.core.utils.stateInViewModel
 import com.mpaitier.parcoeur.features.chapter.domain.usecases.GetChapterUseCase
 import com.mpaitier.parcoeur.features.definition.domain.entities.Definition
 import com.mpaitier.parcoeur.features.definition.domain.usecases.GetDefinitionsUseCase
+import com.mpaitier.parcoeur.features.learning.domain.entities.ExerciseFilter
+import com.mpaitier.parcoeur.features.learning.domain.usecases.PickExerciseDefinitionsUseCase
 import com.mpaitier.parcoeur.navigation.Route
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -26,7 +28,8 @@ data class DefinitionListUiState(
 class DefinitionListViewModel(
     savedStateHandle: SavedStateHandle,
     getChapterUseCase: GetChapterUseCase,
-    getDefinitionsUseCase: GetDefinitionsUseCase
+    getDefinitionsUseCase: GetDefinitionsUseCase,
+    private val pickExerciseDefinitionsUseCase: PickExerciseDefinitionsUseCase
 ) : ViewModel() {
     private val chapterId = savedStateHandle.toRoute<Route.DefinitionList>().chapterId
 
@@ -37,13 +40,25 @@ class DefinitionListViewModel(
         DefinitionListUiState(chapterTitle = chapter?.title.orEmpty(), definitions = definitions, isLoading = false)
     }.stateInViewModel(viewModelScope, DefinitionListUiState())
 
+    // The games dialog is opened from the screen, which collects the state
+    fun countDefinitions(filter: ExerciseFilter): Int =
+        pickExerciseDefinitionsUseCase.count(uiState.value.definitions, filter)
+
+    // Ids of the definitions to practice, in order: one at random or all of them shuffled
+    fun pickDefinitions(filter: ExerciseFilter, all: Boolean): List<String> = if (all) {
+        pickExerciseDefinitionsUseCase.all(uiState.value.definitions, filter)
+    } else {
+        pickExerciseDefinitionsUseCase.one(uiState.value.definitions, filter)
+    }
+
     companion object {
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 DefinitionListViewModel(
                     savedStateHandle = createSavedStateHandle(),
                     getChapterUseCase = GetChapterUseCase(AppContainer.chapterRepository),
-                    getDefinitionsUseCase = GetDefinitionsUseCase(AppContainer.definitionRepository)
+                    getDefinitionsUseCase = GetDefinitionsUseCase(AppContainer.definitionRepository),
+                    pickExerciseDefinitionsUseCase = PickExerciseDefinitionsUseCase()
                 )
             }
         }
