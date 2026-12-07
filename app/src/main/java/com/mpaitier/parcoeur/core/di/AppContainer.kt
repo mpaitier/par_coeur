@@ -2,7 +2,14 @@ package com.mpaitier.parcoeur.core.di
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.core.content.edit
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.FirebaseFirestoreSettings
+import com.google.firebase.firestore.PersistentCacheSettings
+import com.mpaitier.parcoeur.core.firebase.FirestoreListStore
+import com.mpaitier.parcoeur.core.session.FirebaseUserSession
+import com.mpaitier.parcoeur.core.session.UserSession
 import com.mpaitier.parcoeur.core.storage.SharedPreferencesListStore
 import com.mpaitier.parcoeur.features.auth.data.datasources.FirebaseAuthDataSource
 import com.mpaitier.parcoeur.features.auth.data.repositories.AuthRepositoryImpl
@@ -25,61 +32,94 @@ import com.mpaitier.parcoeur.features.deadline.data.repositories.DeadlineReposit
 import com.mpaitier.parcoeur.features.deadline.domain.repositories.DeadlineRepository
 import com.mpaitier.parcoeur.features.deadline.domain.usecases.GetDeadlineDetailsUseCase
 import com.mpaitier.parcoeur.features.deadline.domain.usecases.GetUpcomingRemindersUseCase
-import com.mpaitier.parcoeur.features.definition.data.datasources.DefinitionLocalDataSource
-import com.mpaitier.parcoeur.features.definition.data.models.DefinitionModel
+import com.mpaitier.parcoeur.features.definition.data.datasources.DefinitionWithProgressDataSource
+import com.mpaitier.parcoeur.features.definition.data.models.DefinitionTextModel
+import com.mpaitier.parcoeur.features.definition.data.models.ProgressModel
 import com.mpaitier.parcoeur.features.definition.data.repositories.DefinitionRepositoryImpl
 import com.mpaitier.parcoeur.features.definition.domain.repositories.DefinitionRepository
 import com.mpaitier.parcoeur.features.settings.data.models.SettingsModel
 import com.mpaitier.parcoeur.features.settings.data.repositories.SettingsRepositoryImpl
 import com.mpaitier.parcoeur.features.settings.domain.repositories.SettingsRepository
-import java.time.LocalDate
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.builtins.serializer
 
 // Manual dependency injection: one instance of each repository for the whole app.
-// Data is saved in SharedPreferences; switching to Firebase in beta only means
-// changing the data sources created here.
+// Courses, chapters, definitions and deadlines are in Firestore, one document
+// per item, owned by the signed-in user. Settings and recent colors belong to
+// the phone and stay in SharedPreferences.
 object AppContainer {
     private const val PREFERENCES_NAME = "par_coeur_data"
 
+    // Keys where the alpha saved the data now in Firestore
+    private val ALPHA_DATA_KEYS = listOf("courses", "chapters", "definitions", "deadlines")
+
     private lateinit var preferences: SharedPreferences
+
+    // Keeps the Firestore listeners running as long as the app process lives
+    private val dataScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     // Called once by ParCoeurApplication, before any screen is shown
     fun init(context: Context) {
         preferences = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+        // The beta starts from scratch: the data of the alpha is not migrated
+        preferences.edit { ALPHA_DATA_KEYS.forEach { remove(it) } }
     }
+
+    private val firestore: FirebaseFirestore by lazy {
+        FirebaseFirestore.getInstance().apply {
+            // Everything stays readable offline: the cache is never trimmed.
+            // Must be set before the first read or write.
+            firestoreSettings = FirebaseFirestoreSettings.Builder()
+                .setLocalCacheSettings(
+                    PersistentCacheSettings.newBuilder()
+                        .setSizeBytes(FirebaseFirestoreSettings.CACHE_SIZE_UNLIMITED)
+                        .build()
+                )
+                .build()
+        }
+    }
+
+    private val userSession: UserSession by lazy { FirebaseUserSession(FirebaseAuth.getInstance()) }
+
+    private fun <T> firestoreStore(collection: String, serializer: KSerializer<T>, idOf: (T) -> String) =
+        FirestoreListStore(
+            collection = firestore.collection(collection),
+            serializer = serializer,
+            idOf = idOf,
+            session = userSession,
+            scope = dataScope
+        )
 
     val authRepository: AuthRepository by lazy {
         AuthRepositoryImpl(FirebaseAuthDataSource(FirebaseAuth.getInstance()))
     }
 
+    // The "local" data sources only know a ListStore: here it is backed by Firestore
+
     val courseRepository: CourseRepository by lazy {
-        val store = SharedPreferencesListStore(
-            preferences = preferences,
-            key = "courses",
-            serializer = CourseModel.serializer(),
-            defaultItems = CourseLocalDataSource.SAMPLE_COURSES
-        )
-        CourseRepositoryImpl(CourseLocalDataSource(store))
+        CourseRepositoryImpl(CourseLocalDataSource(firestoreStore("courses", CourseModel.serializer()) { it.id }))
     }
 
     val chapterRepository: ChapterRepository by lazy {
-        val store = SharedPreferencesListStore(
-            preferences = preferences,
-            key = "chapters",
-            serializer = ChapterModel.serializer(),
-            defaultItems = ChapterLocalDataSource.SAMPLE_CHAPTERS
-        )
-        ChapterRepositoryImpl(ChapterLocalDataSource(store))
+        ChapterRepositoryImpl(ChapterLocalDataSource(firestoreStore("chapters", ChapterModel.serializer()) { it.id }))
     }
 
     val definitionRepository: DefinitionRepository by lazy {
-        val store = SharedPreferencesListStore(
-            preferences = preferences,
-            key = "definitions",
-            serializer = DefinitionModel.serializer(),
-            defaultItems = DefinitionLocalDataSource.SAMPLE_DEFINITIONS
+        DefinitionRepositoryImpl(
+            DefinitionWithProgressDataSource(
+                texts = firestoreStore("definitions", DefinitionTextModel.serializer()) { it.id },
+                progress = firestoreStore("progress", ProgressModel.serializer()) { it.definitionId }
+            )
         )
-        DefinitionRepositoryImpl(DefinitionLocalDataSource(store))
+    }
+
+    val deadlineRepository: DeadlineRepository by lazy {
+        DeadlineRepositoryImpl(
+            DeadlineLocalDataSource(firestoreStore("deadlines", DeadlineModel.serializer()) { it.id })
+        )
     }
 
     val recentColorRepository: RecentColorRepository by lazy {
@@ -98,16 +138,6 @@ object AppContainer {
             serializer = SettingsModel.serializer()
         )
         SettingsRepositoryImpl(store)
-    }
-
-    val deadlineRepository: DeadlineRepository by lazy {
-        val store = SharedPreferencesListStore(
-            preferences = preferences,
-            key = "deadlines",
-            serializer = DeadlineModel.serializer(),
-            defaultItems = DeadlineLocalDataSource.sampleDeadlines(LocalDate.now())
-        )
-        DeadlineRepositoryImpl(DeadlineLocalDataSource(store))
     }
 
     // Use cases that depend on several repositories
