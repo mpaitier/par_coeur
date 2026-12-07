@@ -18,8 +18,11 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -32,7 +35,9 @@ import com.mpaitier.parcoeur.features.definition.domain.entities.Definition
 import com.mpaitier.parcoeur.features.definition.presentation.components.DefinitionCard
 import com.mpaitier.parcoeur.features.definition.presentation.viewmodels.DefinitionListUiState
 import com.mpaitier.parcoeur.features.definition.presentation.viewmodels.DefinitionListViewModel
+import com.mpaitier.parcoeur.features.learning.domain.entities.ExerciseFilter
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningLevel
+import com.mpaitier.parcoeur.features.learning.presentation.components.GamesDialog
 import com.mpaitier.parcoeur.features.learning.presentation.components.LearningProgress
 import com.mpaitier.parcoeur.shared.components.EmptyState
 import com.mpaitier.parcoeur.shared.components.FloatingButtonKey
@@ -49,6 +54,7 @@ fun DefinitionListScreen(
     onShowDefinition: (definitionId: String) -> Unit,
     onAddDefinition: () -> Unit,
     floatingButtons: FloatingButtonsState,
+    onStartExercises: (definitionIds: List<String>) -> Unit,
     viewModel: DefinitionListViewModel = viewModel(factory = DefinitionListViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -58,7 +64,12 @@ fun DefinitionListScreen(
         onBack = onBack,
         onShowDefinition = onShowDefinition,
         onAddDefinition = onAddDefinition,
-        floatingButtons = floatingButtons
+        floatingButtons = floatingButtons,
+        countDefinitions = viewModel::countDefinitions,
+        onStartGame = { filter, all ->
+            val ids = viewModel.pickDefinitions(filter, all)
+            if (ids.isNotEmpty()) onStartExercises(ids)
+        }
     )
 }
 
@@ -74,9 +85,12 @@ private fun DefinitionListContent(
     onBack: () -> Unit,
     onShowDefinition: (id: String) -> Unit,
     onAddDefinition: () -> Unit,
-    floatingButtons: FloatingButtonsState
+    floatingButtons: FloatingButtonsState,
+    countDefinitions: (ExerciseFilter) -> Int,
+    onStartGame: (filter: ExerciseFilter, all: Boolean) -> Unit
 ) {
     val tabs = ChapterTab.entries
+    var showGames by rememberSaveable { mutableStateOf(false) }
     val pagerState = rememberPagerState(pageCount = { tabs.size })
     val scope = rememberCoroutineScope()
 
@@ -113,11 +127,28 @@ private fun DefinitionListContent(
                         iconRes = R.drawable.ic_add,
                         label = stringResource(R.string.definition_add),
                         onClick = onAddDefinition
-                    ).takeIf { tabs[pagerState.currentPage] == ChapterTab.DEFINITIONS }
+                    ).takeIf { tabs[pagerState.currentPage] == ChapterTab.DEFINITIONS },
+                    FloatingButtonSpec(
+                        key = FloatingButtonKey.GAMES,
+                        iconRes = R.drawable.ic_extension,
+                        label = stringResource(R.string.games_title),
+                        onClick = { showGames = true }
+                    )
                 ),
                 modifier = Modifier.padding(padding)
             )
         }
+    }
+
+    if (showGames) {
+        GamesDialog(
+            count = countDefinitions,
+            onStart = { filter, all ->
+                showGames = false
+                onStartGame(filter, all)
+            },
+            onDismiss = { showGames = false }
+        )
     }
 }
 
@@ -174,7 +205,9 @@ private fun DefinitionListPreview() {
             onBack = {},
             onShowDefinition = {},
             onAddDefinition = {},
-            floatingButtons = remember { FloatingButtonsState(emptyMap()) }
+            floatingButtons = remember { FloatingButtonsState(emptyMap()) },
+            countDefinitions = { 0 },
+            onStartGame = { _, _ -> }
         )
     }
 }

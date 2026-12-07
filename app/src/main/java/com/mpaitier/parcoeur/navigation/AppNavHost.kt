@@ -146,7 +146,8 @@ private fun AppNavGraph(signedIn: Boolean) {
                     onBack = { navController.navigateUp() },
                     onAddDefinition = { navController.navigate(Route.DefinitionCreation(chapterId)) },
                     onShowDefinition = { definitionId -> navController.navigate(Route.DefinitionDetail(definitionId)) },
-                    floatingButtons = floatingButtons
+                    floatingButtons = floatingButtons,
+                    onStartExercises = { definitionIds -> navController.navigate(Route.Exercise.series(definitionIds)) }
                 )
             }
         }

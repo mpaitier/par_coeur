@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -21,6 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryScrollableTabRow
@@ -32,11 +35,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.SnapshotStateList
+import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
@@ -53,6 +60,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.mpaitier.parcoeur.R
+import com.mpaitier.parcoeur.features.learning.domain.entities.ExerciseFilter
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningLevel
 import kotlin.math.roundToInt
 
@@ -62,20 +70,29 @@ private val Levels = LearningLevel.entries
 // fill-in-the-blanks texts: the user keeps the definitions between two levels,
 // then practices one of them at random or all of them in a random order. The
 // last tab announces the games to come.
-// count gives how many definitions a range keeps; onStart receives the range
-// and whether all the definitions are wanted.
+// From a course, chapters lists the chapters to choose from, all of them at
+// first; from a chapter it stays empty. count gives how many definitions a
+// filter keeps; onStart receives the filter and whether all of them are wanted.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GamesDialog(
-    count: (from: LearningLevel, to: LearningLevel) -> Int,
-    onStart: (from: LearningLevel, to: LearningLevel, all: Boolean) -> Unit,
-    onDismiss: () -> Unit
+    count: (ExerciseFilter) -> Int,
+    onStart: (filter: ExerciseFilter, all: Boolean) -> Unit,
+    onDismiss: () -> Unit,
+    chapters: List<GameChapter> = emptyList()
 ) {
     var tab by rememberSaveable { mutableStateOf(GamesTab.CLOZE) }
     // Every level by default, as indexes in LearningLevel.entries. Kept here
-    // so the range survives a trip to the other tab.
+    // so the choices survive a trip to the other tab.
     var from by rememberSaveable { mutableIntStateOf(0) }
     var to by rememberSaveable { mutableIntStateOf(Levels.lastIndex) }
+    // Chapters left out by the user: the new ones are chosen by default
+    val excluded = rememberSaveable(saver = IdListSaver) { mutableStateListOf<String>() }
+    val filter = ExerciseFilter(
+        from = Levels[from],
+        to = Levels[to],
+        chapterIds = chapters.takeIf { it.isNotEmpty() }?.map { it.id }?.filterNot { it in excluded }?.toSet()
+    )
 
     Dialog(onDismissRequest = onDismiss) {
         Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
@@ -116,14 +133,15 @@ fun GamesDialog(
                 ) {
                     when (tab) {
                         GamesTab.CLOZE -> ClozeGame(
-                            from = from,
-                            to = to,
+                            filter = filter,
+                            matching = count(filter),
+                            chapters = chapters,
+                            onChapterToggle = { id -> if (!excluded.remove(id)) excluded.add(id) },
                             onRangeChange = { start, end ->
                                 from = start
                                 to = end
                             },
-                            count = count,
-                            onStart = onStart
+                            onStart = { all -> onStart(filter, all) }
                         )
 
                         GamesTab.MORE -> Text(
@@ -146,36 +164,57 @@ fun GamesDialog(
     }
 }
 
+// A chapter that can be chosen for the games, with its number if it has one
+data class GameChapter(val id: String, val title: String)
+
 private enum class GamesTab {
     CLOZE,
     MORE
 }
 
+private val IdListSaver = listSaver<SnapshotStateList<String>, String>(
+    save = { it.toList() },
+    restore = { it.toMutableStateList() }
+)
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ClozeGame(
-    from: Int,
-    to: Int,
+    filter: ExerciseFilter,
+    matching: Int,
+    chapters: List<GameChapter>,
+    onChapterToggle: (id: String) -> Unit,
     onRangeChange: (from: Int, to: Int) -> Unit,
-    count: (from: LearningLevel, to: LearningLevel) -> Int,
-    onStart: (from: LearningLevel, to: LearningLevel, all: Boolean) -> Unit
+    onStart: (all: Boolean) -> Unit
 ) {
-    val fromLevel = Levels[from]
-    val toLevel = Levels[to]
-    val matching = count(fromLevel, toLevel)
-
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             text = stringResource(R.string.games_cloze_description),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        LevelRangeSlider(from = from, to = to, onChange = onRangeChange)
+        if (chapters.isNotEmpty()) {
+            Text(
+                text = stringResource(R.string.games_chapters),
+                style = MaterialTheme.typography.titleSmall
+            )
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                chapters.forEach { chapter ->
+                    FilterChip(
+                        selected = filter.chapterIds?.contains(chapter.id) == true,
+                        onClick = { onChapterToggle(chapter.id) },
+                        label = { Text(text = chapter.title) }
+                    )
+                }
+            }
+        }
+        LevelRangeSlider(from = filter.from.ordinal, to = filter.to.ordinal, onChange = onRangeChange)
         Text(
-            text = stringResource(R.string.games_from_level, levelLabel(fromLevel)),
+            text = stringResource(R.string.games_from_level, levelLabel(filter.from)),
             style = MaterialTheme.typography.bodyMedium
         )
         Text(
-            text = stringResource(R.string.games_to_level, levelLabel(toLevel)),
+            text = stringResource(R.string.games_to_level, levelLabel(filter.to)),
             style = MaterialTheme.typography.bodyMedium
         )
         Text(
@@ -187,13 +226,13 @@ private fun ClozeGame(
             iconRes = R.drawable.ic_dice_one,
             label = stringResource(R.string.games_one_random),
             enabled = matching > 0,
-            onClick = { onStart(fromLevel, toLevel, false) }
+            onClick = { onStart(false) }
         )
         GameButton(
             iconRes = R.drawable.ic_dice_six,
             label = stringResource(R.string.games_all_random),
             enabled = matching > 0,
-            onClick = { onStart(fromLevel, toLevel, true) }
+            onClick = { onStart(true) }
         )
     }
 }

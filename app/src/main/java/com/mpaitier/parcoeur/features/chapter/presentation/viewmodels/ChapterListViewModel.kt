@@ -31,7 +31,7 @@ import com.mpaitier.parcoeur.features.course.domain.usecases.SetChapterSortOrder
 import com.mpaitier.parcoeur.features.deadline.domain.entities.Deadline
 import com.mpaitier.parcoeur.features.deadline.domain.usecases.GetNextDeadlinesUseCase
 import com.mpaitier.parcoeur.features.definition.domain.entities.Definition
-import com.mpaitier.parcoeur.features.learning.domain.entities.LearningLevel
+import com.mpaitier.parcoeur.features.learning.domain.entities.ExerciseFilter
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningProgress
 import com.mpaitier.parcoeur.features.learning.domain.usecases.GetCourseDefinitionsUseCase
 import com.mpaitier.parcoeur.features.learning.domain.usecases.PickExerciseDefinitionsUseCase
@@ -199,14 +199,14 @@ class ChapterListViewModel(
         viewModelScope.launch { setChapterTeachersUseCase(chapterId, teacherIds) }
     }
 
-    fun countDefinitions(from: LearningLevel, to: LearningLevel): Int =
-        pickExerciseDefinitionsUseCase.count(courseDefinitions.value, from, to)
+    fun countDefinitions(filter: ExerciseFilter): Int =
+        pickExerciseDefinitionsUseCase.count(courseDefinitions.value, filter)
 
     // Ids of the definitions to practice, in order: one at random or all of them shuffled
-    fun pickDefinitions(from: LearningLevel, to: LearningLevel, all: Boolean): List<String> = if (all) {
-        pickExerciseDefinitionsUseCase.all(courseDefinitions.value, from, to)
+    fun pickDefinitions(filter: ExerciseFilter, all: Boolean): List<String> = if (all) {
+        pickExerciseDefinitionsUseCase.all(courseDefinitions.value, filter)
     } else {
-        pickExerciseDefinitionsUseCase.one(courseDefinitions.value, from, to)
+        pickExerciseDefinitionsUseCase.one(courseDefinitions.value, filter)
     }
 
     fun setChapterVisibility(chapterId: String, isPublic: Boolean) {

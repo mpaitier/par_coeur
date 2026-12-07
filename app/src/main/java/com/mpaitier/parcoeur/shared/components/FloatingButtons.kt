@@ -50,7 +50,7 @@ private val ButtonGap = 12.dp
 private const val HALF = 0.5f
 
 // The floating buttons of the app. A button has the same place on every screen
-// where it appears; GAMES only exists on the course screen.
+// where it appears; GAMES only exists on the course and chapter screens.
 enum class FloatingButtonKey(val default: FloatingButtonPosition) {
     MENU(FloatingButtonPosition(ButtonSide.END, 0f)),
     ADD(FloatingButtonPosition(ButtonSide.START, 0f)),

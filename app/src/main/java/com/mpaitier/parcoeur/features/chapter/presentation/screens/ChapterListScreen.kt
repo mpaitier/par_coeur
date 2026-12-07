@@ -44,6 +44,7 @@ import com.mpaitier.parcoeur.features.chapter.presentation.components.ChapterCar
 import com.mpaitier.parcoeur.features.chapter.presentation.components.ChapterSortMenu
 import com.mpaitier.parcoeur.features.chapter.presentation.components.ManageTeachersDialog
 import com.mpaitier.parcoeur.features.chapter.presentation.components.ReorderChapterRow
+import com.mpaitier.parcoeur.features.chapter.presentation.components.chapterTitle
 import com.mpaitier.parcoeur.features.chapter.presentation.viewmodels.ChapterListItem
 import com.mpaitier.parcoeur.features.chapter.presentation.viewmodels.ChapterListUiState
 import com.mpaitier.parcoeur.features.chapter.presentation.viewmodels.ChapterListViewModel
@@ -52,8 +53,9 @@ import com.mpaitier.parcoeur.features.course.domain.entities.Course
 import com.mpaitier.parcoeur.features.course.domain.entities.Teacher
 import com.mpaitier.parcoeur.features.deadline.domain.entities.Deadline
 import com.mpaitier.parcoeur.features.deadline.presentation.components.NextDeadlineBanner
-import com.mpaitier.parcoeur.features.learning.domain.entities.LearningLevel
+import com.mpaitier.parcoeur.features.learning.domain.entities.ExerciseFilter
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningProgress
+import com.mpaitier.parcoeur.features.learning.presentation.components.GameChapter
 import com.mpaitier.parcoeur.features.learning.presentation.components.GamesDialog
 import com.mpaitier.parcoeur.shared.components.ConfirmDeleteDialog
 import com.mpaitier.parcoeur.shared.components.EmptyState
@@ -88,8 +90,8 @@ fun ChapterListScreen(
         floatingButtons = floatingButtons,
         games = GamesActions(
             count = viewModel::countDefinitions,
-            onStart = { from, to, all ->
-                val ids = viewModel.pickDefinitions(from, to, all)
+            onStart = { filter, all ->
+                val ids = viewModel.pickDefinitions(filter, all)
                 if (ids.isNotEmpty()) onStartExercises(ids)
             }
         ),
@@ -112,8 +114,8 @@ fun ChapterListScreen(
 
 // The learning games of the course (see GamesDialog)
 private data class GamesActions(
-    val count: (from: LearningLevel, to: LearningLevel) -> Int,
-    val onStart: (from: LearningLevel, to: LearningLevel, all: Boolean) -> Unit
+    val count: (ExerciseFilter) -> Int,
+    val onStart: (filter: ExerciseFilter, all: Boolean) -> Unit
 )
 
 // What the screen can do with the teachers of the course and of its chapters
@@ -318,11 +320,14 @@ private fun ChapterListContent(
     if (showGames) {
         GamesDialog(
             count = games.count,
-            onStart = { from, to, all ->
+            onStart = { filter, all ->
                 showGames = false
-                games.onStart(from, to, all)
+                games.onStart(filter, all)
             },
-            onDismiss = { showGames = false }
+            onDismiss = { showGames = false },
+            chapters = uiState.chapters.map { item ->
+                GameChapter(id = item.chapter.id, title = chapterTitle(item.chapter, item.number))
+            }
         )
     }
 
@@ -426,7 +431,7 @@ private fun ChapterListPreview() {
             onChapterClick = {},
             onDeadlinesClick = {},
             floatingButtons = remember { FloatingButtonsState(emptyMap()) },
-            games = GamesActions(count = { _, _ -> 0 }, onStart = { _, _, _ -> }),
+            games = GamesActions(count = { 0 }, onStart = { _, _ -> }),
             onSortOrderChange = {},
             onMoveChapter = { _, _ -> },
             onConfirmReorder = {},
