@@ -19,6 +19,8 @@ import com.mpaitier.parcoeur.features.auth.presentation.viewmodels.SessionViewMo
 import com.mpaitier.parcoeur.features.calendar.presentation.screens.CalendarScreen
 import com.mpaitier.parcoeur.features.chapter.presentation.screens.ChapterListScreen
 import com.mpaitier.parcoeur.features.course.presentation.screens.CourseListScreen
+import com.mpaitier.parcoeur.features.course.presentation.theme.CourseColorSource
+import com.mpaitier.parcoeur.features.course.presentation.theme.CourseThemed
 import com.mpaitier.parcoeur.features.deadline.presentation.screens.DeadlineListScreen
 import com.mpaitier.parcoeur.features.definition.presentation.screens.DefinitionCreationScreen
 import com.mpaitier.parcoeur.features.definition.presentation.screens.DefinitionDetailScreen
@@ -118,46 +120,57 @@ private fun AppNavGraph(signedIn: Boolean) {
 
         composable<Route.ChapterList> { backStackEntry ->
             val courseId = backStackEntry.toRoute<Route.ChapterList>().courseId
-            ChapterListScreen(
-                onBack = { navController.navigateUp() },
-                onChapterClick = { chapterId -> navController.navigate(Route.DefinitionList(chapterId)) },
-                onDeadlinesClick = { navController.navigate(Route.DeadlineList(courseId)) }
-            )
+            CourseThemed(CourseColorSource.Course(courseId)) {
+                ChapterListScreen(
+                    onBack = { navController.navigateUp() },
+                    onChapterClick = { chapterId -> navController.navigate(Route.DefinitionList(chapterId)) },
+                    onDeadlinesClick = { navController.navigate(Route.DeadlineList(courseId)) }
+                )
+            }
         }
 
-        composable<Route.DeadlineList> {
-            DeadlineListScreen(onBack = { navController.navigateUp() })
+        composable<Route.DeadlineList> { backStackEntry ->
+            val courseId = backStackEntry.toRoute<Route.DeadlineList>().courseId
+            CourseThemed(CourseColorSource.Course(courseId)) {
+                DeadlineListScreen(onBack = { navController.navigateUp() })
+            }
         }
 
         composable<Route.DefinitionList> { backStackEntry ->
             val chapterId = backStackEntry.toRoute<Route.DefinitionList>().chapterId
-            DefinitionListScreen(
-                onBack = { navController.navigateUp() },
-                onAddDefinition = { navController.navigate(Route.DefinitionCreation(chapterId)) },
-                onShowDefinition = { definitionId -> navController.navigate(Route.DefinitionDetail(definitionId)) },
-                onEditDefinition = { definitionId ->
-                    navController.navigate(Route.DefinitionDetail(definitionId, startEditing = true))
-                },
-                onExercise = { definitionId -> navController.navigate(Route.Exercise(definitionId)) }
-            )
+            CourseThemed(CourseColorSource.Chapter(chapterId)) {
+                DefinitionListScreen(
+                    onBack = { navController.navigateUp() },
+                    onAddDefinition = { navController.navigate(Route.DefinitionCreation(chapterId)) },
+                    onShowDefinition = { definitionId -> navController.navigate(Route.DefinitionDetail(definitionId)) }
+                )
+            }
         }
 
-        composable<Route.DefinitionCreation> {
-            DefinitionCreationScreen(onBack = { navController.navigateUp() })
+        composable<Route.DefinitionCreation> { backStackEntry ->
+            val chapterId = backStackEntry.toRoute<Route.DefinitionCreation>().chapterId
+            CourseThemed(CourseColorSource.Chapter(chapterId)) {
+                DefinitionCreationScreen(onBack = { navController.navigateUp() })
+            }
         }
 
         composable<Route.DefinitionDetail> { backStackEntry ->
             val route = backStackEntry.toRoute<Route.DefinitionDetail>()
             val definitionId = route.definitionId
-            DefinitionDetailScreen(
-                startEditing = route.startEditing,
-                onBack = { navController.navigateUp() },
-                onExercise = { navController.navigate(Route.Exercise(definitionId)) }
-            )
+            CourseThemed(CourseColorSource.Definition(definitionId)) {
+                DefinitionDetailScreen(
+                    startEditing = route.startEditing,
+                    onBack = { navController.navigateUp() },
+                    onExercise = { navController.navigate(Route.Exercise(definitionId)) }
+                )
+            }
         }
 
-        composable<Route.Exercise> {
-            ExerciseScreen(onBack = { navController.navigateUp() })
+        composable<Route.Exercise> { backStackEntry ->
+            val definitionId = backStackEntry.toRoute<Route.Exercise>().definitionId
+            CourseThemed(CourseColorSource.Definition(definitionId)) {
+                ExerciseScreen(onBack = { navController.navigateUp() })
+            }
         }
     }
 }
