@@ -4,17 +4,17 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.core.graphics.ColorUtils
 
-// Color scheme built from the color of a course: same hue everywhere, with the
-// lightness Material 3 expects for each role. The error and tertiary colors
-// of the app theme are kept.
+// Color scheme built from the hue of a course only: the saturation and the
+// lightness are the same for every course, so #9C27B0 and #DA00FF give the
+// same theme even if their cards look different. Each Material 3 role gets
+// the lightness it expects. The error and tertiary colors of the app are kept.
 fun courseColorScheme(seed: Int, darkTheme: Boolean, base: ColorScheme): ColorScheme {
     val hsl = FloatArray(3)
     ColorUtils.colorToHSL(seed, hsl)
     val hue = hsl[0]
-    // A grey course gives a grey theme; a pale color gets enough saturation
-    // to stand out, a very bright one is toned down
-    val accent = if (hsl[1] < GREY_SATURATION) hsl[1] else hsl[1].coerceIn(MIN_ACCENT_SATURATION, MAX_ACCENT_SATURATION)
-    val neutral = (accent * NEUTRAL_RATIO).coerceAtMost(MAX_NEUTRAL_SATURATION)
+    // A grey course has no real hue: its theme stays grey
+    val accent = if (hsl[1] < GREY_SATURATION) 0f else ACCENT_SATURATION
+    val neutral = if (hsl[1] < GREY_SATURATION) 0f else NEUTRAL_SATURATION
 
     fun tone(lightness: Float, sat: Float = accent) = Color(ColorUtils.HSLToColor(floatArrayOf(hue, sat, lightness)))
 
@@ -74,8 +74,6 @@ fun courseColorScheme(seed: Int, darkTheme: Boolean, base: ColorScheme): ColorSc
 }
 
 private const val GREY_SATURATION = 0.08f
-private const val MIN_ACCENT_SATURATION = 0.35f
-private const val MAX_ACCENT_SATURATION = 0.85f
+private const val ACCENT_SATURATION = 0.55f
 private const val SECONDARY_RATIO = 0.4f
-private const val NEUTRAL_RATIO = 0.3f
-private const val MAX_NEUTRAL_SATURATION = 0.2f
+private const val NEUTRAL_SATURATION = 0.16f
