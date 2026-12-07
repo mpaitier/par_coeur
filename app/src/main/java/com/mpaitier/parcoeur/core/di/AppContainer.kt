@@ -43,12 +43,16 @@ import com.mpaitier.parcoeur.features.definition.data.models.DefinitionTextModel
 import com.mpaitier.parcoeur.features.definition.data.models.ProgressModel
 import com.mpaitier.parcoeur.features.definition.data.repositories.DefinitionRepositoryImpl
 import com.mpaitier.parcoeur.features.definition.domain.repositories.DefinitionRepository
+import com.mpaitier.parcoeur.features.library.data.models.LibraryEntryModel
+import com.mpaitier.parcoeur.features.library.data.sync.LibrarySync
 import com.mpaitier.parcoeur.features.settings.data.models.SettingsModel
 import com.mpaitier.parcoeur.features.settings.data.repositories.SettingsRepositoryImpl
 import com.mpaitier.parcoeur.features.settings.domain.repositories.SettingsRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.launch
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.builtins.serializer
 
@@ -69,6 +73,9 @@ object AppContainer {
     private const val PROGRESS = "progress"
     private const val DEADLINES = "deadlines"
 
+    // Shared items, readable by every signed-in user
+    private const val LIBRARY = "library"
+
     // One profile per user, whose document id is the user id
     private const val USERS = "users"
 
@@ -82,6 +89,7 @@ object AppContainer {
         preferences = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
         // The beta starts from scratch: the data of the alpha is not migrated
         preferences.edit { ALPHA_DATA_KEYS.forEach { remove(it) } }
+        dataScope.launch { librarySync.run() }
     }
 
     private val firestore: FirebaseFirestore by lazy {
@@ -122,7 +130,7 @@ object AppContainer {
             UserDataDataSource(
                 firestore = firestore,
                 session = userSession,
-                ownedCollections = listOf(COURSES, CHAPTERS, DEFINITIONS, PROGRESS, DEADLINES),
+                ownedCollections = listOf(COURSES, CHAPTERS, DEFINITIONS, PROGRESS, DEADLINES, LIBRARY),
                 usersCollection = USERS
             )
         )
@@ -130,20 +138,38 @@ object AppContainer {
 
     // The "local" data sources only know a ListStore: here it is backed by Firestore
 
+    private val courseStore by lazy { firestoreStore(COURSES, CourseModel.serializer()) { it.id } }
+    private val chapterStore by lazy { firestoreStore(CHAPTERS, ChapterModel.serializer()) { it.id } }
+    private val definitionStore by lazy { firestoreStore(DEFINITIONS, DefinitionTextModel.serializer()) { it.id } }
+    private val libraryStore by lazy { firestoreStore(LIBRARY, LibraryEntryModel.serializer()) { it.id } }
+
     val courseRepository: CourseRepository by lazy {
-        CourseRepositoryImpl(CourseLocalDataSource(firestoreStore(COURSES, CourseModel.serializer()) { it.id }))
+        CourseRepositoryImpl(CourseLocalDataSource(courseStore))
     }
 
     val chapterRepository: ChapterRepository by lazy {
-        ChapterRepositoryImpl(ChapterLocalDataSource(firestoreStore(CHAPTERS, ChapterModel.serializer()) { it.id }))
+        ChapterRepositoryImpl(ChapterLocalDataSource(chapterStore))
     }
 
     val definitionRepository: DefinitionRepository by lazy {
         DefinitionRepositoryImpl(
             DefinitionWithProgressDataSource(
-                texts = firestoreStore(DEFINITIONS, DefinitionTextModel.serializer()) { it.id },
+                texts = definitionStore,
                 progress = firestoreStore(PROGRESS, ProgressModel.serializer()) { it.definitionId }
             )
+        )
+    }
+
+    private val librarySync: LibrarySync by lazy {
+        LibrarySync(
+            dataLoaded = combine(
+                listOf(courseStore, chapterStore, definitionStore, libraryStore).map { it.loaded }
+            ) { flags -> flags.all { it } },
+            courses = courseRepository.getCourses(),
+            chapters = chapterRepository.getAllChapters(),
+            definitions = definitionRepository.getAllDefinitions(),
+            profile = profileRepository.profile,
+            library = libraryStore
         )
     }
 

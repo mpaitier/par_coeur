@@ -2,8 +2,8 @@ rules_version = '2';
 
 // Every document carries the id of its owner (ownerId).
 // The owner reads and writes their documents. Courses, chapters and
-// definitions marked PUBLIC can also be read by any signed-in user (library).
-// Progress and deadlines stay private.
+// definitions whose visibility is PUBLIC can also be read by any signed-in
+// user, to copy them from the library. Progress and deadlines stay private.
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() {
@@ -24,7 +24,8 @@ service cloud.firestore {
     }
 
     function isPublic() {
-      return resource.data.get('visibility', 'PRIVATE') == 'PUBLIC';
+      // A document without the field (older data) is private
+      return resource.data.visibility == 'PUBLIC';
     }
 
     match /courses/{courseId} {
@@ -58,6 +59,14 @@ service cloud.firestore {
       allow read, delete: if isOwner();
       allow create: if createsOwnDocument();
       allow update: if isOwner() && keepsOwner();
+    }
+
+    // Library entries: only shared items have one, every signed-in user reads them
+    match /library/{entryId} {
+      allow read: if signedIn();
+      allow create: if createsOwnDocument();
+      allow update: if isOwner() && keepsOwner();
+      allow delete: if isOwner();
     }
 
     // Profile (school, class year), for feat/account

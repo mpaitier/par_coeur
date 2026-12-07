@@ -38,11 +38,18 @@ class FirestoreListStore<T>(
 
     override val items: StateFlow<List<T>> = state.asStateFlow()
 
+    private val loadedState = MutableStateFlow(false)
+
+    // true once the documents of the signed-in user have been received (from
+    // the cache or the server); false while signed out or switching users
+    val loaded: StateFlow<Boolean> = loadedState.asStateFlow()
+
     init {
         scope.launch {
             // A new user (or a sign out) stops the previous listener
             session.userId.collectLatest { userId ->
                 state.value = emptyList()
+                loadedState.value = false
                 if (userId == null) return@collectLatest
                 collection.whereEqualTo(OWNER_ID_FIELD, userId)
                     .snapshots()
@@ -52,6 +59,7 @@ class FirestoreListStore<T>(
                         state.value = snapshot.documents.mapNotNull { document ->
                             document.data?.let { serializer.fromFirestoreMap(it) }
                         }
+                        loadedState.value = true
                     }
             }
         }
