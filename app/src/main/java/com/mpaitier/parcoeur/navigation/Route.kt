@@ -6,6 +6,12 @@ import kotlinx.serialization.Serializable
 // A route only carries ids: each ViewModel loads its own data.
 sealed interface Route {
     @Serializable
+    data object SignIn : Route
+
+    @Serializable
+    data object SignUp : Route
+
+    @Serializable
     data object CourseList : Route
 
     @Serializable
