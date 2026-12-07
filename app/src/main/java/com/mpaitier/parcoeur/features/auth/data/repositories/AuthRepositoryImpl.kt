@@ -4,6 +4,7 @@ import com.mpaitier.parcoeur.features.auth.data.datasources.AuthDataSource
 import com.mpaitier.parcoeur.features.auth.data.mappers.toEntity
 import com.mpaitier.parcoeur.features.auth.domain.entities.AuthError
 import com.mpaitier.parcoeur.features.auth.domain.entities.AuthException
+import com.mpaitier.parcoeur.features.auth.domain.entities.Reauthentication
 import com.mpaitier.parcoeur.features.auth.domain.entities.User
 import com.mpaitier.parcoeur.features.auth.domain.repositories.AuthRepository
 import kotlin.coroutines.cancellation.CancellationException
@@ -28,6 +29,19 @@ class AuthRepositoryImpl(private val dataSource: AuthDataSource) : AuthRepositor
         authResult { dataSource.sendPasswordReset(email) }
 
     override suspend fun signOut() = dataSource.signOut()
+
+    override suspend fun refreshUser(): Result<Unit> = authResult { dataSource.reloadUser() }
+
+    override suspend fun sendEmailVerification(): Result<Unit> = authResult { dataSource.sendEmailVerification() }
+
+    override suspend fun reauthenticate(reauthentication: Reauthentication): Result<Unit> = authResult {
+        when (reauthentication) {
+            is Reauthentication.Password -> dataSource.reauthenticateWithPassword(reauthentication.password)
+            is Reauthentication.Google -> dataSource.reauthenticateWithGoogle(reauthentication.idToken)
+        }
+    }
+
+    override suspend fun deleteAccount(): Result<Unit> = authResult { dataSource.deleteUser() }
 }
 
 // Like runCatching, but lets cancellation through and guarantees that every

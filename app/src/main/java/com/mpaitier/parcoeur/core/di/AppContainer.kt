@@ -11,6 +11,12 @@ import com.mpaitier.parcoeur.core.firebase.FirestoreListStore
 import com.mpaitier.parcoeur.core.session.FirebaseUserSession
 import com.mpaitier.parcoeur.core.session.UserSession
 import com.mpaitier.parcoeur.core.storage.SharedPreferencesListStore
+import com.mpaitier.parcoeur.features.account.data.datasources.FirestoreProfileDataSource
+import com.mpaitier.parcoeur.features.account.data.datasources.UserDataDataSource
+import com.mpaitier.parcoeur.features.account.data.repositories.ProfileRepositoryImpl
+import com.mpaitier.parcoeur.features.account.data.repositories.UserDataRepositoryImpl
+import com.mpaitier.parcoeur.features.account.domain.repositories.ProfileRepository
+import com.mpaitier.parcoeur.features.account.domain.repositories.UserDataRepository
 import com.mpaitier.parcoeur.features.auth.data.datasources.FirebaseAuthDataSource
 import com.mpaitier.parcoeur.features.auth.data.repositories.AuthRepositoryImpl
 import com.mpaitier.parcoeur.features.auth.domain.repositories.AuthRepository
@@ -56,6 +62,16 @@ object AppContainer {
     // Keys where the alpha saved the data now in Firestore
     private val ALPHA_DATA_KEYS = listOf("courses", "chapters", "definitions", "deadlines")
 
+    // Firestore collections: one document per item, with the id of its owner
+    private const val COURSES = "courses"
+    private const val CHAPTERS = "chapters"
+    private const val DEFINITIONS = "definitions"
+    private const val PROGRESS = "progress"
+    private const val DEADLINES = "deadlines"
+
+    // One profile per user, whose document id is the user id
+    private const val USERS = "users"
+
     private lateinit var preferences: SharedPreferences
 
     // Keeps the Firestore listeners running as long as the app process lives
@@ -97,28 +113,43 @@ object AppContainer {
         AuthRepositoryImpl(FirebaseAuthDataSource(FirebaseAuth.getInstance()))
     }
 
+    val profileRepository: ProfileRepository by lazy {
+        ProfileRepositoryImpl(FirestoreProfileDataSource(firestore.collection(USERS), userSession))
+    }
+
+    val userDataRepository: UserDataRepository by lazy {
+        UserDataRepositoryImpl(
+            UserDataDataSource(
+                firestore = firestore,
+                session = userSession,
+                ownedCollections = listOf(COURSES, CHAPTERS, DEFINITIONS, PROGRESS, DEADLINES),
+                usersCollection = USERS
+            )
+        )
+    }
+
     // The "local" data sources only know a ListStore: here it is backed by Firestore
 
     val courseRepository: CourseRepository by lazy {
-        CourseRepositoryImpl(CourseLocalDataSource(firestoreStore("courses", CourseModel.serializer()) { it.id }))
+        CourseRepositoryImpl(CourseLocalDataSource(firestoreStore(COURSES, CourseModel.serializer()) { it.id }))
     }
 
     val chapterRepository: ChapterRepository by lazy {
-        ChapterRepositoryImpl(ChapterLocalDataSource(firestoreStore("chapters", ChapterModel.serializer()) { it.id }))
+        ChapterRepositoryImpl(ChapterLocalDataSource(firestoreStore(CHAPTERS, ChapterModel.serializer()) { it.id }))
     }
 
     val definitionRepository: DefinitionRepository by lazy {
         DefinitionRepositoryImpl(
             DefinitionWithProgressDataSource(
-                texts = firestoreStore("definitions", DefinitionTextModel.serializer()) { it.id },
-                progress = firestoreStore("progress", ProgressModel.serializer()) { it.definitionId }
+                texts = firestoreStore(DEFINITIONS, DefinitionTextModel.serializer()) { it.id },
+                progress = firestoreStore(PROGRESS, ProgressModel.serializer()) { it.definitionId }
             )
         )
     }
 
     val deadlineRepository: DeadlineRepository by lazy {
         DeadlineRepositoryImpl(
-            DeadlineLocalDataSource(firestoreStore("deadlines", DeadlineModel.serializer()) { it.id })
+            DeadlineLocalDataSource(firestoreStore(DEADLINES, DeadlineModel.serializer()) { it.id })
         )
     }
 

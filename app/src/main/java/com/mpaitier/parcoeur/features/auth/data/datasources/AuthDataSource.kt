@@ -19,4 +19,14 @@ interface AuthDataSource {
     suspend fun sendPasswordReset(email: String)
 
     fun signOut()
+
+    suspend fun reloadUser()
+
+    suspend fun sendEmailVerification()
+
+    suspend fun reauthenticateWithPassword(password: String)
+
+    suspend fun reauthenticateWithGoogle(idToken: String)
+
+    suspend fun deleteUser()
 }

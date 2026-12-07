@@ -7,9 +7,6 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.mpaitier.parcoeur.core.di.AppContainer
 import com.mpaitier.parcoeur.core.utils.stateInViewModel
-import com.mpaitier.parcoeur.features.auth.domain.entities.User
-import com.mpaitier.parcoeur.features.auth.domain.usecases.ObserveCurrentUserUseCase
-import com.mpaitier.parcoeur.features.auth.domain.usecases.SignOutUseCase
 import com.mpaitier.parcoeur.features.settings.domain.entities.AppSettings
 import com.mpaitier.parcoeur.features.settings.domain.entities.ThemeMode
 import com.mpaitier.parcoeur.features.settings.domain.usecases.GetSettingsUseCase
@@ -21,13 +18,9 @@ import kotlinx.coroutines.launch
 class SettingsViewModel(
     getSettingsUseCase: GetSettingsUseCase,
     private val setThemeModeUseCase: SetThemeModeUseCase,
-    private val setNotificationsEnabledUseCase: SetNotificationsEnabledUseCase,
-    observeCurrentUserUseCase: ObserveCurrentUserUseCase,
-    private val signOutUseCase: SignOutUseCase
+    private val setNotificationsEnabledUseCase: SetNotificationsEnabledUseCase
 ) : ViewModel() {
     val settings: StateFlow<AppSettings> = getSettingsUseCase().stateInViewModel(viewModelScope, AppSettings())
-
-    val user: StateFlow<User?> = observeCurrentUserUseCase().stateInViewModel(viewModelScope, null)
 
     fun setThemeMode(themeMode: ThemeMode) {
         viewModelScope.launch { setThemeModeUseCase(themeMode) }
@@ -37,22 +30,14 @@ class SettingsViewModel(
         viewModelScope.launch { setNotificationsEnabledUseCase(enabled) }
     }
 
-    // The navigation goes back to the sign in screen by itself
-    fun signOut() {
-        viewModelScope.launch { signOutUseCase() }
-    }
-
     companion object {
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val repository = AppContainer.settingsRepository
-                val authRepository = AppContainer.authRepository
                 SettingsViewModel(
                     getSettingsUseCase = GetSettingsUseCase(repository),
                     setThemeModeUseCase = SetThemeModeUseCase(repository),
-                    setNotificationsEnabledUseCase = SetNotificationsEnabledUseCase(repository),
-                    observeCurrentUserUseCase = ObserveCurrentUserUseCase(authRepository),
-                    signOutUseCase = SignOutUseCase(authRepository)
+                    setNotificationsEnabledUseCase = SetNotificationsEnabledUseCase(repository)
                 )
             }
         }

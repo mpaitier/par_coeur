@@ -50,7 +50,7 @@ class FirebaseAuthDataSource(private val auth: FirebaseAuth) : AuthDataSource {
     }
 
     override suspend fun linkPassword(password: String) = firebaseCall {
-        val current = checkNotNull(auth.currentUser) { "No signed-in user" }
+        val current = requireUser()
         val email = checkNotNull(current.email) { "The account has no email" }
         current.linkWithCredential(EmailAuthProvider.getCredential(email, password)).await()
         refreshUser()
@@ -62,6 +62,36 @@ class FirebaseAuthDataSource(private val auth: FirebaseAuth) : AuthDataSource {
     }
 
     override fun signOut() = auth.signOut()
+
+    override suspend fun reloadUser() = firebaseCall {
+        requireUser().reload().await()
+        refreshUser()
+    }
+
+    override suspend fun sendEmailVerification() = firebaseCall {
+        requireUser().sendEmailVerification().await()
+        Unit
+    }
+
+    override suspend fun reauthenticateWithPassword(password: String) = firebaseCall {
+        val current = requireUser()
+        val email = checkNotNull(current.email) { "The account has no email" }
+        current.reauthenticate(EmailAuthProvider.getCredential(email, password)).await()
+        Unit
+    }
+
+    override suspend fun reauthenticateWithGoogle(idToken: String) = firebaseCall {
+        requireUser().reauthenticate(GoogleAuthProvider.getCredential(idToken, null)).await()
+        Unit
+    }
+
+    // The auth state listener then pushes null: the app goes back to the sign in
+    override suspend fun deleteUser() = firebaseCall {
+        requireUser().delete().await()
+        Unit
+    }
+
+    private fun requireUser(): FirebaseUser = checkNotNull(auth.currentUser) { "No signed-in user" }
 
     private fun refreshUser() {
         user.value = auth.currentUser?.toModel()
