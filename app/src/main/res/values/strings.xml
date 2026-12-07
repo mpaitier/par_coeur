@@ -121,6 +121,7 @@
     <string name="exercise_retry">Réessayer</string>
     <string name="exercise_finish">Terminer</string>
     <string name="exercise_next">Définition suivante</string>
+    <string name="exercise_continue">Suivant</string>
     <string name="exercise_stop_series">Arrêter la série</string>
     <string name="exercise_series_position">Définition %1$d sur %2$d</string>
     <string name="exercise_passed">Réussi&#160;!</string>

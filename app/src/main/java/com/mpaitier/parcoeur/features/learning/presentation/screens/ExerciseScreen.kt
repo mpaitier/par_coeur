@@ -151,6 +151,8 @@ private fun ExerciseContent(
                         targetLevel = exercise.targetLevel,
                         onRetry = onRetry,
                         onFinish = onBack,
+                        // The level was saved: a new exercise starts at the next step
+                        onContinue = onRetry,
                         onNext = onNext.takeIf { uiState.hasNext }
                     )
                 } else if (!uiState.isChecked) {
@@ -288,13 +290,18 @@ private fun BlankPageJudgement(onJudge: (accepted: Boolean) -> Unit) {
     }
 }
 
-// onNext is set in a series that is not over: the main button goes to the next definition
+// Buttons after the result:
+// - failed: try again, then finish (or the next definition in a series)
+// - passed in a series: the next definition
+// - passed alone: finish, or go on with the next level of the same definition
+// onNext is set in a series that is not over.
 @Composable
 private fun ExerciseResult(
     passed: Boolean,
     targetLevel: LearningLevel,
     onRetry: () -> Unit,
     onFinish: () -> Unit,
+    onContinue: () -> Unit,
     onNext: (() -> Unit)?
 ) {
     Card(modifier = Modifier.fillMaxWidth()) {
@@ -308,24 +315,30 @@ private fun ExerciseResult(
                 LevelTimeline(level = targetLevel)
                 Text(text = levelLabel(targetLevel), style = MaterialTheme.typography.bodyMedium)
             }
+            val finishLabel = stringResource(if (onNext != null) R.string.exercise_next else R.string.exercise_finish)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (!passed) {
-                    OutlinedButton(onClick = onRetry, modifier = Modifier.weight(1f)) {
-                        Text(text = stringResource(R.string.exercise_retry))
+                when {
+                    !passed -> {
+                        OutlinedButton(onClick = onRetry, modifier = Modifier.weight(1f)) {
+                            Text(text = stringResource(R.string.exercise_retry))
+                        }
+                        Button(onClick = onNext ?: onFinish, modifier = Modifier.weight(1f)) {
+                            Text(text = finishLabel)
+                        }
                     }
-                }
-                Button(onClick = onNext ?: onFinish, modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(
-                            if (onNext !=
-                                null
-                            ) {
-                                R.string.exercise_next
-                            } else {
-                                R.string.exercise_finish
-                            }
-                        )
-                    )
+
+                    onNext != null -> Button(onClick = onNext, modifier = Modifier.weight(1f)) {
+                        Text(text = finishLabel)
+                    }
+
+                    else -> {
+                        OutlinedButton(onClick = onFinish, modifier = Modifier.weight(1f)) {
+                            Text(text = stringResource(R.string.exercise_finish))
+                        }
+                        Button(onClick = onContinue, modifier = Modifier.weight(1f)) {
+                            Text(text = stringResource(R.string.exercise_continue))
+                        }
+                    }
                 }
             }
             if (onNext != null) {
