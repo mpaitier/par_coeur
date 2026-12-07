@@ -80,6 +80,7 @@
     <string name="chapter_teachers">Profs</string>
     <string name="chapter_teachers_title">Profs de «&#160;%1$s&#160;»</string>
     <string name="chapter_teachers_none">Ce cours n’a pas encore de prof.</string>
+    <string name="teachers_optional_info">Facultatif&#160;: ajoute les profs de «&#160;%1$s&#160;». Tu pourras aussi le faire plus tard depuis le cours.</string>
     <string name="teachers_title">Profs du cours</string>
     <string name="teachers_empty">Aucun prof pour l’instant.</string>
     <string name="teachers_name">Nom du prof</string>
