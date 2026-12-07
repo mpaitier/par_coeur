@@ -1,5 +1,6 @@
 package com.mpaitier.parcoeur.shared.components
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -13,9 +14,18 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.mpaitier.parcoeur.R
 
-// "More" button of a list item, with an edit action and a delete action
+// Action added between "edit" and "delete"
+data class ItemAction(val text: String, @param:DrawableRes val iconRes: Int, val onClick: () -> Unit)
+
+// "More" button of a list item, with an edit action, the extra actions and a delete action
 @Composable
-fun ItemActionsMenu(editLabel: String, onEdit: () -> Unit, onDelete: () -> Unit, modifier: Modifier = Modifier) {
+fun ItemActionsMenu(
+    editLabel: String,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit,
+    modifier: Modifier = Modifier,
+    extraActions: List<ItemAction> = emptyList()
+) {
     var expanded by remember { mutableStateOf(false) }
 
     Box(modifier = modifier) {
@@ -34,6 +44,16 @@ fun ItemActionsMenu(editLabel: String, onEdit: () -> Unit, onDelete: () -> Unit,
                     onEdit()
                 }
             )
+            extraActions.forEach { action ->
+                AppMenuItem(
+                    text = action.text,
+                    iconRes = action.iconRes,
+                    onClick = {
+                        expanded = false
+                        action.onClick()
+                    }
+                )
+            }
             AppMenuItem(
                 text = stringResource(R.string.action_delete),
                 iconRes = R.drawable.ic_delete,

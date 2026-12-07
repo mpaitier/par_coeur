@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import com.mpaitier.parcoeur.R
 import com.mpaitier.parcoeur.features.chapter.domain.entities.Chapter
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningProgress
+import com.mpaitier.parcoeur.shared.components.ItemAction
 import com.mpaitier.parcoeur.shared.components.ItemActionsMenu
 
 // number is shown before the title when the course numbers its chapters
@@ -27,7 +28,9 @@ fun ChapterCard(
     onClick: () -> Unit,
     onRename: () -> Unit,
     onDelete: () -> Unit,
-    modifier: Modifier = Modifier
+    onEditTeachers: () -> Unit,
+    modifier: Modifier = Modifier,
+    teacherNames: List<String> = emptyList()
 ) {
     Card(onClick = onClick, modifier = modifier.fillMaxWidth()) {
         Row(
@@ -44,11 +47,25 @@ fun ChapterCard(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                if (teacherNames.isNotEmpty()) {
+                    Text(
+                        text = stringResource(R.string.teachers_list, teacherNames.joinToString()),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
             ItemActionsMenu(
                 editLabel = stringResource(R.string.action_rename),
                 onEdit = onRename,
-                onDelete = onDelete
+                onDelete = onDelete,
+                extraActions = listOf(
+                    ItemAction(
+                        text = stringResource(R.string.chapter_teachers),
+                        iconRes = R.drawable.ic_school,
+                        onClick = onEditTeachers
+                    )
+                )
             )
         }
     }
