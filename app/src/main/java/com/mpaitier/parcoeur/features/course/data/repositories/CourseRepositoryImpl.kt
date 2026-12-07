@@ -3,8 +3,10 @@ package com.mpaitier.parcoeur.features.course.data.repositories
 import com.mpaitier.parcoeur.features.course.data.datasources.CourseDataSource
 import com.mpaitier.parcoeur.features.course.data.mappers.toEntity
 import com.mpaitier.parcoeur.features.course.data.mappers.toModel
+import com.mpaitier.parcoeur.features.course.data.models.TeacherModel
 import com.mpaitier.parcoeur.features.course.domain.entities.ChapterSortOrder
 import com.mpaitier.parcoeur.features.course.domain.entities.Course
+import com.mpaitier.parcoeur.features.course.domain.entities.Teacher
 import com.mpaitier.parcoeur.features.course.domain.repositories.CourseRepository
 import java.text.Collator
 import java.util.Locale
@@ -34,6 +36,10 @@ class CourseRepositoryImpl(private val dataSource: CourseDataSource) : CourseRep
 
     override suspend fun updateChapterSortOrder(courseId: String, sortOrder: ChapterSortOrder) {
         dataSource.update(courseId) { it.copy(chapterSortOrder = sortOrder.name) }
+    }
+
+    override suspend fun updateTeachers(courseId: String, teachers: List<Teacher>) {
+        dataSource.update(courseId) { model -> model.copy(teachers = teachers.map { TeacherModel(it.id, it.name) }) }
     }
 
     override suspend fun deleteCourse(courseId: String) {

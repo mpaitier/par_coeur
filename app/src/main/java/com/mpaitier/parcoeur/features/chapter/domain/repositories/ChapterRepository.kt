@@ -20,5 +20,8 @@ interface ChapterRepository {
     // Gives each chapter of the list the position matching its index, starting at 1
     suspend fun reorderChapters(orderedIds: List<String>)
 
+    // Replaces the teachers of the chapter
+    suspend fun setTeachers(id: String, teacherIds: List<String>)
+
     suspend fun deleteChapter(id: String)
 }

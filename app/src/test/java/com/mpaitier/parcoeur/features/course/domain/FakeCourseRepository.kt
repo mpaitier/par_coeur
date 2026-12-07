@@ -2,6 +2,7 @@ package com.mpaitier.parcoeur.features.course.domain
 
 import com.mpaitier.parcoeur.features.course.domain.entities.ChapterSortOrder
 import com.mpaitier.parcoeur.features.course.domain.entities.Course
+import com.mpaitier.parcoeur.features.course.domain.entities.Teacher
 import com.mpaitier.parcoeur.features.course.domain.repositories.CourseRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,6 +31,10 @@ class FakeCourseRepository : CourseRepository {
 
     override suspend fun updateChapterSortOrder(courseId: String, sortOrder: ChapterSortOrder) {
         courses.value = courses.value.map { if (it.id == courseId) it.copy(chapterSortOrder = sortOrder) else it }
+    }
+
+    override suspend fun updateTeachers(courseId: String, teachers: List<Teacher>) {
+        courses.value = courses.value.map { if (it.id == courseId) it.copy(teachers = teachers) else it }
     }
 
     override suspend fun deleteCourse(courseId: String) {

@@ -18,10 +18,14 @@ import com.mpaitier.parcoeur.features.chapter.domain.usecases.GetChaptersProgres
 import com.mpaitier.parcoeur.features.chapter.domain.usecases.GetChaptersUseCase
 import com.mpaitier.parcoeur.features.chapter.domain.usecases.RenameChapterUseCase
 import com.mpaitier.parcoeur.features.chapter.domain.usecases.ReorderChaptersUseCase
+import com.mpaitier.parcoeur.features.chapter.domain.usecases.SetChapterTeachersUseCase
 import com.mpaitier.parcoeur.features.chapter.domain.usecases.SortChaptersUseCase
 import com.mpaitier.parcoeur.features.course.domain.entities.ChapterSortOrder
 import com.mpaitier.parcoeur.features.course.domain.entities.Course
+import com.mpaitier.parcoeur.features.course.domain.usecases.AddTeacherUseCase
 import com.mpaitier.parcoeur.features.course.domain.usecases.GetCourseUseCase
+import com.mpaitier.parcoeur.features.course.domain.usecases.RemoveTeacherUseCase
+import com.mpaitier.parcoeur.features.course.domain.usecases.RenameTeacherUseCase
 import com.mpaitier.parcoeur.features.course.domain.usecases.SetChapterSortOrderUseCase
 import com.mpaitier.parcoeur.features.deadline.domain.entities.Deadline
 import com.mpaitier.parcoeur.features.deadline.domain.usecases.GetNextDeadlinesUseCase
@@ -35,7 +39,13 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 // number is null when the course does not number its chapters
-data class ChapterListItem(val chapter: Chapter, val number: Int?, val progress: LearningProgress)
+// teacherNames are the names of the course teachers chosen for the chapter
+data class ChapterListItem(
+    val chapter: Chapter,
+    val number: Int?,
+    val progress: LearningProgress,
+    val teacherNames: List<String> = emptyList()
+)
 
 // reorderChapters is not null while the user reorders the chapters, in the order being built
 data class ChapterListUiState(
@@ -59,7 +69,11 @@ class ChapterListViewModel(
     private val renameChapterUseCase: RenameChapterUseCase,
     private val deleteChapterUseCase: DeleteChapterUseCase,
     private val setChapterSortOrderUseCase: SetChapterSortOrderUseCase,
-    private val reorderChaptersUseCase: ReorderChaptersUseCase
+    private val reorderChaptersUseCase: ReorderChaptersUseCase,
+    private val addTeacherUseCase: AddTeacherUseCase,
+    private val renameTeacherUseCase: RenameTeacherUseCase,
+    private val removeTeacherUseCase: RemoveTeacherUseCase,
+    private val setChapterTeachersUseCase: SetChapterTeachersUseCase
 ) : ViewModel() {
     private val courseId = savedStateHandle.toRoute<Route.ChapterList>().courseId
     private val today = LocalDate.now()
@@ -92,8 +106,14 @@ class ChapterListViewModel(
     ): List<ChapterListItem> {
         val numbers = if (course?.numberedChapters == true) getChapterNumbersUseCase(chapters) else emptyMap()
         val sortOrder = course?.chapterSortOrder ?: return emptyList()
+        val teacherNames = course.teachers.associate { it.id to it.name }
         return sortChaptersUseCase(chapters, sortOrder).map {
-            ChapterListItem(chapter = it, number = numbers[it.id], progress = progress[it.id] ?: LearningProgress.EMPTY)
+            ChapterListItem(
+                chapter = it,
+                number = numbers[it.id],
+                progress = progress[it.id] ?: LearningProgress.EMPTY,
+                teacherNames = it.teacherIds.mapNotNull { id -> teacherNames[id] }
+            )
         }
     }
 
@@ -148,6 +168,22 @@ class ChapterListViewModel(
         viewModelScope.launch { deleteChapterUseCase(id) }
     }
 
+    fun addTeacher(name: String) {
+        viewModelScope.launch { addTeacherUseCase(courseId, name) }
+    }
+
+    fun renameTeacher(teacherId: String, name: String) {
+        viewModelScope.launch { renameTeacherUseCase(courseId, teacherId, name) }
+    }
+
+    fun removeTeacher(teacherId: String) {
+        viewModelScope.launch { removeTeacherUseCase(courseId, teacherId) }
+    }
+
+    fun setChapterTeachers(chapterId: String, teacherIds: List<String>) {
+        viewModelScope.launch { setChapterTeachersUseCase(chapterId, teacherIds) }
+    }
+
     companion object {
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
@@ -163,7 +199,14 @@ class ChapterListViewModel(
                     renameChapterUseCase = RenameChapterUseCase(AppContainer.chapterRepository),
                     deleteChapterUseCase = AppContainer.deleteChapterUseCase(),
                     setChapterSortOrderUseCase = SetChapterSortOrderUseCase(AppContainer.courseRepository),
-                    reorderChaptersUseCase = ReorderChaptersUseCase(AppContainer.chapterRepository)
+                    reorderChaptersUseCase = ReorderChaptersUseCase(AppContainer.chapterRepository),
+                    addTeacherUseCase = AddTeacherUseCase(AppContainer.courseRepository),
+                    renameTeacherUseCase = RenameTeacherUseCase(AppContainer.courseRepository),
+                    removeTeacherUseCase = RemoveTeacherUseCase(
+                        AppContainer.courseRepository,
+                        AppContainer.chapterRepository
+                    ),
+                    setChapterTeachersUseCase = SetChapterTeachersUseCase(AppContainer.chapterRepository)
                 )
             }
         }

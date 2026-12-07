@@ -1,11 +1,13 @@
 package com.mpaitier.parcoeur.features.chapter.presentation.screens
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -16,6 +18,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -36,14 +39,17 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mpaitier.parcoeur.R
 import com.mpaitier.parcoeur.core.theme.ParCoeurTheme
 import com.mpaitier.parcoeur.features.chapter.domain.entities.Chapter
+import com.mpaitier.parcoeur.features.chapter.presentation.components.AssignTeachersDialog
 import com.mpaitier.parcoeur.features.chapter.presentation.components.ChapterCard
 import com.mpaitier.parcoeur.features.chapter.presentation.components.ChapterSortMenu
+import com.mpaitier.parcoeur.features.chapter.presentation.components.ManageTeachersDialog
 import com.mpaitier.parcoeur.features.chapter.presentation.components.ReorderChapterRow
 import com.mpaitier.parcoeur.features.chapter.presentation.viewmodels.ChapterListItem
 import com.mpaitier.parcoeur.features.chapter.presentation.viewmodels.ChapterListUiState
 import com.mpaitier.parcoeur.features.chapter.presentation.viewmodels.ChapterListViewModel
 import com.mpaitier.parcoeur.features.course.domain.entities.ChapterSortOrder
 import com.mpaitier.parcoeur.features.course.domain.entities.Course
+import com.mpaitier.parcoeur.features.course.domain.entities.Teacher
 import com.mpaitier.parcoeur.features.deadline.domain.entities.Deadline
 import com.mpaitier.parcoeur.features.deadline.presentation.components.NextDeadlineBanner
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningProgress
@@ -77,8 +83,26 @@ fun ChapterListScreen(
         onCancelReorder = viewModel::cancelReordering,
         onAddChapter = viewModel::addChapter,
         onRenameChapter = viewModel::renameChapter,
-        onDeleteChapter = viewModel::deleteChapter
+        onDeleteChapter = viewModel::deleteChapter,
+        teacherActions = TeacherActions(
+            onAdd = viewModel::addTeacher,
+            onRename = viewModel::renameTeacher,
+            onRemove = viewModel::removeTeacher,
+            onSetChapterTeachers = viewModel::setChapterTeachers
+        )
     )
+}
+
+// What the screen can do with the teachers of the course and of its chapters
+private data class TeacherActions(
+    val onAdd: (name: String) -> Unit,
+    val onRename: (id: String, name: String) -> Unit,
+    val onRemove: (id: String) -> Unit,
+    val onSetChapterTeachers: (chapterId: String, teacherIds: List<String>) -> Unit
+) {
+    companion object {
+        val NONE = TeacherActions(onAdd = {}, onRename = { _, _ -> }, onRemove = {}, onSetChapterTeachers = { _, _ -> })
+    }
 }
 
 @Composable
@@ -93,7 +117,8 @@ private fun ChapterListContent(
     onCancelReorder: () -> Unit,
     onAddChapter: (title: String) -> Unit,
     onRenameChapter: (id: String, title: String) -> Unit,
-    onDeleteChapter: (id: String) -> Unit
+    onDeleteChapter: (id: String) -> Unit,
+    teacherActions: TeacherActions
 ) {
     val reorderChapters = uiState.reorderChapters
     if (reorderChapters != null) {
@@ -115,6 +140,9 @@ private fun ChapterListContent(
     }
     var renamingChapterId by rememberSaveable { mutableStateOf<String?>(null) }
     var deletingChapterId by rememberSaveable { mutableStateOf<String?>(null) }
+    var managingTeachers by rememberSaveable { mutableStateOf(false) }
+    var teachersChapterId by rememberSaveable { mutableStateOf<String?>(null) }
+    val teachers = uiState.course?.teachers.orEmpty()
 
     Scaffold(
         topBar = {
@@ -127,6 +155,12 @@ private fun ChapterListContent(
                             selected = course.chapterSortOrder,
                             numberedChapters = course.numberedChapters,
                             onSelect = onSortOrderChange
+                        )
+                    }
+                    IconButton(onClick = { managingTeachers = true }) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_school),
+                            contentDescription = stringResource(R.string.teachers_title)
                         )
                     }
                     IconButton(onClick = onDeadlinesClick) {
@@ -158,6 +192,17 @@ private fun ChapterListContent(
             uiState.nextDeadline?.let { deadline ->
                 NextDeadlineBanner(deadline = deadline, today = uiState.today, onClick = onDeadlinesClick)
             }
+            if (teachers.isNotEmpty()) {
+                Text(
+                    text = stringResource(R.string.teachers_list, teachers.joinToString { it.name }),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { managingTeachers = true }
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
             when {
                 uiState.isLoading -> Unit
 
@@ -181,7 +226,9 @@ private fun ChapterListContent(
                             progress = item.progress,
                             onClick = { onChapterClick(chapter.id) },
                             onRename = { renamingChapterId = chapter.id },
-                            onDelete = { deletingChapterId = chapter.id }
+                            onDelete = { deletingChapterId = chapter.id },
+                            onEditTeachers = { teachersChapterId = chapter.id },
+                            teacherNames = item.teacherNames
                         )
                     }
                     if (isCreating) {
@@ -215,6 +262,31 @@ private fun ChapterListContent(
                 onRenameChapter(chapter.id, title)
             },
             onDismiss = { renamingChapterId = null }
+        )
+    }
+
+    uiState.chapters.firstOrNull { it.chapter.id == teachersChapterId }?.chapter?.let { chapter ->
+        AssignTeachersDialog(
+            chapterTitle = chapter.title,
+            teachers = teachers,
+            selectedIds = chapter.teacherIds,
+            onConfirm = { teacherIds ->
+                teachersChapterId = null
+                teacherActions.onSetChapterTeachers(chapter.id, teacherIds)
+            },
+            onManageTeachers = { managingTeachers = true },
+            onDismiss = { teachersChapterId = null }
+        )
+    }
+
+    // After the chapter dialog, so it opens on top of it
+    if (managingTeachers) {
+        ManageTeachersDialog(
+            teachers = teachers,
+            onAdd = teacherActions.onAdd,
+            onRename = teacherActions.onRename,
+            onRemove = teacherActions.onRemove,
+            onDismiss = { managingTeachers = false }
         )
     }
 
@@ -281,7 +353,12 @@ private fun ChapterListPreview() {
     ParCoeurTheme {
         ChapterListContent(
             uiState = ChapterListUiState(
-                course = Course(id = "c", name = "Biologie cellulaire", numberedChapters = true),
+                course = Course(
+                    id = "c",
+                    name = "Biologie cellulaire",
+                    numberedChapters = true,
+                    teachers = listOf(Teacher(id = "t", name = "Mme Martin"))
+                ),
                 chapters = listOf(
                     ChapterListItem(
                         chapter = Chapter(id = "1", courseId = "c", title = "La cellule", position = 1),
@@ -307,7 +384,8 @@ private fun ChapterListPreview() {
             onCancelReorder = {},
             onAddChapter = {},
             onRenameChapter = { _, _ -> },
-            onDeleteChapter = {}
+            onDeleteChapter = {},
+            teacherActions = TeacherActions.NONE
         )
     }
 }

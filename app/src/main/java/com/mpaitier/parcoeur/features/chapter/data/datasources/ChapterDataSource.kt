@@ -17,5 +17,7 @@ interface ChapterDataSource {
     // positions maps a chapter id to its new position
     suspend fun updatePositions(positions: Map<String, Int>)
 
+    suspend fun updateTeachers(id: String, teacherIds: List<String>)
+
     suspend fun delete(id: String)
 }

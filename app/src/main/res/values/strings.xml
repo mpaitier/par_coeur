@@ -76,6 +76,17 @@
     <string name="chapter_sort_creation">Ordre de création</string>
     <string name="chapter_sort_alphabetical">Ordre alphabétique</string>
     <string name="chapter_sort_number">Numéro de chapitre</string>
+    <string name="chapter_teachers">Profs</string>
+    <string name="chapter_teachers_title">Profs de «&#160;%1$s&#160;»</string>
+    <string name="chapter_teachers_none">Ce cours n’a pas encore de prof.</string>
+    <string name="teachers_title">Profs du cours</string>
+    <string name="teachers_empty">Aucun prof pour l’instant.</string>
+    <string name="teachers_name">Nom du prof</string>
+    <string name="teachers_add">Ajouter le prof</string>
+    <string name="teachers_remove">Retirer %1$s</string>
+    <string name="teachers_rename">Renommer le prof</string>
+    <string name="teachers_manage">Gérer les profs du cours</string>
+    <string name="teachers_list">Profs&#160;: %1$s</string>
     <string name="chapter_delete_title">Supprimer ce chapitre&#160;?</string>
     <string name="chapter_delete_message">Le chapitre «&#160;%1$s&#160;» et ses définitions seront supprimés.</string>
 

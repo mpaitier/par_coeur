@@ -7,7 +7,9 @@ data class Course(
     val name: String,
     val color: Int = DEFAULT_COLOR,
     val numberedChapters: Boolean = false,
-    val chapterSortOrder: ChapterSortOrder = ChapterSortOrder.CREATION
+    val chapterSortOrder: ChapterSortOrder = ChapterSortOrder.CREATION,
+    // In the order they were added
+    val teachers: List<Teacher> = emptyList()
 ) {
     companion object {
         const val DEFAULT_COLOR: Int = 0xFF2196F3.toInt()

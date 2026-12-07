@@ -46,6 +46,10 @@ class ChapterRepositoryImpl(
         dataSource.updatePositions(orderedIds.withIndex().associate { (index, id) -> id to index + 1 })
     }
 
+    override suspend fun setTeachers(id: String, teacherIds: List<String>) {
+        dataSource.updateTeachers(id, teacherIds)
+    }
+
     override suspend fun deleteChapter(id: String) {
         dataSource.delete(id)
     }

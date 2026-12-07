@@ -11,5 +11,6 @@ data class CourseModel(
     val name: String,
     val color: Int = Course.DEFAULT_COLOR,
     val numberedChapters: Boolean = false,
-    val chapterSortOrder: String = "CREATION"
+    val chapterSortOrder: String = "CREATION",
+    val teachers: List<TeacherModel> = emptyList()
 )
