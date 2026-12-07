@@ -14,6 +14,7 @@ import com.mpaitier.parcoeur.features.definition.domain.usecases.GetDefinitionUs
 import com.mpaitier.parcoeur.features.learning.domain.entities.BlankPageResult
 import com.mpaitier.parcoeur.features.learning.domain.entities.Exercise
 import com.mpaitier.parcoeur.features.learning.domain.entities.ExerciseKind
+import com.mpaitier.parcoeur.features.learning.domain.entities.LearningLevel
 import com.mpaitier.parcoeur.features.learning.domain.usecases.BuildExerciseUseCase
 import com.mpaitier.parcoeur.features.learning.domain.usecases.CheckExerciseUseCase
 import com.mpaitier.parcoeur.features.learning.domain.usecases.ReviewDefinitionUseCase
@@ -42,9 +43,15 @@ data class ExerciseUiState(
     // Place of the definition in a series of exercises (1 of 1 for a single one)
     val position: Int = 1,
     val total: Int = 1,
+    // Results of the series so far, in its order, and whether they are shown
+    val outcomes: List<ExerciseOutcome> = emptyList(),
+    val showRecap: Boolean = false,
     val isLoading: Boolean = true
 ) {
     val hasNext: Boolean get() = position < total
+
+    // The recap is offered once the last definition of a series is done
+    val canShowRecap: Boolean get() = total > 1 && !hasNext && isDecided
 
     val isChecked: Boolean get() = correctBlanks != null || blankPageResult != null
 
@@ -67,6 +74,10 @@ data class ExerciseUiState(
             else -> exercise.blanks.all { answers[it.index].orEmpty().isNotBlank() }
         }
 }
+
+// What happened to one definition of a series: the last attempt counts.
+// level is the level after the exercise.
+data class ExerciseOutcome(val position: Int, val term: String, val passed: Boolean, val level: LearningLevel)
 
 class ExerciseViewModel(
     private val savedStateHandle: SavedStateHandle,
@@ -103,6 +114,7 @@ class ExerciseViewModel(
                 attempt = _uiState.value.attempt + 1,
                 position = index + 1,
                 total = definitionIds.size,
+                outcomes = _uiState.value.outcomes,
                 isLoading = false
             )
         }
@@ -113,6 +125,10 @@ class ExerciseViewModel(
         if (index >= definitionIds.lastIndex) return
         index += 1
         start()
+    }
+
+    fun showRecap() {
+        _uiState.update { if (it.canShowRecap) it.copy(showRecap = true) else it }
     }
 
     fun selectBlank(index: Int) {
@@ -155,9 +171,7 @@ class ExerciseViewModel(
             state.copy(correctBlanks = checkExerciseUseCase.correctBlanks(exercise, fullAnswers(state, exercise)))
         }
         _uiState.value = checked
-        if (checked.isDecided) {
-            viewModelScope.launch { reviewDefinitionUseCase(reviewed, known = checked.isPassed) }
-        }
+        if (checked.isDecided) record(reviewed, passed = checked.isPassed)
     }
 
     // The user decides whether the differences of the blank page invalidate it
@@ -167,7 +181,20 @@ class ExerciseViewModel(
         if (state.blankPageResult == null || state.isDecided) return
         val judged = state.copy(blankPageAccepted = accepted)
         _uiState.value = judged
-        viewModelScope.launch { reviewDefinitionUseCase(reviewed, known = judged.isPassed) }
+        record(reviewed, passed = judged.isPassed)
+    }
+
+    // Saves the result, then keeps it for the recap in place of an earlier attempt
+    private fun record(reviewed: Definition, passed: Boolean) {
+        val position = index + 1
+        viewModelScope.launch {
+            val level = reviewDefinitionUseCase(reviewed, known = passed)
+            val outcome = ExerciseOutcome(position = position, term = reviewed.term, passed = passed, level = level)
+            _uiState.update { state ->
+                val others = state.outcomes.filter { it.position != position }
+                state.copy(outcomes = (others + outcome).sortedBy { it.position })
+            }
+        }
     }
 
     // Complete words given by the user, whatever the kind of exercise

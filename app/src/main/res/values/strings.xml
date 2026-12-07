@@ -123,6 +123,11 @@
     <string name="exercise_next">Définition suivante</string>
     <string name="exercise_continue">Suivant</string>
     <string name="exercise_stop_series">Arrêter la série</string>
+    <string name="exercise_recap">Récap</string>
+    <string name="exercise_recap_title">Récapitulatif</string>
+    <string name="exercise_recap_score">Réussies&#160;: %1$d sur %2$d</string>
+    <string name="exercise_recap_passed">Réussi</string>
+    <string name="exercise_recap_failed">À revoir</string>
     <string name="exercise_series_position">Définition %1$d sur %2$d</string>
     <string name="exercise_passed">Réussi&#160;!</string>
     <string name="exercise_failed">Pas encore… Le niveau ne change pas.</string>

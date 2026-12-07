@@ -4,10 +4,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -44,6 +47,7 @@ import com.mpaitier.parcoeur.features.learning.domain.entities.LearningLevel
 import com.mpaitier.parcoeur.features.learning.presentation.components.ClozeText
 import com.mpaitier.parcoeur.features.learning.presentation.components.LevelTimeline
 import com.mpaitier.parcoeur.features.learning.presentation.components.levelLabel
+import com.mpaitier.parcoeur.features.learning.presentation.viewmodels.ExerciseOutcome
 import com.mpaitier.parcoeur.features.learning.presentation.viewmodels.ExerciseUiState
 import com.mpaitier.parcoeur.features.learning.presentation.viewmodels.ExerciseViewModel
 import com.mpaitier.parcoeur.shared.components.EmptyState
@@ -64,7 +68,8 @@ fun ExerciseScreen(onBack: () -> Unit, viewModel: ExerciseViewModel = viewModel(
         onCheck = viewModel::check,
         onJudgeBlankPage = viewModel::judgeBlankPage,
         onRetry = viewModel::start,
-        onNext = viewModel::next
+        onNext = viewModel::next,
+        onRecap = viewModel::showRecap
     )
 }
 
@@ -79,9 +84,14 @@ private fun ExerciseContent(
     onCheck: () -> Unit,
     onJudgeBlankPage: (accepted: Boolean) -> Unit,
     onRetry: () -> Unit,
-    onNext: () -> Unit
+    onNext: () -> Unit,
+    onRecap: () -> Unit
 ) {
     val exercise = uiState.exercise
+    if (uiState.showRecap) {
+        SeriesRecap(outcomes = uiState.outcomes, onFinish = onBack)
+        return
+    }
 
     Scaffold(
         topBar = { ParCoeurTopAppBar(title = exercise?.term.orEmpty(), onBack = onBack) }
@@ -153,7 +163,8 @@ private fun ExerciseContent(
                         onFinish = onBack,
                         // The level was saved: a new exercise starts at the next step
                         onContinue = onRetry,
-                        onNext = onNext.takeIf { uiState.hasNext }
+                        onNext = onNext.takeIf { uiState.hasNext },
+                        onRecap = onRecap.takeIf { uiState.canShowRecap }
                     )
                 } else if (!uiState.isChecked) {
                     Button(onClick = onCheck, enabled = uiState.canCheck, modifier = Modifier.fillMaxWidth()) {
@@ -302,7 +313,8 @@ private fun ExerciseResult(
     onRetry: () -> Unit,
     onFinish: () -> Unit,
     onContinue: () -> Unit,
-    onNext: (() -> Unit)?
+    onNext: (() -> Unit)?,
+    onRecap: (() -> Unit)?
 ) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -315,37 +327,126 @@ private fun ExerciseResult(
                 LevelTimeline(level = targetLevel)
                 Text(text = levelLabel(targetLevel), style = MaterialTheme.typography.bodyMedium)
             }
-            val finishLabel = stringResource(if (onNext != null) R.string.exercise_next else R.string.exercise_finish)
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                when {
-                    !passed -> {
-                        OutlinedButton(onClick = onRetry, modifier = Modifier.weight(1f)) {
-                            Text(text = stringResource(R.string.exercise_retry))
+            if (onRecap != null) {
+                // End of a series: finish or look back at every result
+                if (!passed) {
+                    OutlinedButton(onClick = onRetry, modifier = Modifier.fillMaxWidth()) {
+                        Text(text = stringResource(R.string.exercise_retry))
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    OutlinedButton(onClick = onFinish, modifier = Modifier.weight(1f)) {
+                        Text(text = stringResource(R.string.exercise_finish))
+                    }
+                    Button(onClick = onRecap, modifier = Modifier.weight(1f)) {
+                        Text(text = stringResource(R.string.exercise_recap))
+                    }
+                }
+            } else {
+                val finishLabel = stringResource(
+                    if (onNext != null) R.string.exercise_next else R.string.exercise_finish
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    when {
+                        !passed -> {
+                            OutlinedButton(onClick = onRetry, modifier = Modifier.weight(1f)) {
+                                Text(text = stringResource(R.string.exercise_retry))
+                            }
+                            Button(onClick = onNext ?: onFinish, modifier = Modifier.weight(1f)) {
+                                Text(text = finishLabel)
+                            }
                         }
-                        Button(onClick = onNext ?: onFinish, modifier = Modifier.weight(1f)) {
+
+                        onNext != null -> Button(onClick = onNext, modifier = Modifier.weight(1f)) {
                             Text(text = finishLabel)
                         }
-                    }
 
-                    onNext != null -> Button(onClick = onNext, modifier = Modifier.weight(1f)) {
-                        Text(text = finishLabel)
-                    }
-
-                    else -> {
-                        OutlinedButton(onClick = onFinish, modifier = Modifier.weight(1f)) {
-                            Text(text = stringResource(R.string.exercise_finish))
-                        }
-                        Button(onClick = onContinue, modifier = Modifier.weight(1f)) {
-                            Text(text = stringResource(R.string.exercise_continue))
+                        else -> {
+                            OutlinedButton(onClick = onFinish, modifier = Modifier.weight(1f)) {
+                                Text(text = stringResource(R.string.exercise_finish))
+                            }
+                            Button(onClick = onContinue, modifier = Modifier.weight(1f)) {
+                                Text(text = stringResource(R.string.exercise_continue))
+                            }
                         }
                     }
                 }
-            }
-            if (onNext != null) {
-                TextButton(onClick = onFinish, modifier = Modifier.align(Alignment.End)) {
-                    Text(text = stringResource(R.string.exercise_stop_series))
+                if (onNext != null) {
+                    TextButton(onClick = onFinish, modifier = Modifier.align(Alignment.End)) {
+                        Text(text = stringResource(R.string.exercise_stop_series))
+                    }
                 }
             }
+        }
+    }
+}
+
+// Every definition of the series, one card under the other, with its result
+// and the level it reached
+@Composable
+private fun SeriesRecap(outcomes: List<ExerciseOutcome>, onFinish: () -> Unit) {
+    Scaffold(
+        topBar = { ParCoeurTopAppBar(title = stringResource(R.string.exercise_recap_title), onBack = onFinish) }
+    ) { padding ->
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            item(key = "score") {
+                Text(
+                    text = stringResource(
+                        R.string.exercise_recap_score,
+                        outcomes.count { it.passed },
+                        outcomes.size
+                    ),
+                    modifier = Modifier.padding(bottom = 8.dp),
+                    style = MaterialTheme.typography.titleMedium
+                )
+            }
+            items(items = outcomes, key = { it.position }) { outcome ->
+                OutcomeCard(outcome = outcome)
+            }
+            item(key = "finish") {
+                Button(
+                    onClick = onFinish,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 8.dp)
+                ) {
+                    Text(text = stringResource(R.string.exercise_finish))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun OutcomeCard(outcome: ExerciseOutcome) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = outcome.term,
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleMedium
+                )
+                Text(
+                    text = stringResource(
+                        if (outcome.passed) R.string.exercise_recap_passed else R.string.exercise_recap_failed
+                    ),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = if (outcome.passed) LevelColors.last() else LevelColors.first()
+                )
+            }
+            LevelTimeline(level = outcome.level)
+            Text(
+                text = levelLabel(outcome.level),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }
