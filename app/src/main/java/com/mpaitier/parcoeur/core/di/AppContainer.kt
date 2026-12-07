@@ -43,8 +43,11 @@ import com.mpaitier.parcoeur.features.definition.data.models.DefinitionTextModel
 import com.mpaitier.parcoeur.features.definition.data.models.ProgressModel
 import com.mpaitier.parcoeur.features.definition.data.repositories.DefinitionRepositoryImpl
 import com.mpaitier.parcoeur.features.definition.domain.repositories.DefinitionRepository
+import com.mpaitier.parcoeur.features.library.data.datasources.LibraryDataSource
 import com.mpaitier.parcoeur.features.library.data.models.LibraryEntryModel
+import com.mpaitier.parcoeur.features.library.data.repositories.LibraryRepositoryImpl
 import com.mpaitier.parcoeur.features.library.data.sync.LibrarySync
+import com.mpaitier.parcoeur.features.library.domain.repositories.LibraryRepository
 import com.mpaitier.parcoeur.features.settings.data.models.SettingsModel
 import com.mpaitier.parcoeur.features.settings.data.repositories.SettingsRepositoryImpl
 import com.mpaitier.parcoeur.features.settings.domain.repositories.SettingsRepository
@@ -157,6 +160,19 @@ object AppContainer {
                 texts = definitionStore,
                 progress = firestoreStore(PROGRESS, ProgressModel.serializer()) { it.definitionId }
             )
+        )
+    }
+
+    val libraryRepository: LibraryRepository by lazy {
+        LibraryRepositoryImpl(
+            dataSource = LibraryDataSource(
+                firestore = firestore,
+                libraryCollection = LIBRARY,
+                coursesCollection = COURSES,
+                chaptersCollection = CHAPTERS,
+                definitionsCollection = DEFINITIONS
+            ),
+            session = userSession
         )
     }
 
