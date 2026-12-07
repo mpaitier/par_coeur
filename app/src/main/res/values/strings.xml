@@ -167,6 +167,17 @@
     <string name="countdown_tomorrow">Demain</string>
     <string name="countdown_days">J-%1$d</string>
     <string name="countdown_past">Passée</string>
+    <!-- Learning games -->
+    <string name="games_title">Mini-jeux</string>
+    <string name="games_cloze_title">Textes à trous</string>
+    <string name="games_cloze_description">Chaque définition tirée est interrogée au niveau où tu en es. Garde seulement les niveaux voulus avec les deux curseurs.</string>
+    <string name="games_from_level">Du niveau&#160;: %1$s</string>
+    <string name="games_to_level">Au niveau&#160;: %1$s</string>
+    <string name="games_matching">Définitions concernées&#160;: %1$d</string>
+    <string name="games_one_random">Une définition au hasard</string>
+    <string name="games_all_random">Toutes, dans le désordre</string>
+    <string name="games_more_soon">D’autres mini-jeux arrivent bientôt.</string>
+
     <!-- Chapter tabs -->
     <string name="chapter_tab_definitions">Définitions</string>
 

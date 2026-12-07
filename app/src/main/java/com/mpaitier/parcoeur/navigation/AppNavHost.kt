@@ -126,7 +126,8 @@ private fun AppNavGraph(signedIn: Boolean) {
                     onBack = { navController.navigateUp() },
                     onChapterClick = { chapterId -> navController.navigate(Route.DefinitionList(chapterId)) },
                     onDeadlinesClick = { navController.navigate(Route.DeadlineList(courseId)) },
-                    floatingButtons = floatingButtons
+                    floatingButtons = floatingButtons,
+                    onStartExercises = { definitionIds -> navController.navigate(Route.Exercise.series(definitionIds)) }
                 )
             }
         }

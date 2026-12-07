@@ -52,7 +52,9 @@ import com.mpaitier.parcoeur.features.course.domain.entities.Course
 import com.mpaitier.parcoeur.features.course.domain.entities.Teacher
 import com.mpaitier.parcoeur.features.deadline.domain.entities.Deadline
 import com.mpaitier.parcoeur.features.deadline.presentation.components.NextDeadlineBanner
+import com.mpaitier.parcoeur.features.learning.domain.entities.LearningLevel
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningProgress
+import com.mpaitier.parcoeur.features.learning.presentation.components.GamesDialog
 import com.mpaitier.parcoeur.shared.components.ConfirmDeleteDialog
 import com.mpaitier.parcoeur.shared.components.EmptyState
 import com.mpaitier.parcoeur.shared.components.FloatingButtonKey
@@ -73,6 +75,7 @@ fun ChapterListScreen(
     onChapterClick: (chapterId: String) -> Unit,
     onDeadlinesClick: () -> Unit,
     floatingButtons: FloatingButtonsState,
+    onStartExercises: (definitionIds: List<String>) -> Unit,
     viewModel: ChapterListViewModel = viewModel(factory = ChapterListViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -83,6 +86,13 @@ fun ChapterListScreen(
         onChapterClick = onChapterClick,
         onDeadlinesClick = onDeadlinesClick,
         floatingButtons = floatingButtons,
+        games = GamesActions(
+            count = viewModel::countDefinitions,
+            onStart = { from, to, all ->
+                val ids = viewModel.pickDefinitions(from, to, all)
+                if (ids.isNotEmpty()) onStartExercises(ids)
+            }
+        ),
         onSortOrderChange = viewModel::setSortOrder,
         onMoveChapter = viewModel::moveChapter,
         onConfirmReorder = viewModel::confirmReordering,
@@ -99,6 +109,12 @@ fun ChapterListScreen(
         )
     )
 }
+
+// The learning games of the course (see GamesDialog)
+private data class GamesActions(
+    val count: (from: LearningLevel, to: LearningLevel) -> Int,
+    val onStart: (from: LearningLevel, to: LearningLevel, all: Boolean) -> Unit
+)
 
 // What the screen can do with the teachers of the course and of its chapters
 private data class TeacherActions(
@@ -119,6 +135,7 @@ private fun ChapterListContent(
     onChapterClick: (id: String) -> Unit,
     onDeadlinesClick: () -> Unit,
     floatingButtons: FloatingButtonsState,
+    games: GamesActions,
     onSortOrderChange: (ChapterSortOrder) -> Unit,
     onMoveChapter: (id: String, offset: Int) -> Unit,
     onConfirmReorder: () -> Unit,
@@ -150,6 +167,7 @@ private fun ChapterListContent(
     var renamingChapterId by rememberSaveable { mutableStateOf<String?>(null) }
     var deletingChapterId by rememberSaveable { mutableStateOf<String?>(null) }
     var managingTeachers by rememberSaveable { mutableStateOf(false) }
+    var showGames by rememberSaveable { mutableStateOf(false) }
     var teachersChapterId by rememberSaveable { mutableStateOf<String?>(null) }
     val teachers = uiState.course?.teachers.orEmpty()
 
@@ -256,7 +274,13 @@ private fun ChapterListContent(
                             newTitle = ""
                             isCreating = true
                         }
-                    ).takeIf { !isCreating }
+                    ).takeIf { !isCreating },
+                    FloatingButtonSpec(
+                        key = FloatingButtonKey.GAMES,
+                        iconRes = R.drawable.ic_extension,
+                        label = stringResource(R.string.games_title),
+                        onClick = { showGames = true }
+                    )
                 ),
                 modifier = Modifier.padding(padding)
             )
@@ -288,6 +312,17 @@ private fun ChapterListContent(
             },
             onManageTeachers = { managingTeachers = true },
             onDismiss = { teachersChapterId = null }
+        )
+    }
+
+    if (showGames) {
+        GamesDialog(
+            count = games.count,
+            onStart = { from, to, all ->
+                showGames = false
+                games.onStart(from, to, all)
+            },
+            onDismiss = { showGames = false }
         )
     }
 
@@ -391,6 +426,7 @@ private fun ChapterListPreview() {
             onChapterClick = {},
             onDeadlinesClick = {},
             floatingButtons = remember { FloatingButtonsState(emptyMap()) },
+            games = GamesActions(count = { _, _ -> 0 }, onStart = { _, _, _ -> }),
             onSortOrderChange = {},
             onMoveChapter = { _, _ -> },
             onConfirmReorder = {},
