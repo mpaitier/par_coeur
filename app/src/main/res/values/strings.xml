@@ -33,6 +33,7 @@
     <string name="settings_reminders">Rappels d’échéances</string>
     <string name="settings_account">Compte</string>
     <string name="settings_sign_out">Se déconnecter</string>
+    <string name="settings_profile">Profil</string>
     <string name="settings_theme">Thème</string>
     <string name="settings_reminders_section">Rappels</string>
     <string name="settings_reminders_description">Une notification avant chaque échéance, selon les rappels choisis</string>
@@ -153,6 +154,12 @@
     <string name="countdown_tomorrow">Demain</string>
     <string name="countdown_days">J-%1$d</string>
     <string name="countdown_past">Passée</string>
+    <!-- Profile -->
+    <string name="profile_studies">Études</string>
+    <string name="profile_school">École</string>
+    <string name="profile_promo">Promo</string>
+    <string name="profile_info">L’école et la promo accompagneront les cours partagés dans la librairie.</string>
+
     <!-- Account -->
     <string name="account_connection">Connexion</string>
     <string name="account_signed_in_with">Connecté avec</string>

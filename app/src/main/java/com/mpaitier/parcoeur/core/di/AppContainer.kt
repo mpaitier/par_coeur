@@ -11,6 +11,9 @@ import com.mpaitier.parcoeur.core.firebase.FirestoreListStore
 import com.mpaitier.parcoeur.core.session.FirebaseUserSession
 import com.mpaitier.parcoeur.core.session.UserSession
 import com.mpaitier.parcoeur.core.storage.SharedPreferencesListStore
+import com.mpaitier.parcoeur.features.account.data.datasources.FirestoreProfileDataSource
+import com.mpaitier.parcoeur.features.account.data.repositories.ProfileRepositoryImpl
+import com.mpaitier.parcoeur.features.account.domain.repositories.ProfileRepository
 import com.mpaitier.parcoeur.features.auth.data.datasources.FirebaseAuthDataSource
 import com.mpaitier.parcoeur.features.auth.data.repositories.AuthRepositoryImpl
 import com.mpaitier.parcoeur.features.auth.domain.repositories.AuthRepository
@@ -95,6 +98,10 @@ object AppContainer {
 
     val authRepository: AuthRepository by lazy {
         AuthRepositoryImpl(FirebaseAuthDataSource(FirebaseAuth.getInstance()))
+    }
+
+    val profileRepository: ProfileRepository by lazy {
+        ProfileRepositoryImpl(FirestoreProfileDataSource(firestore.collection("users"), userSession))
     }
 
     // The "local" data sources only know a ListStore: here it is backed by Firestore

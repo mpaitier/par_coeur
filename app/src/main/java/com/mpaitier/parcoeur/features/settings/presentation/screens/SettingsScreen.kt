@@ -24,6 +24,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mpaitier.parcoeur.R
 import com.mpaitier.parcoeur.features.account.presentation.components.AccountTab
+import com.mpaitier.parcoeur.features.account.presentation.components.ProfileTab
 import com.mpaitier.parcoeur.features.settings.domain.entities.AppSettings
 import com.mpaitier.parcoeur.features.settings.domain.entities.ThemeMode
 import com.mpaitier.parcoeur.features.settings.presentation.components.AppearanceTab
@@ -40,6 +41,7 @@ import kotlinx.coroutines.launch
 private enum class SettingsTab(@StringRes val title: Int) {
     APPEARANCE(R.string.settings_appearance),
     NOTIFICATIONS(R.string.settings_notifications),
+    PROFILE(R.string.settings_profile),
     ACCOUNT(R.string.settings_account)
 }
 
@@ -116,6 +118,8 @@ private fun SettingsContent(
                             onNotificationsChange = onNotificationsChange,
                             modifier = pageModifier
                         )
+
+                        SettingsTab.PROFILE -> ProfileTab(modifier = pageModifier)
 
                         SettingsTab.ACCOUNT -> AccountTab(modifier = pageModifier)
                     }
