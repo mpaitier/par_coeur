@@ -71,6 +71,7 @@ private val NewCourseStripeWidth = 48.dp
 fun CourseListScreen(
     onCourseClick: (courseId: String) -> Unit,
     onCalendarClick: () -> Unit,
+    onLibraryClick: () -> Unit,
     onSettingsClick: () -> Unit,
     floatingButtons: FloatingButtonsState,
     viewModel: CourseListViewModel = viewModel(factory = CourseListViewModel.Factory)
@@ -81,6 +82,7 @@ fun CourseListScreen(
         uiState = uiState,
         onCourseClick = onCourseClick,
         onCalendarClick = onCalendarClick,
+        onLibraryClick = onLibraryClick,
         onSettingsClick = onSettingsClick,
         floatingButtons = floatingButtons,
         onAddCourse = viewModel::addCourse,
@@ -95,6 +97,7 @@ private fun CourseListContent(
     uiState: CourseListUiState,
     onCourseClick: (id: String) -> Unit,
     onCalendarClick: () -> Unit,
+    onLibraryClick: () -> Unit,
     onSettingsClick: () -> Unit,
     floatingButtons: FloatingButtonsState,
     onAddCourse: (name: String, color: Int, numberedChapters: Boolean) -> Unit,
@@ -159,6 +162,7 @@ private fun CourseListContent(
                     current = MainDestination.COURSES,
                     onCoursesClick = {},
                     onCalendarClick = onCalendarClick,
+                    onLibraryClick = onLibraryClick,
                     onSettingsClick = onSettingsClick
                 ),
                 addAction = if (draft != null) {
@@ -369,6 +373,7 @@ private fun CourseListPreview() {
             ),
             onCourseClick = {},
             onCalendarClick = {},
+            onLibraryClick = {},
             onSettingsClick = {},
             floatingButtons = rememberFloatingButtonsState(),
             onAddCourse = { _, _, _ -> },

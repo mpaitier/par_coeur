@@ -1,0 +1,47 @@
+package com.mpaitier.parcoeur.features.library.domain.usecases
+
+import com.mpaitier.parcoeur.features.chapter.domain.repositories.ChapterRepository
+import com.mpaitier.parcoeur.features.course.domain.entities.Course
+import com.mpaitier.parcoeur.features.course.domain.repositories.CourseRepository
+import com.mpaitier.parcoeur.features.definition.domain.repositories.DefinitionRepository
+import com.mpaitier.parcoeur.features.library.domain.repositories.LibraryRepository
+import java.util.UUID
+import kotlin.coroutines.cancellation.CancellationException
+
+// Copies a shared course with its public chapters and definitions into the
+// courses of the user. The copy is private, independent of the original,
+// and starts with no progress. Returns the id of the new course.
+class CopyCourseUseCase(
+    private val libraryRepository: LibraryRepository,
+    private val courseRepository: CourseRepository,
+    private val chapterRepository: ChapterRepository,
+    private val definitionRepository: DefinitionRepository
+) {
+    suspend operator fun invoke(courseId: String): Result<String> {
+        val source = libraryRepository.getCourse(courseId).getOrElse { return Result.failure(it) }
+        return try {
+            val newCourseId = UUID.randomUUID().toString()
+            courseRepository.addCourse(
+                Course(
+                    id = newCourseId,
+                    name = source.name,
+                    color = source.color,
+                    numberedChapters = source.numberedChapters,
+                    chapterSortOrder = source.chapterSortOrder,
+                    // Same ids: the chapters keep pointing to their teachers
+                    teachers = source.teachers
+                )
+            )
+            source.chapters.sortedBy { it.position }.forEach { chapter ->
+                val chapterId = chapterRepository.addChapter(newCourseId, chapter.title, chapter.position)
+                if (chapter.teacherIds.isNotEmpty()) chapterRepository.setTeachers(chapterId, chapter.teacherIds)
+                chapter.definitions.forEach { definitionRepository.addDefinition(chapterId, it.term, it.content) }
+            }
+            Result.success(newCourseId)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+}

@@ -49,6 +49,7 @@ private enum class SettingsTab(@StringRes val title: Int) {
 fun SettingsScreen(
     onCoursesClick: () -> Unit,
     onCalendarClick: () -> Unit,
+    onLibraryClick: () -> Unit,
     floatingButtons: FloatingButtonsState,
     viewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.Factory)
 ) {
@@ -59,6 +60,7 @@ fun SettingsScreen(
         settings = settings,
         onCoursesClick = onCoursesClick,
         onCalendarClick = onCalendarClick,
+        onLibraryClick = onLibraryClick,
         floatingButtons = floatingButtons,
         onThemeModeChange = viewModel::setThemeMode,
         onNotificationsChange = { enabled ->
@@ -76,6 +78,7 @@ private fun SettingsContent(
     settings: AppSettings,
     onCoursesClick: () -> Unit,
     onCalendarClick: () -> Unit,
+    onLibraryClick: () -> Unit,
     floatingButtons: FloatingButtonsState,
     onThemeModeChange: (ThemeMode) -> Unit,
     onNotificationsChange: (Boolean) -> Unit
@@ -131,6 +134,7 @@ private fun SettingsContent(
                     current = MainDestination.SETTINGS,
                     onCoursesClick = onCoursesClick,
                     onCalendarClick = onCalendarClick,
+                    onLibraryClick = onLibraryClick,
                     onSettingsClick = {}
                 )
             )

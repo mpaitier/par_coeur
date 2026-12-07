@@ -22,6 +22,7 @@
     <string name="menu_courses">Cours</string>
     <string name="menu_calendar">Calendrier</string>
     <string name="menu_settings">Paramètres</string>
+    <string name="menu_library">Librairie</string>
 
     <!-- Settings -->
     <string name="settings_title">Paramètres</string>
@@ -165,6 +166,28 @@
     <string name="countdown_tomorrow">Demain</string>
     <string name="countdown_days">J-%1$d</string>
     <string name="countdown_past">Passée</string>
+    <!-- Library -->
+    <string name="library_title">Librairie</string>
+    <string name="library_search_hint">Cours, chapitre, définition, prof, école…</string>
+    <string name="library_intro">Les cours, chapitres et définitions partagés par les autres utilisateurs. La recherche porte sur les titres, les termes, les profs, l’école et la promo.</string>
+    <string name="library_no_result">Aucun résultat</string>
+    <string name="library_search_failed">La recherche n’a pas abouti. Vérifier la connexion puis réessayer.</string>
+    <string name="library_type_all">Tout</string>
+    <string name="library_type_course">Cours</string>
+    <string name="library_type_chapter">Chapitre</string>
+    <string name="library_type_definition">Définition</string>
+    <string name="library_place">%1$s › %2$s</string>
+    <string name="library_add_course">Ajouter à mes cours</string>
+    <string name="library_add_chapter">Ajouter à un cours</string>
+    <string name="library_add_definition">Ajouter à un chapitre</string>
+    <string name="library_pick_course">Dans quel cours&#160;?</string>
+    <string name="library_pick_chapter">Dans quel chapitre&#160;?</string>
+    <string name="library_no_course">Il faut d’abord créer un cours.</string>
+    <string name="library_no_chapter">Il faut d’abord créer un chapitre dans un cours.</string>
+    <string name="library_copied_course">Cours ajouté</string>
+    <string name="library_copied_into">Ajouté à «&#160;%1$s&#160;»</string>
+    <string name="library_copy_failed">La copie a échoué. Vérifier la connexion puis réessayer.</string>
+
     <!-- Visibility -->
     <string name="visibility_shared">Dans la librairie</string>
     <string name="visibility_private">Privé</string>
