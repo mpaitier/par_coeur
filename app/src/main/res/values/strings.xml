@@ -163,6 +163,22 @@
     <!-- Account -->
     <string name="account_connection">Connexion</string>
     <string name="account_signed_in_with">Connecté avec</string>
+    <string name="account_email">Adresse e-mail</string>
+    <string name="account_email_verified">Adresse vérifiée</string>
+    <string name="account_email_not_verified">Adresse pas encore vérifiée</string>
+    <string name="account_resend_verification">Renvoyer l’e-mail de vérification</string>
+    <string name="account_verification_sent">E-mail envoyé. Après avoir cliqué sur le lien, revenir sur cet écran pour mettre à jour le statut.</string>
+    <string name="account_password_set">La connexion par e-mail et mot de passe est active.</string>
+    <string name="account_change_password">Recevoir un e-mail pour changer le mot de passe</string>
+    <string name="account_password_email_sent">E-mail envoyé, le lien qu’il contient permet de choisir un nouveau mot de passe.</string>
+    <string name="account_no_password">Compte créé avec Google. Un mot de passe permet aussi de se connecter avec l’adresse e-mail.</string>
+    <string name="account_set_password">Définir un mot de passe</string>
+    <string name="account_password_saved">Mot de passe enregistré</string>
+    <string name="account_delete_section">Suppression</string>
+    <string name="account_delete">Supprimer mon compte</string>
+    <string name="account_delete_title">Supprimer le compte ?</string>
+    <string name="account_delete_warning">Le compte est supprimé avec tous ses cours, chapitres, définitions, échéances et la progression. Impossible de revenir en arrière.</string>
+    <string name="account_delete_google">Pour confirmer, il faut se reconnecter avec Google.</string>
     <string name="account_sign_out_info">Les cours restent enregistrés sur le compte et reviennent à la prochaine connexion, sur ce téléphone ou un autre.</string>
 
     <!-- Authentication -->
