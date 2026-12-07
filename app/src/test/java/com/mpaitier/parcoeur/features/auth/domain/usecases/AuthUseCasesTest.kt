@@ -74,4 +74,13 @@ class AuthUseCasesTest {
 
         assertNull(ObserveCurrentUserUseCase(repository)().first())
     }
+
+    @Test
+    fun `a linked password follows the same minimum length`() = runTest {
+        val link = LinkPasswordUseCase(repository)
+
+        assertEquals(AuthError.WEAK_PASSWORD, link("abc").authError())
+        assertTrue(link("secret").isSuccess)
+        assertEquals(listOf("linkPassword"), repository.calls)
+    }
 }

@@ -1,5 +1,6 @@
 package com.mpaitier.parcoeur.features.auth.domain.repositories
 
+import com.mpaitier.parcoeur.features.auth.domain.entities.Reauthentication
 import com.mpaitier.parcoeur.features.auth.domain.entities.User
 import kotlinx.coroutines.flow.Flow
 
@@ -21,4 +22,14 @@ interface AuthRepository {
     suspend fun sendPasswordReset(email: String): Result<Unit>
 
     suspend fun signOut()
+
+    // Reads the account again from the server (email verified since...)
+    suspend fun refreshUser(): Result<Unit>
+
+    suspend fun sendEmailVerification(): Result<Unit>
+
+    suspend fun reauthenticate(reauthentication: Reauthentication): Result<Unit>
+
+    // Deletes the account itself, not the data: see DeleteAccountUseCase
+    suspend fun deleteAccount(): Result<Unit>
 }

@@ -1,6 +1,7 @@
 package com.mpaitier.parcoeur.features.auth
 
 import com.mpaitier.parcoeur.features.auth.domain.entities.AuthProvider
+import com.mpaitier.parcoeur.features.auth.domain.entities.Reauthentication
 import com.mpaitier.parcoeur.features.auth.domain.entities.User
 import com.mpaitier.parcoeur.features.auth.domain.repositories.AuthRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -41,6 +42,30 @@ class FakeAuthRepository : AuthRepository {
     override suspend fun signOut() {
         calls += "signOut"
         user.value = null
+    }
+
+    override suspend fun refreshUser(): Result<Unit> {
+        calls += "refresh"
+        return Result.success(Unit)
+    }
+
+    override suspend fun sendEmailVerification(): Result<Unit> {
+        calls += "verification"
+        return Result.success(Unit)
+    }
+
+    // Set to make the next reauthentication fail
+    var reauthenticationFailure: Throwable? = null
+
+    override suspend fun reauthenticate(reauthentication: Reauthentication): Result<Unit> {
+        calls += "reauthenticate:${reauthentication::class.simpleName}"
+        return reauthenticationFailure?.let { Result.failure(it) } ?: Result.success(Unit)
+    }
+
+    override suspend fun deleteAccount(): Result<Unit> {
+        calls += "deleteAccount"
+        user.value = null
+        return Result.success(Unit)
     }
 
     private fun signIn(email: String, provider: AuthProvider): User =
