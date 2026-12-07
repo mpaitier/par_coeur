@@ -34,4 +34,14 @@ class FloatingButtonAreaTest {
         val menu = FloatingButtonPosition(ButtonSide.END, 0f)
         assertEquals(ButtonSide.START, tiny.drop(x = 300f, y = 20f, other = menu).side)
     }
+
+    @Test
+    fun `a dropped button finds a place between several other buttons`() {
+        val bottom = FloatingButtonPosition(ButtonSide.END, 0f)
+        val above = area.drop(x = 300f, y = 728f, other = bottom)
+        val third = area.drop(x = 300f, y = 700f, others = listOf(bottom, above))
+
+        assertEquals(ButtonSide.END, third.side)
+        listOf(bottom, above).forEach { assertTrue(kotlin.math.abs(area.y(it) - area.y(third)) >= 56f + 12f - 0.5f) }
+    }
 }

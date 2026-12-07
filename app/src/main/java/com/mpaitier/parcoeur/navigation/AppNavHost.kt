@@ -12,6 +12,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.mpaitier.parcoeur.core.di.AppContainer
 import com.mpaitier.parcoeur.features.auth.presentation.screens.SignInScreen
 import com.mpaitier.parcoeur.features.auth.presentation.screens.SignUpScreen
 import com.mpaitier.parcoeur.features.auth.presentation.viewmodels.SessionState
@@ -46,7 +47,7 @@ fun AppNavHost(sessionViewModel: SessionViewModel = viewModel(factory = SessionV
 private fun AppNavGraph(signedIn: Boolean) {
     val navController = rememberNavController()
     // The menu and add buttons keep the place chosen by the user on every main screen
-    val floatingButtons = rememberFloatingButtonsState()
+    val floatingButtons = rememberFloatingButtonsState(AppContainer.floatingButtonsStore)
     // Chosen once: later sign ins and sign outs navigate instead of rebuilding the graph
     val startDestination: Route = remember { if (signedIn) Route.CourseList else Route.SignIn }
 

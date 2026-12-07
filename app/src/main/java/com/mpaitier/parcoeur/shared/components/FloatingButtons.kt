@@ -1,5 +1,6 @@
 package com.mpaitier.parcoeur.shared.components
 
+import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -15,6 +16,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -23,6 +26,7 @@ import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -35,7 +39,9 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.mpaitier.parcoeur.R
+import com.mpaitier.parcoeur.core.storage.FloatingButtonsStore
 import kotlin.math.roundToInt
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 
 private val ButtonMargin = 16.dp
@@ -43,45 +49,106 @@ private val ButtonSize = 56.dp
 private val ButtonGap = 12.dp
 private const val HALF = 0.5f
 
-// Positions of the menu and add buttons, shared by the main screens
+// The floating buttons of the app. A button has the same place on every screen
+// where it appears; GAMES only exists on the course screen.
+enum class FloatingButtonKey(val default: FloatingButtonPosition) {
+    MENU(FloatingButtonPosition(ButtonSide.END, 0f)),
+    ADD(FloatingButtonPosition(ButtonSide.START, 0f)),
+    GAMES(FloatingButtonPosition(ButtonSide.END, 0f))
+}
+
+// Where each floating button rests, shared by all the screens
 @Stable
-class FloatingButtonsState(menu: FloatingButtonPosition, add: FloatingButtonPosition) {
-    var menu by mutableStateOf(menu)
-    var add by mutableStateOf(add)
+class FloatingButtonsState(initial: Map<FloatingButtonKey, FloatingButtonPosition>) {
+    private val positions = mutableStateMapOf<FloatingButtonKey, FloatingButtonPosition>().apply { putAll(initial) }
+
+    operator fun get(key: FloatingButtonKey): FloatingButtonPosition = positions[key] ?: key.default
+
+    operator fun set(key: FloatingButtonKey, position: FloatingButtonPosition) {
+        positions[key] = position
+    }
+
+    fun snapshot(): Map<FloatingButtonKey, FloatingButtonPosition> = positions.toMap()
 
     companion object {
         val Saver: Saver<FloatingButtonsState, Any> = listSaver(
-            save = { listOf(it.menu.side.name, it.menu.height, it.add.side.name, it.add.height) },
-            restore = { values ->
-                FloatingButtonsState(
-                    menu = FloatingButtonPosition(ButtonSide.valueOf(values[0] as String), values[1] as Float),
-                    add = FloatingButtonPosition(ButtonSide.valueOf(values[2] as String), values[3] as Float)
-                )
-            }
+            save = { state ->
+                state.snapshot().flatMap { (key, position) -> listOf(key.name, position.side.name, position.height) }
+            },
+            restore = { values -> FloatingButtonsState(values.chunked(3).mapNotNull { it.toPosition() }.toMap()) }
         )
     }
 }
 
-// Menu at the bottom right, add button at the bottom left, as before
+private fun List<Any>.toPosition(): Pair<FloatingButtonKey, FloatingButtonPosition>? {
+    val key = FloatingButtonKey.entries.firstOrNull { it.name == getOrNull(0) } ?: return null
+    val side = ButtonSide.entries.firstOrNull { it.name == getOrNull(1) } ?: return null
+    val height = getOrNull(2) as? Float ?: return null
+    return key to FloatingButtonPosition(side, height)
+}
+
+// Positions read from the store, then saved there after each move, so they
+// are found again when the app is opened later
 @Composable
-fun rememberFloatingButtonsState(): FloatingButtonsState = rememberSaveable(saver = FloatingButtonsState.Saver) {
-    FloatingButtonsState(
-        menu = FloatingButtonPosition(ButtonSide.END, 0f),
-        add = FloatingButtonPosition(ButtonSide.START, 0f)
-    )
+fun rememberFloatingButtonsState(store: FloatingButtonsStore): FloatingButtonsState {
+    val state = rememberSaveable(saver = FloatingButtonsState.Saver) {
+        FloatingButtonsState(
+            store.load().mapNotNull { (key, value) -> listOf(key, value.first, value.second).toPosition() }.toMap()
+        )
+    }
+    LaunchedEffect(state) {
+        snapshotFlow { state.snapshot() }
+            .drop(1)
+            .collect { positions ->
+                store.save(
+                    positions.entries.associate { (key, position) ->
+                        key.name to
+                            (position.side.name to position.height)
+                    }
+                )
+            }
+    }
+    return state
 }
 
 data class FloatingAddAction(val label: String, val onClick: () -> Unit)
 
-// Menu and add buttons that can be dragged anywhere. Once released, a button sticks
-// to the closest side with the usual margin, and never covers the other one.
-// The menu unfolds upwards in the lower half of the screen, downwards in the upper half.
+// A floating button of a screen: its place, its icon and what it does
+data class FloatingButtonSpec(
+    val key: FloatingButtonKey,
+    @param:DrawableRes val iconRes: Int,
+    val label: String,
+    val onClick: () -> Unit
+)
+
+// Menu and add buttons of the main screens
 @Composable
 fun MainFloatingButtons(
     state: FloatingButtonsState,
     menuItems: List<MainMenuItem>,
     modifier: Modifier = Modifier,
     addAction: FloatingAddAction? = null
+) {
+    FloatingButtons(
+        state = state,
+        buttons = listOfNotNull(
+            addAction?.let { FloatingButtonSpec(FloatingButtonKey.ADD, R.drawable.ic_add, it.label, it.onClick) }
+        ),
+        modifier = modifier,
+        menuItems = menuItems
+    )
+}
+
+// Floating buttons that can be dragged anywhere. Once released, a button sticks
+// to the closest side with the usual margin, and never covers another one.
+// With menuItems, a menu button is added: it unfolds upwards in the lower half
+// of the screen, downwards in the upper half.
+@Composable
+fun FloatingButtons(
+    state: FloatingButtonsState,
+    buttons: List<FloatingButtonSpec>,
+    modifier: Modifier = Modifier,
+    menuItems: List<MainMenuItem>? = null
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     val density = LocalDensity.current
@@ -96,49 +163,59 @@ fun MainFloatingButtons(
                 gap = ButtonGap.toPx()
             )
         }
-        val menu = state.menu
-        val add = area.keepApart(state.add, menu)
-        val menuTopLeft = Offset(area.x(menu.side), area.y(menu))
+        // Places in order: the menu first, then each button away from those already placed
+        val keys = listOfNotNull(FloatingButtonKey.MENU.takeIf { menuItems != null }) + buttons.map { it.key }
+        val placed = mutableMapOf<FloatingButtonKey, FloatingButtonPosition>()
+        keys.forEach { key -> placed[key] = area.keepApart(state[key], placed.values.toList()) }
+        fun othersThan(key: FloatingButtonKey) = placed.filterKeys { it != key }.values.toList()
+        fun topLeft(position: FloatingButtonPosition) = Offset(area.x(position.side), area.y(position))
 
-        if (expanded) {
-            MenuEntries(
-                items = menuItems,
-                side = menu.side,
-                anchor = menuTopLeft,
-                buttonSize = with(density) { ButtonSize.toPx() },
-                gap = with(density) { ButtonGap.toPx() },
-                unfoldUpwards = menu.height < HALF,
-                onItemClick = { item ->
-                    expanded = false
-                    item.onClick()
-                }
-            )
-        }
-
-        if (addAction != null) {
-            DraggableButton(
-                target = Offset(area.x(add.side), area.y(add)),
-                onDragStart = { expanded = false },
-                onDrop = { dropped -> state.add = area.drop(dropped.x, dropped.y, other = state.menu) }
-            ) {
-                FloatingActionButton(onClick = addAction.onClick) {
-                    Icon(painter = painterResource(R.drawable.ic_add), contentDescription = addAction.label)
+        buttons.forEach { button ->
+            val position = placed.getValue(button.key)
+            // Keyed: a button that appears or disappears does not take the place of another
+            key(button.key) {
+                DraggableButton(
+                    target = topLeft(position),
+                    onDragStart = { expanded = false },
+                    onDrop = { dropped -> state[button.key] = area.drop(dropped.x, dropped.y, othersThan(button.key)) }
+                ) {
+                    FloatingActionButton(onClick = button.onClick) {
+                        Icon(painter = painterResource(button.iconRes), contentDescription = button.label)
+                    }
                 }
             }
         }
 
-        DraggableButton(
-            target = menuTopLeft,
-            onDragStart = { expanded = false },
-            onDrop = { dropped ->
-                state.menu = area.drop(dropped.x, dropped.y, other = if (addAction != null) add else null)
-            }
-        ) {
-            FloatingActionButton(onClick = { expanded = !expanded }) {
-                Icon(
-                    painter = painterResource(if (expanded) R.drawable.ic_close else R.drawable.ic_menu),
-                    contentDescription = stringResource(if (expanded) R.string.menu_close else R.string.menu_open)
+        if (menuItems != null) {
+            val menu = placed.getValue(FloatingButtonKey.MENU)
+            val menuTopLeft = topLeft(menu)
+            if (expanded) {
+                MenuEntries(
+                    items = menuItems,
+                    side = menu.side,
+                    anchor = menuTopLeft,
+                    buttonSize = with(density) { ButtonSize.toPx() },
+                    gap = with(density) { ButtonGap.toPx() },
+                    unfoldUpwards = menu.height < HALF,
+                    onItemClick = { item ->
+                        expanded = false
+                        item.onClick()
+                    }
                 )
+            }
+            DraggableButton(
+                target = menuTopLeft,
+                onDragStart = { expanded = false },
+                onDrop = { dropped ->
+                    state[FloatingButtonKey.MENU] = area.drop(dropped.x, dropped.y, othersThan(FloatingButtonKey.MENU))
+                }
+            ) {
+                FloatingActionButton(onClick = { expanded = !expanded }) {
+                    Icon(
+                        painter = painterResource(if (expanded) R.drawable.ic_close else R.drawable.ic_menu),
+                        contentDescription = stringResource(if (expanded) R.string.menu_close else R.string.menu_open)
+                    )
+                }
             }
         }
     }
