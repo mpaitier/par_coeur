@@ -125,7 +125,8 @@ private fun AppNavGraph(signedIn: Boolean) {
                 ChapterListScreen(
                     onBack = { navController.navigateUp() },
                     onChapterClick = { chapterId -> navController.navigate(Route.DefinitionList(chapterId)) },
-                    onDeadlinesClick = { navController.navigate(Route.DeadlineList(courseId)) }
+                    onDeadlinesClick = { navController.navigate(Route.DeadlineList(courseId)) },
+                    floatingButtons = floatingButtons
                 )
             }
         }
@@ -133,7 +134,7 @@ private fun AppNavGraph(signedIn: Boolean) {
         composable<Route.DeadlineList> { backStackEntry ->
             val courseId = backStackEntry.toRoute<Route.DeadlineList>().courseId
             CourseThemed(CourseColorSource.Course(courseId)) {
-                DeadlineListScreen(onBack = { navController.navigateUp() })
+                DeadlineListScreen(onBack = { navController.navigateUp() }, floatingButtons = floatingButtons)
             }
         }
 
@@ -143,7 +144,8 @@ private fun AppNavGraph(signedIn: Boolean) {
                 DefinitionListScreen(
                     onBack = { navController.navigateUp() },
                     onAddDefinition = { navController.navigate(Route.DefinitionCreation(chapterId)) },
-                    onShowDefinition = { definitionId -> navController.navigate(Route.DefinitionDetail(definitionId)) }
+                    onShowDefinition = { definitionId -> navController.navigate(Route.DefinitionDetail(definitionId)) },
+                    floatingButtons = floatingButtons
                 )
             }
         }

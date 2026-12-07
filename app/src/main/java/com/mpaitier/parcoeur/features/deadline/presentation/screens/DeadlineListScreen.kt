@@ -1,21 +1,20 @@
 package com.mpaitier.parcoeur.features.deadline.presentation.screens
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -31,6 +30,10 @@ import com.mpaitier.parcoeur.features.deadline.presentation.viewmodels.DeadlineL
 import com.mpaitier.parcoeur.features.deadline.presentation.viewmodels.DeadlineListViewModel
 import com.mpaitier.parcoeur.shared.components.ConfirmDeleteDialog
 import com.mpaitier.parcoeur.shared.components.EmptyState
+import com.mpaitier.parcoeur.shared.components.FloatingButtonKey
+import com.mpaitier.parcoeur.shared.components.FloatingButtonSpec
+import com.mpaitier.parcoeur.shared.components.FloatingButtons
+import com.mpaitier.parcoeur.shared.components.FloatingButtonsState
 import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
 import com.mpaitier.parcoeur.shared.components.rememberNotificationPermissionRequest
 import java.time.LocalDate
@@ -40,6 +43,7 @@ private const val DEFAULT_DAYS_AHEAD = 7L
 @Composable
 fun DeadlineListScreen(
     onBack: () -> Unit,
+    floatingButtons: FloatingButtonsState,
     viewModel: DeadlineListViewModel = viewModel(factory = DeadlineListViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -47,6 +51,7 @@ fun DeadlineListScreen(
     DeadlineListContent(
         uiState = uiState,
         onBack = onBack,
+        floatingButtons = floatingButtons,
         onAddDeadline = viewModel::addDeadline,
         onUpdateDeadline = viewModel::updateDeadline,
         onDeleteDeadline = viewModel::deleteDeadline
@@ -57,6 +62,7 @@ fun DeadlineListScreen(
 private fun DeadlineListContent(
     uiState: DeadlineListUiState,
     onBack: () -> Unit,
+    floatingButtons: FloatingButtonsState,
     onAddDeadline: (DeadlineForm) -> Unit,
     onUpdateDeadline: (id: String, form: DeadlineForm) -> Unit,
     onDeleteDeadline: (id: String) -> Unit
@@ -75,41 +81,47 @@ private fun DeadlineListContent(
                 title = stringResource(R.string.deadline_list_title, uiState.courseName),
                 onBack = onBack
             )
-        },
-        floatingActionButton = {
-            FloatingActionButton(onClick = { showAddDialog = true }) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_add),
-                    contentDescription = stringResource(R.string.deadline_add)
-                )
-            }
         }
     ) { padding ->
-        when {
-            uiState.isLoading -> Unit
+        Box(modifier = Modifier.fillMaxSize()) {
+            when {
+                uiState.isLoading -> Unit
 
-            uiState.deadlines.isEmpty() -> EmptyState(
-                message = stringResource(R.string.deadline_list_empty),
-                modifier = Modifier.padding(padding)
-            )
+                uiState.deadlines.isEmpty() -> EmptyState(
+                    message = stringResource(R.string.deadline_list_empty),
+                    modifier = Modifier.padding(padding)
+                )
 
-            else -> LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
-                contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 88.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                items(items = uiState.deadlines, key = { it.id }) { deadline ->
-                    DeadlineCard(
-                        deadline = deadline,
-                        chapterTitles = deadline.chapterIds.mapNotNull { id -> chapterTitles[id] },
-                        today = uiState.today,
-                        onEdit = { editingDeadlineId = deadline.id },
-                        onDelete = { deletingDeadlineId = deadline.id }
-                    )
+                else -> LazyColumn(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(padding),
+                    contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 88.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(items = uiState.deadlines, key = { it.id }) { deadline ->
+                        DeadlineCard(
+                            deadline = deadline,
+                            chapterTitles = deadline.chapterIds.mapNotNull { id -> chapterTitles[id] },
+                            today = uiState.today,
+                            onEdit = { editingDeadlineId = deadline.id },
+                            onDelete = { deletingDeadlineId = deadline.id }
+                        )
+                    }
                 }
             }
+            FloatingButtons(
+                state = floatingButtons,
+                buttons = listOf(
+                    FloatingButtonSpec(
+                        key = FloatingButtonKey.ADD,
+                        iconRes = R.drawable.ic_add,
+                        label = stringResource(R.string.deadline_add),
+                        onClick = { showAddDialog = true }
+                    )
+                ),
+                modifier = Modifier.padding(padding)
+            )
         }
     }
 
@@ -175,6 +187,7 @@ private fun DeadlineListPreview() {
                 isLoading = false
             ),
             onBack = {},
+            floatingButtons = remember { FloatingButtonsState(emptyMap()) },
             onAddDeadline = {},
             onUpdateDeadline = { _, _ -> },
             onDeleteDeadline = {}

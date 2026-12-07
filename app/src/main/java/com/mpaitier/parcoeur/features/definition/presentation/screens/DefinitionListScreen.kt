@@ -2,6 +2,7 @@ package com.mpaitier.parcoeur.features.definition.presentation.screens
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,17 +12,15 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -36,6 +35,10 @@ import com.mpaitier.parcoeur.features.definition.presentation.viewmodels.Definit
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningLevel
 import com.mpaitier.parcoeur.features.learning.presentation.components.LearningProgress
 import com.mpaitier.parcoeur.shared.components.EmptyState
+import com.mpaitier.parcoeur.shared.components.FloatingButtonKey
+import com.mpaitier.parcoeur.shared.components.FloatingButtonSpec
+import com.mpaitier.parcoeur.shared.components.FloatingButtons
+import com.mpaitier.parcoeur.shared.components.FloatingButtonsState
 import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
 import kotlinx.coroutines.launch
 
@@ -45,6 +48,7 @@ fun DefinitionListScreen(
     onBack: () -> Unit,
     onShowDefinition: (definitionId: String) -> Unit,
     onAddDefinition: () -> Unit,
+    floatingButtons: FloatingButtonsState,
     viewModel: DefinitionListViewModel = viewModel(factory = DefinitionListViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -53,7 +57,8 @@ fun DefinitionListScreen(
         uiState = uiState,
         onBack = onBack,
         onShowDefinition = onShowDefinition,
-        onAddDefinition = onAddDefinition
+        onAddDefinition = onAddDefinition,
+        floatingButtons = floatingButtons
     )
 }
 
@@ -68,44 +73,50 @@ private fun DefinitionListContent(
     uiState: DefinitionListUiState,
     onBack: () -> Unit,
     onShowDefinition: (id: String) -> Unit,
-    onAddDefinition: () -> Unit
+    onAddDefinition: () -> Unit,
+    floatingButtons: FloatingButtonsState
 ) {
     val tabs = ChapterTab.entries
     val pagerState = rememberPagerState(pageCount = { tabs.size })
     val scope = rememberCoroutineScope()
 
     Scaffold(
-        topBar = { ParCoeurTopAppBar(title = uiState.chapterTitle, onBack = onBack) },
-        floatingActionButton = {
-            if (tabs[pagerState.currentPage] == ChapterTab.DEFINITIONS) {
-                FloatingActionButton(onClick = onAddDefinition) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_add),
-                        contentDescription = stringResource(R.string.definition_add)
-                    )
-                }
-            }
-        }
+        topBar = { ParCoeurTopAppBar(title = uiState.chapterTitle, onBack = onBack) }
     ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-        ) {
-            PrimaryScrollableTabRow(selectedTabIndex = pagerState.currentPage, edgePadding = 16.dp) {
-                tabs.forEachIndexed { index, tab ->
-                    Tab(
-                        selected = pagerState.currentPage == index,
-                        onClick = { scope.launch { pagerState.animateScrollToPage(index) } },
-                        text = { Text(text = stringResource(tab.title)) }
-                    )
+        Box(modifier = Modifier.fillMaxSize()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+            ) {
+                PrimaryScrollableTabRow(selectedTabIndex = pagerState.currentPage, edgePadding = 16.dp) {
+                    tabs.forEachIndexed { index, tab ->
+                        Tab(
+                            selected = pagerState.currentPage == index,
+                            onClick = { scope.launch { pagerState.animateScrollToPage(index) } },
+                            text = { Text(text = stringResource(tab.title)) }
+                        )
+                    }
+                }
+                HorizontalPager(state = pagerState, modifier = Modifier.fillMaxSize()) { page ->
+                    when (tabs[page]) {
+                        ChapterTab.DEFINITIONS -> DefinitionsTab(uiState = uiState, onShowDefinition = onShowDefinition)
+                    }
                 }
             }
-            HorizontalPager(state = pagerState, modifier = Modifier.fillMaxSize()) { page ->
-                when (tabs[page]) {
-                    ChapterTab.DEFINITIONS -> DefinitionsTab(uiState = uiState, onShowDefinition = onShowDefinition)
-                }
-            }
+            FloatingButtons(
+                state = floatingButtons,
+                buttons = listOfNotNull(
+                    // Only the definitions tab adds something
+                    FloatingButtonSpec(
+                        key = FloatingButtonKey.ADD,
+                        iconRes = R.drawable.ic_add,
+                        label = stringResource(R.string.definition_add),
+                        onClick = onAddDefinition
+                    ).takeIf { tabs[pagerState.currentPage] == ChapterTab.DEFINITIONS }
+                ),
+                modifier = Modifier.padding(padding)
+            )
         }
     }
 }
@@ -162,7 +173,8 @@ private fun DefinitionListPreview() {
             ),
             onBack = {},
             onShowDefinition = {},
-            onAddDefinition = {}
+            onAddDefinition = {},
+            floatingButtons = remember { FloatingButtonsState(emptyMap()) }
         )
     }
 }

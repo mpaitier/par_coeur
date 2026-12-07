@@ -3,6 +3,7 @@ package com.mpaitier.parcoeur.features.chapter.presentation.screens
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -15,7 +16,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -55,6 +55,10 @@ import com.mpaitier.parcoeur.features.deadline.presentation.components.NextDeadl
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningProgress
 import com.mpaitier.parcoeur.shared.components.ConfirmDeleteDialog
 import com.mpaitier.parcoeur.shared.components.EmptyState
+import com.mpaitier.parcoeur.shared.components.FloatingButtonKey
+import com.mpaitier.parcoeur.shared.components.FloatingButtonSpec
+import com.mpaitier.parcoeur.shared.components.FloatingButtons
+import com.mpaitier.parcoeur.shared.components.FloatingButtonsState
 import com.mpaitier.parcoeur.shared.components.InlineCreationCard
 import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
 import com.mpaitier.parcoeur.shared.components.TextInputDialog
@@ -68,6 +72,7 @@ fun ChapterListScreen(
     onBack: () -> Unit,
     onChapterClick: (chapterId: String) -> Unit,
     onDeadlinesClick: () -> Unit,
+    floatingButtons: FloatingButtonsState,
     viewModel: ChapterListViewModel = viewModel(factory = ChapterListViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -77,6 +82,7 @@ fun ChapterListScreen(
         onBack = onBack,
         onChapterClick = onChapterClick,
         onDeadlinesClick = onDeadlinesClick,
+        floatingButtons = floatingButtons,
         onSortOrderChange = viewModel::setSortOrder,
         onMoveChapter = viewModel::moveChapter,
         onConfirmReorder = viewModel::confirmReordering,
@@ -112,6 +118,7 @@ private fun ChapterListContent(
     onBack: () -> Unit,
     onChapterClick: (id: String) -> Unit,
     onDeadlinesClick: () -> Unit,
+    floatingButtons: FloatingButtonsState,
     onSortOrderChange: (ChapterSortOrder) -> Unit,
     onMoveChapter: (id: String, offset: Int) -> Unit,
     onConfirmReorder: () -> Unit,
@@ -173,84 +180,86 @@ private fun ChapterListContent(
                     }
                 }
             )
-        },
-        floatingActionButton = {
-            if (!isCreating) {
-                FloatingActionButton(
-                    onClick = {
-                        newTitle = ""
-                        isCreating = true
-                    }
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_add),
-                        contentDescription = stringResource(R.string.chapter_add)
-                    )
-                }
-            }
         }
     ) { padding ->
-        Column(modifier = Modifier.padding(padding)) {
-            uiState.nextDeadline?.let { deadline ->
-                NextDeadlineBanner(deadline = deadline, today = uiState.today, onClick = onDeadlinesClick)
-            }
-            if (teachers.isNotEmpty()) {
-                Text(
-                    text = stringResource(R.string.teachers_list, teachers.joinToString { it.name }),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { managingTeachers = true }
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            when {
-                uiState.isLoading -> Unit
+        Box(modifier = Modifier.fillMaxSize()) {
+            Column(modifier = Modifier.padding(padding)) {
+                uiState.nextDeadline?.let { deadline ->
+                    NextDeadlineBanner(deadline = deadline, today = uiState.today, onClick = onDeadlinesClick)
+                }
+                if (teachers.isNotEmpty()) {
+                    Text(
+                        text = stringResource(R.string.teachers_list, teachers.joinToString { it.name }),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { managingTeachers = true }
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                when {
+                    uiState.isLoading -> Unit
 
-                uiState.chapters.isEmpty() && !isCreating -> EmptyState(
-                    message = stringResource(R.string.chapter_list_empty)
-                )
+                    uiState.chapters.isEmpty() && !isCreating -> EmptyState(
+                        message = stringResource(R.string.chapter_list_empty)
+                    )
 
-                else -> LazyColumn(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .imePadding(),
-                    state = listState,
-                    contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 88.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    items(items = uiState.chapters, key = { it.chapter.id }) { item ->
-                        val chapter = item.chapter
-                        ChapterCard(
-                            chapter = chapter,
-                            number = item.number,
-                            progress = item.progress,
-                            onClick = { onChapterClick(chapter.id) },
-                            onRename = { renamingChapterId = chapter.id },
-                            onDelete = { deletingChapterId = chapter.id },
-                            onEditTeachers = { teachersChapterId = chapter.id },
-                            onToggleVisibility = { onSetChapterVisibility(chapter.id, !chapter.isPublic) },
-                            teacherNames = item.teacherNames
-                        )
-                    }
-                    if (isCreating) {
-                        item(key = NEW_CHAPTER_KEY) {
-                            InlineCreationCard(
-                                value = newTitle,
-                                onValueChange = { newTitle = it },
-                                placeholder = stringResource(R.string.chapter_title_label),
-                                onConfirm = {
-                                    onAddChapter(newTitle.trim())
-                                    isCreating = false
-                                },
-                                onCancel = { isCreating = false },
-                                leading = { Spacer(modifier = Modifier.width(12.dp)) }
+                    else -> LazyColumn(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .imePadding(),
+                        state = listState,
+                        contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 88.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        items(items = uiState.chapters, key = { it.chapter.id }) { item ->
+                            val chapter = item.chapter
+                            ChapterCard(
+                                chapter = chapter,
+                                number = item.number,
+                                progress = item.progress,
+                                onClick = { onChapterClick(chapter.id) },
+                                onRename = { renamingChapterId = chapter.id },
+                                onDelete = { deletingChapterId = chapter.id },
+                                onEditTeachers = { teachersChapterId = chapter.id },
+                                onToggleVisibility = { onSetChapterVisibility(chapter.id, !chapter.isPublic) },
+                                teacherNames = item.teacherNames
                             )
+                        }
+                        if (isCreating) {
+                            item(key = NEW_CHAPTER_KEY) {
+                                InlineCreationCard(
+                                    value = newTitle,
+                                    onValueChange = { newTitle = it },
+                                    placeholder = stringResource(R.string.chapter_title_label),
+                                    onConfirm = {
+                                        onAddChapter(newTitle.trim())
+                                        isCreating = false
+                                    },
+                                    onCancel = { isCreating = false },
+                                    leading = { Spacer(modifier = Modifier.width(12.dp)) }
+                                )
+                            }
                         }
                     }
                 }
             }
+            FloatingButtons(
+                state = floatingButtons,
+                buttons = listOfNotNull(
+                    FloatingButtonSpec(
+                        key = FloatingButtonKey.ADD,
+                        iconRes = R.drawable.ic_add,
+                        label = stringResource(R.string.chapter_add),
+                        onClick = {
+                            newTitle = ""
+                            isCreating = true
+                        }
+                    ).takeIf { !isCreating }
+                ),
+                modifier = Modifier.padding(padding)
+            )
         }
     }
 
@@ -381,6 +390,7 @@ private fun ChapterListPreview() {
             onBack = {},
             onChapterClick = {},
             onDeadlinesClick = {},
+            floatingButtons = remember { FloatingButtonsState(emptyMap()) },
             onSortOrderChange = {},
             onMoveChapter = { _, _ -> },
             onConfirmReorder = {},
