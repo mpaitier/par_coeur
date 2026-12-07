@@ -12,7 +12,12 @@
           "package_name": "com.mpaitier.parcoeur"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "000000000000-fake.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "fake-api-key-for-ci"
