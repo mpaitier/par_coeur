@@ -9,7 +9,9 @@ data class Course(
     val numberedChapters: Boolean = false,
     val chapterSortOrder: ChapterSortOrder = ChapterSortOrder.CREATION,
     // In the order they were added
-    val teachers: List<Teacher> = emptyList()
+    val teachers: List<Teacher> = emptyList(),
+    // Shared in the library, with the chapters and definitions that are not private
+    val isPublic: Boolean = false
 ) {
     companion object {
         const val DEFAULT_COLOR: Int = 0xFF2196F3.toInt()

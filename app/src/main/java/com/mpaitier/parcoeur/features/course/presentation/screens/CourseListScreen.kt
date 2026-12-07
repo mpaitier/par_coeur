@@ -16,12 +16,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -83,7 +85,8 @@ fun CourseListScreen(
         floatingButtons = floatingButtons,
         onAddCourse = viewModel::addCourse,
         onUpdateCourse = viewModel::updateCourse,
-        onDeleteCourse = viewModel::deleteCourse
+        onDeleteCourse = viewModel::deleteCourse,
+        onSetCourseVisibility = viewModel::setCourseVisibility
     )
 }
 
@@ -96,13 +99,15 @@ private fun CourseListContent(
     floatingButtons: FloatingButtonsState,
     onAddCourse: (name: String, color: Int, numberedChapters: Boolean) -> Unit,
     onUpdateCourse: (id: String, name: String, color: Int, numberedChapters: Boolean) -> Unit,
-    onDeleteCourse: (id: String) -> Unit
+    onDeleteCourse: (id: String) -> Unit,
+    onSetCourseVisibility: (id: String, isPublic: Boolean) -> Unit
 ) {
     // Course being created or edited in place. Plain remember: leaving the screen drops it.
     var draft by remember { mutableStateOf<CourseDraft?>(null) }
     var showColorPicker by remember { mutableStateOf(false) }
     // Only ids are saved: they survive a rotation, unlike Course objects
     var deletingCourseId by rememberSaveable { mutableStateOf<String?>(null) }
+    var publishingCourseId by rememberSaveable { mutableStateOf<String?>(null) }
 
     Scaffold(
         topBar = { ParCoeurLogoTopAppBar() }
@@ -138,7 +143,15 @@ private fun CourseListContent(
                         numberedChapters = course.numberedChapters
                     )
                 },
-                onDelete = { deletingCourseId = it }
+                onDelete = { deletingCourseId = it },
+                onToggleVisibility = { course ->
+                    // Making a course public is confirmed, making it private is not
+                    if (course.isPublic) {
+                        onSetCourseVisibility(course.id, false)
+                    } else {
+                        publishingCourseId = course.id
+                    }
+                }
             )
             MainFloatingButtons(
                 state = floatingButtons,
@@ -170,6 +183,29 @@ private fun CourseListContent(
                 showColorPicker = false
             },
             onDismiss = { showColorPicker = false }
+        )
+    }
+
+    uiState.courses.firstOrNull { it.course.id == publishingCourseId }?.course?.let { course ->
+        AlertDialog(
+            onDismissRequest = { publishingCourseId = null },
+            title = { Text(text = stringResource(R.string.visibility_publish_title)) },
+            text = { Text(text = stringResource(R.string.visibility_publish_message, course.name)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        publishingCourseId = null
+                        onSetCourseVisibility(course.id, true)
+                    }
+                ) {
+                    Text(text = stringResource(R.string.visibility_make_public))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { publishingCourseId = null }) {
+                    Text(text = stringResource(R.string.action_cancel))
+                }
+            }
         )
     }
 
@@ -208,7 +244,8 @@ private fun CourseListBody(
     draftActions: CourseDraftActions,
     onCourseClick: (id: String) -> Unit,
     onEdit: (Course) -> Unit,
-    onDelete: (id: String) -> Unit
+    onDelete: (id: String) -> Unit,
+    onToggleVisibility: (Course) -> Unit
 ) {
     val listState = rememberLazyListState()
     val isCreating = draft != null && draft.courseId == null
@@ -242,7 +279,8 @@ private fun CourseListBody(
                         today = uiState.today,
                         onClick = { onCourseClick(course.id) },
                         onEdit = { onEdit(course) },
-                        onDelete = { onDelete(course.id) }
+                        onDelete = { onDelete(course.id) },
+                        onToggleVisibility = { onToggleVisibility(course) }
                     )
                 }
             }
@@ -335,7 +373,8 @@ private fun CourseListPreview() {
             floatingButtons = rememberFloatingButtonsState(),
             onAddCourse = { _, _, _ -> },
             onUpdateCourse = { _, _, _, _ -> },
-            onDeleteCourse = {}
+            onDeleteCourse = {},
+            onSetCourseVisibility = { _, _ -> }
         )
     }
 }

@@ -12,8 +12,9 @@ interface ChapterRepository {
 
     fun getChapter(id: String): Flow<Chapter?>
 
-    // Returns the id of the created chapter
-    suspend fun addChapter(courseId: String, title: String, position: Int): String
+    // Returns the id of the created chapter, public unless made private later;
+    // isShared tells whether its course is in the library
+    suspend fun addChapter(courseId: String, title: String, position: Int, isShared: Boolean = false): String
 
     suspend fun renameChapter(id: String, title: String)
 
@@ -22,6 +23,8 @@ interface ChapterRepository {
 
     // Replaces the teachers of the chapter
     suspend fun setTeachers(id: String, teacherIds: List<String>)
+
+    suspend fun setVisibility(id: String, isPublic: Boolean, isShared: Boolean)
 
     suspend fun deleteChapter(id: String)
 }

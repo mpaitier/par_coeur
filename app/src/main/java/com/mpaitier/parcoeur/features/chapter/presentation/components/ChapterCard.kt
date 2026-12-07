@@ -18,6 +18,8 @@ import com.mpaitier.parcoeur.features.chapter.domain.entities.Chapter
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningProgress
 import com.mpaitier.parcoeur.shared.components.ItemAction
 import com.mpaitier.parcoeur.shared.components.ItemActionsMenu
+import com.mpaitier.parcoeur.shared.components.VisibilityLabel
+import com.mpaitier.parcoeur.shared.components.visibilityAction
 
 // number is shown before the title when the course numbers its chapters
 @Composable
@@ -29,6 +31,7 @@ fun ChapterCard(
     onRename: () -> Unit,
     onDelete: () -> Unit,
     onEditTeachers: () -> Unit,
+    onToggleVisibility: () -> Unit,
     modifier: Modifier = Modifier,
     teacherNames: List<String> = emptyList()
 ) {
@@ -47,6 +50,7 @@ fun ChapterCard(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                VisibilityLabel(isShared = chapter.isShared, isPublic = chapter.isPublic)
                 if (teacherNames.isNotEmpty()) {
                     Text(
                         text = stringResource(R.string.teachers_list, teacherNames.joinToString()),
@@ -64,7 +68,8 @@ fun ChapterCard(
                         text = stringResource(R.string.chapter_teachers),
                         iconRes = R.drawable.ic_school,
                         onClick = onEditTeachers
-                    )
+                    ),
+                    visibilityAction(isPublic = chapter.isPublic, onToggle = onToggleVisibility)
                 )
             )
         }

@@ -12,10 +12,13 @@ interface DefinitionRepository {
 
     fun getDefinition(id: String): Flow<Definition?>
 
-    // Returns the id of the created definition, which starts at LearningLevel.NOT_STARTED
-    suspend fun addDefinition(chapterId: String, term: String, content: String): String
+    // Returns the id of the created definition, which starts at LearningLevel.NOT_STARTED.
+    // It is public unless made private later; isShared tells whether its chapter is in the library.
+    suspend fun addDefinition(chapterId: String, term: String, content: String, isShared: Boolean = false): String
 
     suspend fun updateDefinition(id: String, term: String, content: String)
+
+    suspend fun setVisibility(id: String, isPublic: Boolean, isShared: Boolean)
 
     suspend fun updateLevel(id: String, level: LearningLevel)
 

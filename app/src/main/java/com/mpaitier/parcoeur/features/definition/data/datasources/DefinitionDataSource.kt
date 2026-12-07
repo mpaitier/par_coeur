@@ -15,6 +15,8 @@ interface DefinitionDataSource {
     // Replaces the term and the content
     suspend fun updateText(id: String, term: String, content: String)
 
+    suspend fun updateVisibility(id: String, isPublic: Boolean, visibility: String)
+
     suspend fun updateLevel(id: String, level: String)
 
     // Saves the new level and adds the exercise time to the history

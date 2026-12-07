@@ -40,6 +40,12 @@ class DefinitionWithProgressDataSource(
         texts.update { list -> list.map { if (it.id == id) it.copy(term = term, content = content) else it } }
     }
 
+    override suspend fun updateVisibility(id: String, isPublic: Boolean, visibility: String) {
+        texts.update { list ->
+            list.map { if (it.id == id) it.copy(isPublic = isPublic, visibility = visibility) else it }
+        }
+    }
+
     override suspend fun updateLevel(id: String, level: String) {
         updateProgress(id) { it.copy(level = level) }
     }
@@ -68,8 +74,16 @@ private fun DefinitionTextModel.withProgress(progress: ProgressModel?) = Definit
     term = term,
     content = content,
     level = progress?.level ?: ProgressModel.NOT_STARTED,
-    practiceDates = progress?.practiceDates.orEmpty()
+    practiceDates = progress?.practiceDates.orEmpty(),
+    isPublic = isPublic,
+    visibility = visibility
 )
 
-private fun DefinitionModel.toText() =
-    DefinitionTextModel(id = id, chapterId = chapterId, term = term, content = content)
+private fun DefinitionModel.toText() = DefinitionTextModel(
+    id = id,
+    chapterId = chapterId,
+    term = term,
+    content = content,
+    isPublic = isPublic,
+    visibility = visibility
+)

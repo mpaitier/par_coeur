@@ -14,6 +14,7 @@ import com.mpaitier.parcoeur.features.course.domain.usecases.AddCourseUseCase
 import com.mpaitier.parcoeur.features.course.domain.usecases.DeleteCourseUseCase
 import com.mpaitier.parcoeur.features.course.domain.usecases.GetCoursesProgressUseCase
 import com.mpaitier.parcoeur.features.course.domain.usecases.GetCoursesUseCase
+import com.mpaitier.parcoeur.features.course.domain.usecases.SetCourseVisibilityUseCase
 import com.mpaitier.parcoeur.features.course.domain.usecases.UpdateCourseUseCase
 import com.mpaitier.parcoeur.features.deadline.domain.entities.Deadline
 import com.mpaitier.parcoeur.features.deadline.domain.usecases.GetNextDeadlinesUseCase
@@ -40,7 +41,8 @@ class CourseListViewModel(
     private val addCourseUseCase: AddCourseUseCase,
     private val updateCourseUseCase: UpdateCourseUseCase,
     private val deleteCourseUseCase: DeleteCourseUseCase,
-    private val addRecentColorUseCase: AddRecentColorUseCase
+    private val addRecentColorUseCase: AddRecentColorUseCase,
+    private val setCourseVisibilityUseCase: SetCourseVisibilityUseCase
 ) : ViewModel() {
     private val today = LocalDate.now()
 
@@ -83,6 +85,10 @@ class CourseListViewModel(
         viewModelScope.launch { deleteCourseUseCase(id) }
     }
 
+    fun setCourseVisibility(id: String, isPublic: Boolean) {
+        viewModelScope.launch { setCourseVisibilityUseCase(id, isPublic) }
+    }
+
     companion object {
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
@@ -97,7 +103,12 @@ class CourseListViewModel(
                     addCourseUseCase = AddCourseUseCase(AppContainer.courseRepository),
                     updateCourseUseCase = UpdateCourseUseCase(AppContainer.courseRepository),
                     deleteCourseUseCase = AppContainer.deleteCourseUseCase(),
-                    addRecentColorUseCase = AddRecentColorUseCase(AppContainer.recentColorRepository)
+                    addRecentColorUseCase = AddRecentColorUseCase(AppContainer.recentColorRepository),
+                    setCourseVisibilityUseCase = SetCourseVisibilityUseCase(
+                        AppContainer.courseRepository,
+                        AppContainer.chapterRepository,
+                        AppContainer.definitionRepository
+                    )
                 )
             }
         }

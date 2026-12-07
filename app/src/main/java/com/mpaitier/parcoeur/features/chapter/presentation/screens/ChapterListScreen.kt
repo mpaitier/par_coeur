@@ -84,6 +84,7 @@ fun ChapterListScreen(
         onAddChapter = viewModel::addChapter,
         onRenameChapter = viewModel::renameChapter,
         onDeleteChapter = viewModel::deleteChapter,
+        onSetChapterVisibility = viewModel::setChapterVisibility,
         teacherActions = TeacherActions(
             onAdd = viewModel::addTeacher,
             onRename = viewModel::renameTeacher,
@@ -118,6 +119,7 @@ private fun ChapterListContent(
     onAddChapter: (title: String) -> Unit,
     onRenameChapter: (id: String, title: String) -> Unit,
     onDeleteChapter: (id: String) -> Unit,
+    onSetChapterVisibility: (id: String, isPublic: Boolean) -> Unit,
     teacherActions: TeacherActions
 ) {
     val reorderChapters = uiState.reorderChapters
@@ -228,6 +230,7 @@ private fun ChapterListContent(
                             onRename = { renamingChapterId = chapter.id },
                             onDelete = { deletingChapterId = chapter.id },
                             onEditTeachers = { teachersChapterId = chapter.id },
+                            onToggleVisibility = { onSetChapterVisibility(chapter.id, !chapter.isPublic) },
                             teacherNames = item.teacherNames
                         )
                     }
@@ -385,6 +388,7 @@ private fun ChapterListPreview() {
             onAddChapter = {},
             onRenameChapter = { _, _ -> },
             onDeleteChapter = {},
+            onSetChapterVisibility = { _, _ -> },
             teacherActions = TeacherActions.NONE
         )
     }

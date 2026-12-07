@@ -39,6 +39,12 @@ class ChapterLocalDataSource(private val store: ListStore<ChapterModel>) : Chapt
         store.update { list -> list.map { if (it.id == id) it.copy(teacherIds = teacherIds) else it } }
     }
 
+    override suspend fun updateVisibility(id: String, isPublic: Boolean, visibility: String) {
+        store.update { list ->
+            list.map { if (it.id == id) it.copy(isPublic = isPublic, visibility = visibility) else it }
+        }
+    }
+
     override suspend fun delete(id: String) {
         store.update { list -> list.filterNot { it.id == id } }
     }

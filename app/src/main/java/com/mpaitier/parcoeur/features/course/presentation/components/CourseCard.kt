@@ -30,7 +30,9 @@ import com.mpaitier.parcoeur.features.course.domain.entities.Course
 import com.mpaitier.parcoeur.features.deadline.domain.entities.Deadline
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningProgress
 import com.mpaitier.parcoeur.shared.components.ItemActionsMenu
+import com.mpaitier.parcoeur.shared.components.VisibilityLabel
 import com.mpaitier.parcoeur.shared.components.countdownLabel
+import com.mpaitier.parcoeur.shared.components.visibilityAction
 import java.time.LocalDate
 
 // Width of the colored stripe of a course card
@@ -46,6 +48,7 @@ fun CourseCard(
     onClick: () -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
+    onToggleVisibility: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card(onClick = onClick, modifier = modifier.fillMaxWidth()) {
@@ -63,6 +66,7 @@ fun CourseCard(
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Text(text = course.name, style = MaterialTheme.typography.titleMedium)
+                VisibilityLabel(isShared = course.isPublic, isPublic = course.isPublic)
                 IconLine(
                     iconRes = R.drawable.ic_description,
                     text = stringResource(R.string.definitions_learned, progress.learned, progress.total)
@@ -87,7 +91,8 @@ fun CourseCard(
                 editLabel = stringResource(R.string.action_edit),
                 onEdit = onEdit,
                 onDelete = onDelete,
-                modifier = Modifier.padding(top = 4.dp)
+                modifier = Modifier.padding(top = 4.dp),
+                extraActions = listOf(visibilityAction(isPublic = course.isPublic, onToggle = onToggleVisibility))
             )
         }
     }

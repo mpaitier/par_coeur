@@ -19,5 +19,7 @@ interface ChapterDataSource {
 
     suspend fun updateTeachers(id: String, teacherIds: List<String>)
 
+    suspend fun updateVisibility(id: String, isPublic: Boolean, visibility: String)
+
     suspend fun delete(id: String)
 }
