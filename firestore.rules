@@ -1,0 +1,68 @@
+rules_version = '2';
+
+// Every document carries the id of its owner (ownerId).
+// The owner reads and writes their documents. Courses, chapters and
+// definitions marked PUBLIC can also be read by any signed-in user (library).
+// Progress and deadlines stay private.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner() {
+      return signedIn() && resource.data.ownerId == request.auth.uid;
+    }
+
+    function createsOwnDocument() {
+      return signedIn() && request.resource.data.ownerId == request.auth.uid;
+    }
+
+    // The owner cannot give a document to someone else
+    function keepsOwner() {
+      return request.resource.data.ownerId == resource.data.ownerId;
+    }
+
+    function isPublic() {
+      return resource.data.get('visibility', 'PRIVATE') == 'PUBLIC';
+    }
+
+    match /courses/{courseId} {
+      allow read: if isOwner() || (signedIn() && isPublic());
+      allow create: if createsOwnDocument();
+      allow update: if isOwner() && keepsOwner();
+      allow delete: if isOwner();
+    }
+
+    match /chapters/{chapterId} {
+      allow read: if isOwner() || (signedIn() && isPublic());
+      allow create: if createsOwnDocument();
+      allow update: if isOwner() && keepsOwner();
+      allow delete: if isOwner();
+    }
+
+    match /definitions/{definitionId} {
+      allow read: if isOwner() || (signedIn() && isPublic());
+      allow create: if createsOwnDocument();
+      allow update: if isOwner() && keepsOwner();
+      allow delete: if isOwner();
+    }
+
+    match /progress/{definitionId} {
+      allow read, delete: if isOwner();
+      allow create: if createsOwnDocument();
+      allow update: if isOwner() && keepsOwner();
+    }
+
+    match /deadlines/{deadlineId} {
+      allow read, delete: if isOwner();
+      allow create: if createsOwnDocument();
+      allow update: if isOwner() && keepsOwner();
+    }
+
+    // Profile (school, class year), for feat/account
+    match /users/{userId} {
+      allow read, write: if signedIn() && request.auth.uid == userId;
+    }
+  }
+}
