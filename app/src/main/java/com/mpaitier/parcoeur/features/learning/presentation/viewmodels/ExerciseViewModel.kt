@@ -39,8 +39,13 @@ data class ExerciseUiState(
     val blankPageResult: BlankPageResult? = null,
     val blankPageAccepted: Boolean? = null,
     val attempt: Int = 0,
+    // Place of the definition in a series of exercises (1 of 1 for a single one)
+    val position: Int = 1,
+    val total: Int = 1,
     val isLoading: Boolean = true
 ) {
+    val hasNext: Boolean get() = position < total
+
     val isChecked: Boolean get() = correctBlanks != null || blankPageResult != null
 
     val isPassed: Boolean
@@ -64,13 +69,21 @@ data class ExerciseUiState(
 }
 
 class ExerciseViewModel(
-    savedStateHandle: SavedStateHandle,
+    private val savedStateHandle: SavedStateHandle,
     private val getDefinitionUseCase: GetDefinitionUseCase,
     private val buildExerciseUseCase: BuildExerciseUseCase,
     private val checkExerciseUseCase: CheckExerciseUseCase,
     private val reviewDefinitionUseCase: ReviewDefinitionUseCase
 ) : ViewModel() {
-    private val definitionId = savedStateHandle.toRoute<Route.Exercise>().definitionId
+    private val route = savedStateHandle.toRoute<Route.Exercise>()
+    private val definitionIds = listOf(route.definitionId) + route.queuedIds
+
+    // Kept in the saved state: a series goes on from the same definition after the app is killed
+    private var index: Int
+        get() = savedStateHandle[INDEX_KEY] ?: 0
+        set(value) {
+            savedStateHandle[INDEX_KEY] = value
+        }
     private var definition: Definition? = null
 
     private val _uiState = MutableStateFlow(ExerciseUiState())
@@ -83,14 +96,23 @@ class ExerciseViewModel(
     // Reads the definition and builds a new exercise (also used by "try again")
     fun start() {
         viewModelScope.launch {
-            val current = getDefinitionUseCase(definitionId).first()
+            val current = getDefinitionUseCase(definitionIds[index]).first()
             definition = current
             _uiState.value = ExerciseUiState(
                 exercise = current?.let { buildExerciseUseCase(it) },
                 attempt = _uiState.value.attempt + 1,
+                position = index + 1,
+                total = definitionIds.size,
                 isLoading = false
             )
         }
+    }
+
+    // Next definition of the series
+    fun next() {
+        if (index >= definitionIds.lastIndex) return
+        index += 1
+        start()
     }
 
     fun selectBlank(index: Int) {
@@ -160,6 +182,8 @@ class ExerciseViewModel(
     }
 
     companion object {
+        private const val INDEX_KEY = "series_index"
+
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 ExerciseViewModel(

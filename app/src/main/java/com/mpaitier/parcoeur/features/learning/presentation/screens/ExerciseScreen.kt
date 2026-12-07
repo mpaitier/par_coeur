@@ -18,9 +18,11 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
@@ -61,7 +63,8 @@ fun ExerciseScreen(onBack: () -> Unit, viewModel: ExerciseViewModel = viewModel(
         onBlankPageChange = viewModel::setBlankPageText,
         onCheck = viewModel::check,
         onJudgeBlankPage = viewModel::judgeBlankPage,
-        onRetry = viewModel::start
+        onRetry = viewModel::start,
+        onNext = viewModel::next
     )
 }
 
@@ -75,7 +78,8 @@ private fun ExerciseContent(
     onBlankPageChange: (String) -> Unit,
     onCheck: () -> Unit,
     onJudgeBlankPage: (accepted: Boolean) -> Unit,
-    onRetry: () -> Unit
+    onRetry: () -> Unit,
+    onNext: () -> Unit
 ) {
     val exercise = uiState.exercise
 
@@ -98,6 +102,13 @@ private fun ExerciseContent(
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
+                if (uiState.total > 1) {
+                    Text(
+                        text = stringResource(R.string.exercise_series_position, uiState.position, uiState.total),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
                 ExerciseHeader(exercise = exercise)
 
                 if (exercise.kind == ExerciseKind.BLANK_PAGE) {
@@ -139,7 +150,8 @@ private fun ExerciseContent(
                         passed = uiState.isPassed,
                         targetLevel = exercise.targetLevel,
                         onRetry = onRetry,
-                        onFinish = onBack
+                        onFinish = onBack,
+                        onNext = onNext.takeIf { uiState.hasNext }
                     )
                 } else if (!uiState.isChecked) {
                     Button(onClick = onCheck, enabled = uiState.canCheck, modifier = Modifier.fillMaxWidth()) {
@@ -276,8 +288,15 @@ private fun BlankPageJudgement(onJudge: (accepted: Boolean) -> Unit) {
     }
 }
 
+// onNext is set in a series that is not over: the main button goes to the next definition
 @Composable
-private fun ExerciseResult(passed: Boolean, targetLevel: LearningLevel, onRetry: () -> Unit, onFinish: () -> Unit) {
+private fun ExerciseResult(
+    passed: Boolean,
+    targetLevel: LearningLevel,
+    onRetry: () -> Unit,
+    onFinish: () -> Unit,
+    onNext: (() -> Unit)?
+) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
@@ -295,8 +314,23 @@ private fun ExerciseResult(passed: Boolean, targetLevel: LearningLevel, onRetry:
                         Text(text = stringResource(R.string.exercise_retry))
                     }
                 }
-                Button(onClick = onFinish, modifier = Modifier.weight(1f)) {
-                    Text(text = stringResource(R.string.exercise_finish))
+                Button(onClick = onNext ?: onFinish, modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(
+                            if (onNext !=
+                                null
+                            ) {
+                                R.string.exercise_next
+                            } else {
+                                R.string.exercise_finish
+                            }
+                        )
+                    )
+                }
+            }
+            if (onNext != null) {
+                TextButton(onClick = onFinish, modifier = Modifier.align(Alignment.End)) {
+                    Text(text = stringResource(R.string.exercise_stop_series))
                 }
             }
         }

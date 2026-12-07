@@ -120,6 +120,9 @@
     <string name="exercise_check">Vérifier</string>
     <string name="exercise_retry">Réessayer</string>
     <string name="exercise_finish">Terminer</string>
+    <string name="exercise_next">Définition suivante</string>
+    <string name="exercise_stop_series">Arrêter la série</string>
+    <string name="exercise_series_position">Définition %1$d sur %2$d</string>
     <string name="exercise_passed">Réussi&#160;!</string>
     <string name="exercise_failed">Pas encore… Le niveau ne change pas.</string>
     <string name="exercise_instruction_place_words">Touche un mot pour le placer dans le premier trou libre, ou touche d’abord un trou pour le choisir.</string>
