@@ -47,6 +47,7 @@ private const val DEFAULT_DAYS_AHEAD = 7L
 @Composable
 fun CalendarScreen(
     onCoursesClick: () -> Unit,
+    onLibraryClick: () -> Unit,
     onSettingsClick: () -> Unit,
     floatingButtons: FloatingButtonsState,
     viewModel: CalendarViewModel = viewModel(factory = CalendarViewModel.Factory)
@@ -56,6 +57,7 @@ fun CalendarScreen(
     CalendarContent(
         uiState = uiState,
         onCoursesClick = onCoursesClick,
+        onLibraryClick = onLibraryClick,
         onSettingsClick = onSettingsClick,
         floatingButtons = floatingButtons,
         onSelectDay = viewModel::selectDate,
@@ -69,6 +71,7 @@ fun CalendarScreen(
 private fun CalendarContent(
     uiState: CalendarUiState,
     onCoursesClick: () -> Unit,
+    onLibraryClick: () -> Unit,
     onSettingsClick: () -> Unit,
     floatingButtons: FloatingButtonsState,
     onSelectDay: (LocalDate) -> Unit,
@@ -114,6 +117,7 @@ private fun CalendarContent(
                     current = MainDestination.CALENDAR,
                     onCoursesClick = onCoursesClick,
                     onCalendarClick = {},
+                    onLibraryClick = onLibraryClick,
                     onSettingsClick = onSettingsClick
                 ),
                 addAction = FloatingAddAction(label = stringResource(R.string.deadline_add)) {
@@ -196,6 +200,7 @@ private fun CalendarPreview() {
                 isLoading = false
             ),
             onCoursesClick = {},
+            onLibraryClick = {},
             onSettingsClick = {},
             floatingButtons = rememberFloatingButtonsState(),
             onSelectDay = {},

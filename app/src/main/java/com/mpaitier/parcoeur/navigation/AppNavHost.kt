@@ -24,6 +24,7 @@ import com.mpaitier.parcoeur.features.definition.presentation.screens.Definition
 import com.mpaitier.parcoeur.features.definition.presentation.screens.DefinitionDetailScreen
 import com.mpaitier.parcoeur.features.definition.presentation.screens.DefinitionListScreen
 import com.mpaitier.parcoeur.features.learning.presentation.screens.ExerciseScreen
+import com.mpaitier.parcoeur.features.library.presentation.screens.LibraryScreen
 import com.mpaitier.parcoeur.features.settings.presentation.screens.SettingsScreen
 import com.mpaitier.parcoeur.shared.components.rememberFloatingButtonsState
 
@@ -77,6 +78,7 @@ private fun AppNavGraph(signedIn: Boolean) {
             CourseListScreen(
                 onCourseClick = { courseId -> navController.navigate(Route.ChapterList(courseId)) },
                 onCalendarClick = { navController.openMainScreen(Route.Calendar) },
+                onLibraryClick = { navController.openMainScreen(Route.Library) },
                 onSettingsClick = { navController.openMainScreen(Route.Settings) },
                 floatingButtons = floatingButtons
             )
@@ -86,7 +88,21 @@ private fun AppNavGraph(signedIn: Boolean) {
         composable<Route.Calendar> {
             CalendarScreen(
                 onCoursesClick = { navController.popBackStack<Route.CourseList>(inclusive = false) },
+                onLibraryClick = { navController.openMainScreen(Route.Library) },
                 onSettingsClick = { navController.openMainScreen(Route.Settings) },
+                floatingButtons = floatingButtons
+            )
+        }
+
+        composable<Route.Library> {
+            LibraryScreen(
+                onCoursesClick = { navController.popBackStack<Route.CourseList>(inclusive = false) },
+                onCalendarClick = { navController.openMainScreen(Route.Calendar) },
+                onSettingsClick = { navController.openMainScreen(Route.Settings) },
+                onOpenCourse = { courseId ->
+                    navController.popBackStack<Route.CourseList>(inclusive = false)
+                    navController.navigate(Route.ChapterList(courseId))
+                },
                 floatingButtons = floatingButtons
             )
         }
@@ -95,6 +111,7 @@ private fun AppNavGraph(signedIn: Boolean) {
             SettingsScreen(
                 onCoursesClick = { navController.popBackStack<Route.CourseList>(inclusive = false) },
                 onCalendarClick = { navController.openMainScreen(Route.Calendar) },
+                onLibraryClick = { navController.openMainScreen(Route.Library) },
                 floatingButtons = floatingButtons
             )
         }

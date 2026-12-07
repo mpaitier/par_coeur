@@ -1,0 +1,152 @@
+package com.mpaitier.parcoeur.features.library.presentation.viewmodels
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.mpaitier.parcoeur.core.di.AppContainer
+import com.mpaitier.parcoeur.core.utils.stateInViewModel
+import com.mpaitier.parcoeur.features.chapter.domain.entities.Chapter
+import com.mpaitier.parcoeur.features.chapter.domain.usecases.AddChapterUseCase
+import com.mpaitier.parcoeur.features.chapter.domain.usecases.GetAllChaptersUseCase
+import com.mpaitier.parcoeur.features.course.domain.entities.Course
+import com.mpaitier.parcoeur.features.course.domain.usecases.GetCoursesUseCase
+import com.mpaitier.parcoeur.features.definition.domain.usecases.AddDefinitionUseCase
+import com.mpaitier.parcoeur.features.library.domain.entities.LibraryEntry
+import com.mpaitier.parcoeur.features.library.domain.entities.LibraryItemType
+import com.mpaitier.parcoeur.features.library.domain.usecases.CopyChapterUseCase
+import com.mpaitier.parcoeur.features.library.domain.usecases.CopyCourseUseCase
+import com.mpaitier.parcoeur.features.library.domain.usecases.CopyDefinitionUseCase
+import com.mpaitier.parcoeur.features.library.domain.usecases.SearchLibraryUseCase
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+// A course of the user and its chapters, to choose where a copy goes
+data class CopyTarget(val course: Course, val chapters: List<Chapter>)
+
+// Result of the last copy, shown under the search field
+sealed interface CopyMessage {
+    data class Copied(val targetName: String) : CopyMessage
+
+    data object Failed : CopyMessage
+}
+
+data class LibraryUiState(
+    val query: String = "",
+    // null: every kind of item
+    val type: LibraryItemType? = null,
+    val results: List<LibraryEntry> = emptyList(),
+    val isSearching: Boolean = false,
+    // false until the first search: the screen explains what can be searched
+    val hasSearched: Boolean = false,
+    val searchFailed: Boolean = false,
+    val isCopying: Boolean = false,
+    val message: CopyMessage? = null,
+    // Set once a course was copied: the screen opens it
+    val copiedCourseId: String? = null
+)
+
+class LibraryViewModel(
+    getCoursesUseCase: GetCoursesUseCase,
+    getAllChaptersUseCase: GetAllChaptersUseCase,
+    private val searchLibraryUseCase: SearchLibraryUseCase,
+    private val copyCourseUseCase: CopyCourseUseCase,
+    private val copyChapterUseCase: CopyChapterUseCase,
+    private val copyDefinitionUseCase: CopyDefinitionUseCase
+) : ViewModel() {
+    private val _state = MutableStateFlow(LibraryUiState())
+    val state: StateFlow<LibraryUiState> = _state.asStateFlow()
+
+    // Courses of the user, each with its chapters sorted by position
+    val copyTargets: StateFlow<List<CopyTarget>> =
+        combine(getCoursesUseCase(), getAllChaptersUseCase()) { courses, chapters ->
+            val chaptersByCourse = chapters.groupBy { it.courseId }
+            courses.map { course -> CopyTarget(course, chaptersByCourse[course.id].orEmpty().sortedBy { it.position }) }
+        }.stateInViewModel(viewModelScope, emptyList())
+
+    private var searchJob: Job? = null
+
+    fun onQueryChange(query: String) = _state.update { it.copy(query = query) }
+
+    fun onTypeChange(type: LibraryItemType?) {
+        _state.update { it.copy(type = type) }
+        if (_state.value.hasSearched) search()
+    }
+
+    // A new search replaces the one still running
+    fun search() {
+        val current = _state.value
+        searchJob?.cancel()
+        _state.update { it.copy(isSearching = true, searchFailed = false, message = null) }
+        searchJob = viewModelScope.launch {
+            val result = searchLibraryUseCase(current.query, current.type)
+            _state.update {
+                it.copy(
+                    results = result.getOrDefault(emptyList()),
+                    isSearching = false,
+                    hasSearched = true,
+                    searchFailed = result.isFailure
+                )
+            }
+        }
+    }
+
+    fun copyCourse(entry: LibraryEntry) = copy(targetName = "") {
+        copyCourseUseCase(entry.itemId).onSuccess { courseId -> _state.update { it.copy(copiedCourseId = courseId) } }
+    }
+
+    fun copyChapter(entry: LibraryEntry, target: Course) = copy(targetName = target.name) {
+        copyChapterUseCase(entry.itemId, target.id)
+    }
+
+    fun copyDefinition(entry: LibraryEntry, target: Chapter) = copy(targetName = target.title) {
+        copyDefinitionUseCase(entry.itemId, target.id)
+    }
+
+    // Called once the copied course is opened
+    fun onCourseOpened() = _state.update { it.copy(copiedCourseId = null) }
+
+    private fun copy(targetName: String, action: suspend () -> Result<*>) {
+        if (_state.value.isCopying) return
+        _state.update { it.copy(isCopying = true, message = null) }
+        viewModelScope.launch {
+            val result = action()
+            _state.update {
+                it.copy(
+                    isCopying = false,
+                    message = if (result.isSuccess) CopyMessage.Copied(targetName) else CopyMessage.Failed
+                )
+            }
+        }
+    }
+
+    companion object {
+        val Factory: ViewModelProvider.Factory = viewModelFactory {
+            initializer {
+                val library = AppContainer.libraryRepository
+                val addChapter = AddChapterUseCase(AppContainer.chapterRepository, AppContainer.courseRepository)
+                val addDefinition =
+                    AddDefinitionUseCase(AppContainer.definitionRepository, AppContainer.chapterRepository)
+                LibraryViewModel(
+                    getCoursesUseCase = GetCoursesUseCase(AppContainer.courseRepository),
+                    getAllChaptersUseCase = GetAllChaptersUseCase(AppContainer.chapterRepository),
+                    searchLibraryUseCase = SearchLibraryUseCase(library),
+                    copyCourseUseCase = CopyCourseUseCase(
+                        library,
+                        AppContainer.courseRepository,
+                        AppContainer.chapterRepository,
+                        AppContainer.definitionRepository
+                    ),
+                    copyChapterUseCase = CopyChapterUseCase(library, addChapter, addDefinition),
+                    copyDefinitionUseCase = CopyDefinitionUseCase(library, addDefinition)
+                )
+            }
+        }
+    }
+}

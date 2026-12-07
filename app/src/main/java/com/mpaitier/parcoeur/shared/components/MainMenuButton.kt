@@ -21,6 +21,7 @@ import com.mpaitier.parcoeur.R
 enum class MainDestination {
     COURSES,
     CALENDAR,
+    LIBRARY,
     SETTINGS
 }
 
@@ -82,6 +83,7 @@ fun mainMenuItems(
     current: MainDestination,
     onCoursesClick: () -> Unit,
     onCalendarClick: () -> Unit,
+    onLibraryClick: () -> Unit,
     onSettingsClick: () -> Unit
 ): List<MainMenuItem> = listOf(
     MainMenuItem(
@@ -95,6 +97,12 @@ fun mainMenuItems(
         iconRes = R.drawable.ic_event,
         isCurrent = current == MainDestination.CALENDAR,
         onClick = onCalendarClick
+    ),
+    MainMenuItem(
+        label = stringResource(R.string.menu_library),
+        iconRes = R.drawable.ic_menu_book,
+        isCurrent = current == MainDestination.LIBRARY,
+        onClick = onLibraryClick
     ),
     MainMenuItem(
         label = stringResource(R.string.menu_settings),

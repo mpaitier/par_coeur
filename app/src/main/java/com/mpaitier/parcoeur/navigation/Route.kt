@@ -18,6 +18,9 @@ sealed interface Route {
     data object Calendar : Route
 
     @Serializable
+    data object Library : Route
+
+    @Serializable
     data object Settings : Route
 
     @Serializable
