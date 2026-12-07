@@ -164,6 +164,9 @@
     <string name="countdown_tomorrow">Demain</string>
     <string name="countdown_days">J-%1$d</string>
     <string name="countdown_past">Passée</string>
+    <!-- Chapter tabs -->
+    <string name="chapter_tab_definitions">Définitions</string>
+
     <!-- Definition detail -->
     <string name="definition_reveal">Toucher pour afficher la définition</string>
     <string name="definition_hide">Toucher pour la masquer</string>
