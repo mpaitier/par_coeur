@@ -47,6 +47,41 @@ class FloatingButtonArea(
     fun keepApart(position: FloatingButtonPosition, other: FloatingButtonPosition): FloatingButtonPosition =
         keepApart(position, listOf(other))
 
+    // Where the buttons go while the menu is unfolded: those under the entries
+    // (menuLength long, above or below the menu) move past the last entry, in
+    // the same order, or to the other side when there is no room left
+    fun <K> clearMenu(
+        menu: FloatingButtonPosition,
+        menuLength: Float,
+        upwards: Boolean,
+        buttons: Map<K, FloatingButtonPosition>
+    ): Map<K, FloatingButtonPosition> {
+        val menuY = y(menu)
+        val start = if (upwards) menuY - gap - menuLength else menuY + buttonSize + gap
+        val end = start + menuLength
+        val (covered, free) = buttons.entries.partition { (_, position) ->
+            position.side == menu.side && y(position) + buttonSize + gap > start && y(position) < end + gap
+        }
+        if (covered.isEmpty()) return buttons
+
+        val distance = buttonSize + gap
+        val step = if (upwards) -distance else distance
+        val taken = free.filter { it.value.side == menu.side }.map { y(it.value) }.toMutableList()
+        val moved = free.associate { it.key to it.value }.toMutableMap()
+        var next = if (upwards) start - gap - buttonSize else end + gap
+        // The closest to the menu first, so the order of the buttons is kept
+        covered.sortedBy { if (upwards) -y(it.value) else y(it.value) }.forEach { (key, position) ->
+            while (next in minY..maxY && taken.any { abs(next - it) < distance - TOLERANCE }) next += step
+            moved[key] = if (next in minY..maxY) {
+                taken += next
+                position(menu.side, next).also { next += step }
+            } else {
+                place(menu.side.opposite, y(position), moved.values.toList())
+            }
+        }
+        return moved
+    }
+
     private fun place(side: ButtonSide, y: Float, others: List<FloatingButtonPosition>): FloatingButtonPosition {
         val distance = buttonSize + gap
         val taken = others.filter { it.side == side }.map { y(it) }

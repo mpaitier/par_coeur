@@ -91,6 +91,9 @@ fun MainMenuEntry(item: MainMenuItem, labelFirst: Boolean, onClick: () -> Unit) 
 }
 
 private val MenuEntryIconSize = 48.dp
+
+// Height of one entry of the unfolded menu, used to move the other buttons away
+internal val MenuEntryHeight = MenuEntryIconSize
 private val MenuEntryNeckWidth = 10.dp
 private val MenuEntryNeckHeight = 18.dp
 private val MenuEntryLabelHeight = 36.dp

@@ -170,8 +170,24 @@ fun FloatingButtons(
         fun othersThan(key: FloatingButtonKey) = placed.filterKeys { it != key }.values.toList()
         fun topLeft(position: FloatingButtonPosition) = Offset(area.x(position.side), area.y(position))
 
+        // While the menu is open, the buttons under its entries step aside;
+        // they go back to their place when it closes
+        val menuPosition = placed[FloatingButtonKey.MENU]
+        val shown = if (expanded && menuItems != null && menuPosition != null) {
+            val entries = menuItems.size
+            val length = with(density) { (MenuEntryHeight * entries + ButtonGap * (entries - 1)).toPx() }
+            area.clearMenu(
+                menu = menuPosition,
+                menuLength = length,
+                upwards = menuPosition.height < HALF,
+                buttons = placed.filterKeys { it != FloatingButtonKey.MENU }
+            )
+        } else {
+            placed
+        }
+
         buttons.forEach { button ->
-            val position = placed.getValue(button.key)
+            val position = shown.getValue(button.key)
             // Keyed: a button that appears or disappears does not take the place of another
             key(button.key) {
                 DraggableButton(
@@ -295,7 +311,7 @@ private fun MenuEntries(
             }
         },
         horizontalAlignment = if (side == ButtonSide.END) Alignment.End else Alignment.Start,
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(ButtonGap)
     ) {
         items.forEach { item ->
             MainMenuEntry(item = item, labelFirst = side == ButtonSide.END, onClick = { onItemClick(item) })
