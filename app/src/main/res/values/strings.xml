@@ -177,6 +177,7 @@
     <string name="games_matching">Définitions concernées&#160;: %1$d</string>
     <string name="games_one_random">Une définition au hasard</string>
     <string name="games_all_random">Toutes, dans le désordre</string>
+    <string name="games_more">D’autres mini-jeux</string>
     <string name="games_more_soon">D’autres mini-jeux arrivent bientôt.</string>
 
     <!-- Chapter tabs -->

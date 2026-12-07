@@ -13,22 +13,26 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.PrimaryScrollableTabRow
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -37,6 +41,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -46,95 +51,151 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import com.mpaitier.parcoeur.R
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningLevel
 import kotlin.math.roundToInt
 
 private val Levels = LearningLevel.entries
 
-// Chooses a learning game for the course. For now one game, the
+// The learning games, one tab each like the settings. For now one game, the
 // fill-in-the-blanks texts: the user keeps the definitions between two levels,
-// then practices one of them at random or all of them in a random order.
+// then practices one of them at random or all of them in a random order. The
+// last tab announces the games to come.
 // count gives how many definitions a range keeps; onStart receives the range
 // and whether all the definitions are wanted.
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GamesDialog(
     count: (from: LearningLevel, to: LearningLevel) -> Int,
     onStart: (from: LearningLevel, to: LearningLevel, all: Boolean) -> Unit,
     onDismiss: () -> Unit
 ) {
-    // Every level by default, as indexes in LearningLevel.entries
+    var tab by rememberSaveable { mutableStateOf(GamesTab.CLOZE) }
+    // Every level by default, as indexes in LearningLevel.entries. Kept here
+    // so the range survives a trip to the other tab.
     var from by rememberSaveable { mutableIntStateOf(0) }
     var to by rememberSaveable { mutableIntStateOf(Levels.lastIndex) }
+
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+            Column(modifier = Modifier.padding(vertical = 24.dp)) {
+                Text(
+                    text = stringResource(R.string.games_title),
+                    modifier = Modifier.padding(horizontal = 24.dp),
+                    style = MaterialTheme.typography.headlineSmall
+                )
+                // No swipe between the tabs: the handles of the slider are dragged sideways
+                PrimaryScrollableTabRow(
+                    selectedTabIndex = tab.ordinal,
+                    modifier = Modifier.padding(top = 16.dp),
+                    containerColor = Color.Transparent,
+                    edgePadding = 16.dp
+                ) {
+                    Tab(
+                        selected = tab == GamesTab.CLOZE,
+                        onClick = { tab = GamesTab.CLOZE },
+                        text = { Text(text = stringResource(R.string.games_cloze_title)) }
+                    )
+                    Tab(
+                        selected = tab == GamesTab.MORE,
+                        onClick = { tab = GamesTab.MORE },
+                        icon = {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_more_horiz),
+                                contentDescription = stringResource(R.string.games_more)
+                            )
+                        }
+                    )
+                }
+                Column(
+                    modifier = Modifier
+                        .weight(1f, fill = false)
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 24.dp, vertical = 16.dp)
+                ) {
+                    when (tab) {
+                        GamesTab.CLOZE -> ClozeGame(
+                            from = from,
+                            to = to,
+                            onRangeChange = { start, end ->
+                                from = start
+                                to = end
+                            },
+                            count = count,
+                            onStart = onStart
+                        )
+
+                        GamesTab.MORE -> Text(
+                            text = stringResource(R.string.games_more_soon),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+                TextButton(
+                    onClick = onDismiss,
+                    modifier = Modifier
+                        .align(Alignment.End)
+                        .padding(horizontal = 16.dp)
+                ) {
+                    Text(text = stringResource(R.string.action_cancel))
+                }
+            }
+        }
+    }
+}
+
+private enum class GamesTab {
+    CLOZE,
+    MORE
+}
+
+@Composable
+private fun ClozeGame(
+    from: Int,
+    to: Int,
+    onRangeChange: (from: Int, to: Int) -> Unit,
+    count: (from: LearningLevel, to: LearningLevel) -> Int,
+    onStart: (from: LearningLevel, to: LearningLevel, all: Boolean) -> Unit
+) {
     val fromLevel = Levels[from]
     val toLevel = Levels[to]
     val matching = count(fromLevel, toLevel)
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(text = stringResource(R.string.games_title)) },
-        text = {
-            Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Text(
-                    text = stringResource(R.string.games_cloze_title),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                Text(
-                    text = stringResource(R.string.games_cloze_description),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                LevelRangeSlider(
-                    from = from,
-                    to = to,
-                    onChange = { start, end ->
-                        from = start
-                        to = end
-                    }
-                )
-                Text(
-                    text = stringResource(R.string.games_from_level, levelLabel(fromLevel)),
-                    style = MaterialTheme.typography.bodyMedium
-                )
-                Text(
-                    text = stringResource(R.string.games_to_level, levelLabel(toLevel)),
-                    style = MaterialTheme.typography.bodyMedium
-                )
-                Text(
-                    text = stringResource(R.string.games_matching, matching),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                GameButton(
-                    iconRes = R.drawable.ic_dice_one,
-                    label = stringResource(R.string.games_one_random),
-                    enabled = matching > 0,
-                    onClick = { onStart(fromLevel, toLevel, false) }
-                )
-                GameButton(
-                    iconRes = R.drawable.ic_dice_six,
-                    label = stringResource(R.string.games_all_random),
-                    enabled = matching > 0,
-                    onClick = { onStart(fromLevel, toLevel, true) }
-                )
-                HorizontalDivider()
-                Text(
-                    text = stringResource(R.string.games_more_soon),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text(text = stringResource(R.string.action_cancel))
-            }
-        }
-    )
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            text = stringResource(R.string.games_cloze_description),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        LevelRangeSlider(from = from, to = to, onChange = onRangeChange)
+        Text(
+            text = stringResource(R.string.games_from_level, levelLabel(fromLevel)),
+            style = MaterialTheme.typography.bodyMedium
+        )
+        Text(
+            text = stringResource(R.string.games_to_level, levelLabel(toLevel)),
+            style = MaterialTheme.typography.bodyMedium
+        )
+        Text(
+            text = stringResource(R.string.games_matching, matching),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary
+        )
+        GameButton(
+            iconRes = R.drawable.ic_dice_one,
+            label = stringResource(R.string.games_one_random),
+            enabled = matching > 0,
+            onClick = { onStart(fromLevel, toLevel, false) }
+        )
+        GameButton(
+            iconRes = R.drawable.ic_dice_six,
+            label = stringResource(R.string.games_all_random),
+            enabled = matching > 0,
+            onClick = { onStart(fromLevel, toLevel, true) }
+        )
+    }
 }
 
 // One stop per level, a handle at each end of the kept range. The handles are
