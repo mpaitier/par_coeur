@@ -33,6 +33,8 @@
     <string name="settings_reminders">Rappels d’échéances</string>
     <string name="settings_account">Compte</string>
     <string name="settings_sign_out">Se déconnecter</string>
+    <string name="settings_theme">Thème</string>
+    <string name="settings_reminders_section">Rappels</string>
     <string name="settings_reminders_description">Une notification avant chaque échéance, selon les rappels choisis</string>
 
     <!-- Calendar -->
@@ -151,6 +153,11 @@
     <string name="countdown_tomorrow">Demain</string>
     <string name="countdown_days">J-%1$d</string>
     <string name="countdown_past">Passée</string>
+    <!-- Account -->
+    <string name="account_connection">Connexion</string>
+    <string name="account_signed_in_with">Connecté avec</string>
+    <string name="account_sign_out_info">Les cours restent enregistrés sur le compte et reviennent à la prochaine connexion, sur ce téléphone ou un autre.</string>
+
     <!-- Authentication -->
     <string name="auth_email">Adresse e-mail</string>
     <string name="auth_password">Mot de passe</string>
