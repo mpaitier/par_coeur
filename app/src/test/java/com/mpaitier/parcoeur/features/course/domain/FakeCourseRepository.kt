@@ -37,6 +37,10 @@ class FakeCourseRepository : CourseRepository {
         courses.value = courses.value.map { if (it.id == courseId) it.copy(teachers = teachers) else it }
     }
 
+    override suspend fun setVisibility(courseId: String, isPublic: Boolean) {
+        courses.value = courses.value.map { if (it.id == courseId) it.copy(isPublic = isPublic) else it }
+    }
+
     override suspend fun deleteCourse(courseId: String) {
         courses.value = courses.value.filterNot { it.id == courseId }
     }

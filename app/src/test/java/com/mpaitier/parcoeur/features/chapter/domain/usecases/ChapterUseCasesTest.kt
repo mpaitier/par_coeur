@@ -23,7 +23,7 @@ class ChapterUseCasesTest {
     private val addCourse = AddCourseUseCase(courseRepository)
     private val getChapters = GetChaptersUseCase(chapterRepository)
     private val getChapter = GetChapterUseCase(chapterRepository)
-    private val addChapter = AddChapterUseCase(chapterRepository)
+    private val addChapter = AddChapterUseCase(chapterRepository, courseRepository)
     private val renameChapter = RenameChapterUseCase(chapterRepository)
     private val definitionRepository =
         DefinitionRepositoryImpl(DefinitionLocalDataSource(InMemoryListStore()))

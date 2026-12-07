@@ -21,5 +21,7 @@ interface CourseRepository {
 
     suspend fun updateTeachers(courseId: String, teachers: List<Teacher>)
 
+    suspend fun setVisibility(courseId: String, isPublic: Boolean)
+
     suspend fun deleteCourse(courseId: String)
 }

@@ -195,7 +195,10 @@ class ChapterListViewModel(
                     getNextDeadlinesUseCase = GetNextDeadlinesUseCase(AppContainer.deadlineRepository),
                     sortChaptersUseCase = SortChaptersUseCase(),
                     getChapterNumbersUseCase = GetChapterNumbersUseCase(),
-                    addChapterUseCase = AddChapterUseCase(AppContainer.chapterRepository),
+                    addChapterUseCase = AddChapterUseCase(
+                        AppContainer.chapterRepository,
+                        AppContainer.courseRepository
+                    ),
                     renameChapterUseCase = RenameChapterUseCase(AppContainer.chapterRepository),
                     deleteChapterUseCase = AppContainer.deleteChapterUseCase(),
                     setChapterSortOrderUseCase = SetChapterSortOrderUseCase(AppContainer.courseRepository),

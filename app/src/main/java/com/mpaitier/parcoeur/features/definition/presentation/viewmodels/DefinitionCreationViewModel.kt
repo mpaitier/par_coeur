@@ -32,7 +32,10 @@ class DefinitionCreationViewModel(
             initializer {
                 DefinitionCreationViewModel(
                     savedStateHandle = createSavedStateHandle(),
-                    addDefinitionUseCase = AddDefinitionUseCase(AppContainer.definitionRepository)
+                    addDefinitionUseCase = AddDefinitionUseCase(
+                        AppContainer.definitionRepository,
+                        AppContainer.chapterRepository
+                    )
                 )
             }
         }

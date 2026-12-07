@@ -1,5 +1,6 @@
 package com.mpaitier.parcoeur.features.definition.data.repositories
 
+import com.mpaitier.parcoeur.core.firebase.visibilityOf
 import com.mpaitier.parcoeur.features.definition.data.datasources.DefinitionDataSource
 import com.mpaitier.parcoeur.features.definition.data.mappers.toEntity
 import com.mpaitier.parcoeur.features.definition.data.mappers.toModel
@@ -19,14 +20,15 @@ class DefinitionRepositoryImpl(private val dataSource: DefinitionDataSource) : D
 
     override fun getDefinition(id: String): Flow<Definition?> = dataSource.observeDefinition(id).map { it?.toEntity() }
 
-    override suspend fun addDefinition(chapterId: String, term: String, content: String): String {
+    override suspend fun addDefinition(chapterId: String, term: String, content: String, isShared: Boolean): String {
         val id = UUID.randomUUID().toString()
         val definition = Definition(
             id = id,
             chapterId = chapterId,
             term = term,
             content = content,
-            level = LearningLevel.NOT_STARTED
+            level = LearningLevel.NOT_STARTED,
+            isShared = isShared
         )
         dataSource.insert(definition.toModel())
         return id
@@ -34,6 +36,10 @@ class DefinitionRepositoryImpl(private val dataSource: DefinitionDataSource) : D
 
     override suspend fun updateDefinition(id: String, term: String, content: String) {
         dataSource.updateText(id = id, term = term, content = content)
+    }
+
+    override suspend fun setVisibility(id: String, isPublic: Boolean, isShared: Boolean) {
+        dataSource.updateVisibility(id = id, isPublic = isPublic, visibility = visibilityOf(isShared))
     }
 
     override suspend fun updateLevel(id: String, level: LearningLevel) {

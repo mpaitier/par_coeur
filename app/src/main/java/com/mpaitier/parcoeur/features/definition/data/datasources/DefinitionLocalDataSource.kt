@@ -28,6 +28,12 @@ class DefinitionLocalDataSource(private val store: ListStore<DefinitionModel>) :
         }
     }
 
+    override suspend fun updateVisibility(id: String, isPublic: Boolean, visibility: String) {
+        store.update { list ->
+            list.map { if (it.id == id) it.copy(isPublic = isPublic, visibility = visibility) else it }
+        }
+    }
+
     override suspend fun updateLevel(id: String, level: String) {
         store.update { list -> list.map { if (it.id == id) it.copy(level = level) else it } }
     }

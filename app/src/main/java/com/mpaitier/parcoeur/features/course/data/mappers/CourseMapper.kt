@@ -1,5 +1,6 @@
 package com.mpaitier.parcoeur.features.course.data.mappers
 
+import com.mpaitier.parcoeur.core.firebase.visibilityOf
 import com.mpaitier.parcoeur.features.course.data.models.CourseModel
 import com.mpaitier.parcoeur.features.course.data.models.TeacherModel
 import com.mpaitier.parcoeur.features.course.domain.entities.ChapterSortOrder
@@ -15,7 +16,8 @@ fun CourseModel.toEntity(): Course = Course(
     chapterSortOrder = ChapterSortOrder.entries.firstOrNull {
         it.name == chapterSortOrder
     } ?: ChapterSortOrder.CREATION,
-    teachers = teachers.map { Teacher(id = it.id, name = it.name) }
+    teachers = teachers.map { Teacher(id = it.id, name = it.name) },
+    isPublic = isPublic
 )
 
 fun Course.toModel(): CourseModel = CourseModel(
@@ -24,5 +26,7 @@ fun Course.toModel(): CourseModel = CourseModel(
     color = color,
     numberedChapters = numberedChapters,
     chapterSortOrder = chapterSortOrder.name,
-    teachers = teachers.map { TeacherModel(id = it.id, name = it.name) }
+    teachers = teachers.map { TeacherModel(id = it.id, name = it.name) },
+    isPublic = isPublic,
+    visibility = visibilityOf(isPublic)
 )

@@ -1,5 +1,6 @@
 package com.mpaitier.parcoeur.features.chapter.data.repositories
 
+import com.mpaitier.parcoeur.core.firebase.visibilityOf
 import com.mpaitier.parcoeur.features.chapter.data.datasources.ChapterDataSource
 import com.mpaitier.parcoeur.features.chapter.data.mappers.toEntity
 import com.mpaitier.parcoeur.features.chapter.data.mappers.toModel
@@ -24,7 +25,7 @@ class ChapterRepositoryImpl(
 
     override fun getChapter(id: String): Flow<Chapter?> = dataSource.observeChapter(id).map { it?.toEntity() }
 
-    override suspend fun addChapter(courseId: String, title: String, position: Int): String {
+    override suspend fun addChapter(courseId: String, title: String, position: Int, isShared: Boolean): String {
         val id = UUID.randomUUID().toString()
         dataSource.insert(
             Chapter(
@@ -32,7 +33,8 @@ class ChapterRepositoryImpl(
                 courseId = courseId,
                 title = title,
                 position = position,
-                createdAt = clock()
+                createdAt = clock(),
+                isShared = isShared
             ).toModel()
         )
         return id
@@ -48,6 +50,10 @@ class ChapterRepositoryImpl(
 
     override suspend fun setTeachers(id: String, teacherIds: List<String>) {
         dataSource.updateTeachers(id, teacherIds)
+    }
+
+    override suspend fun setVisibility(id: String, isPublic: Boolean, isShared: Boolean) {
+        dataSource.updateVisibility(id, isPublic, visibilityOf(isShared))
     }
 
     override suspend fun deleteChapter(id: String) {

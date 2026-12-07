@@ -1,5 +1,6 @@
 package com.mpaitier.parcoeur.features.course.data.models
 
+import com.mpaitier.parcoeur.core.firebase.VISIBILITY_PRIVATE
 import com.mpaitier.parcoeur.features.course.domain.entities.Course
 import kotlinx.serialization.Serializable
 
@@ -12,5 +13,8 @@ data class CourseModel(
     val color: Int = Course.DEFAULT_COLOR,
     val numberedChapters: Boolean = false,
     val chapterSortOrder: String = "CREATION",
-    val teachers: List<TeacherModel> = emptyList()
+    val teachers: List<TeacherModel> = emptyList(),
+    val isPublic: Boolean = false,
+    // Copy of isPublic for the Firestore rules, like on chapters and definitions
+    val visibility: String = VISIBILITY_PRIVATE
 )

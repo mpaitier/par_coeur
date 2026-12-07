@@ -1,5 +1,6 @@
 package com.mpaitier.parcoeur.features.course.data.repositories
 
+import com.mpaitier.parcoeur.core.firebase.visibilityOf
 import com.mpaitier.parcoeur.features.course.data.datasources.CourseDataSource
 import com.mpaitier.parcoeur.features.course.data.mappers.toEntity
 import com.mpaitier.parcoeur.features.course.data.mappers.toModel
@@ -40,6 +41,10 @@ class CourseRepositoryImpl(private val dataSource: CourseDataSource) : CourseRep
 
     override suspend fun updateTeachers(courseId: String, teachers: List<Teacher>) {
         dataSource.update(courseId) { model -> model.copy(teachers = teachers.map { TeacherModel(it.id, it.name) }) }
+    }
+
+    override suspend fun setVisibility(courseId: String, isPublic: Boolean) {
+        dataSource.update(courseId) { it.copy(isPublic = isPublic, visibility = visibilityOf(isPublic)) }
     }
 
     override suspend fun deleteCourse(courseId: String) {

@@ -3,6 +3,7 @@ package com.mpaitier.parcoeur.features.chapter.domain.usecases
 import com.mpaitier.parcoeur.core.storage.InMemoryListStore
 import com.mpaitier.parcoeur.features.chapter.data.datasources.ChapterLocalDataSource
 import com.mpaitier.parcoeur.features.chapter.data.repositories.ChapterRepositoryImpl
+import com.mpaitier.parcoeur.features.course.domain.FakeCourseRepository
 import com.mpaitier.parcoeur.features.course.domain.entities.ChapterSortOrder
 import com.mpaitier.parcoeur.features.definition.data.datasources.DefinitionLocalDataSource
 import com.mpaitier.parcoeur.features.definition.data.repositories.DefinitionRepositoryImpl
@@ -17,7 +18,7 @@ class ChapterOrderTest {
     // Each chapter is created one millisecond after the previous one
     private var now = 0L
     private val repository = ChapterRepositoryImpl(ChapterLocalDataSource(InMemoryListStore())) { ++now }
-    private val addChapter = AddChapterUseCase(repository)
+    private val addChapter = AddChapterUseCase(repository, FakeCourseRepository())
     private val getChapters = GetChaptersUseCase(repository)
     private val sortChapters = SortChaptersUseCase()
     private val getNumbers = GetChapterNumbersUseCase()

@@ -1,5 +1,7 @@
 package com.mpaitier.parcoeur.features.definition.data.mappers
 
+import com.mpaitier.parcoeur.core.firebase.VISIBILITY_PUBLIC
+import com.mpaitier.parcoeur.core.firebase.visibilityOf
 import com.mpaitier.parcoeur.features.definition.data.models.DefinitionModel
 import com.mpaitier.parcoeur.features.definition.domain.entities.Definition
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningLevel
@@ -22,7 +24,9 @@ fun DefinitionModel.toEntity(): Definition = Definition(
     term = term,
     content = content,
     level = level.toLearningLevel(),
-    practiceDates = practiceDates
+    practiceDates = practiceDates,
+    isPublic = isPublic,
+    isShared = visibility == VISIBILITY_PUBLIC
 )
 
 fun Definition.toModel(): DefinitionModel = DefinitionModel(
@@ -31,5 +35,7 @@ fun Definition.toModel(): DefinitionModel = DefinitionModel(
     term = term,
     content = content,
     level = level.name,
-    practiceDates = practiceDates
+    practiceDates = practiceDates,
+    isPublic = isPublic,
+    visibility = visibilityOf(isShared)
 )
