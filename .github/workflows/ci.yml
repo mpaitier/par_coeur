@@ -30,6 +30,13 @@ jobs:
       - name: Récupérer le code
         uses: actions/checkout@v7
 
+      # Nom en .fake.json car .gitignore exclut tous les google-services.json.
+      # Le plugin google-services refuse de compiler sans ce fichier, et le
+      # vrai n'est pas dans le dépôt. Ce faux suffit pour compiler, il ne se
+      # connecte à aucun projet Firebase.
+      - name: Faux google-services.json
+        run: cp .github/ci/google-services.fake.json app/google-services.json
+
       # Vérifie que gradle-wrapper.jar est bien un jar officiel de Gradle.
       - name: Valider le wrapper Gradle
         uses: gradle/actions/wrapper-validation@v6
@@ -79,6 +86,13 @@ jobs:
     steps:
       - name: Récupérer le code
         uses: actions/checkout@v7
+
+      # Nom en .fake.json car .gitignore exclut tous les google-services.json.
+      # Le plugin google-services refuse de compiler sans ce fichier, et le
+      # vrai n'est pas dans le dépôt. Ce faux suffit pour compiler, il ne se
+      # connecte à aucun projet Firebase.
+      - name: Faux google-services.json
+        run: cp .github/ci/google-services.fake.json app/google-services.json
 
       - name: Installer Java
         uses: actions/setup-java@v6
