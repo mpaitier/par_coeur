@@ -142,11 +142,7 @@ private fun AppNavGraph(signedIn: Boolean) {
                 DefinitionListScreen(
                     onBack = { navController.navigateUp() },
                     onAddDefinition = { navController.navigate(Route.DefinitionCreation(chapterId)) },
-                    onShowDefinition = { definitionId -> navController.navigate(Route.DefinitionDetail(definitionId)) },
-                    onEditDefinition = { definitionId ->
-                        navController.navigate(Route.DefinitionDetail(definitionId, startEditing = true))
-                    },
-                    onExercise = { definitionId -> navController.navigate(Route.Exercise(definitionId)) }
+                    onShowDefinition = { definitionId -> navController.navigate(Route.DefinitionDetail(definitionId)) }
                 )
             }
         }

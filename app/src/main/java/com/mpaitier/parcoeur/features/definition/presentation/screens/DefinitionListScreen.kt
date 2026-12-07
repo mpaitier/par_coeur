@@ -11,9 +11,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -24,7 +21,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mpaitier.parcoeur.R
 import com.mpaitier.parcoeur.core.theme.ParCoeurTheme
 import com.mpaitier.parcoeur.features.definition.domain.entities.Definition
-import com.mpaitier.parcoeur.features.definition.presentation.components.DefinitionActionsDialog
 import com.mpaitier.parcoeur.features.definition.presentation.components.DefinitionCard
 import com.mpaitier.parcoeur.features.definition.presentation.viewmodels.DefinitionListUiState
 import com.mpaitier.parcoeur.features.definition.presentation.viewmodels.DefinitionListViewModel
@@ -38,8 +34,6 @@ import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
 fun DefinitionListScreen(
     onBack: () -> Unit,
     onShowDefinition: (definitionId: String) -> Unit,
-    onExercise: (definitionId: String) -> Unit,
-    onEditDefinition: (definitionId: String) -> Unit,
     onAddDefinition: () -> Unit,
     viewModel: DefinitionListViewModel = viewModel(factory = DefinitionListViewModel.Factory)
 ) {
@@ -49,10 +43,7 @@ fun DefinitionListScreen(
         uiState = uiState,
         onBack = onBack,
         onShowDefinition = onShowDefinition,
-        onExercise = onExercise,
-        onEditDefinition = onEditDefinition,
-        onAddDefinition = onAddDefinition,
-        onSetDefinitionVisibility = viewModel::setDefinitionVisibility
+        onAddDefinition = onAddDefinition
     )
 }
 
@@ -61,14 +52,8 @@ private fun DefinitionListContent(
     uiState: DefinitionListUiState,
     onBack: () -> Unit,
     onShowDefinition: (id: String) -> Unit,
-    onExercise: (id: String) -> Unit,
-    onEditDefinition: (id: String) -> Unit,
-    onAddDefinition: () -> Unit,
-    onSetDefinitionVisibility: (id: String, isPublic: Boolean) -> Unit
+    onAddDefinition: () -> Unit
 ) {
-    // Definition tapped by the user: a dialog asks what to do with it
-    var tappedDefinitionId by rememberSaveable { mutableStateOf<String?>(null) }
-
     Scaffold(
         topBar = { ParCoeurTopAppBar(title = uiState.chapterTitle, onBack = onBack) },
         floatingActionButton = {
@@ -102,33 +87,10 @@ private fun DefinitionListContent(
                     )
                 }
                 items(items = uiState.definitions, key = { it.id }) { definition ->
-                    DefinitionCard(definition = definition, onClick = { tappedDefinitionId = definition.id })
+                    DefinitionCard(definition = definition, onClick = { onShowDefinition(definition.id) })
                 }
             }
         }
-    }
-
-    uiState.definitions.firstOrNull { it.id == tappedDefinitionId }?.let { definition ->
-        DefinitionActionsDialog(
-            definition = definition,
-            onShowDefinition = {
-                tappedDefinitionId = null
-                onShowDefinition(definition.id)
-            },
-            onExercise = {
-                tappedDefinitionId = null
-                onExercise(definition.id)
-            },
-            onEdit = {
-                tappedDefinitionId = null
-                onEditDefinition(definition.id)
-            },
-            onToggleVisibility = {
-                tappedDefinitionId = null
-                onSetDefinitionVisibility(definition.id, !definition.isPublic)
-            },
-            onDismiss = { tappedDefinitionId = null }
-        )
     }
 }
 
@@ -159,10 +121,7 @@ private fun DefinitionListPreview() {
             ),
             onBack = {},
             onShowDefinition = {},
-            onExercise = {},
-            onEditDefinition = {},
-            onAddDefinition = {},
-            onSetDefinitionVisibility = { _, _ -> }
+            onAddDefinition = {}
         )
     }
 }

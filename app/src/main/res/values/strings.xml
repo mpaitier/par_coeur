@@ -97,8 +97,6 @@
     <string name="definition_term_label">Terme</string>
     <string name="definition_content_label">Définition</string>
     <string name="definition_edit">Modifier la définition</string>
-    <string name="definition_show">Afficher la définition</string>
-    <string name="definition_action_next">Niveau suivant</string>
     <string name="definition_last_practice">Dernière révision&#160;: %1$s</string>
     <string name="definition_never_practiced">Jamais révisée</string>
     <string name="definition_not_found">Cette définition n’existe plus.</string>
@@ -166,6 +164,10 @@
     <string name="countdown_tomorrow">Demain</string>
     <string name="countdown_days">J-%1$d</string>
     <string name="countdown_past">Passée</string>
+    <!-- Definition detail -->
+    <string name="definition_reveal">Toucher pour afficher la définition</string>
+    <string name="definition_hide">Toucher pour la masquer</string>
+
     <!-- Library -->
     <string name="library_title">Librairie</string>
     <string name="library_search_hint">Cours, chapitre, définition, prof, école…</string>

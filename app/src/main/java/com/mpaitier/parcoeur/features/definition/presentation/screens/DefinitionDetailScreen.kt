@@ -33,15 +33,18 @@ import com.mpaitier.parcoeur.R
 import com.mpaitier.parcoeur.core.theme.ParCoeurTheme
 import com.mpaitier.parcoeur.features.definition.domain.entities.Definition
 import com.mpaitier.parcoeur.features.definition.presentation.components.DefinitionFields
+import com.mpaitier.parcoeur.features.definition.presentation.components.HiddenDefinition
 import com.mpaitier.parcoeur.features.definition.presentation.viewmodels.DefinitionDetailUiState
 import com.mpaitier.parcoeur.features.definition.presentation.viewmodels.DefinitionDetailViewModel
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningLevel
 import com.mpaitier.parcoeur.features.learning.presentation.components.LevelTimeline
 import com.mpaitier.parcoeur.features.learning.presentation.components.exerciseActionRes
 import com.mpaitier.parcoeur.features.learning.presentation.components.lastPracticeLabel
+import com.mpaitier.parcoeur.features.learning.presentation.components.levelLabel
 import com.mpaitier.parcoeur.shared.components.ConfirmDeleteDialog
 import com.mpaitier.parcoeur.shared.components.EmptyState
 import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
+import com.mpaitier.parcoeur.shared.components.VisibilityLabel
 
 @Composable
 fun DefinitionDetailScreen(
@@ -58,7 +61,8 @@ fun DefinitionDetailScreen(
         onBack = onBack,
         onExercise = onExercise,
         onUpdate = viewModel::updateDefinition,
-        onDelete = { viewModel.deleteDefinition(onDeleted = onBack) }
+        onDelete = { viewModel.deleteDefinition(onDeleted = onBack) },
+        onSetVisibility = viewModel::setVisibility
     )
 }
 
@@ -69,9 +73,12 @@ private fun DefinitionDetailContent(
     onBack: () -> Unit,
     onExercise: () -> Unit,
     onUpdate: (term: String, content: String) -> Unit,
-    onDelete: () -> Unit
+    onDelete: () -> Unit,
+    onSetVisibility: (isPublic: Boolean) -> Unit
 ) {
     val definition = uiState.definition
+    // Blurred each time the screen opens: the user tries to remember it first
+    var revealed by rememberSaveable { mutableStateOf(false) }
     // Edit mode stays on this screen: the learning part is hidden and the fields replace the text
     var isEditing by rememberSaveable { mutableStateOf(false) }
     var editedTerm by rememberSaveable { mutableStateOf("") }
@@ -98,6 +105,20 @@ private fun DefinitionDetailContent(
                 onBack = if (isEditing) ({ isEditing = false }) else onBack,
                 actions = {
                     if (definition != null && !isEditing) {
+                        IconButton(onClick = { onSetVisibility(!definition.isPublic) }) {
+                            Icon(
+                                painter = painterResource(
+                                    if (definition.isPublic) R.drawable.ic_lock else R.drawable.ic_public
+                                ),
+                                contentDescription = stringResource(
+                                    if (definition.isPublic) {
+                                        R.string.visibility_make_private
+                                    } else {
+                                        R.string.visibility_make_public
+                                    }
+                                )
+                            )
+                        }
                         IconButton(
                             onClick = {
                                 editedTerm = definition.term
@@ -163,8 +184,14 @@ private fun DefinitionDetailContent(
                         onContentChange = { editedContent = it }
                     )
                 } else {
-                    Text(text = definition.content, style = MaterialTheme.typography.bodyLarge)
+                    VisibilityLabel(isShared = definition.isShared, isPublic = definition.isPublic)
+                    HiddenDefinition(
+                        content = definition.content,
+                        revealed = revealed,
+                        onToggle = { revealed = !revealed }
+                    )
                     LevelTimeline(level = definition.level)
+                    Text(text = levelLabel(definition.level), style = MaterialTheme.typography.bodyMedium)
                     Text(
                         text = lastPracticeLabel(definition.lastPracticedAt),
                         style = MaterialTheme.typography.bodySmall,
@@ -210,7 +237,8 @@ private fun DefinitionDetailPreview() {
             onBack = {},
             onExercise = {},
             onUpdate = { _, _ -> },
-            onDelete = {}
+            onDelete = {},
+            onSetVisibility = {}
         )
     }
 }

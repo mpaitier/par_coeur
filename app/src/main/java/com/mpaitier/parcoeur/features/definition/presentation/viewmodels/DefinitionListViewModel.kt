@@ -13,11 +13,9 @@ import com.mpaitier.parcoeur.core.utils.stateInViewModel
 import com.mpaitier.parcoeur.features.chapter.domain.usecases.GetChapterUseCase
 import com.mpaitier.parcoeur.features.definition.domain.entities.Definition
 import com.mpaitier.parcoeur.features.definition.domain.usecases.GetDefinitionsUseCase
-import com.mpaitier.parcoeur.features.definition.domain.usecases.SetDefinitionVisibilityUseCase
 import com.mpaitier.parcoeur.navigation.Route
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.launch
 
 data class DefinitionListUiState(
     val chapterTitle: String = "",
@@ -28,8 +26,7 @@ data class DefinitionListUiState(
 class DefinitionListViewModel(
     savedStateHandle: SavedStateHandle,
     getChapterUseCase: GetChapterUseCase,
-    getDefinitionsUseCase: GetDefinitionsUseCase,
-    private val setDefinitionVisibilityUseCase: SetDefinitionVisibilityUseCase
+    getDefinitionsUseCase: GetDefinitionsUseCase
 ) : ViewModel() {
     private val chapterId = savedStateHandle.toRoute<Route.DefinitionList>().chapterId
 
@@ -40,21 +37,13 @@ class DefinitionListViewModel(
         DefinitionListUiState(chapterTitle = chapter?.title.orEmpty(), definitions = definitions, isLoading = false)
     }.stateInViewModel(viewModelScope, DefinitionListUiState())
 
-    fun setDefinitionVisibility(definitionId: String, isPublic: Boolean) {
-        viewModelScope.launch { setDefinitionVisibilityUseCase(definitionId, isPublic) }
-    }
-
     companion object {
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 DefinitionListViewModel(
                     savedStateHandle = createSavedStateHandle(),
                     getChapterUseCase = GetChapterUseCase(AppContainer.chapterRepository),
-                    getDefinitionsUseCase = GetDefinitionsUseCase(AppContainer.definitionRepository),
-                    setDefinitionVisibilityUseCase = SetDefinitionVisibilityUseCase(
-                        AppContainer.definitionRepository,
-                        AppContainer.chapterRepository
-                    )
+                    getDefinitionsUseCase = GetDefinitionsUseCase(AppContainer.definitionRepository)
                 )
             }
         }

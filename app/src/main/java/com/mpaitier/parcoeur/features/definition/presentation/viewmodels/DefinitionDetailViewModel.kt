@@ -13,6 +13,7 @@ import com.mpaitier.parcoeur.core.utils.stateInViewModel
 import com.mpaitier.parcoeur.features.definition.domain.entities.Definition
 import com.mpaitier.parcoeur.features.definition.domain.usecases.DeleteDefinitionUseCase
 import com.mpaitier.parcoeur.features.definition.domain.usecases.GetDefinitionUseCase
+import com.mpaitier.parcoeur.features.definition.domain.usecases.SetDefinitionVisibilityUseCase
 import com.mpaitier.parcoeur.features.definition.domain.usecases.UpdateDefinitionUseCase
 import com.mpaitier.parcoeur.navigation.Route
 import kotlinx.coroutines.flow.StateFlow
@@ -26,7 +27,8 @@ class DefinitionDetailViewModel(
     savedStateHandle: SavedStateHandle,
     getDefinitionUseCase: GetDefinitionUseCase,
     private val updateDefinitionUseCase: UpdateDefinitionUseCase,
-    private val deleteDefinitionUseCase: DeleteDefinitionUseCase
+    private val deleteDefinitionUseCase: DeleteDefinitionUseCase,
+    private val setDefinitionVisibilityUseCase: SetDefinitionVisibilityUseCase
 ) : ViewModel() {
     private val definitionId = savedStateHandle.toRoute<Route.DefinitionDetail>().definitionId
 
@@ -36,6 +38,10 @@ class DefinitionDetailViewModel(
 
     fun updateDefinition(term: String, content: String) {
         viewModelScope.launch { updateDefinitionUseCase(definitionId, term, content) }
+    }
+
+    fun setVisibility(isPublic: Boolean) {
+        viewModelScope.launch { setDefinitionVisibilityUseCase(definitionId, isPublic) }
     }
 
     // onDeleted is called once the definition is gone, to leave the screen
@@ -54,7 +60,11 @@ class DefinitionDetailViewModel(
                     savedStateHandle = createSavedStateHandle(),
                     getDefinitionUseCase = GetDefinitionUseCase(repository),
                     updateDefinitionUseCase = UpdateDefinitionUseCase(repository),
-                    deleteDefinitionUseCase = DeleteDefinitionUseCase(repository)
+                    deleteDefinitionUseCase = DeleteDefinitionUseCase(repository),
+                    setDefinitionVisibilityUseCase = SetDefinitionVisibilityUseCase(
+                        repository,
+                        AppContainer.chapterRepository
+                    )
                 )
             }
         }
