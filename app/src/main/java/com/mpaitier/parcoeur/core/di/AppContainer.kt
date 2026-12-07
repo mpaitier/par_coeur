@@ -2,7 +2,11 @@ package com.mpaitier.parcoeur.core.di
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.google.firebase.auth.FirebaseAuth
 import com.mpaitier.parcoeur.core.storage.SharedPreferencesListStore
+import com.mpaitier.parcoeur.features.auth.data.datasources.FirebaseAuthDataSource
+import com.mpaitier.parcoeur.features.auth.data.repositories.AuthRepositoryImpl
+import com.mpaitier.parcoeur.features.auth.domain.repositories.AuthRepository
 import com.mpaitier.parcoeur.features.chapter.data.datasources.ChapterLocalDataSource
 import com.mpaitier.parcoeur.features.chapter.data.models.ChapterModel
 import com.mpaitier.parcoeur.features.chapter.data.repositories.ChapterRepositoryImpl
@@ -42,6 +46,10 @@ object AppContainer {
     // Called once by ParCoeurApplication, before any screen is shown
     fun init(context: Context) {
         preferences = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+    }
+
+    val authRepository: AuthRepository by lazy {
+        AuthRepositoryImpl(FirebaseAuthDataSource(FirebaseAuth.getInstance()))
     }
 
     val courseRepository: CourseRepository by lazy {
