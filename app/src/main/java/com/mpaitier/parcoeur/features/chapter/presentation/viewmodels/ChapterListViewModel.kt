@@ -19,6 +19,7 @@ import com.mpaitier.parcoeur.features.chapter.domain.usecases.GetChaptersUseCase
 import com.mpaitier.parcoeur.features.chapter.domain.usecases.RenameChapterUseCase
 import com.mpaitier.parcoeur.features.chapter.domain.usecases.ReorderChaptersUseCase
 import com.mpaitier.parcoeur.features.chapter.domain.usecases.SetChapterTeachersUseCase
+import com.mpaitier.parcoeur.features.chapter.domain.usecases.SetChapterVisibilityUseCase
 import com.mpaitier.parcoeur.features.chapter.domain.usecases.SortChaptersUseCase
 import com.mpaitier.parcoeur.features.course.domain.entities.ChapterSortOrder
 import com.mpaitier.parcoeur.features.course.domain.entities.Course
@@ -73,7 +74,8 @@ class ChapterListViewModel(
     private val addTeacherUseCase: AddTeacherUseCase,
     private val renameTeacherUseCase: RenameTeacherUseCase,
     private val removeTeacherUseCase: RemoveTeacherUseCase,
-    private val setChapterTeachersUseCase: SetChapterTeachersUseCase
+    private val setChapterTeachersUseCase: SetChapterTeachersUseCase,
+    private val setChapterVisibilityUseCase: SetChapterVisibilityUseCase
 ) : ViewModel() {
     private val courseId = savedStateHandle.toRoute<Route.ChapterList>().courseId
     private val today = LocalDate.now()
@@ -184,6 +186,10 @@ class ChapterListViewModel(
         viewModelScope.launch { setChapterTeachersUseCase(chapterId, teacherIds) }
     }
 
+    fun setChapterVisibility(chapterId: String, isPublic: Boolean) {
+        viewModelScope.launch { setChapterVisibilityUseCase(chapterId, isPublic) }
+    }
+
     companion object {
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
@@ -209,7 +215,12 @@ class ChapterListViewModel(
                         AppContainer.courseRepository,
                         AppContainer.chapterRepository
                     ),
-                    setChapterTeachersUseCase = SetChapterTeachersUseCase(AppContainer.chapterRepository)
+                    setChapterTeachersUseCase = SetChapterTeachersUseCase(AppContainer.chapterRepository),
+                    setChapterVisibilityUseCase = SetChapterVisibilityUseCase(
+                        AppContainer.chapterRepository,
+                        AppContainer.courseRepository,
+                        AppContainer.definitionRepository
+                    )
                 )
             }
         }

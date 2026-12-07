@@ -165,6 +165,14 @@
     <string name="countdown_tomorrow">Demain</string>
     <string name="countdown_days">J-%1$d</string>
     <string name="countdown_past">Passée</string>
+    <!-- Visibility -->
+    <string name="visibility_shared">Dans la librairie</string>
+    <string name="visibility_private">Privé</string>
+    <string name="visibility_make_public">Rendre public</string>
+    <string name="visibility_make_private">Rendre privé</string>
+    <string name="visibility_publish_title">Partager ce cours&#160;?</string>
+    <string name="visibility_publish_message">«&#160;%1$s&#160;» sera visible dans la librairie par les autres utilisateurs, avec ses chapitres et définitions sauf ceux rendus privés. La progression et les échéances restent privées.</string>
+
     <!-- Profile -->
     <string name="profile_studies">Études</string>
     <string name="profile_school">École</string>

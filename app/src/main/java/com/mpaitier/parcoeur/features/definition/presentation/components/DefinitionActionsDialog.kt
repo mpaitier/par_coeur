@@ -32,6 +32,7 @@ fun DefinitionActionsDialog(
     onExercise: () -> Unit,
     onShowDefinition: () -> Unit,
     onEdit: () -> Unit,
+    onToggleVisibility: () -> Unit,
     onDismiss: () -> Unit
 ) {
     AlertDialog(
@@ -59,6 +60,13 @@ fun DefinitionActionsDialog(
                     onClick = onShowDefinition
                 )
                 ActionRow(iconRes = R.drawable.ic_edit, label = stringResource(R.string.action_edit), onClick = onEdit)
+                ActionRow(
+                    iconRes = if (definition.isPublic) R.drawable.ic_lock else R.drawable.ic_public,
+                    label = stringResource(
+                        if (definition.isPublic) R.string.visibility_make_private else R.string.visibility_make_public
+                    ),
+                    onClick = onToggleVisibility
+                )
             }
         },
         confirmButton = {

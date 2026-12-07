@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.dp
 import com.mpaitier.parcoeur.features.definition.domain.entities.Definition
 import com.mpaitier.parcoeur.features.learning.presentation.components.LevelTimeline
 import com.mpaitier.parcoeur.features.learning.presentation.components.lastPracticeLabel
+import com.mpaitier.parcoeur.shared.components.VisibilityLabel
 
 // Term, learning timeline and last practice date of a definition. The content stays hidden.
 @Composable
@@ -23,6 +24,7 @@ fun DefinitionCard(definition: Definition, onClick: () -> Unit, modifier: Modifi
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(text = definition.term, style = MaterialTheme.typography.titleMedium)
+            VisibilityLabel(isShared = definition.isShared, isPublic = definition.isPublic)
             LevelTimeline(level = definition.level)
             Text(
                 text = lastPracticeLabel(definition.lastPracticedAt),

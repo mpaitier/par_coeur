@@ -51,7 +51,8 @@ fun DefinitionListScreen(
         onShowDefinition = onShowDefinition,
         onExercise = onExercise,
         onEditDefinition = onEditDefinition,
-        onAddDefinition = onAddDefinition
+        onAddDefinition = onAddDefinition,
+        onSetDefinitionVisibility = viewModel::setDefinitionVisibility
     )
 }
 
@@ -62,7 +63,8 @@ private fun DefinitionListContent(
     onShowDefinition: (id: String) -> Unit,
     onExercise: (id: String) -> Unit,
     onEditDefinition: (id: String) -> Unit,
-    onAddDefinition: () -> Unit
+    onAddDefinition: () -> Unit,
+    onSetDefinitionVisibility: (id: String, isPublic: Boolean) -> Unit
 ) {
     // Definition tapped by the user: a dialog asks what to do with it
     var tappedDefinitionId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -121,6 +123,10 @@ private fun DefinitionListContent(
                 tappedDefinitionId = null
                 onEditDefinition(definition.id)
             },
+            onToggleVisibility = {
+                tappedDefinitionId = null
+                onSetDefinitionVisibility(definition.id, !definition.isPublic)
+            },
             onDismiss = { tappedDefinitionId = null }
         )
     }
@@ -155,7 +161,8 @@ private fun DefinitionListPreview() {
             onShowDefinition = {},
             onExercise = {},
             onEditDefinition = {},
-            onAddDefinition = {}
+            onAddDefinition = {},
+            onSetDefinitionVisibility = { _, _ -> }
         )
     }
 }
