@@ -13,10 +13,13 @@ import com.mpaitier.parcoeur.core.session.UserSession
 import com.mpaitier.parcoeur.core.storage.FloatingButtonsStore
 import com.mpaitier.parcoeur.core.storage.SharedPreferencesListStore
 import com.mpaitier.parcoeur.features.account.data.datasources.FirestoreProfileDataSource
+import com.mpaitier.parcoeur.features.account.data.datasources.FirestoreSchoolDataSource
 import com.mpaitier.parcoeur.features.account.data.datasources.UserDataDataSource
 import com.mpaitier.parcoeur.features.account.data.repositories.ProfileRepositoryImpl
+import com.mpaitier.parcoeur.features.account.data.repositories.SchoolRepositoryImpl
 import com.mpaitier.parcoeur.features.account.data.repositories.UserDataRepositoryImpl
 import com.mpaitier.parcoeur.features.account.domain.repositories.ProfileRepository
+import com.mpaitier.parcoeur.features.account.domain.repositories.SchoolRepository
 import com.mpaitier.parcoeur.features.account.domain.repositories.UserDataRepository
 import com.mpaitier.parcoeur.features.auth.data.datasources.FirebaseAuthDataSource
 import com.mpaitier.parcoeur.features.auth.data.repositories.AuthRepositoryImpl
@@ -82,6 +85,7 @@ object AppContainer {
 
     // One profile per user, whose document id is the user id
     private const val USERS = "users"
+    private const val SCHOOLS = "schools"
 
     private lateinit var preferences: SharedPreferences
 
@@ -127,6 +131,10 @@ object AppContainer {
 
     val profileRepository: ProfileRepository by lazy {
         ProfileRepositoryImpl(FirestoreProfileDataSource(firestore.collection(USERS), userSession))
+    }
+
+    val schoolRepository: SchoolRepository by lazy {
+        SchoolRepositoryImpl(FirestoreSchoolDataSource(firestore.collection(SCHOOLS)))
     }
 
     val userDataRepository: UserDataRepository by lazy {

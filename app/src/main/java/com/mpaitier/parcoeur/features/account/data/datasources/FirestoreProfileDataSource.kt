@@ -33,6 +33,29 @@ class FirestoreProfileDataSource(private val users: CollectionReference, private
         }
     }
 
+    // Only the server can tell that the document does not exist: the cache of a
+    // new phone is empty too. A document saved on this phone counts at once.
+    override fun observeMissing(): Flow<Boolean?> = channelFlow {
+        session.userId.collectLatest { userId ->
+            if (userId == null) {
+                send(null)
+                return@collectLatest
+            }
+            users.document(userId)
+                .snapshots()
+                .catch { Log.w(TAG, "Listening to the profile failed", it) }
+                .collect { snapshot ->
+                    send(
+                        when {
+                            snapshot.exists() -> false
+                            snapshot.metadata.isFromCache -> null
+                            else -> true
+                        }
+                    )
+                }
+        }
+    }
+
     // Not awaited, like every write: it waits in the Firestore cache when offline
     override fun save(profile: ProfileModel) {
         val userId = session.currentUserId() ?: return
