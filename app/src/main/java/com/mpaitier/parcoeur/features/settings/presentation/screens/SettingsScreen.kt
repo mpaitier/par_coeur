@@ -13,6 +13,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
@@ -48,10 +49,12 @@ fun SettingsScreen(
     viewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.Factory)
 ) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
+    val user by viewModel.user.collectAsStateWithLifecycle()
     val requestNotificationPermission = rememberNotificationPermissionRequest()
 
     SettingsContent(
         settings = settings,
+        accountEmail = user?.email,
         onCoursesClick = onCoursesClick,
         onCalendarClick = onCalendarClick,
         floatingButtons = floatingButtons,
@@ -60,18 +63,21 @@ fun SettingsScreen(
             viewModel.setNotificationsEnabled(enabled)
             // Turning reminders on is useless without the Android permission
             if (enabled) requestNotificationPermission()
-        }
+        },
+        onSignOut = viewModel::signOut
     )
 }
 
 @Composable
 private fun SettingsContent(
     settings: AppSettings,
+    accountEmail: String?,
     onCoursesClick: () -> Unit,
     onCalendarClick: () -> Unit,
     floatingButtons: FloatingButtonsState,
     onThemeModeChange: (ThemeMode) -> Unit,
-    onNotificationsChange: (Boolean) -> Unit
+    onNotificationsChange: (Boolean) -> Unit,
+    onSignOut: () -> Unit
 ) {
     Scaffold(
         topBar = { ParCoeurTopAppBar(title = stringResource(R.string.settings_title)) }
@@ -118,6 +124,18 @@ private fun SettingsContent(
                         )
                     }
                     Switch(checked = settings.notificationsEnabled, onCheckedChange = onNotificationsChange)
+                }
+                HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+                SectionTitle(text = stringResource(R.string.settings_account))
+                accountEmail?.let {
+                    Text(
+                        text = it,
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                }
+                OutlinedButton(onClick = onSignOut, modifier = Modifier.padding(horizontal = 16.dp)) {
+                    Text(text = stringResource(R.string.settings_sign_out))
                 }
             }
             MainFloatingButtons(
@@ -173,11 +191,13 @@ private fun SettingsPreview() {
     ParCoeurTheme {
         SettingsContent(
             settings = AppSettings(),
+            accountEmail = "me@example.com",
             onCoursesClick = {},
             onCalendarClick = {},
             floatingButtons = rememberFloatingButtonsState(),
             onThemeModeChange = {},
-            onNotificationsChange = {}
+            onNotificationsChange = {},
+            onSignOut = {}
         )
     }
 }

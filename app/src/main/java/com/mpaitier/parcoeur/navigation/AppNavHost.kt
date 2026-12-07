@@ -1,11 +1,21 @@
 package com.mpaitier.parcoeur.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.mpaitier.parcoeur.features.auth.presentation.screens.SignInScreen
+import com.mpaitier.parcoeur.features.auth.presentation.screens.SignUpScreen
+import com.mpaitier.parcoeur.features.auth.presentation.viewmodels.SessionState
+import com.mpaitier.parcoeur.features.auth.presentation.viewmodels.SessionViewModel
 import com.mpaitier.parcoeur.features.calendar.presentation.screens.CalendarScreen
 import com.mpaitier.parcoeur.features.chapter.presentation.screens.ChapterListScreen
 import com.mpaitier.parcoeur.features.course.presentation.screens.CourseListScreen
@@ -17,13 +27,52 @@ import com.mpaitier.parcoeur.features.learning.presentation.screens.ExerciseScre
 import com.mpaitier.parcoeur.features.settings.presentation.screens.SettingsScreen
 import com.mpaitier.parcoeur.shared.components.rememberFloatingButtonsState
 
+// The whole app needs a signed-in user: the sign in screens are shown
+// whenever nobody is signed in, and leave on their own after a sign in
 @Composable
-fun AppNavHost() {
+fun AppNavHost(sessionViewModel: SessionViewModel = viewModel(factory = SessionViewModel.Factory)) {
+    val session by sessionViewModel.session.collectAsStateWithLifecycle()
+
+    // Nothing to show during the few milliseconds it takes to restore the session
+    if (session != SessionState.LOADING) {
+        AppNavGraph(signedIn = session == SessionState.SIGNED_IN)
+    }
+}
+
+@Composable
+private fun AppNavGraph(signedIn: Boolean) {
     val navController = rememberNavController()
     // The menu and add buttons keep the place chosen by the user on every main screen
     val floatingButtons = rememberFloatingButtonsState()
+    // Chosen once: later sign ins and sign outs navigate instead of rebuilding the graph
+    val startDestination: Route = remember { if (signedIn) Route.CourseList else Route.SignIn }
 
-    NavHost(navController = navController, startDestination = Route.CourseList) {
+    LaunchedEffect(signedIn) {
+        val destination = navController.currentDestination
+        val onAuthScreen = destination != null &&
+            (destination.hasRoute<Route.SignIn>() || destination.hasRoute<Route.SignUp>())
+        val target = when {
+            signedIn && onAuthScreen -> Route.CourseList
+            !signedIn && !onAuthScreen -> Route.SignIn
+            else -> null
+        }
+        // The back stack is cleared: going back must not cross the sign in
+        if (target != null) {
+            navController.navigate(target) {
+                popUpTo(navController.graph.id) { inclusive = true }
+            }
+        }
+    }
+
+    NavHost(navController = navController, startDestination = startDestination) {
+        composable<Route.SignIn> {
+            SignInScreen(onSignUpClick = { navController.navigate(Route.SignUp) })
+        }
+
+        composable<Route.SignUp> {
+            SignUpScreen(onBack = { navController.navigateUp() })
+        }
+
         composable<Route.CourseList> {
             CourseListScreen(
                 onCourseClick = { courseId -> navController.navigate(Route.ChapterList(courseId)) },

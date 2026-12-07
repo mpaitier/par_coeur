@@ -31,6 +31,8 @@
     <string name="settings_theme_dark">Sombre</string>
     <string name="settings_notifications">Notifications</string>
     <string name="settings_reminders">Rappels d’échéances</string>
+    <string name="settings_account">Compte</string>
+    <string name="settings_sign_out">Se déconnecter</string>
     <string name="settings_reminders_description">Une notification avant chaque échéance, selon les rappels choisis</string>
 
     <!-- Calendar -->
