@@ -124,6 +124,7 @@ Le fichier s'ouvre et se modifie dans VS Code avec l'extension [Draw.io Integrat
 - [Contribuer](CONTRIBUTING.md) : branches, commits, vérifications et releases
 - [Journal des modifications](CHANGELOG.md) : ce qui change d'une version à l'autre
 - [Visuels du README](docs/screenshots/raw/README.md) : captures à fournir et génération des images
+- [Politique de confidentialité](docs/confidentialite.md) : données enregistrées, partage et suppression du compte
 
 ## Licence
 
