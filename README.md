@@ -1,34 +1,90 @@
+<p align="center">
+  <img src="docs/screenshots/banner.png" alt="Par cœur : apprendre ses définitions de cours, niveau par niveau" width="100%">
+</p>
+
 # Par cœur
 
-Application Android pour apprendre des définitions par cœur. Les définitions sont rangées par cours, puis par chapitre, et chacune a un niveau d'apprentissage qui évolue au fil des révisions. On peut aussi associer des échéances à un cours (partiels, examens, oraux) pour savoir quoi réviser en priorité.
+[![CI](https://github.com/mpaitier/par_coeur/actions/workflows/ci.yml/badge.svg)](https://github.com/mpaitier/par_coeur/actions/workflows/ci.yml)
+[![Dernière version](https://img.shields.io/github/v/release/mpaitier/par_coeur?include_prereleases&label=APK)](https://github.com/mpaitier/par_coeur/releases)
+[![Licence MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
+![Kotlin](https://img.shields.io/badge/Kotlin-7F52FF?logo=kotlin&logoColor=white)
+![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-4285F4?logo=jetpackcompose&logoColor=white)
+![Firebase](https://img.shields.io/badge/Firebase-DD2C00?logo=firebase&logoColor=white)
 
-> Projet en cours de développement, version alpha : les données sont gardées en mémoire et disparaissent à la fermeture de l'app. Quelques cours d'exemple sont chargés au démarrage.
+Quelle que soit la filière, une bonne partie des examens repose sur des définitions à connaître mot pour mot. Par cœur est une application Android pour les étudiants qui doivent les apprendre : on range ses définitions par cours et par chapitre, puis l'app les fait réviser avec des textes à trous de plus en plus difficiles, jusqu'à les réécrire de mémoire.
 
-## Fonctionnalités
+L'APK signé de chaque version est publié sur la page [Releases](https://github.com/mpaitier/par_coeur/releases). Android 8.0 minimum.
 
-- Cours, chapitres et définitions : création, modification, suppression (la suppression d'un cours emporte ses chapitres, ses définitions et ses échéances)
-- Quatre niveaux d'apprentissage par définition : nouvelle, en cours, familière, apprise
-- Révision d'un chapitre sous forme de cartes : le terme s'affiche, on révèle la définition, puis on indique si on la connaissait. Une définition sue monte d'un niveau, une définition oubliée repasse « en cours »
-- Progression d'un chapitre (part des définitions apprises)
-- Échéances d'un cours (partiels, oraux) avec compte à rebours, et prochaine échéance affichée sur la liste des cours
+<table>
+  <tr>
+    <td><img src="docs/screenshots/01_niveaux.png" alt="Liste des définitions d'un chapitre avec leur niveau"></td>
+    <td><img src="docs/screenshots/02_texte_a_trous.png" alt="Exercice de niveau 1 : mots à placer dans les trous"></td>
+    <td><img src="docs/screenshots/03_mini_jeux.png" alt="Mini-jeux : choix des chapitres et des niveaux"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/04_cours.png" alt="Choix de la couleur d'un cours et liste de ses chapitres"></td>
+    <td><img src="docs/screenshots/05_calendrier.png" alt="Calendrier des échéances"></td>
+    <td><img src="docs/screenshots/06_librairie.png" alt="Recherche dans la librairie partagée"></td>
+  </tr>
+</table>
+
+## Ce que fait l'app
+
+### Cours, chapitres et définitions
+
+L'accueil liste les cours. Chaque carte affiche le nombre de définitions apprises, la prochaine échéance avec son compte à rebours (J-9, demain, aujourd'hui) et un repère quand le cours est partagé dans la librairie. Un cours a sa propre couleur, choisie dans une palette, parmi les couleurs récentes ou à la main (code hexadécimal, teinte, saturation, luminosité), et tous ses écrans en prennent la teinte.
+
+Les chapitres peuvent être numérotés automatiquement et se trient par ordre de création, par ordre alphabétique ou par numéro. On note les profs d'un cours, puis ceux de chaque chapitre parmi eux. Supprimer un cours supprime aussi ses chapitres, ses définitions et ses échéances, après confirmation.
+
+### Apprendre niveau par niveau
+
+Chaque définition passe par quatre niveaux, tous construits sur le même texte :
+
+| Niveau | Exercice |
+|---|---|
+| 1 | Les mots manquants sont proposés sous le texte, il faut les placer dans les bons trous |
+| 2 | Seule la première lettre de chaque mot manquant est donnée |
+| 3 | Les trous sont vides |
+| 4 | Feuille blanche : la définition se réécrit entièrement de mémoire |
+
+Les trois premiers niveaux se valident d'abord avec peu de trous, puis avec beaucoup. Un exercice réussi fait monter d'un cran, un exercice raté laisse le niveau où il était. À la feuille blanche, l'app compare la réponse caractère par caractère, souligne ce qui a été oublié et barre ce qui est en trop. Une recopie exacte valide tout de suite ; sinon, c'est à l'utilisateur de juger si les écarts remettent en cause ce qu'il a appris.
+
+Dans un chapitre, chaque définition montre sa progression sur une frise de couleur et la date de sa dernière révision.
+
+### Mini-jeux
+
+Depuis un cours ou un chapitre, le bouton des mini-jeux lance une révision sur les chapitres choisis. Deux curseurs gardent seulement une plage de niveaux, par exemple les définitions pas encore commencées ou celles qui bloquent au niveau 2. On tire ensuite une définition au hasard ou toute la sélection dans le désordre, avec un récapitulatif des réussites à la fin de la série.
+
+### Échéances et calendrier
+
+Un cours peut avoir des échéances (partiel, DS, oral) avec les chapitres à réviser et des rappels envoyés par notification quelques jours avant, au choix (J-7, J-1…). Le calendrier rassemble les échéances de tous les cours, chacune dans la couleur de son cours, et permet d'en ajouter une directement sur un jour.
+
+### Librairie partagée
+
+Un cours, un chapitre ou une définition peut être rendu public. Un élément n'apparaît dans la librairie que si ses parents sont publics eux aussi, ce qui évite de partager par erreur le contenu d'un cours resté privé. La recherche porte sur les titres, les termes, les profs, l'école et la promo, avec un filtre par type de résultat. Copier un élément l'ajoute à ses propres cours sous forme de copie privée et indépendante, sans la progression de son auteur.
+
+### Compte, synchronisation et paramètres
+
+La connexion se fait par e-mail et mot de passe ou avec Google, et un compte Google peut aussi se voir ajouter un mot de passe. Les données sont dans Firestore avec un cache local : l'app fonctionne hors ligne et rattrape ses écritures au retour du réseau. La progression est propre à chaque utilisateur, donc un cours copié depuis la librairie repart de zéro.
+
+Les paramètres sont rangés en onglets : apparence (thème clair, sombre ou celui du téléphone), notifications, profil (école et promo, affichées avec les cours partagés) et compte (vérification de l'adresse, changement de mot de passe, déconnexion, suppression du compte avec toutes ses données).
 
 ## Stack
 
-| | |
+| Domaine | Choix |
 |---|---|
 | Langage | Kotlin 2.4 |
 | UI | Jetpack Compose, Material 3 |
 | Navigation | Navigation Compose, routes type-safe |
-| Architecture | Clean architecture, MVVM, découpage par feature |
+| Architecture | Clean architecture, MVVM (ViewModel et StateFlow), découpage par feature |
+| Cloud | Firebase Authentication (e-mail et Google via Credential Manager), Cloud Firestore |
 | Build | Gradle (wrapper), AGP 9, versions centralisées dans `gradle/libs.versions.toml` |
-| Qualité | ktlint, Android Lint sans avertissement, tests unitaires JUnit |
-| CI/CD | GitHub Actions, Dependabot |
-
-Android 8.0 (API 26) minimum.
+| Qualité | ktlint, Android Lint et compilateur Kotlin sans aucun avertissement, tests unitaires JUnit |
+| CI/CD | GitHub Actions (vérifications sur chaque PR, APK et AAB signés sur chaque tag), Dependabot |
 
 ## Lancer le projet
 
-Prérequis : JDK 17, SDK Android (variable `ANDROID_HOME`), un téléphone en débogage USB ou un émulateur.
+Prérequis : JDK 17, SDK Android (variable `ANDROID_HOME`), un téléphone en débogage USB ou un émulateur, et un projet Firebase avec Authentication et Firestore activés. Son fichier `google-services.json` se place dans `app/` ; il n'est pas versionné.
 
 ```powershell
 git clone https://github.com/mpaitier/par_coeur.git
@@ -44,6 +100,8 @@ Pour lancer les mêmes vérifications que la CI :
 .\gradlew ktlintCheck lintDebug testDebugUnitTest
 ```
 
+Les règles de sécurité Firestore sont dans `firestore.rules`, à la racine.
+
 ## Modèle du domaine
 
 ![Modèle du domaine](docs/domain-model.drawio.svg)
@@ -52,13 +110,23 @@ Le fichier s'ouvre et se modifie dans VS Code avec l'extension [Draw.io Integrat
 
 ## Feuille de route
 
-| Version | Contenu |
-|---|---|
-| Alpha (`0.x.x-alpha.N`) | Données en mémoire, aucune connexion réseau |
-| Beta (`0.x.x-beta.N`) | Données dans Firebase, règles de sécurité en mode test |
-| 1.0.0 | Règles de sécurité de production |
+| Version | Contenu | État |
+|---|---|---|
+| Alpha (`0.1.0-alpha.N`) | Cours, chapitres, définitions, niveaux, échéances et calendrier, données en mémoire | Terminée |
+| Beta (`0.2.0-beta.N`) | Comptes, Firestore hors ligne, profs, partage et librairie | Distribution aux testeurs |
+| 1.0.0 | Retours des testeurs | À venir |
 
 ## Documentation
 
 - [Architecture](docs/architecture.md) : organisation du code et règles de dépendance
+- [Données dans Firestore](docs/firestore.md) : collections, visibilité, librairie et règles de sécurité
+- [Apprentissage](docs/apprentissage.md) : niveaux, choix des mots cachés, correction et mini-jeux
 - [Contribuer](CONTRIBUTING.md) : branches, commits, vérifications et releases
+- [Journal des modifications](CHANGELOG.md) : ce qui change d'une version à l'autre
+- [Visuels du README](docs/screenshots/raw/README.md) : captures à fournir et génération des images
+- [Politique de confidentialité](docs/confidentialite.md) : données enregistrées, partage et suppression du compte
+- [Tester la beta](docs/beta-testeurs.md) : installation, points à tester et signalement des bugs
+
+## Licence
+
+Le code est publié sous licence [MIT](LICENSE).

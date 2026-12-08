@@ -83,8 +83,9 @@ Dependabot ouvre chaque semaine des PR de mise à jour pour les dépendances Gra
 Les versions suivent [SemVer](https://semver.org/lang/fr/) avec un suffixe pour les préversions : `0.1.0-alpha.1`, `0.3.0-beta.2`, `1.0.0`.
 
 1. Dans `app/build.gradle.kts`, mettre à jour `versionName` et incrémenter `versionCode`.
-2. Fusionner ce changement dans `main` par une PR (`build: version 0.1.0-alpha.1`).
-3. Créer et pousser le tag depuis `main` :
+2. Dans `CHANGELOG.md`, renommer la section « Non publié » avec le numéro et la date de la version, en ouvrir une nouvelle vide au-dessus, et mettre à jour les liens en bas du fichier.
+3. Fusionner ces changements dans `main` par une PR (`build: version 0.1.0-alpha.1`).
+4. Créer et pousser le tag depuis `main` :
 
 ```powershell
 git switch main
