@@ -200,14 +200,16 @@
 
     <!-- Library -->
     <string name="library_title">Librairie</string>
-    <string name="library_search_hint">Cours, chapitre, définition, prof, école…</string>
-    <string name="library_intro">Les cours, chapitres et définitions partagés par les autres utilisateurs. La recherche porte sur les titres, les termes, les profs, l’école et la promo.</string>
+    <string name="library_search_hint">Cours, chapitre, définition, prof, école, utilisateur…</string>
+    <string name="library_intro">Les cours, chapitres et définitions partagés par les autres utilisateurs. La recherche porte sur les titres, les termes, les profs, l’école, la promo et le nom d’utilisateur.</string>
     <string name="library_no_result">Aucun résultat</string>
     <string name="library_search_failed">La recherche n’a pas abouti. Vérifier la connexion puis réessayer.</string>
     <string name="library_type_all">Tout</string>
     <string name="library_type_course">Cours</string>
     <string name="library_type_chapter">Chapitre</string>
     <string name="library_type_definition">Définition</string>
+    <string name="library_author">Partagé par</string>
+    <string name="library_teachers">Profs</string>
     <string name="library_place">%1$s › %2$s</string>
     <string name="library_add_course">Ajouter à mes cours</string>
     <string name="library_add_chapter">Ajouter à un cours</string>

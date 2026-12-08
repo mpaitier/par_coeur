@@ -16,5 +16,6 @@ data class LibraryEntryModel(
     val teachers: List<String> = emptyList(),
     val school: String = "",
     val promo: String = "",
+    val author: String = "",
     val keywords: List<String> = emptyList()
 )

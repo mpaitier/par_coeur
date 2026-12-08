@@ -15,6 +15,7 @@ fun LibraryEntry.toModel(): LibraryEntryModel = LibraryEntryModel(
     teachers = teachers,
     school = school,
     promo = promo,
+    author = author,
     keywords = keywords
 )
 
@@ -32,6 +33,7 @@ fun LibraryEntryModel.toEntity(): LibraryEntry? {
         teachers = teachers,
         school = school,
         promo = promo,
+        author = author,
         keywords = keywords
     )
 }

@@ -33,7 +33,7 @@ class BuildLibraryEntriesUseCaseTest {
         level = LearningLevel.LEVEL_4,
         isShared = true
     )
-    private val profile = Profile(school = "ISEN Nantes", promo = "M2")
+    private val profile = Profile(username = "MonsieurQueue", school = "ISEN Nantes", promo = "M2")
 
     @Test
     fun `only shared items get an entry`() {
@@ -58,13 +58,14 @@ class BuildLibraryEntriesUseCaseTest {
         assertEquals("La cellule", definitionEntry.chapterTitle)
         assertEquals("Division cellulaire", definitionEntry.detail)
         assertEquals("ISEN Nantes", definitionEntry.school)
+        assertEquals("MonsieurQueue", definitionEntry.author)
     }
 
     @Test
-    fun `the keywords cover title, course, teachers, school and promo`() {
+    fun `the keywords cover title, course, teachers, school, promo and author`() {
         val chapterEntry = build(listOf(course), listOf(sharedChapter), emptyList(), profile).last()
 
-        listOf("cellule", "biologie", "durand", "isen", "nantes", "m2").forEach {
+        listOf("cellule", "biologie", "durand", "isen", "nantes", "m2", "monsieurqueue").forEach {
             assertTrue(it, it in chapterEntry.keywords)
         }
     }

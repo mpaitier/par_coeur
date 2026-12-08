@@ -11,8 +11,8 @@ import com.mpaitier.parcoeur.features.library.domain.entities.LibraryItemType
 private const val DETAIL_LENGTH = 280
 
 // The library entries of the user: one per course, chapter and definition
-// really shared. School and promo come from the profile, so a search on them
-// finds the courses shared by the students of a school or a class.
+// really shared. Username, school and promo come from the profile, so a search
+// on them finds what a user, a school or a class shared.
 class BuildLibraryEntriesUseCase {
     operator fun invoke(
         courses: List<Course>,
@@ -81,6 +81,9 @@ class BuildLibraryEntriesUseCase {
         teachers = teachers,
         school = profile.school,
         promo = profile.promo,
-        keywords = libraryKeywords(listOf(title, courseName, chapterTitle, profile.school, profile.promo) + teachers)
+        author = profile.username,
+        keywords = libraryKeywords(
+            listOf(title, courseName, chapterTitle, profile.school, profile.promo, profile.username) + teachers
+        )
     )
 }

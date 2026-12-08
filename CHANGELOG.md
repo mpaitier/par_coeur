@@ -7,6 +7,11 @@ Les changements notables de chaque version. Le format suit [Keep a Changelog](ht
 ### Ajouté
 
 - Nom d'utilisateur unique, sensible à la casse, demandé à la fin de l'inscription et modifiable dans le profil. Les comptes existants le choisissent au lancement suivant.
+- Librairie : le nom d'utilisateur de l'auteur s'affiche sur chaque résultat et peut être recherché. Les profs sont précédés de la même icône que dans les cours.
+
+### Corrigé
+
+- Librairie : le bouton d'ajout était décalé sur les cartes au titre plus long que le reste.
 
 ## [0.2.0-beta.1] - 2026-12-08
 

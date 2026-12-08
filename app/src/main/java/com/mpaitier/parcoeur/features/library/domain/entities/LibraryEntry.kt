@@ -2,7 +2,8 @@ package com.mpaitier.parcoeur.features.library.domain.entities
 
 // One shared course, chapter or definition, as the library shows and searches it.
 // courseName and chapterTitle place the item (empty when it is the course or
-// the chapter itself); detail is the start of a definition.
+// the chapter itself); detail is the start of a definition; author is the
+// username of the user who shared it.
 data class LibraryEntry(
     val id: String,
     val type: LibraryItemType,
@@ -14,6 +15,7 @@ data class LibraryEntry(
     val teachers: List<String> = emptyList(),
     val school: String = "",
     val promo: String = "",
+    val author: String = "",
     // Words of all the fields above and their beginnings, for the search
     val keywords: List<String> = emptyList()
 )
