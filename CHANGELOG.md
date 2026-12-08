@@ -4,7 +4,9 @@ Les changements notables de chaque version. Le format suit [Keep a Changelog](ht
 
 ## [Non publié]
 
-Prévu pour `0.2.0-beta.1`.
+## [0.2.0-beta.1] - 2026-12-08
+
+Première beta, avec un compte et les données sur Firestore.
 
 ### Ajouté
 
@@ -45,5 +47,6 @@ Première version, sans compte : les données sont enregistrées dans le télép
 - Menu principal (cours, calendrier, paramètres).
 - CI GitHub Actions (ktlint, lint, tests) et release signée sur chaque tag.
 
-[Non publié]: https://github.com/mpaitier/par_coeur/compare/v0.1.0-alpha.1...main
+[Non publié]: https://github.com/mpaitier/par_coeur/compare/v0.2.0-beta.1...main
+[0.2.0-beta.1]: https://github.com/mpaitier/par_coeur/compare/v0.1.0-alpha.1...v0.2.0-beta.1
 [0.1.0-alpha.1]: https://github.com/mpaitier/par_coeur/releases/tag/v0.1.0-alpha.1
