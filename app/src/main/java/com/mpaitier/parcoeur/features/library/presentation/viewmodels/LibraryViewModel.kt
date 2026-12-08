@@ -15,6 +15,7 @@ import com.mpaitier.parcoeur.features.color.domain.usecases.GetRecentColorsUseCa
 import com.mpaitier.parcoeur.features.course.domain.entities.Course
 import com.mpaitier.parcoeur.features.course.domain.usecases.GetCoursesUseCase
 import com.mpaitier.parcoeur.features.definition.domain.usecases.AddDefinitionUseCase
+import com.mpaitier.parcoeur.features.flashcard.domain.usecases.AddFlashcardUseCase
 import com.mpaitier.parcoeur.features.library.domain.entities.LibraryEntry
 import com.mpaitier.parcoeur.features.library.domain.entities.LibraryItemType
 import com.mpaitier.parcoeur.features.library.domain.entities.LibrarySearchResults
@@ -22,6 +23,7 @@ import com.mpaitier.parcoeur.features.library.domain.usecases.ArrangeLibraryResu
 import com.mpaitier.parcoeur.features.library.domain.usecases.CopyChapterUseCase
 import com.mpaitier.parcoeur.features.library.domain.usecases.CopyCourseUseCase
 import com.mpaitier.parcoeur.features.library.domain.usecases.CopyDefinitionUseCase
+import com.mpaitier.parcoeur.features.library.domain.usecases.CopyFlashcardUseCase
 import com.mpaitier.parcoeur.features.library.domain.usecases.ObserveAddedSourcesUseCase
 import com.mpaitier.parcoeur.features.library.domain.usecases.SearchLibraryUseCase
 import com.mpaitier.parcoeur.features.year.domain.entities.StudyYear
@@ -84,7 +86,8 @@ class LibraryViewModel(
     private val searchLibraryUseCase: SearchLibraryUseCase,
     private val copyCourseUseCase: CopyCourseUseCase,
     private val copyChapterUseCase: CopyChapterUseCase,
-    private val copyDefinitionUseCase: CopyDefinitionUseCase
+    private val copyDefinitionUseCase: CopyDefinitionUseCase,
+    private val copyFlashcardUseCase: CopyFlashcardUseCase
 ) : ViewModel() {
     private val _state = MutableStateFlow(LibraryUiState())
 
@@ -171,6 +174,10 @@ class LibraryViewModel(
         copyDefinitionUseCase(entry.itemId, target.id)
     }
 
+    fun copyFlashcard(entry: LibraryEntry, target: Chapter) = copy(targetName = target.title) {
+        copyFlashcardUseCase(entry.itemId, target.id)
+    }
+
     // Called once the copied course is opened
     fun onCourseOpened() = _state.update { it.copy(copiedCourse = null) }
 
@@ -195,6 +202,7 @@ class LibraryViewModel(
                 val addChapter = AddChapterUseCase(AppContainer.chapterRepository, AppContainer.courseRepository)
                 val addDefinition =
                     AddDefinitionUseCase(AppContainer.definitionRepository, AppContainer.chapterRepository)
+                val addFlashcard = AddFlashcardUseCase(AppContainer.flashcardRepository, AppContainer.chapterRepository)
                 LibraryViewModel(
                     getCoursesUseCase = GetCoursesUseCase(AppContainer.courseRepository),
                     getAllChaptersUseCase = GetAllChaptersUseCase(AppContainer.chapterRepository),
@@ -206,7 +214,8 @@ class LibraryViewModel(
                     observeAddedSourcesUseCase = ObserveAddedSourcesUseCase(
                         AppContainer.courseRepository,
                         AppContainer.chapterRepository,
-                        AppContainer.definitionRepository
+                        AppContainer.definitionRepository,
+                        AppContainer.flashcardRepository
                     ),
                     arrangeLibraryResultsUseCase = ArrangeLibraryResultsUseCase(),
                     searchLibraryUseCase = SearchLibraryUseCase(library),
@@ -214,10 +223,12 @@ class LibraryViewModel(
                         library,
                         AppContainer.courseRepository,
                         AppContainer.chapterRepository,
-                        AppContainer.definitionRepository
+                        AppContainer.definitionRepository,
+                        AppContainer.flashcardRepository
                     ),
-                    copyChapterUseCase = CopyChapterUseCase(library, addChapter, addDefinition),
-                    copyDefinitionUseCase = CopyDefinitionUseCase(library, addDefinition)
+                    copyChapterUseCase = CopyChapterUseCase(library, addChapter, addDefinition, addFlashcard),
+                    copyDefinitionUseCase = CopyDefinitionUseCase(library, addDefinition),
+                    copyFlashcardUseCase = CopyFlashcardUseCase(library, addFlashcard)
                 )
             }
         }

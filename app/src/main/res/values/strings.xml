@@ -30,7 +30,7 @@
     <string name="settings_theme_system">Comme le téléphone</string>
     <string name="settings_theme_light">Clair</string>
     <string name="settings_theme_dark">Sombre</string>
-    <string name="settings_notifications">Notifications</string>
+    <string name="settings_notifications">Notifications et vibrations</string>
     <string name="settings_reminders">Rappels d’échéances</string>
     <string name="settings_account">Compte</string>
     <string name="settings_sign_out">Se déconnecter</string>
@@ -38,6 +38,9 @@
     <string name="settings_theme">Thème</string>
     <string name="settings_reminders_section">Rappels</string>
     <string name="settings_reminders_description">Une notification avant chaque échéance, selon les rappels choisis</string>
+    <string name="settings_vibrations_section">Vibrations</string>
+    <string name="settings_vibrations">Vibrer en cas d’erreur</string>
+    <string name="settings_vibrations_description">Le téléphone vibre quand il manque quelque chose, par exemple la réponse d’une flashcard</string>
 
     <!-- Calendar -->
     <string name="calendar_no_chapter">Aucun chapitre associé</string>
@@ -53,8 +56,9 @@
     <string name="course_color_label">Couleur du cours</string>
     <string name="course_numbered_chapters">Numéroter automatiquement les chapitres</string>
     <string name="definitions_learned">Définitions apprises&#160;: %1$d / %2$d</string>
+    <string name="flashcards_learned">Flashcards apprises&#160;: %1$d / %2$d</string>
     <string name="course_delete_title">Supprimer ce cours&#160;?</string>
-    <string name="course_delete_message">«&#160;%1$s&#160;» sera supprimé, avec ses chapitres, leurs définitions et ses échéances.</string>
+    <string name="course_delete_message">«&#160;%1$s&#160;» sera supprimé, avec ses chapitres, leurs définitions et flashcards, et ses échéances.</string>
 
     <!-- Colors -->
     <string name="color_picker_title">Choisir une couleur</string>
@@ -90,7 +94,7 @@
     <string name="teachers_manage">Gérer les profs du cours</string>
     <string name="teachers_list">Profs&#160;: %1$s</string>
     <string name="chapter_delete_title">Supprimer ce chapitre&#160;?</string>
-    <string name="chapter_delete_message">Le chapitre «&#160;%1$s&#160;» et ses définitions seront supprimés.</string>
+    <string name="chapter_delete_message">Le chapitre «&#160;%1$s&#160;», ses définitions et ses flashcards seront supprimés.</string>
 
     <!-- Definitions -->
     <string name="definition_list_empty">Aucune définition dans ce chapitre.</string>
@@ -100,6 +104,7 @@
     <string name="definition_edit">Modifier la définition</string>
     <string name="definition_last_practice">Dernière révision&#160;: %1$s</string>
     <string name="definition_never_practiced">Jamais révisée</string>
+    <string name="group_never_reviewed">Pas encore de révision</string>
     <string name="definition_not_found">Cette définition n’existe plus.</string>
     <string name="definition_delete_title">Supprimer cette définition&#160;?</string>
     <string name="definition_delete_message">La définition de «&#160;%1$s&#160;» sera supprimée.</string>
@@ -155,6 +160,8 @@
     <!-- Deadlines -->
     <string name="deadline_list_open">Échéances</string>
     <string name="next_deadline_banner">Prochaine échéance&#160;: %1$s</string>
+    <string name="deadline_banner">Échéance&#160;: %1$s</string>
+    <string name="deadline_banner_position">%1$d / %2$d</string>
     <string name="deadline_list_title">Échéances · %1$s</string>
     <string name="deadline_list_empty">Aucune échéance pour ce cours.</string>
     <string name="deadline_add">Nouvelle échéance</string>
@@ -175,7 +182,7 @@
     <string name="countdown_days">J-%1$d</string>
     <string name="countdown_past">Passée</string>
     <!-- Learning games -->
-    <string name="games_title">Mini-jeux</string>
+    <string name="games_title">Exercice</string>
     <string name="games_cloze_title">Textes à trous</string>
     <string name="games_cloze_description">Chaque définition tirée est interrogée au niveau où tu en es. Garde seulement les niveaux voulus avec les deux curseurs.</string>
     <string name="games_chapters">Chapitres</string>
@@ -184,11 +191,52 @@
     <string name="games_matching">Définitions concernées&#160;: %1$d</string>
     <string name="games_one_random">Une définition au hasard</string>
     <string name="games_all_random">Toutes, dans le désordre</string>
-    <string name="games_more">D’autres mini-jeux</string>
-    <string name="games_more_soon">D’autres mini-jeux arrivent bientôt.</string>
+    <string name="games_more">D’autres exercices</string>
+    <string name="games_more_soon">D’autres exercices arrivent bientôt.</string>
+    <string name="games_flashcards_title">Flashcards</string>
+    <string name="games_flashcards_description">Réponds à chaque carte, puis retourne-la. Garde seulement les cartes selon leur dernier résultat.</string>
+    <string name="games_flashcards_status">Dernier résultat</string>
+    <string name="games_flashcards_new">Nouvelles</string>
+    <string name="games_flashcards_matching">Flashcards concernées&#160;: %1$d</string>
+    <string name="games_flashcards_one">Une flashcard au hasard</string>
 
     <!-- Chapter tabs -->
     <string name="chapter_tab_definitions">Définitions</string>
+    <string name="chapter_tab_flashcards">Flashcards</string>
+
+    <!-- Flashcards -->
+    <string name="flashcard_title">Flashcard</string>
+    <string name="flashcard_list_empty">Aucune flashcard dans ce chapitre.</string>
+    <string name="flashcard_add">Nouvelle flashcard</string>
+    <string name="flashcard_edit">Modifier la flashcard</string>
+    <string name="flashcard_question">Question</string>
+    <string name="flashcard_answer">Réponse</string>
+    <string name="flashcard_placeholder">Écrire ici</string>
+    <string name="flashcard_flip">Retourner la carte</string>
+    <string name="flashcard_add_another">En ajouter une autre&#160;?</string>
+    <string name="flashcard_added">«&#160;%1$s&#160;» ajoutée</string>
+    <string name="flashcard_missing_question">Entrer une question</string>
+    <string name="flashcard_missing_answer_flip">Entrer la réponse&#160;: retourner la carte</string>
+    <string name="flashcard_missing_answer">Entrer la réponse</string>
+    <string name="flashcard_answer_hidden">Réponse masquée</string>
+    <string name="flashcard_answer_reveal">Toucher la carte pour afficher la réponse</string>
+    <string name="flashcard_answer_hide">Toucher la carte pour la masquer</string>
+    <string name="flashcard_never_reviewed">Jamais révisée</string>
+    <string name="flashcard_history">Derniers résultats&#160;: %1$s</string>
+    <string name="flashcard_result_wrong">Faux</string>
+    <string name="flashcard_result_almost">Presque</string>
+    <string name="flashcard_result_right">Vrai</string>
+    <string name="flashcard_not_found">Cette flashcard n’existe plus.</string>
+    <string name="flashcard_delete_title">Supprimer cette flashcard&#160;?</string>
+    <string name="flashcard_training_title">Flashcards</string>
+    <string name="flashcard_training_position">Carte %1$d sur %2$d</string>
+    <string name="flashcard_my_answer">Ma réponse</string>
+    <string name="flashcard_judge_question">Pas tout à fait la réponse attendue. Tu la connaissais&#160;?</string>
+    <string name="flashcard_judge_wrong">Non</string>
+    <string name="flashcard_judge_almost">Un peu</string>
+    <string name="flashcard_judge_right">Oui</string>
+    <string name="flashcard_retry_missed">Refaire les ratées (%1$d)</string>
+    <string name="flashcard_delete_message">La flashcard «&#160;%1$s&#160;» sera supprimée.</string>
 
     <!-- Definition creation -->
     <string name="definition_add_another">En ajouter une autre&#160;?</string>
@@ -200,13 +248,14 @@
 
     <!-- Library -->
     <string name="library_title">Librairie</string>
-    <string name="library_search_hint">Cours, chapitre, définition, prof, école, utilisateur…</string>
-    <string name="library_intro">Les cours, chapitres et définitions partagés par les autres utilisateurs. La recherche porte sur les titres, les termes, les profs, l’école, la promo et le nom d’utilisateur.</string>
+    <string name="library_search_hint">Cours, chapitre, définition, flashcard, prof, école…</string>
+    <string name="library_intro">Les cours, chapitres, définitions et flashcards partagés par les autres utilisateurs. La recherche porte sur les titres, les termes, les questions, les profs, l’école, la promo et le nom d’utilisateur.</string>
     <string name="library_no_result">Aucun résultat</string>
     <string name="library_search_failed">La recherche n’a pas abouti. Vérifier la connexion puis réessayer.</string>
     <string name="library_type_course">Cours</string>
     <string name="library_type_chapter">Chapitre</string>
     <string name="library_type_definition">Définition</string>
+    <string name="library_type_flashcard">Flashcard</string>
     <string name="library_author">Partagé par</string>
     <string name="library_teachers">Profs</string>
     <string name="library_place">%1$s › %2$s</string>
@@ -216,6 +265,7 @@
     <string name="library_added_course">Cours déjà ajouté</string>
     <string name="library_added_chapter">Chapitre déjà ajouté</string>
     <string name="library_added_definition">Définition déjà ajoutée</string>
+    <string name="library_added_flashcard">Flashcard déjà ajoutée</string>
     <string name="library_only_not_added">Pas encore ajoutés</string>
     <string name="library_related_courses">Voir les cours associés (%1$d)</string>
     <string name="library_related_chapters">Voir les chapitres et cours associés (%1$d)</string>
@@ -236,7 +286,7 @@
     <string name="visibility_make_public">Rendre public</string>
     <string name="visibility_make_private">Rendre privé</string>
     <string name="visibility_publish_title">Partager ce cours&#160;?</string>
-    <string name="visibility_publish_message">«&#160;%1$s&#160;» sera visible dans la librairie par les autres utilisateurs, avec ses chapitres et définitions sauf ceux rendus privés. La progression et les échéances restent privées.</string>
+    <string name="visibility_publish_message">«&#160;%1$s&#160;» sera visible dans la librairie par les autres utilisateurs, avec ses chapitres, définitions et flashcards sauf ceux rendus privés. La progression et les échéances restent privées.</string>
 
     <!-- Profile -->
     <string name="profile_setup_title">Ton profil</string>
@@ -272,7 +322,7 @@
     <string name="account_delete_section">Suppression</string>
     <string name="account_delete">Supprimer mon compte</string>
     <string name="account_delete_title">Supprimer le compte ?</string>
-    <string name="account_delete_warning">Le compte est supprimé avec tous ses cours, chapitres, définitions, échéances et la progression. Impossible de revenir en arrière.</string>
+    <string name="account_delete_warning">Le compte est supprimé avec tous ses cours, chapitres, définitions, flashcards, échéances et la progression. Impossible de revenir en arrière.</string>
     <string name="account_delete_google">Pour confirmer, il faut se reconnecter avec Google.</string>
     <string name="account_sign_out_info">Les cours restent enregistrés sur le compte et reviennent à la prochaine connexion, sur ce téléphone ou un autre.</string>
 

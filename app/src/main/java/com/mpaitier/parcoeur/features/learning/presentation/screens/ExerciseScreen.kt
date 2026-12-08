@@ -15,6 +15,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -25,8 +27,12 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -52,8 +58,10 @@ import com.mpaitier.parcoeur.features.learning.presentation.viewmodels.ExerciseU
 import com.mpaitier.parcoeur.features.learning.presentation.viewmodels.ExerciseViewModel
 import com.mpaitier.parcoeur.shared.components.EmptyState
 import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
+import com.mpaitier.parcoeur.shared.components.TwoFieldsDialog
 
-// Exercise of the next step of a definition, then its correction
+// Exercise of the next step of a definition, then its correction. The pencil
+// of the correction fixes the definition, then comes back to the correction.
 @Composable
 fun ExerciseScreen(onBack: () -> Unit, viewModel: ExerciseViewModel = viewModel(factory = ExerciseViewModel.Factory)) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -69,7 +77,8 @@ fun ExerciseScreen(onBack: () -> Unit, viewModel: ExerciseViewModel = viewModel(
         onJudgeBlankPage = viewModel::judgeBlankPage,
         onRetry = viewModel::start,
         onNext = viewModel::next,
-        onRecap = viewModel::showRecap
+        onRecap = viewModel::showRecap,
+        onEditDefinition = viewModel::editDefinition
     )
 }
 
@@ -85,16 +94,34 @@ private fun ExerciseContent(
     onJudgeBlankPage: (accepted: Boolean) -> Unit,
     onRetry: () -> Unit,
     onNext: () -> Unit,
-    onRecap: () -> Unit
+    onRecap: () -> Unit,
+    onEditDefinition: (term: String, content: String) -> Unit
 ) {
     val exercise = uiState.exercise
     if (uiState.showRecap) {
         SeriesRecap(outcomes = uiState.outcomes, onFinish = onBack)
         return
     }
+    var isEditing by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
-        topBar = { ParCoeurTopAppBar(title = exercise?.term.orEmpty(), onBack = onBack) }
+        topBar = {
+            ParCoeurTopAppBar(
+                title = exercise?.term.orEmpty(),
+                onBack = onBack,
+                actions = {
+                    // During the correction: fix the definition if it holds a mistake
+                    if (exercise != null && uiState.isChecked) {
+                        IconButton(onClick = { isEditing = true }) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_edit),
+                                contentDescription = stringResource(R.string.definition_edit)
+                            )
+                        }
+                    }
+                }
+            )
+        }
     ) { padding ->
         when {
             uiState.isLoading -> Unit
@@ -173,6 +200,21 @@ private fun ExerciseContent(
                 }
             }
         }
+    }
+
+    if (isEditing && exercise != null) {
+        TwoFieldsDialog(
+            title = stringResource(R.string.definition_edit),
+            firstLabel = stringResource(R.string.definition_term_label),
+            initialFirst = exercise.term,
+            secondLabel = stringResource(R.string.definition_content_label),
+            initialSecond = exercise.content,
+            onConfirm = { term, content ->
+                isEditing = false
+                onEditDefinition(term, content)
+            },
+            onDismiss = { isEditing = false }
+        )
     }
 }
 

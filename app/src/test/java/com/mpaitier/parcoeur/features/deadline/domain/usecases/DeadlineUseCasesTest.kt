@@ -12,6 +12,7 @@ import com.mpaitier.parcoeur.features.deadline.data.datasources.DeadlineLocalDat
 import com.mpaitier.parcoeur.features.deadline.data.repositories.DeadlineRepositoryImpl
 import com.mpaitier.parcoeur.features.definition.data.datasources.DefinitionLocalDataSource
 import com.mpaitier.parcoeur.features.definition.data.repositories.DefinitionRepositoryImpl
+import com.mpaitier.parcoeur.features.flashcard.inMemoryFlashcardRepository
 import com.mpaitier.parcoeur.features.settings.data.repositories.SettingsRepositoryImpl
 import java.time.LocalDate
 import kotlinx.coroutines.flow.first
@@ -28,6 +29,18 @@ class DeadlineUseCasesTest {
     private val getNextDeadlines = GetNextDeadlinesUseCase(repository)
     private val addDeadline = AddDeadlineUseCase(repository)
     private val updateDeadline = UpdateDeadlineUseCase(repository)
+
+    @Test
+    fun `upcoming deadlines of a course, the closest first, past ones left out`() = runBlocking {
+        addDeadline("course", "Oral", today.plusDays(20))
+        addDeadline("course", "Passé", today.minusDays(1))
+        addDeadline("course", "Partiel", today)
+        addDeadline("other", "Autre cours", today.plusDays(1))
+
+        val upcoming = GetUpcomingDeadlinesUseCase(repository)("course", today).first()
+
+        assertEquals(listOf("Partiel", "Oral"), upcoming.map { it.title })
+    }
 
     @Test
     fun deadlinesAreSortedByDate() = runBlocking {
@@ -72,7 +85,12 @@ class DeadlineUseCasesTest {
             courseRepository = courseRepository,
             chapterRepository = chapterRepository,
             deadlineRepository = repository,
-            deleteChapter = DeleteChapterUseCase(chapterRepository, definitionRepository, repository)
+            deleteChapter = DeleteChapterUseCase(
+                chapterRepository,
+                definitionRepository,
+                repository,
+                inMemoryFlashcardRepository()
+            )
         )
         val courseId = AddCourseUseCase(courseRepository)("Cours").id
         addDeadline(courseId, "Partiel", today)
@@ -99,7 +117,8 @@ class DeadlineUseCasesTest {
     fun `deleting a chapter removes it from the deadlines`() = runBlocking {
         val chapterRepository = ChapterRepositoryImpl(ChapterLocalDataSource(InMemoryListStore()))
         val definitionRepository = DefinitionRepositoryImpl(DefinitionLocalDataSource(InMemoryListStore()))
-        val deleteChapter = DeleteChapterUseCase(chapterRepository, definitionRepository, repository)
+        val deleteChapter =
+            DeleteChapterUseCase(chapterRepository, definitionRepository, repository, inMemoryFlashcardRepository())
         val chapterA = chapterRepository.addChapter("course", "A", position = 1)
         val chapterB = chapterRepository.addChapter("course", "B", position = 2)
         addDeadline("course", "Partiel", today, chapterIds = listOf(chapterA, chapterB))

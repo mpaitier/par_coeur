@@ -4,12 +4,14 @@ import com.mpaitier.parcoeur.core.firebase.VISIBILITY_PUBLIC
 import com.mpaitier.parcoeur.core.session.UserSession
 import com.mpaitier.parcoeur.features.course.data.mappers.toEntity
 import com.mpaitier.parcoeur.features.definition.data.models.DefinitionTextModel
+import com.mpaitier.parcoeur.features.flashcard.data.models.FlashcardTextModel
 import com.mpaitier.parcoeur.features.library.data.datasources.LibraryDataSource
 import com.mpaitier.parcoeur.features.library.data.mappers.toEntity
 import com.mpaitier.parcoeur.features.library.domain.entities.LibraryEntry
 import com.mpaitier.parcoeur.features.library.domain.entities.PublicChapter
 import com.mpaitier.parcoeur.features.library.domain.entities.PublicCourse
 import com.mpaitier.parcoeur.features.library.domain.entities.PublicDefinition
+import com.mpaitier.parcoeur.features.library.domain.entities.PublicFlashcard
 import com.mpaitier.parcoeur.features.library.domain.repositories.LibraryRepository
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -44,7 +46,8 @@ class LibraryRepositoryImpl(private val dataSource: LibraryDataSource, private v
                     title = chapter.title,
                     position = chapter.position,
                     teacherIds = chapter.teacherIds,
-                    definitions = dataSource.publicDefinitions(chapter.id).map { it.toPublic() }
+                    definitions = dataSource.publicDefinitions(chapter.id).map { it.toPublic() },
+                    flashcards = dataSource.publicFlashcards(chapter.id).map { it.toPublic() }
                 )
             }
         )
@@ -58,7 +61,8 @@ class LibraryRepositoryImpl(private val dataSource: LibraryDataSource, private v
             id = chapter.id,
             title = chapter.title,
             position = chapter.position,
-            definitions = dataSource.publicDefinitions(chapterId).map { it.toPublic() }
+            definitions = dataSource.publicDefinitions(chapterId).map { it.toPublic() },
+            flashcards = dataSource.publicFlashcards(chapterId).map { it.toPublic() }
         )
     }
 
@@ -67,9 +71,17 @@ class LibraryRepositoryImpl(private val dataSource: LibraryDataSource, private v
             "Definition $definitionId is not shared"
         }.toPublic()
     }
+
+    override suspend fun getFlashcard(flashcardId: String): Result<PublicFlashcard> = result {
+        checkNotNull(dataSource.flashcard(flashcardId)?.takeIf { it.visibility == VISIBILITY_PUBLIC }) {
+            "Flashcard $flashcardId is not shared"
+        }.toPublic()
+    }
 }
 
 private fun DefinitionTextModel.toPublic() = PublicDefinition(id = id, term = term, content = content)
+
+private fun FlashcardTextModel.toPublic() = PublicFlashcard(id = id, question = question, answer = answer)
 
 // Like runCatching, but lets cancellation through
 private suspend fun <T> result(block: suspend () -> T): Result<T> = try {

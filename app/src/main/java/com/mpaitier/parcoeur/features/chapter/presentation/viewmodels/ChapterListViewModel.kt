@@ -29,11 +29,17 @@ import com.mpaitier.parcoeur.features.course.domain.usecases.RemoveTeacherUseCas
 import com.mpaitier.parcoeur.features.course.domain.usecases.RenameTeacherUseCase
 import com.mpaitier.parcoeur.features.course.domain.usecases.SetChapterSortOrderUseCase
 import com.mpaitier.parcoeur.features.deadline.domain.entities.Deadline
-import com.mpaitier.parcoeur.features.deadline.domain.usecases.GetNextDeadlinesUseCase
+import com.mpaitier.parcoeur.features.deadline.domain.usecases.GetUpcomingDeadlinesUseCase
 import com.mpaitier.parcoeur.features.definition.domain.entities.Definition
+import com.mpaitier.parcoeur.features.flashcard.domain.entities.Flashcard
+import com.mpaitier.parcoeur.features.flashcard.domain.entities.FlashcardFilter
+import com.mpaitier.parcoeur.features.flashcard.domain.usecases.GetCourseFlashcardsUseCase
+import com.mpaitier.parcoeur.features.flashcard.domain.usecases.PickFlashcardsUseCase
 import com.mpaitier.parcoeur.features.learning.domain.entities.ExerciseFilter
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningProgress
+import com.mpaitier.parcoeur.features.learning.domain.entities.ReviewStats
 import com.mpaitier.parcoeur.features.learning.domain.usecases.GetCourseDefinitionsUseCase
+import com.mpaitier.parcoeur.features.learning.domain.usecases.GetReviewStatsUseCase
 import com.mpaitier.parcoeur.features.learning.domain.usecases.PickExerciseDefinitionsUseCase
 import com.mpaitier.parcoeur.navigation.Route
 import java.time.LocalDate
@@ -51,15 +57,17 @@ data class ChapterListItem(
     val chapter: Chapter,
     val number: Int?,
     val progress: LearningProgress,
-    val teacherNames: List<String> = emptyList()
+    val teacherNames: List<String> = emptyList(),
+    val stats: ReviewStats = ReviewStats.EMPTY
 )
 
-// reorderChapters is not null while the user reorders the chapters, in the order being built
+// reorderChapters is not null while the user reorders the chapters, in the order being built.
+// deadlines are the upcoming ones of the course, the closest first.
 data class ChapterListUiState(
     val course: Course? = null,
     val chapters: List<ChapterListItem> = emptyList(),
     val reorderChapters: List<Chapter>? = null,
-    val nextDeadline: Deadline? = null,
+    val deadlines: List<Deadline> = emptyList(),
     val today: LocalDate = LocalDate.now(),
     val isLoading: Boolean = true
 )
@@ -69,7 +77,8 @@ class ChapterListViewModel(
     getCourseUseCase: GetCourseUseCase,
     getChaptersUseCase: GetChaptersUseCase,
     getChaptersProgressUseCase: GetChaptersProgressUseCase,
-    getNextDeadlinesUseCase: GetNextDeadlinesUseCase,
+    getReviewStatsUseCase: GetReviewStatsUseCase,
+    getUpcomingDeadlinesUseCase: GetUpcomingDeadlinesUseCase,
     private val sortChaptersUseCase: SortChaptersUseCase,
     private val getChapterNumbersUseCase: GetChapterNumbersUseCase,
     private val addChapterUseCase: AddChapterUseCase,
@@ -83,7 +92,9 @@ class ChapterListViewModel(
     private val setChapterTeachersUseCase: SetChapterTeachersUseCase,
     private val setChapterVisibilityUseCase: SetChapterVisibilityUseCase,
     getCourseDefinitionsUseCase: GetCourseDefinitionsUseCase,
-    private val pickExerciseDefinitionsUseCase: PickExerciseDefinitionsUseCase
+    private val pickExerciseDefinitionsUseCase: PickExerciseDefinitionsUseCase,
+    getCourseFlashcardsUseCase: GetCourseFlashcardsUseCase,
+    private val pickFlashcardsUseCase: PickFlashcardsUseCase
 ) : ViewModel() {
     private val courseId = savedStateHandle.toRoute<Route.ChapterList>().courseId
     private val today = LocalDate.now()
@@ -96,19 +107,23 @@ class ChapterListViewModel(
     private val courseDefinitions: StateFlow<List<Definition>> =
         getCourseDefinitionsUseCase(courseId).stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
+    // Flashcards of the whole course, read the same way by the exercises dialog
+    private val courseFlashcards: StateFlow<List<Flashcard>> =
+        getCourseFlashcardsUseCase(courseId).stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
     val uiState: StateFlow<ChapterListUiState> = combine(
         getCourseUseCase(courseId),
         getChaptersUseCase(courseId),
-        getChaptersProgressUseCase(),
-        getNextDeadlinesUseCase(today),
+        combine(getChaptersProgressUseCase(), getReviewStatsUseCase.byChapter(), ::Pair),
+        getUpcomingDeadlinesUseCase(courseId, today),
         reorderIds
-    ) { course, chapters, progress, nextDeadlines, ids ->
+    ) { course, chapters, (progress, stats), deadlines, ids ->
         val chaptersById = chapters.associateBy { it.id }
         ChapterListUiState(
             course = course,
-            chapters = buildItems(course, chapters, progress),
+            chapters = buildItems(course, chapters, progress, stats),
             reorderChapters = ids?.mapNotNull { chaptersById[it] },
-            nextDeadline = nextDeadlines[courseId],
+            deadlines = deadlines,
             today = today,
             isLoading = false
         )
@@ -117,7 +132,8 @@ class ChapterListViewModel(
     private fun buildItems(
         course: Course?,
         chapters: List<Chapter>,
-        progress: Map<String, LearningProgress>
+        progress: Map<String, LearningProgress>,
+        stats: Map<String, ReviewStats>
     ): List<ChapterListItem> {
         val numbers = if (course?.numberedChapters == true) getChapterNumbersUseCase(chapters) else emptyMap()
         val sortOrder = course?.chapterSortOrder ?: return emptyList()
@@ -127,7 +143,8 @@ class ChapterListViewModel(
                 chapter = it,
                 number = numbers[it.id],
                 progress = progress[it.id] ?: LearningProgress.EMPTY,
-                teacherNames = it.teacherIds.mapNotNull { id -> teacherNames[id] }
+                teacherNames = it.teacherIds.mapNotNull { id -> teacherNames[id] },
+                stats = stats[it.id] ?: ReviewStats.EMPTY
             )
         }
     }
@@ -209,6 +226,15 @@ class ChapterListViewModel(
         pickExerciseDefinitionsUseCase.one(courseDefinitions.value, filter)
     }
 
+    fun countFlashcards(filter: FlashcardFilter): Int = pickFlashcardsUseCase.count(courseFlashcards.value, filter)
+
+    // Ids of the flashcards to answer, in order: one at random or all of them shuffled
+    fun pickFlashcards(filter: FlashcardFilter, all: Boolean): List<String> = if (all) {
+        pickFlashcardsUseCase.all(courseFlashcards.value, filter)
+    } else {
+        pickFlashcardsUseCase.one(courseFlashcards.value, filter)
+    }
+
     fun setChapterVisibility(chapterId: String, isPublic: Boolean) {
         viewModelScope.launch { setChapterVisibilityUseCase(chapterId, isPublic) }
     }
@@ -221,7 +247,12 @@ class ChapterListViewModel(
                     getCourseUseCase = GetCourseUseCase(AppContainer.courseRepository),
                     getChaptersUseCase = GetChaptersUseCase(AppContainer.chapterRepository),
                     getChaptersProgressUseCase = GetChaptersProgressUseCase(AppContainer.definitionRepository),
-                    getNextDeadlinesUseCase = GetNextDeadlinesUseCase(AppContainer.deadlineRepository),
+                    getReviewStatsUseCase = GetReviewStatsUseCase(
+                        AppContainer.chapterRepository,
+                        AppContainer.definitionRepository,
+                        AppContainer.flashcardRepository
+                    ),
+                    getUpcomingDeadlinesUseCase = GetUpcomingDeadlinesUseCase(AppContainer.deadlineRepository),
                     sortChaptersUseCase = SortChaptersUseCase(),
                     getChapterNumbersUseCase = GetChapterNumbersUseCase(),
                     addChapterUseCase = AddChapterUseCase(
@@ -242,13 +273,19 @@ class ChapterListViewModel(
                     setChapterVisibilityUseCase = SetChapterVisibilityUseCase(
                         AppContainer.chapterRepository,
                         AppContainer.courseRepository,
-                        AppContainer.definitionRepository
+                        AppContainer.definitionRepository,
+                        AppContainer.flashcardRepository
                     ),
                     getCourseDefinitionsUseCase = GetCourseDefinitionsUseCase(
                         AppContainer.chapterRepository,
                         AppContainer.definitionRepository
                     ),
-                    pickExerciseDefinitionsUseCase = PickExerciseDefinitionsUseCase()
+                    pickExerciseDefinitionsUseCase = PickExerciseDefinitionsUseCase(),
+                    getCourseFlashcardsUseCase = GetCourseFlashcardsUseCase(
+                        AppContainer.chapterRepository,
+                        AppContainer.flashcardRepository
+                    ),
+                    pickFlashcardsUseCase = PickFlashcardsUseCase()
                 )
             }
         }

@@ -8,6 +8,7 @@ import com.mpaitier.parcoeur.core.firebase.fromFirestoreMap
 import com.mpaitier.parcoeur.features.chapter.data.models.ChapterModel
 import com.mpaitier.parcoeur.features.course.data.models.CourseModel
 import com.mpaitier.parcoeur.features.definition.data.models.DefinitionTextModel
+import com.mpaitier.parcoeur.features.flashcard.data.models.FlashcardTextModel
 import com.mpaitier.parcoeur.features.library.data.models.LibraryEntryModel
 import kotlinx.coroutines.tasks.await
 import kotlinx.serialization.KSerializer
@@ -26,7 +27,8 @@ class LibraryDataSource(
     private val libraryCollection: String,
     private val coursesCollection: String,
     private val chaptersCollection: String,
-    private val definitionsCollection: String
+    private val definitionsCollection: String,
+    private val flashcardsCollection: String
 ) {
     suspend fun search(token: String): List<OwnedEntry> = firestore.collection(libraryCollection)
         .whereArrayContains("keywords", token)
@@ -50,6 +52,12 @@ class LibraryDataSource(
         .await()
         .decode(DefinitionTextModel.serializer())
 
+    suspend fun flashcard(flashcardId: String): FlashcardTextModel? = firestore.collection(flashcardsCollection)
+        .document(flashcardId)
+        .get()
+        .await()
+        .decode(FlashcardTextModel.serializer())
+
     suspend fun publicChapters(courseId: String): List<ChapterModel> = firestore.collection(chaptersCollection)
         .whereEqualTo("courseId", courseId)
         .whereEqualTo(VISIBILITY_FIELD, VISIBILITY_PUBLIC)
@@ -66,6 +74,15 @@ class LibraryDataSource(
             .await()
             .documents
             .mapNotNull { it.decode(DefinitionTextModel.serializer()) }
+
+    suspend fun publicFlashcards(chapterId: String): List<FlashcardTextModel> =
+        firestore.collection(flashcardsCollection)
+            .whereEqualTo("chapterId", chapterId)
+            .whereEqualTo(VISIBILITY_FIELD, VISIBILITY_PUBLIC)
+            .get()
+            .await()
+            .documents
+            .mapNotNull { it.decode(FlashcardTextModel.serializer()) }
 
     private companion object {
         const val VISIBILITY_FIELD = "visibility"

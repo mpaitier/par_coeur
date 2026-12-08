@@ -53,10 +53,13 @@ fun periodTypeLabel(type: PeriodType): String = when (type) {
 fun yearPlaceLabel(year: StudyYear, period: Int): String =
     stringResource(R.string.year_place, yearLabel(year), periodLabel(year.periodType, period))
 
-// Fixed colors of the seasons, the same in light and dark themes: white
-// text stays readable on all three
+// Soft fixed colors of the seasons, the same in light and dark themes:
+// maple leaves in autumn, ice in winter, cherry blossoms in spring
 fun seasonColor(season: Season): Color = when (season) {
-    Season.AUTUMN -> Color(0xFFC8642A)
-    Season.WINTER -> Color(0xFF3F7FB5)
-    Season.SPRING -> Color(0xFFE0739B)
+    Season.AUTUMN -> Color(0xFFF2A766)
+    Season.WINTER -> Color(0xFFC4E4F2)
+    Season.SPRING -> Color(0xFFF7C5D7)
 }
+
+// Dark text, readable on the three season colors
+val SeasonContentColor = Color(0xFF2B2D33)

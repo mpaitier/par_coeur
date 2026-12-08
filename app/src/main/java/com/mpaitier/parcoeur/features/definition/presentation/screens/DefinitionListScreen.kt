@@ -8,6 +8,9 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -35,8 +38,10 @@ import com.mpaitier.parcoeur.features.definition.domain.entities.Definition
 import com.mpaitier.parcoeur.features.definition.presentation.components.DefinitionCard
 import com.mpaitier.parcoeur.features.definition.presentation.viewmodels.DefinitionListUiState
 import com.mpaitier.parcoeur.features.definition.presentation.viewmodels.DefinitionListViewModel
+import com.mpaitier.parcoeur.features.flashcard.presentation.components.FlashcardGridCard
 import com.mpaitier.parcoeur.features.learning.domain.entities.ExerciseFilter
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningLevel
+import com.mpaitier.parcoeur.features.learning.presentation.components.FlashcardGameActions
 import com.mpaitier.parcoeur.features.learning.presentation.components.GamesDialog
 import com.mpaitier.parcoeur.features.learning.presentation.components.LearningProgress
 import com.mpaitier.parcoeur.shared.components.EmptyState
@@ -47,14 +52,17 @@ import com.mpaitier.parcoeur.shared.components.FloatingButtonsState
 import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
 import kotlinx.coroutines.launch
 
-// Screen of a chapter: its definitions
+// Screen of a chapter: its definitions, and its flashcards in the next tab
 @Composable
 fun DefinitionListScreen(
     onBack: () -> Unit,
     onShowDefinition: (definitionId: String) -> Unit,
     onAddDefinition: () -> Unit,
+    onShowFlashcard: (flashcardId: String) -> Unit,
+    onAddFlashcard: () -> Unit,
     floatingButtons: FloatingButtonsState,
     onStartExercises: (definitionIds: List<String>) -> Unit,
+    onStartFlashcards: (flashcardIds: List<String>) -> Unit,
     viewModel: DefinitionListViewModel = viewModel(factory = DefinitionListViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -64,18 +72,28 @@ fun DefinitionListScreen(
         onBack = onBack,
         onShowDefinition = onShowDefinition,
         onAddDefinition = onAddDefinition,
+        onShowFlashcard = onShowFlashcard,
+        onAddFlashcard = onAddFlashcard,
         floatingButtons = floatingButtons,
         countDefinitions = viewModel::countDefinitions,
         onStartGame = { filter, all ->
             val ids = viewModel.pickDefinitions(filter, all)
             if (ids.isNotEmpty()) onStartExercises(ids)
-        }
+        },
+        flashcardGame = FlashcardGameActions(
+            count = viewModel::countFlashcards,
+            onStart = { filter, all ->
+                val ids = viewModel.pickFlashcards(filter, all)
+                if (ids.isNotEmpty()) onStartFlashcards(ids)
+            }
+        )
     )
 }
 
-// Ways to learn the chapter, one tab each; more games will come (flash cards...)
+// Ways to learn the chapter, one tab each, swiped from one to the other
 private enum class ChapterTab(@StringRes val title: Int) {
-    DEFINITIONS(R.string.chapter_tab_definitions)
+    DEFINITIONS(R.string.chapter_tab_definitions),
+    FLASHCARDS(R.string.chapter_tab_flashcards)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -85,9 +103,12 @@ private fun DefinitionListContent(
     onBack: () -> Unit,
     onShowDefinition: (id: String) -> Unit,
     onAddDefinition: () -> Unit,
+    onShowFlashcard: (id: String) -> Unit,
+    onAddFlashcard: () -> Unit,
     floatingButtons: FloatingButtonsState,
     countDefinitions: (ExerciseFilter) -> Int,
-    onStartGame: (filter: ExerciseFilter, all: Boolean) -> Unit
+    onStartGame: (filter: ExerciseFilter, all: Boolean) -> Unit,
+    flashcardGame: FlashcardGameActions
 ) {
     val tabs = ChapterTab.entries
     var showGames by rememberSaveable { mutableStateOf(false) }
@@ -115,19 +136,29 @@ private fun DefinitionListContent(
                 HorizontalPager(state = pagerState, modifier = Modifier.fillMaxSize()) { page ->
                     when (tabs[page]) {
                         ChapterTab.DEFINITIONS -> DefinitionsTab(uiState = uiState, onShowDefinition = onShowDefinition)
+                        ChapterTab.FLASHCARDS -> FlashcardsTab(uiState = uiState, onShowFlashcard = onShowFlashcard)
                     }
                 }
             }
             FloatingButtons(
                 state = floatingButtons,
-                buttons = listOfNotNull(
-                    // Only the definitions tab adds something
-                    FloatingButtonSpec(
-                        key = FloatingButtonKey.ADD,
-                        iconRes = R.drawable.ic_add,
-                        label = stringResource(R.string.definition_add),
-                        onClick = onAddDefinition
-                    ).takeIf { tabs[pagerState.currentPage] == ChapterTab.DEFINITIONS },
+                buttons = listOf(
+                    // Adds to the tab shown
+                    when (tabs[pagerState.currentPage]) {
+                        ChapterTab.DEFINITIONS -> FloatingButtonSpec(
+                            key = FloatingButtonKey.ADD,
+                            iconRes = R.drawable.ic_add,
+                            label = stringResource(R.string.definition_add),
+                            onClick = onAddDefinition
+                        )
+
+                        ChapterTab.FLASHCARDS -> FloatingButtonSpec(
+                            key = FloatingButtonKey.ADD,
+                            iconRes = R.drawable.ic_add,
+                            label = stringResource(R.string.flashcard_add),
+                            onClick = onAddFlashcard
+                        )
+                    },
                     FloatingButtonSpec(
                         key = FloatingButtonKey.GAMES,
                         iconRes = R.drawable.ic_extension,
@@ -147,6 +178,13 @@ private fun DefinitionListContent(
                 showGames = false
                 onStartGame(filter, all)
             },
+            flashcards = FlashcardGameActions(
+                count = flashcardGame.count,
+                onStart = { filter, all ->
+                    showGames = false
+                    flashcardGame.onStart(filter, all)
+                }
+            ),
             onDismiss = { showGames = false }
         )
     }
@@ -177,6 +215,30 @@ private fun DefinitionsTab(uiState: DefinitionListUiState, onShowDefinition: (id
     }
 }
 
+// Two columns of cards of the same size
+@Composable
+private fun FlashcardsTab(uiState: DefinitionListUiState, onShowFlashcard: (id: String) -> Unit) {
+    when {
+        uiState.isLoading -> Unit
+
+        uiState.flashcards.isEmpty() -> EmptyState(message = stringResource(R.string.flashcard_list_empty))
+
+        else -> LazyVerticalGrid(
+            columns = GridCells.Fixed(FLASHCARD_COLUMNS),
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 88.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            items(items = uiState.flashcards, key = { it.id }) { flashcard ->
+                FlashcardGridCard(flashcard = flashcard, onClick = { onShowFlashcard(flashcard.id) })
+            }
+        }
+    }
+}
+
+private const val FLASHCARD_COLUMNS = 2
+
 @Preview(showBackground = true)
 @Composable
 private fun DefinitionListPreview() {
@@ -205,9 +267,12 @@ private fun DefinitionListPreview() {
             onBack = {},
             onShowDefinition = {},
             onAddDefinition = {},
+            onShowFlashcard = {},
+            onAddFlashcard = {},
             floatingButtons = remember { FloatingButtonsState(emptyMap()) },
             countDefinitions = { 0 },
-            onStartGame = { _, _ -> }
+            onStartGame = { _, _ -> },
+            flashcardGame = FlashcardGameActions(count = { 0 }, onStart = { _, _ -> })
         )
     }
 }

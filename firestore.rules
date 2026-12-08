@@ -1,8 +1,8 @@
 rules_version = '2';
 
 // Every document carries the id of its owner (ownerId).
-// The owner reads and writes their documents. Courses, chapters and
-// definitions whose visibility is PUBLIC can also be read by any signed-in
+// The owner reads and writes their documents. Courses, chapters, definitions
+// and flashcards whose visibility is PUBLIC can also be read by any signed-in
 // user, to copy them from the library. Progress and deadlines stay private.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -49,7 +49,21 @@ service cloud.firestore {
       allow delete: if isOwner();
     }
 
+    match /flashcards/{flashcardId} {
+      allow read: if isOwner() || (signedIn() && isPublic());
+      allow create: if createsOwnDocument();
+      allow update: if isOwner() && keepsOwner();
+      allow delete: if isOwner();
+    }
+
     match /progress/{definitionId} {
+      allow read, delete: if isOwner();
+      allow create: if createsOwnDocument();
+      allow update: if isOwner() && keepsOwner();
+    }
+
+    // History of the user on each flashcard, private like the progress
+    match /flashcardProgress/{flashcardId} {
       allow read, delete: if isOwner();
       allow create: if createsOwnDocument();
       allow update: if isOwner() && keepsOwner();

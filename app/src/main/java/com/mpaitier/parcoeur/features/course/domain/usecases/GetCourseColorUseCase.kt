@@ -3,16 +3,18 @@ package com.mpaitier.parcoeur.features.course.domain.usecases
 import com.mpaitier.parcoeur.features.chapter.domain.repositories.ChapterRepository
 import com.mpaitier.parcoeur.features.course.domain.repositories.CourseRepository
 import com.mpaitier.parcoeur.features.definition.domain.repositories.DefinitionRepository
+import com.mpaitier.parcoeur.features.flashcard.domain.repositories.FlashcardRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 
 // Color of the course a screen belongs to, found from the course, one of its
-// chapters or one of its definitions. null when the item does not exist.
+// chapters, definitions or flashcards. null when the item does not exist.
 class GetCourseColorUseCase(
     private val courseRepository: CourseRepository,
     private val chapterRepository: ChapterRepository,
-    private val definitionRepository: DefinitionRepository
+    private val definitionRepository: DefinitionRepository,
+    private val flashcardRepository: FlashcardRepository
 ) {
     fun forCourse(courseId: String): Flow<Int?> = courseRepository.getCourseById(courseId).map { it?.color }
 
@@ -28,6 +30,15 @@ class GetCourseColorUseCase(
         courseRepository.getCourses()
     ) { definition, chapters, courses ->
         val courseId = chapters.firstOrNull { it.id == definition?.chapterId }?.courseId
+        courses.firstOrNull { it.id == courseId }?.color
+    }
+
+    fun forFlashcard(flashcardId: String): Flow<Int?> = combine(
+        flashcardRepository.getFlashcard(flashcardId),
+        chapterRepository.getAllChapters(),
+        courseRepository.getCourses()
+    ) { flashcard, chapters, courses ->
+        val courseId = chapters.firstOrNull { it.id == flashcard?.chapterId }?.courseId
         courses.firstOrNull { it.id == courseId }?.color
     }
 }

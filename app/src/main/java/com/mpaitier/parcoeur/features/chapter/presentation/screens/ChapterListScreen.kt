@@ -16,6 +16,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -53,8 +55,10 @@ import com.mpaitier.parcoeur.features.course.domain.entities.Course
 import com.mpaitier.parcoeur.features.course.domain.entities.Teacher
 import com.mpaitier.parcoeur.features.deadline.domain.entities.Deadline
 import com.mpaitier.parcoeur.features.deadline.presentation.components.NextDeadlineBanner
+import com.mpaitier.parcoeur.features.flashcard.domain.entities.FlashcardFilter
 import com.mpaitier.parcoeur.features.learning.domain.entities.ExerciseFilter
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningProgress
+import com.mpaitier.parcoeur.features.learning.presentation.components.FlashcardGameActions
 import com.mpaitier.parcoeur.features.learning.presentation.components.GameChapter
 import com.mpaitier.parcoeur.features.learning.presentation.components.GamesDialog
 import com.mpaitier.parcoeur.shared.components.ConfirmDeleteDialog
@@ -78,6 +82,7 @@ fun ChapterListScreen(
     onDeadlinesClick: () -> Unit,
     floatingButtons: FloatingButtonsState,
     onStartExercises: (definitionIds: List<String>) -> Unit,
+    onStartFlashcards: (flashcardIds: List<String>) -> Unit,
     viewModel: ChapterListViewModel = viewModel(factory = ChapterListViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -93,6 +98,11 @@ fun ChapterListScreen(
             onStart = { filter, all ->
                 val ids = viewModel.pickDefinitions(filter, all)
                 if (ids.isNotEmpty()) onStartExercises(ids)
+            },
+            countFlashcards = viewModel::countFlashcards,
+            onStartFlashcards = { filter, all ->
+                val ids = viewModel.pickFlashcards(filter, all)
+                if (ids.isNotEmpty()) onStartFlashcards(ids)
             }
         ),
         onSortOrderChange = viewModel::setSortOrder,
@@ -112,10 +122,12 @@ fun ChapterListScreen(
     )
 }
 
-// The learning games of the course (see GamesDialog)
+// The exercises of the course (see GamesDialog)
 private data class GamesActions(
     val count: (ExerciseFilter) -> Int,
-    val onStart: (filter: ExerciseFilter, all: Boolean) -> Unit
+    val onStart: (filter: ExerciseFilter, all: Boolean) -> Unit,
+    val countFlashcards: (FlashcardFilter) -> Int,
+    val onStartFlashcards: (filter: FlashcardFilter, all: Boolean) -> Unit
 )
 
 // What the screen can do with the teachers of the course and of its chapters
@@ -172,6 +184,8 @@ private fun ChapterListContent(
     var showGames by rememberSaveable { mutableStateOf(false) }
     var teachersChapterId by rememberSaveable { mutableStateOf<String?>(null) }
     val teachers = uiState.course?.teachers.orEmpty()
+    val deadlinePager = rememberPagerState { uiState.deadlines.size }
+    val deadlineChapterIds = uiState.deadlines.getOrNull(deadlinePager.currentPage)?.chapterIds.orEmpty()
 
     Scaffold(
         topBar = {
@@ -204,8 +218,17 @@ private fun ChapterListContent(
     ) { padding ->
         Box(modifier = Modifier.fillMaxSize()) {
             Column(modifier = Modifier.padding(padding)) {
-                uiState.nextDeadline?.let { deadline ->
-                    NextDeadlineBanner(deadline = deadline, today = uiState.today, onClick = onDeadlinesClick)
+                // One page per upcoming deadline: the one shown picks the chapters to revise
+                if (uiState.deadlines.isNotEmpty()) {
+                    HorizontalPager(state = deadlinePager) { page ->
+                        NextDeadlineBanner(
+                            deadline = uiState.deadlines[page],
+                            today = uiState.today,
+                            onClick = onDeadlinesClick,
+                            index = page,
+                            count = uiState.deadlines.size
+                        )
+                    }
                 }
                 if (teachers.isNotEmpty()) {
                     Text(
@@ -239,6 +262,8 @@ private fun ChapterListContent(
                                 chapter = chapter,
                                 number = item.number,
                                 progress = item.progress,
+                                stats = item.stats,
+                                highlighted = chapter.id in deadlineChapterIds,
                                 onClick = { onChapterClick(chapter.id) },
                                 onRename = { renamingChapterId = chapter.id },
                                 onDelete = { deletingChapterId = chapter.id },
@@ -324,6 +349,13 @@ private fun ChapterListContent(
                 showGames = false
                 games.onStart(filter, all)
             },
+            flashcards = FlashcardGameActions(
+                count = games.countFlashcards,
+                onStart = { filter, all ->
+                    showGames = false
+                    games.onStartFlashcards(filter, all)
+                }
+            ),
             onDismiss = { showGames = false },
             chapters = uiState.chapters.map { item ->
                 GameChapter(id = item.chapter.id, title = chapterTitle(item.chapter, item.number))
@@ -423,7 +455,16 @@ private fun ChapterListPreview() {
                         progress = LearningProgress.EMPTY
                     )
                 ),
-                nextDeadline = Deadline(id = "d", courseId = "c", title = "Partiel", date = LocalDate.of(2027, 1, 15)),
+                deadlines = listOf(
+                    Deadline(
+                        id = "d",
+                        courseId = "c",
+                        title = "Partiel",
+                        date = LocalDate.of(2027, 1, 15),
+                        chapterIds = listOf("1")
+                    ),
+                    Deadline(id = "e", courseId = "c", title = "Oral", date = LocalDate.of(2027, 2, 3))
+                ),
                 today = LocalDate.of(2027, 1, 10),
                 isLoading = false
             ),
@@ -431,7 +472,12 @@ private fun ChapterListPreview() {
             onChapterClick = {},
             onDeadlinesClick = {},
             floatingButtons = remember { FloatingButtonsState(emptyMap()) },
-            games = GamesActions(count = { 0 }, onStart = { _, _ -> }),
+            games = GamesActions(
+                count = { 0 },
+                onStart = { _, _ -> },
+                countFlashcards = { 0 },
+                onStartFlashcards = { _, _ -> }
+            ),
             onSortOrderChange = {},
             onMoveChapter = { _, _ -> },
             onConfirmReorder = {},

@@ -20,9 +20,18 @@ import com.mpaitier.parcoeur.features.deadline.domain.entities.Deadline
 import com.mpaitier.parcoeur.shared.components.countdownLabel
 import java.time.LocalDate
 
-// Strip showing the next deadline of a course. A tap opens the deadlines.
+// Strip showing an upcoming deadline of a course. A tap opens the deadlines.
+// index and count place it among several deadlines: "2 / 3" on the left,
+// and only the first one is called the next.
 @Composable
-fun NextDeadlineBanner(deadline: Deadline, today: LocalDate, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun NextDeadlineBanner(
+    deadline: Deadline,
+    today: LocalDate,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    index: Int = 0,
+    count: Int = 1
+) {
     Surface(
         modifier = modifier
             .fillMaxWidth()
@@ -34,9 +43,19 @@ fun NextDeadlineBanner(deadline: Deadline, today: LocalDate, onClick: () -> Unit
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            if (count > 1) {
+                Text(
+                    text = stringResource(R.string.deadline_banner_position, index + 1, count),
+                    modifier = Modifier.padding(end = 12.dp),
+                    style = MaterialTheme.typography.labelLarge
+                )
+            }
             Icon(painter = painterResource(R.drawable.ic_event), contentDescription = null)
             Text(
-                text = stringResource(R.string.next_deadline_banner, deadline.title),
+                text = stringResource(
+                    if (index == 0) R.string.next_deadline_banner else R.string.deadline_banner,
+                    deadline.title
+                ),
                 modifier = Modifier
                     .weight(1f)
                     .padding(start = 12.dp),

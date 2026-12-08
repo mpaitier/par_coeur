@@ -12,13 +12,15 @@ import com.mpaitier.parcoeur.features.settings.domain.entities.ThemeMode
 import com.mpaitier.parcoeur.features.settings.domain.usecases.GetSettingsUseCase
 import com.mpaitier.parcoeur.features.settings.domain.usecases.SetNotificationsEnabledUseCase
 import com.mpaitier.parcoeur.features.settings.domain.usecases.SetThemeModeUseCase
+import com.mpaitier.parcoeur.features.settings.domain.usecases.SetVibrationsEnabledUseCase
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 class SettingsViewModel(
     getSettingsUseCase: GetSettingsUseCase,
     private val setThemeModeUseCase: SetThemeModeUseCase,
-    private val setNotificationsEnabledUseCase: SetNotificationsEnabledUseCase
+    private val setNotificationsEnabledUseCase: SetNotificationsEnabledUseCase,
+    private val setVibrationsEnabledUseCase: SetVibrationsEnabledUseCase
 ) : ViewModel() {
     val settings: StateFlow<AppSettings> = getSettingsUseCase().stateInViewModel(viewModelScope, AppSettings())
 
@@ -30,6 +32,10 @@ class SettingsViewModel(
         viewModelScope.launch { setNotificationsEnabledUseCase(enabled) }
     }
 
+    fun setVibrationsEnabled(enabled: Boolean) {
+        viewModelScope.launch { setVibrationsEnabledUseCase(enabled) }
+    }
+
     companion object {
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
@@ -37,7 +43,8 @@ class SettingsViewModel(
                 SettingsViewModel(
                     getSettingsUseCase = GetSettingsUseCase(repository),
                     setThemeModeUseCase = SetThemeModeUseCase(repository),
-                    setNotificationsEnabledUseCase = SetNotificationsEnabledUseCase(repository)
+                    setNotificationsEnabledUseCase = SetNotificationsEnabledUseCase(repository),
+                    setVibrationsEnabledUseCase = SetVibrationsEnabledUseCase(repository)
                 )
             }
         }

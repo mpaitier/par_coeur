@@ -11,6 +11,7 @@ import com.mpaitier.parcoeur.features.deadline.data.datasources.DeadlineLocalDat
 import com.mpaitier.parcoeur.features.deadline.data.repositories.DeadlineRepositoryImpl
 import com.mpaitier.parcoeur.features.definition.data.datasources.DefinitionLocalDataSource
 import com.mpaitier.parcoeur.features.definition.data.repositories.DefinitionRepositoryImpl
+import com.mpaitier.parcoeur.features.flashcard.inMemoryFlashcardRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -28,7 +29,12 @@ class ChapterUseCasesTest {
     private val definitionRepository =
         DefinitionRepositoryImpl(DefinitionLocalDataSource(InMemoryListStore()))
     private val deadlineRepository = DeadlineRepositoryImpl(DeadlineLocalDataSource(InMemoryListStore()))
-    private val deleteChapter = DeleteChapterUseCase(chapterRepository, definitionRepository, deadlineRepository)
+    private val deleteChapter = DeleteChapterUseCase(
+        chapterRepository,
+        definitionRepository,
+        deadlineRepository,
+        inMemoryFlashcardRepository()
+    )
     private val deleteCourse = DeleteCourseUseCase(
         courseRepository = courseRepository,
         chapterRepository = chapterRepository,

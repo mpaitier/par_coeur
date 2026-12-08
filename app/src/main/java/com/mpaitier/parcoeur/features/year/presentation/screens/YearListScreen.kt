@@ -9,7 +9,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -21,7 +20,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mpaitier.parcoeur.R
 import com.mpaitier.parcoeur.features.year.domain.entities.YearPlace
-import com.mpaitier.parcoeur.features.year.presentation.components.PeriodDialog
 import com.mpaitier.parcoeur.features.year.presentation.components.UnplacedCard
 import com.mpaitier.parcoeur.features.year.presentation.components.YearCard
 import com.mpaitier.parcoeur.features.year.presentation.components.YearDialog
@@ -40,8 +38,8 @@ import com.mpaitier.parcoeur.shared.components.presetColors
 
 private const val UNPLACED_KEY = "unplaced"
 
-// Home screen: the years of study. A tap on a year asks for one of its periods,
-// whose courses then open.
+// Home screen: the years of study. Each year shows its periods: a tap on one
+// opens its courses.
 @Composable
 fun YearListScreen(
     onOpenPlace: (YearPlace) -> Unit,
@@ -52,20 +50,10 @@ fun YearListScreen(
     viewModel: YearListViewModel = viewModel(factory = YearListViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val newYearId by viewModel.newYearId.collectAsStateWithLifecycle()
     // Only ids and flags are saved: they survive a rotation
-    var openYearId by rememberSaveable { mutableStateOf<String?>(null) }
     var editingYearId by rememberSaveable { mutableStateOf<String?>(null) }
     var deletingYearId by rememberSaveable { mutableStateOf<String?>(null) }
     var creating by rememberSaveable { mutableStateOf(false) }
-
-    // A new year opens its periods at once
-    LaunchedEffect(newYearId) {
-        newYearId?.let {
-            openYearId = it
-            viewModel.onNewYearShown()
-        }
-    }
 
     Scaffold(topBar = { ParCoeurLogoTopAppBar() }) { padding ->
         Box(
@@ -88,8 +76,8 @@ fun YearListScreen(
                     items(items = uiState.years, key = { it.year.id }) { item ->
                         YearCard(
                             year = item.year,
-                            courseCount = item.courseCount,
-                            onClick = { openYearId = item.year.id },
+                            courseCounts = item.courseCounts,
+                            onOpenPeriod = { period -> onOpenPlace(YearPlace(item.year.id, period)) },
                             onEdit = { editingYearId = item.year.id },
                             onDelete = { deletingYearId = item.year.id }
                         )
@@ -142,18 +130,6 @@ fun YearListScreen(
                 viewModel.updateYear(item.year.id, draft)
             },
             onDismiss = { editingYearId = null }
-        )
-    }
-
-    uiState.years.firstOrNull { it.year.id == openYearId }?.let { item ->
-        PeriodDialog(
-            year = item.year,
-            courseCounts = item.courseCounts,
-            onPick = { period ->
-                openYearId = null
-                onOpenPlace(YearPlace(item.year.id, period))
-            },
-            onDismiss = { openYearId = null }
         )
     }
 

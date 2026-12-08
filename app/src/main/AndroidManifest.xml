@@ -13,6 +13,8 @@
          planning them again after a restart of the phone -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Short vibration on a mistake, can be turned off in the settings -->
+    <uses-permission android:name="android.permission.VIBRATE" />
 
     <application
         android:name=".ParCoeurApplication"

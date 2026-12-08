@@ -7,4 +7,9 @@ enum class ThemeMode {
     DARK
 }
 
-data class AppSettings(val themeMode: ThemeMode = ThemeMode.SYSTEM, val notificationsEnabled: Boolean = true)
+// vibrationsEnabled: the phone vibrates on a mistake (a flashcard saved without its answer...)
+data class AppSettings(
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val notificationsEnabled: Boolean = true,
+    val vibrationsEnabled: Boolean = true
+)

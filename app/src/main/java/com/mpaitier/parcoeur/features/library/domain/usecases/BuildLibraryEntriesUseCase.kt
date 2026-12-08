@@ -4,14 +4,15 @@ import com.mpaitier.parcoeur.features.account.domain.entities.Profile
 import com.mpaitier.parcoeur.features.chapter.domain.entities.Chapter
 import com.mpaitier.parcoeur.features.course.domain.entities.Course
 import com.mpaitier.parcoeur.features.definition.domain.entities.Definition
+import com.mpaitier.parcoeur.features.flashcard.domain.entities.Flashcard
 import com.mpaitier.parcoeur.features.library.domain.entities.LibraryEntry
 import com.mpaitier.parcoeur.features.library.domain.entities.LibraryItemType
 import com.mpaitier.parcoeur.features.year.domain.entities.StudyYear
 
-// Length of the start of a definition shown in the library
+// Length of the start of a definition or of an answer shown in the library
 private const val DETAIL_LENGTH = 280
 
-// The library entries of the user: one per course, chapter and definition
+// The library entries of the user: one per course, chapter, definition and flashcard
 // really shared. Username, school and promo come from the profile, so a search
 // on them finds what a user, a school or a class shared. The year and period
 // of the course are copied too: the years stay private, the entries are not.
@@ -21,7 +22,8 @@ class BuildLibraryEntriesUseCase {
         chapters: List<Chapter>,
         definitions: List<Definition>,
         profile: Profile,
-        years: List<StudyYear> = emptyList()
+        years: List<StudyYear> = emptyList(),
+        flashcards: List<Flashcard> = emptyList()
     ): List<LibraryEntry> {
         val yearsById = years.associateBy { it.id }
         val coursesById = courses.associateBy { it.id }
@@ -61,7 +63,20 @@ class BuildLibraryEntriesUseCase {
                 profile = profile
             ).placedIn(course, yearsById)
         }
-        return courseEntries + chapterEntries + definitionEntries
+        val flashcardEntries = flashcards.filter { it.isShared }.mapNotNull { flashcard ->
+            val chapter = chaptersById[flashcard.chapterId] ?: return@mapNotNull null
+            val course = coursesById[chapter.courseId] ?: return@mapNotNull null
+            entry(
+                type = LibraryItemType.FLASHCARD,
+                itemId = flashcard.id,
+                title = flashcard.question,
+                courseName = course.name,
+                chapterTitle = chapter.title,
+                detail = flashcard.answer.take(DETAIL_LENGTH),
+                profile = profile
+            ).placedIn(course, yearsById)
+        }
+        return courseEntries + chapterEntries + definitionEntries + flashcardEntries
     }
 
     private fun entry(

@@ -11,6 +11,7 @@ import androidx.navigation.toRoute
 import com.mpaitier.parcoeur.core.di.AppContainer
 import com.mpaitier.parcoeur.features.definition.domain.entities.Definition
 import com.mpaitier.parcoeur.features.definition.domain.usecases.GetDefinitionUseCase
+import com.mpaitier.parcoeur.features.definition.domain.usecases.UpdateDefinitionUseCase
 import com.mpaitier.parcoeur.features.learning.domain.entities.BlankPageResult
 import com.mpaitier.parcoeur.features.learning.domain.entities.Exercise
 import com.mpaitier.parcoeur.features.learning.domain.entities.ExerciseKind
@@ -84,7 +85,8 @@ class ExerciseViewModel(
     private val getDefinitionUseCase: GetDefinitionUseCase,
     private val buildExerciseUseCase: BuildExerciseUseCase,
     private val checkExerciseUseCase: CheckExerciseUseCase,
-    private val reviewDefinitionUseCase: ReviewDefinitionUseCase
+    private val reviewDefinitionUseCase: ReviewDefinitionUseCase,
+    private val updateDefinitionUseCase: UpdateDefinitionUseCase
 ) : ViewModel() {
     private val route = savedStateHandle.toRoute<Route.Exercise>()
     private val definitionIds = listOf(route.definitionId) + route.queuedIds
@@ -184,6 +186,31 @@ class ExerciseViewModel(
         record(reviewed, passed = judged.isPassed)
     }
 
+    // Fixes the definition from its correction, then goes back to it. A blank
+    // page still waiting for the verdict of the user is compared again with the
+    // fixed text: fixing a typo can make the copy exact. The blanks of levels
+    // 1 to 3 come from the old text; the next exercise uses the new one.
+    fun editDefinition(term: String, content: String) {
+        val current = definition ?: return
+        if (!_uiState.value.isChecked) return
+        viewModelScope.launch {
+            updateDefinitionUseCase(current.id, term, content)
+            val updated = getDefinitionUseCase(current.id).first() ?: return@launch
+            definition = updated
+            val before = _uiState.value
+            val exercise = before.exercise ?: return@launch
+            val result = before.blankPageResult?.let {
+                if (before.isDecided) it else checkExerciseUseCase.checkBlankPage(updated.content, before.blankPageText)
+            }
+            val after = before.copy(
+                exercise = exercise.copy(term = updated.term, content = updated.content),
+                blankPageResult = result
+            )
+            _uiState.value = after
+            if (!before.isDecided && after.isDecided) record(updated, passed = after.isPassed)
+        }
+    }
+
     // Saves the result, then keeps it for the recap in place of an earlier attempt
     private fun record(reviewed: Definition, passed: Boolean) {
         val position = index + 1
@@ -218,7 +245,8 @@ class ExerciseViewModel(
                     getDefinitionUseCase = GetDefinitionUseCase(AppContainer.definitionRepository),
                     buildExerciseUseCase = BuildExerciseUseCase(),
                     checkExerciseUseCase = CheckExerciseUseCase(),
-                    reviewDefinitionUseCase = ReviewDefinitionUseCase(AppContainer.definitionRepository)
+                    reviewDefinitionUseCase = ReviewDefinitionUseCase(AppContainer.definitionRepository),
+                    updateDefinitionUseCase = UpdateDefinitionUseCase(AppContainer.definitionRepository)
                 )
             }
         }

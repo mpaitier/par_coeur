@@ -2,6 +2,8 @@ package com.mpaitier.parcoeur.core.firebase
 
 import com.mpaitier.parcoeur.features.deadline.data.models.DeadlineModel
 import com.mpaitier.parcoeur.features.definition.data.models.DefinitionModel
+import com.mpaitier.parcoeur.features.flashcard.data.models.FlashcardProgressModel
+import com.mpaitier.parcoeur.features.flashcard.data.models.FlashcardReviewModel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -21,6 +23,28 @@ class FirestoreMappingTest {
         val map = DefinitionModel.serializer().toFirestoreMap(definition)
 
         assertEquals(definition, DefinitionModel.serializer().fromFirestoreMap(map))
+    }
+
+    @Test
+    fun `the reviews of a flashcard go to Firestore as a list of maps and back`() {
+        val progress = FlashcardProgressModel(
+            flashcardId = "f1",
+            reviews = listOf(FlashcardReviewModel("WRONG", 1_700_000_000_000L), FlashcardReviewModel("RIGHT", 2L))
+        )
+
+        val map = FlashcardProgressModel.serializer().toFirestoreMap(progress)
+
+        assertEquals(
+            listOf(
+                mapOf("result" to "WRONG", "reviewedAt" to 1_700_000_000_000L),
+                mapOf(
+                    "result" to "RIGHT",
+                    "reviewedAt" to 2L
+                )
+            ),
+            map["reviews"]
+        )
+        assertEquals(progress, FlashcardProgressModel.serializer().fromFirestoreMap(map))
     }
 
     @Test

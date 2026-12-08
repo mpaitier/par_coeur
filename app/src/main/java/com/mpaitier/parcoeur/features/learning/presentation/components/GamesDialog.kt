@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -24,6 +25,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryScrollableTabRow
@@ -60,24 +62,38 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.mpaitier.parcoeur.R
+import com.mpaitier.parcoeur.features.flashcard.domain.entities.FlashcardFilter
+import com.mpaitier.parcoeur.features.flashcard.domain.entities.FlashcardResult
+import com.mpaitier.parcoeur.features.flashcard.domain.entities.FlashcardStatus
+import com.mpaitier.parcoeur.features.flashcard.presentation.components.ResultBadge
+import com.mpaitier.parcoeur.features.flashcard.presentation.components.resultLabel
 import com.mpaitier.parcoeur.features.learning.domain.entities.ExerciseFilter
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningLevel
 import kotlin.math.roundToInt
 
 private val Levels = LearningLevel.entries
 
-// The learning games, one tab each like the settings. For now one game, the
-// fill-in-the-blanks texts: the user keeps the definitions between two levels,
-// then practices one of them at random or all of them in a random order. The
-// last tab announces the games to come.
-// From a course, chapters lists the chapters to choose from, all of them at
-// first; from a chapter it stays empty. count gives how many definitions a
-// filter keeps; onStart receives the filter and whether all of them are wanted.
-@OptIn(ExperimentalMaterial3Api::class)
+// What the flashcard tab of the exercises does: count gives how many
+// flashcards a filter keeps, onStart receives the filter and whether all of
+// them are wanted
+data class FlashcardGameActions(
+    val count: (FlashcardFilter) -> Int,
+    val onStart: (filter: FlashcardFilter, all: Boolean) -> Unit
+)
+
+// The exercises, one tab each like the settings: the fill-in-the-blanks texts
+// and the flashcards. The last tab announces the exercises to come.
+// From a course, the chapters come first, above the tabs: all of them are
+// chosen at first and the choice applies to every exercise. From a chapter
+// there is nothing to choose and chapters stays empty.
+// count gives how many definitions a filter keeps; onStart receives the
+// filter and whether all of them are wanted.
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun GamesDialog(
     count: (ExerciseFilter) -> Int,
     onStart: (filter: ExerciseFilter, all: Boolean) -> Unit,
+    flashcards: FlashcardGameActions,
     onDismiss: () -> Unit,
     chapters: List<GameChapter> = emptyList()
 ) {
@@ -88,10 +104,13 @@ fun GamesDialog(
     var to by rememberSaveable { mutableIntStateOf(Levels.lastIndex) }
     // Chapters left out by the user: the new ones are chosen by default
     val excluded = rememberSaveable(saver = IdListSaver) { mutableStateListOf<String>() }
-    val filter = ExerciseFilter(
-        from = Levels[from],
-        to = Levels[to],
-        chapterIds = chapters.takeIf { it.isNotEmpty() }?.map { it.id }?.filterNot { it in excluded }?.toSet()
+    // Flashcard statuses left out, by name: every status is chosen by default
+    val excludedStatuses = rememberSaveable(saver = IdListSaver) { mutableStateListOf<String>() }
+    val chapterIds = chapters.takeIf { it.isNotEmpty() }?.map { it.id }?.filterNot { it in excluded }?.toSet()
+    val filter = ExerciseFilter(from = Levels[from], to = Levels[to], chapterIds = chapterIds)
+    val flashcardFilter = FlashcardFilter(
+        statuses = FlashcardStatus.entries.filterNot { it.name in excludedStatuses }.toSet(),
+        chapterIds = chapterIds
     )
 
     Dialog(onDismissRequest = onDismiss) {
@@ -102,6 +121,32 @@ fun GamesDialog(
                     modifier = Modifier.padding(horizontal = 24.dp),
                     style = MaterialTheme.typography.headlineSmall
                 )
+                if (chapters.isNotEmpty()) {
+                    Column(
+                        modifier = Modifier.padding(start = 24.dp, top = 16.dp, end = 24.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.games_chapters),
+                            style = MaterialTheme.typography.titleSmall
+                        )
+                        // Scrolls on its own when the course has many chapters
+                        FlowRow(
+                            modifier = Modifier
+                                .heightIn(max = CHAPTERS_MAX_HEIGHT)
+                                .verticalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            chapters.forEach { chapter ->
+                                FilterChip(
+                                    selected = chapter.id !in excluded,
+                                    onClick = { if (!excluded.remove(chapter.id)) excluded.add(chapter.id) },
+                                    label = { Text(text = chapter.title) }
+                                )
+                            }
+                        }
+                    }
+                }
                 // No swipe between the tabs: the handles of the slider are dragged sideways
                 PrimaryScrollableTabRow(
                     selectedTabIndex = tab.ordinal,
@@ -113,6 +158,11 @@ fun GamesDialog(
                         selected = tab == GamesTab.CLOZE,
                         onClick = { tab = GamesTab.CLOZE },
                         text = { Text(text = stringResource(R.string.games_cloze_title)) }
+                    )
+                    Tab(
+                        selected = tab == GamesTab.FLASHCARDS,
+                        onClick = { tab = GamesTab.FLASHCARDS },
+                        text = { Text(text = stringResource(R.string.games_flashcards_title)) }
                     )
                     Tab(
                         selected = tab == GamesTab.MORE,
@@ -135,13 +185,20 @@ fun GamesDialog(
                         GamesTab.CLOZE -> ClozeGame(
                             filter = filter,
                             matching = count(filter),
-                            chapters = chapters,
-                            onChapterToggle = { id -> if (!excluded.remove(id)) excluded.add(id) },
                             onRangeChange = { start, end ->
                                 from = start
                                 to = end
                             },
                             onStart = { all -> onStart(filter, all) }
+                        )
+
+                        GamesTab.FLASHCARDS -> FlashcardGame(
+                            filter = flashcardFilter,
+                            matching = flashcards.count(flashcardFilter),
+                            onStatusToggle = { status ->
+                                if (!excludedStatuses.remove(status.name)) excludedStatuses.add(status.name)
+                            },
+                            onStart = { all -> flashcards.onStart(flashcardFilter, all) }
                         )
 
                         GamesTab.MORE -> Text(
@@ -169,6 +226,7 @@ data class GameChapter(val id: String, val title: String)
 
 private enum class GamesTab {
     CLOZE,
+    FLASHCARDS,
     MORE
 }
 
@@ -177,13 +235,10 @@ private val IdListSaver = listSaver<SnapshotStateList<String>, String>(
     restore = { it.toMutableStateList() }
 )
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ClozeGame(
     filter: ExerciseFilter,
     matching: Int,
-    chapters: List<GameChapter>,
-    onChapterToggle: (id: String) -> Unit,
     onRangeChange: (from: Int, to: Int) -> Unit,
     onStart: (all: Boolean) -> Unit
 ) {
@@ -193,21 +248,6 @@ private fun ClozeGame(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        if (chapters.isNotEmpty()) {
-            Text(
-                text = stringResource(R.string.games_chapters),
-                style = MaterialTheme.typography.titleSmall
-            )
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                chapters.forEach { chapter ->
-                    FilterChip(
-                        selected = filter.chapterIds?.contains(chapter.id) == true,
-                        onClick = { onChapterToggle(chapter.id) },
-                        label = { Text(text = chapter.title) }
-                    )
-                }
-            }
-        }
         LevelRangeSlider(from = filter.from.ordinal, to = filter.to.ordinal, onChange = onRangeChange)
         Text(
             text = stringResource(R.string.games_from_level, levelLabel(filter.from)),
@@ -235,6 +275,81 @@ private fun ClozeGame(
             onClick = { onStart(true) }
         )
     }
+}
+
+// The flashcards kept by their last result, the new ones included; every
+// status is chosen at first
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun FlashcardGame(
+    filter: FlashcardFilter,
+    matching: Int,
+    onStatusToggle: (FlashcardStatus) -> Unit,
+    onStart: (all: Boolean) -> Unit
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            text = stringResource(R.string.games_flashcards_description),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(text = stringResource(R.string.games_flashcards_status), style = MaterialTheme.typography.titleSmall)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlashcardStatus.entries.forEach { status ->
+                val result = status.result
+                val selected = status in filter.statuses
+                FilterChip(
+                    selected = selected,
+                    onClick = { onStatusToggle(status) },
+                    label = { Text(text = statusLabel(status)) },
+                    // A dark border on the chosen statuses, the colored icons alone do not show it
+                    border = FilterChipDefaults.filterChipBorder(
+                        enabled = true,
+                        selected = selected,
+                        selectedBorderColor = MaterialTheme.colorScheme.onSurface,
+                        selectedBorderWidth = SELECTED_BORDER_WIDTH
+                    ),
+                    leadingIcon = if (result != null) {
+                        { ResultBadge(result = result, size = 18.dp) }
+                    } else {
+                        null
+                    }
+                )
+            }
+        }
+        Text(
+            text = stringResource(R.string.games_flashcards_matching, matching),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary
+        )
+        GameButton(
+            iconRes = R.drawable.ic_dice_one,
+            label = stringResource(R.string.games_flashcards_one),
+            enabled = matching > 0,
+            onClick = { onStart(false) }
+        )
+        GameButton(
+            iconRes = R.drawable.ic_dice_six,
+            label = stringResource(R.string.games_all_random),
+            enabled = matching > 0,
+            onClick = { onStart(true) }
+        )
+    }
+}
+
+// The result a status stands for; none for the flashcards never reviewed
+private val FlashcardStatus.result: FlashcardResult?
+    get() = when (this) {
+        FlashcardStatus.NEW -> null
+        FlashcardStatus.WRONG -> FlashcardResult.WRONG
+        FlashcardStatus.ALMOST -> FlashcardResult.ALMOST
+        FlashcardStatus.RIGHT -> FlashcardResult.RIGHT
+    }
+
+@Composable
+private fun statusLabel(status: FlashcardStatus): String = when (val result = status.result) {
+    null -> stringResource(R.string.games_flashcards_new)
+    else -> resultLabel(result)
 }
 
 // One stop per level, a handle at each end of the kept range. The handles are
@@ -346,6 +461,8 @@ private fun TurningSquare(
 }
 
 private val SliderHeight = 40.dp
+private val CHAPTERS_MAX_HEIGHT = 136.dp
+private val SELECTED_BORDER_WIDTH = 2.dp
 private val ThumbSize = 32.dp
 private val SquareSize = 20.dp
 

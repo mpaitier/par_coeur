@@ -11,6 +11,7 @@ import com.mpaitier.parcoeur.features.deadline.data.datasources.DeadlineLocalDat
 import com.mpaitier.parcoeur.features.deadline.data.repositories.DeadlineRepositoryImpl
 import com.mpaitier.parcoeur.features.definition.data.datasources.DefinitionLocalDataSource
 import com.mpaitier.parcoeur.features.definition.data.repositories.DefinitionRepositoryImpl
+import com.mpaitier.parcoeur.features.flashcard.inMemoryFlashcardRepository
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningLevel
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningProgress
 import kotlinx.coroutines.flow.first
@@ -36,7 +37,8 @@ class CourseUseCasesTest {
         deleteChapter = DeleteChapterUseCase(
             chapterRepository = chapterRepository,
             definitionRepository = definitionRepository,
-            deadlineRepository = deadlineRepository
+            deadlineRepository = deadlineRepository,
+            flashcardRepository = inMemoryFlashcardRepository()
         )
     )
     private val getCoursesProgress = GetCoursesProgressUseCase(chapterRepository, definitionRepository)
