@@ -12,10 +12,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -29,28 +27,30 @@ import com.mpaitier.parcoeur.features.account.presentation.viewmodels.ProfileUiS
 import com.mpaitier.parcoeur.features.account.presentation.viewmodels.ProfileViewModel
 import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
 
-// Last page after an account is created: school and class year, both optional.
-// The navigation leaves this screen once the profile is saved, even empty.
+// Last page after an account is created, also shown to the accounts created
+// before usernames existed: a username, required, then the school and the
+// class year, both optional. The navigation leaves this screen once the
+// username is reserved.
 @Composable
 fun ProfileSetupScreen(viewModel: ProfileViewModel = viewModel(factory = ProfileViewModel.Factory)) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     ProfileSetupContent(
         state = state,
+        onUsernameChange = viewModel::onUsernameChange,
         onSchoolChange = viewModel::onSchoolChange,
         onPromoChange = viewModel::onPromoChange,
-        onDone = viewModel::save,
-        onSkip = viewModel::skip
+        onDone = viewModel::save
     )
 }
 
 @Composable
 private fun ProfileSetupContent(
     state: ProfileUiState,
+    onUsernameChange: (String) -> Unit,
     onSchoolChange: (String) -> Unit,
     onPromoChange: (String) -> Unit,
-    onDone: () -> Unit,
-    onSkip: () -> Unit
+    onDone: () -> Unit
 ) {
     Scaffold(
         topBar = { ParCoeurTopAppBar(title = stringResource(R.string.profile_setup_title)) }
@@ -74,17 +74,21 @@ private fun ProfileSetupContent(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             ProfileFields(
+                username = state.username,
+                usernameError = state.usernameError,
+                onUsernameChange = onUsernameChange,
                 school = state.school,
                 promo = state.promo,
                 schoolSuggestions = state.schoolSuggestions,
                 onSchoolChange = onSchoolChange,
                 onPromoChange = onPromoChange
             )
-            Button(onClick = onDone, modifier = Modifier.fillMaxWidth()) {
+            Button(
+                onClick = onDone,
+                enabled = state.username.isNotBlank() && !state.isSaving,
+                modifier = Modifier.fillMaxWidth()
+            ) {
                 Text(text = stringResource(R.string.profile_setup_done))
-            }
-            TextButton(onClick = onSkip, modifier = Modifier.align(Alignment.CenterHorizontally)) {
-                Text(text = stringResource(R.string.profile_setup_skip))
             }
         }
     }
@@ -95,11 +99,15 @@ private fun ProfileSetupContent(
 private fun ProfileSetupPreview() {
     ParCoeurTheme {
         ProfileSetupContent(
-            state = ProfileUiState(school = "ISEN", schoolSuggestions = listOf("ISEN Nantes", "ISEN Toulon")),
+            state = ProfileUiState(
+                username = "Mathias",
+                school = "ISEN",
+                schoolSuggestions = listOf("ISEN Nantes", "ISEN Toulon")
+            ),
+            onUsernameChange = {},
             onSchoolChange = {},
             onPromoChange = {},
-            onDone = {},
-            onSkip = {}
+            onDone = {}
         )
     }
 }

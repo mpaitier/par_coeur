@@ -13,8 +13,15 @@ interface ChapterRepository {
     fun getChapter(id: String): Flow<Chapter?>
 
     // Returns the id of the created chapter, public unless made private later;
-    // isShared tells whether its course is in the library
-    suspend fun addChapter(courseId: String, title: String, position: Int, isShared: Boolean = false): String
+    // isShared tells whether its course is in the library; sourceId is the
+    // library item it is copied from, if any
+    suspend fun addChapter(
+        courseId: String,
+        title: String,
+        position: Int,
+        isShared: Boolean = false,
+        sourceId: String = ""
+    ): String
 
     suspend fun renameChapter(id: String, title: String)
 

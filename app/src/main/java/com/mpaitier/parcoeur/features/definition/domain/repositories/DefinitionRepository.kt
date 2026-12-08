@@ -14,7 +14,14 @@ interface DefinitionRepository {
 
     // Returns the id of the created definition, which starts at LearningLevel.NOT_STARTED.
     // It is public unless made private later; isShared tells whether its chapter is in the library.
-    suspend fun addDefinition(chapterId: String, term: String, content: String, isShared: Boolean = false): String
+    // sourceId is the library item it is copied from, if any.
+    suspend fun addDefinition(
+        chapterId: String,
+        term: String,
+        content: String,
+        isShared: Boolean = false,
+        sourceId: String = ""
+    ): String
 
     suspend fun updateDefinition(id: String, term: String, content: String)
 

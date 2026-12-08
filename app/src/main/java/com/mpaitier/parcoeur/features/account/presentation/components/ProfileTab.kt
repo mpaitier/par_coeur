@@ -23,15 +23,18 @@ fun ProfileTab(
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     SettingsTabContent(modifier = modifier) {
-        SettingsSection(title = stringResource(R.string.profile_studies)) {
+        SettingsSection(title = stringResource(R.string.profile_section)) {
             ProfileFields(
+                username = state.username,
+                usernameError = state.usernameError,
+                onUsernameChange = viewModel::onUsernameChange,
                 school = state.school,
                 promo = state.promo,
                 schoolSuggestions = state.schoolSuggestions,
                 onSchoolChange = viewModel::onSchoolChange,
                 onPromoChange = viewModel::onPromoChange
             )
-            Button(onClick = viewModel::save, enabled = state.hasChanges, modifier = Modifier.fillMaxWidth()) {
+            Button(onClick = viewModel::save, enabled = state.canSave, modifier = Modifier.fillMaxWidth()) {
                 Text(text = stringResource(R.string.action_save))
             }
             SettingsInfo(text = stringResource(R.string.profile_info))

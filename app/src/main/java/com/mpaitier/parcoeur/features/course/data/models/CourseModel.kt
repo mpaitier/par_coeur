@@ -16,5 +16,7 @@ data class CourseModel(
     val teachers: List<TeacherModel> = emptyList(),
     val isPublic: Boolean = false,
     // Copy of isPublic for the Firestore rules, like on chapters and definitions
-    val visibility: String = VISIBILITY_PRIVATE
+    val visibility: String = VISIBILITY_PRIVATE,
+    // Id of the library item it was copied from, empty otherwise
+    val sourceId: String = ""
 )

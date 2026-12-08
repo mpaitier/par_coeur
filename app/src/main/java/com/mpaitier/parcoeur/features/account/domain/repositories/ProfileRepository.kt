@@ -7,9 +7,14 @@ interface ProfileRepository {
     // Empty profile when nothing was saved yet, or when signed out
     val profile: Flow<Profile>
 
-    // true when the signed-in user has never saved a profile, not even an empty
-    // one: the profile step is offered. null while it is not known yet.
+    // true while the signed-in user has no username: the profile step is shown.
+    // null while it is not known yet.
     val needsSetup: Flow<Boolean?>
 
+    // Saves the school and the promo; the username is only changed by claimUsername
     suspend fun saveProfile(profile: Profile)
+
+    // Reserves the username (already validated) and frees the previous one.
+    // Fails with a UsernameException (TAKEN, NETWORK).
+    suspend fun claimUsername(username: String): Result<Unit>
 }

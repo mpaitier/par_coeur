@@ -200,18 +200,25 @@
 
     <!-- Library -->
     <string name="library_title">Librairie</string>
-    <string name="library_search_hint">Cours, chapitre, définition, prof, école…</string>
-    <string name="library_intro">Les cours, chapitres et définitions partagés par les autres utilisateurs. La recherche porte sur les titres, les termes, les profs, l’école et la promo.</string>
+    <string name="library_search_hint">Cours, chapitre, définition, prof, école, utilisateur…</string>
+    <string name="library_intro">Les cours, chapitres et définitions partagés par les autres utilisateurs. La recherche porte sur les titres, les termes, les profs, l’école, la promo et le nom d’utilisateur.</string>
     <string name="library_no_result">Aucun résultat</string>
     <string name="library_search_failed">La recherche n’a pas abouti. Vérifier la connexion puis réessayer.</string>
-    <string name="library_type_all">Tout</string>
     <string name="library_type_course">Cours</string>
     <string name="library_type_chapter">Chapitre</string>
     <string name="library_type_definition">Définition</string>
+    <string name="library_author">Partagé par</string>
+    <string name="library_teachers">Profs</string>
     <string name="library_place">%1$s › %2$s</string>
     <string name="library_add_course">Ajouter à mes cours</string>
     <string name="library_add_chapter">Ajouter à un cours</string>
     <string name="library_add_definition">Ajouter à un chapitre</string>
+    <string name="library_added_course">Cours déjà ajouté</string>
+    <string name="library_added_chapter">Chapitre déjà ajouté</string>
+    <string name="library_added_definition">Définition déjà ajoutée</string>
+    <string name="library_only_not_added">Pas encore ajoutés</string>
+    <string name="library_related_courses">Voir les cours associés (%1$d)</string>
+    <string name="library_related_chapters">Voir les chapitres et cours associés (%1$d)</string>
     <string name="library_pick_course">Dans quel cours&#160;?</string>
     <string name="library_pick_chapter">Dans quel chapitre&#160;?</string>
     <string name="library_no_course">Il faut d’abord créer un cours.</string>
@@ -230,14 +237,20 @@
 
     <!-- Profile -->
     <string name="profile_setup_title">Ton profil</string>
-    <string name="profile_setup_intro">Dernière étape&#160;: ton école et ta promo. Elles s’afficheront avec les cours que tu partages dans la librairie.</string>
-    <string name="profile_setup_optional">Facultatif. Tu pourras les remplir ou les changer plus tard dans les paramètres.</string>
+    <string name="profile_setup_intro">Dernière étape&#160;: choisis ton nom d’utilisateur. Il s’affichera avec ce que tu partages dans la librairie, tout comme ton école et ta promo.</string>
+    <string name="profile_setup_optional">L’école et la promo sont facultatives. Tu pourras tout changer plus tard dans les paramètres.</string>
     <string name="profile_setup_done">Terminer</string>
-    <string name="profile_setup_skip">Passer</string>
-    <string name="profile_studies">Études</string>
+    <string name="profile_section">Profil</string>
+    <string name="profile_username">Nom d’utilisateur</string>
+    <string name="profile_username_help">De %1$d à %2$d caractères&#160;: lettres sans accent, chiffres, _ . et -. Les majuscules comptent.</string>
+    <string name="profile_username_length">Entre %1$d et %2$d caractères</string>
+    <string name="profile_username_characters">Seulement des lettres sans accent, des chiffres, _ . et -</string>
+    <string name="profile_username_taken">Ce nom d’utilisateur est déjà pris</string>
+    <string name="profile_username_network">Il faut être connecté à Internet pour choisir un nom d’utilisateur</string>
+    <string name="profile_username_failed">Le nom d’utilisateur n’a pas pu être enregistré. Réessayer plus tard.</string>
     <string name="profile_school">École</string>
     <string name="profile_promo">Promo</string>
-    <string name="profile_info">L’école et la promo accompagneront les cours partagés dans la librairie.</string>
+    <string name="profile_info">Le nom d’utilisateur, l’école et la promo accompagnent ce que tu partages dans la librairie.</string>
 
     <!-- Account -->
     <string name="account_connection">Connexion</string>

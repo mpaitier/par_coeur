@@ -32,6 +32,7 @@ class LibraryRepositoryImpl(private val dataSource: LibraryDataSource, private v
             "Course $courseId is not shared"
         }.toEntity()
         PublicCourse(
+            id = course.id,
             name = course.name,
             color = course.color,
             numberedChapters = course.numberedChapters,
@@ -39,6 +40,7 @@ class LibraryRepositoryImpl(private val dataSource: LibraryDataSource, private v
             teachers = course.teachers,
             chapters = dataSource.publicChapters(courseId).map { chapter ->
                 PublicChapter(
+                    id = chapter.id,
                     title = chapter.title,
                     position = chapter.position,
                     teacherIds = chapter.teacherIds,
@@ -53,6 +55,7 @@ class LibraryRepositoryImpl(private val dataSource: LibraryDataSource, private v
             "Chapter $chapterId is not shared"
         }
         PublicChapter(
+            id = chapter.id,
             title = chapter.title,
             position = chapter.position,
             definitions = dataSource.publicDefinitions(chapterId).map { it.toPublic() }
@@ -66,7 +69,7 @@ class LibraryRepositoryImpl(private val dataSource: LibraryDataSource, private v
     }
 }
 
-private fun DefinitionTextModel.toPublic() = PublicDefinition(term = term, content = content)
+private fun DefinitionTextModel.toPublic() = PublicDefinition(id = id, term = term, content = content)
 
 // Like runCatching, but lets cancellation through
 private suspend fun <T> result(block: suspend () -> T): Result<T> = try {

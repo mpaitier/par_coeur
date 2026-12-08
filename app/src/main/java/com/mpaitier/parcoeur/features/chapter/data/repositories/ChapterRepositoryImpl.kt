@@ -25,7 +25,13 @@ class ChapterRepositoryImpl(
 
     override fun getChapter(id: String): Flow<Chapter?> = dataSource.observeChapter(id).map { it?.toEntity() }
 
-    override suspend fun addChapter(courseId: String, title: String, position: Int, isShared: Boolean): String {
+    override suspend fun addChapter(
+        courseId: String,
+        title: String,
+        position: Int,
+        isShared: Boolean,
+        sourceId: String
+    ): String {
         val id = UUID.randomUUID().toString()
         dataSource.insert(
             Chapter(
@@ -34,7 +40,8 @@ class ChapterRepositoryImpl(
                 title = title,
                 position = position,
                 createdAt = clock(),
-                isShared = isShared
+                isShared = isShared,
+                sourceId = sourceId
             ).toModel()
         )
         return id

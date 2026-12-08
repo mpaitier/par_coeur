@@ -14,6 +14,7 @@ import com.mpaitier.parcoeur.features.definition.data.repositories.DefinitionRep
 import com.mpaitier.parcoeur.features.definition.domain.usecases.AddDefinitionUseCase
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningLevel
 import com.mpaitier.parcoeur.features.library.FakeLibraryRepository
+import com.mpaitier.parcoeur.features.library.domain.entities.AddedSources
 import com.mpaitier.parcoeur.features.library.domain.entities.LibraryEntry
 import com.mpaitier.parcoeur.features.library.domain.entities.LibraryItemType
 import com.mpaitier.parcoeur.features.library.domain.entities.PublicChapter
@@ -34,6 +35,7 @@ class LibraryUseCasesTest {
     private val addDefinition = AddDefinitionUseCase(definitionRepository, chapterRepository)
 
     private val sharedCourse = PublicCourse(
+        id = "shared-course",
         name = "Biologie",
         color = 0xFF4CAF50.toInt(),
         numberedChapters = true,
@@ -41,15 +43,17 @@ class LibraryUseCasesTest {
         teachers = listOf(Teacher(id = "t1", name = "Mme Martin")),
         chapters = listOf(
             PublicChapter(
+                id = "shared-chapter",
                 title = "La division",
                 position = 2,
-                definitions = listOf(PublicDefinition("Mitose", "Division en deux cellules identiques"))
+                definitions = listOf(PublicDefinition("shared-mitose", "Mitose", "Division en deux cellules"))
             ),
             PublicChapter(
+                id = "shared-cell",
                 title = "La cellule",
                 position = 1,
                 teacherIds = listOf("t1"),
-                definitions = listOf(PublicDefinition("Noyau", "Compartiment qui contient l’ADN"))
+                definitions = listOf(PublicDefinition("shared-noyau", "Noyau", "Compartiment qui contient l’ADN"))
             )
         )
     )
@@ -61,7 +65,9 @@ class LibraryUseCasesTest {
         ),
         courses = mapOf("shared-course" to sharedCourse),
         chapters = mapOf("shared-chapter" to sharedCourse.chapters.first()),
-        definitions = mapOf("shared-definition" to PublicDefinition("Méiose", "Deux divisions successives"))
+        definitions = mapOf(
+            "shared-definition" to PublicDefinition("shared-definition", "Méiose", "Deux divisions successives")
+        )
     )
 
     private fun entry(type: LibraryItemType, title: String, courseName: String) = LibraryEntry(
@@ -74,18 +80,65 @@ class LibraryUseCasesTest {
     )
 
     @Test
-    fun `search lists courses, then chapters, then definitions`() = runTest {
-        val results = SearchLibraryUseCase(library)("bio").getOrThrow()
-
-        assertEquals(listOf("Biologie", "La cellule", "Mitose"), results.map { it.title })
-    }
-
-    @Test
-    fun `search can keep one kind of item, and an empty search finds nothing`() = runTest {
+    fun `search keeps one kind of item, and an empty search finds nothing`() = runTest {
         val search = SearchLibraryUseCase(library)
 
         assertEquals(listOf("Mitose"), search("Bio", LibraryItemType.DEFINITION).getOrThrow().map { it.title })
-        assertTrue(search(" , ").getOrThrow().isEmpty())
+        assertEquals(listOf("Biologie"), search("bio", LibraryItemType.COURSE).getOrThrow().map { it.title })
+        assertTrue(search(" , ", LibraryItemType.COURSE).getOrThrow().isEmpty())
+    }
+
+    @Test
+    fun `items not added yet come first, and can be the only ones shown`() {
+        val entries = listOf(
+            entry(LibraryItemType.CHAPTER, "Anatomie", "Biologie"),
+            entry(LibraryItemType.CHAPTER, "Zoologie", "Biologie"),
+            entry(LibraryItemType.CHAPTER, "Botanique", "Biologie")
+        )
+        val added = AddedSources(chapterIds = setOf("Anatomie"))
+        val arrange = ArrangeLibraryResultsUseCase()
+
+        val all = arrange(entries, "bio", added, onlyNotAdded = false).related
+        assertEquals(listOf("Botanique", "Zoologie", "Anatomie"), all.map { it.entry.title })
+        assertEquals(listOf(false, false, true), all.map { it.alreadyAdded })
+
+        val notAdded = arrange(entries, "bio", added, onlyNotAdded = true).related
+        assertEquals(listOf("Botanique", "Zoologie"), notAdded.map { it.entry.title })
+    }
+
+    @Test
+    fun `items matching by their own title come before those found through their course`() {
+        val entries = listOf(
+            entry(LibraryItemType.CHAPTER, "Composants", "Semi-conducteurs"),
+            entry(LibraryItemType.CHAPTER, "Bases des semi-conducteurs", "Semi-conducteurs"),
+            entry(LibraryItemType.CHAPTER, "Jonction PN", "Semi-conducteurs")
+        )
+
+        val results = ArrangeLibraryResultsUseCase()(entries, "semi", AddedSources(), onlyNotAdded = false)
+
+        assertEquals(listOf("Bases des semi-conducteurs"), results.direct.map { it.entry.title })
+        assertEquals(listOf("Composants", "Jonction PN"), results.related.map { it.entry.title })
+    }
+
+    @Test
+    fun `a match on the teacher or the author is direct`() {
+        val byAuthor = entry(LibraryItemType.CHAPTER, "Composants", "Électronique").copy(author = "Frakas")
+
+        val results = ArrangeLibraryResultsUseCase()(listOf(byAuthor), "frak", AddedSources(), onlyNotAdded = false)
+
+        assertEquals(listOf("Composants"), results.direct.map { it.entry.title })
+        assertTrue(results.related.isEmpty())
+    }
+
+    @Test
+    fun `a copied course marks itself, its chapters and its definitions as added`() = runTest {
+        CopyCourseUseCase(library, courseRepository, chapterRepository, definitionRepository)("shared-course")
+
+        val added = ObserveAddedSourcesUseCase(courseRepository, chapterRepository, definitionRepository)().first()
+
+        assertEquals(setOf("shared-course"), added.courseIds)
+        assertEquals(setOf("shared-chapter", "shared-cell"), added.chapterIds)
+        assertEquals(setOf("shared-mitose", "shared-noyau"), added.definitionIds)
     }
 
     @Test
@@ -115,6 +168,7 @@ class LibraryUseCasesTest {
 
         val chapter = checkNotNull(chapterRepository.getChapter(newChapterId).first())
         assertEquals("La division", chapter.title)
+        assertEquals("shared-chapter", chapter.sourceId)
         assertEquals(2, chapter.position)
         assertTrue(chapter.teacherIds.isEmpty())
         assertEquals(listOf("Mitose"), definitionRepository.getDefinitions(newChapterId).first().map { it.term })
@@ -127,7 +181,9 @@ class LibraryUseCasesTest {
 
         CopyDefinitionUseCase(library, addDefinition)("shared-definition", chapterId).getOrThrow()
 
-        assertEquals(listOf("Méiose"), definitionRepository.getDefinitions(chapterId).first().map { it.term })
+        val definitions = definitionRepository.getDefinitions(chapterId).first()
+        assertEquals(listOf("Méiose"), definitions.map { it.term })
+        assertEquals("shared-definition", definitions.single().sourceId)
     }
 
     @Test

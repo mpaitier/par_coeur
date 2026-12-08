@@ -80,9 +80,30 @@ service cloud.firestore {
         && request.resource.data.name.size() <= 100;
     }
 
-    // Profile (school, class year), for feat/account
+    // Reserved usernames: usernames/{username} holds the id of its owner.
+    // A username is created by its owner and deleted when it changes; never
+    // updated, so it cannot pass to someone else. The id is case sensitive and
+    // follows validateUsername (UsernameRules.kt).
+    match /usernames/{username} {
+      allow read: if signedIn();
+      allow create: if createsOwnDocument()
+        && request.resource.data.keys().hasOnly(['ownerId'])
+        && username.matches('^[A-Za-z0-9_.-]{3,20}$');
+      allow delete: if isOwner();
+    }
+
+    // The username saved in a profile must be reserved by the same user,
+    // at the latest in the same transaction
+    function keepsReservedUsername() {
+      let name = request.resource.data.get('username', '');
+      return name == ''
+        || getAfter(/databases/$(database)/documents/usernames/$(name)).data.ownerId == request.auth.uid;
+    }
+
+    // Profile (username, school, class year)
     match /users/{userId} {
-      allow read, write: if signedIn() && request.auth.uid == userId;
+      allow read, delete: if signedIn() && request.auth.uid == userId;
+      allow create, update: if signedIn() && request.auth.uid == userId && keepsReservedUsername();
     }
   }
 }

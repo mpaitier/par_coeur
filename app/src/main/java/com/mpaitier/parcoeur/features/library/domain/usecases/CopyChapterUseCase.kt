@@ -16,8 +16,8 @@ class CopyChapterUseCase(
     suspend operator fun invoke(chapterId: String, targetCourseId: String): Result<String> {
         val source = libraryRepository.getChapter(chapterId).getOrElse { return Result.failure(it) }
         return try {
-            val newChapterId = addChapter(targetCourseId, source.title)
-            source.definitions.forEach { addDefinition(newChapterId, it.term, it.content) }
+            val newChapterId = addChapter(targetCourseId, source.title, sourceId = source.id)
+            source.definitions.forEach { addDefinition(newChapterId, it.term, it.content, sourceId = it.id) }
             Result.success(newChapterId)
         } catch (e: CancellationException) {
             throw e

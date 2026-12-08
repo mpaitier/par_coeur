@@ -85,6 +85,9 @@ object AppContainer {
 
     // One profile per user, whose document id is the user id
     private const val USERS = "users"
+
+    // Reserved usernames, one document per username holding the id of its owner
+    private const val USERNAMES = "usernames"
     private const val SCHOOLS = "schools"
 
     private lateinit var preferences: SharedPreferences
@@ -130,7 +133,14 @@ object AppContainer {
     }
 
     val profileRepository: ProfileRepository by lazy {
-        ProfileRepositoryImpl(FirestoreProfileDataSource(firestore.collection(USERS), userSession))
+        ProfileRepositoryImpl(
+            FirestoreProfileDataSource(
+                firestore = firestore,
+                usersCollection = USERS,
+                usernamesCollection = USERNAMES,
+                session = userSession
+            )
+        )
     }
 
     val schoolRepository: SchoolRepository by lazy {
@@ -142,7 +152,7 @@ object AppContainer {
             UserDataDataSource(
                 firestore = firestore,
                 session = userSession,
-                ownedCollections = listOf(COURSES, CHAPTERS, DEFINITIONS, PROGRESS, DEADLINES, LIBRARY),
+                ownedCollections = listOf(COURSES, CHAPTERS, DEFINITIONS, PROGRESS, DEADLINES, LIBRARY, USERNAMES),
                 usersCollection = USERS
             )
         )

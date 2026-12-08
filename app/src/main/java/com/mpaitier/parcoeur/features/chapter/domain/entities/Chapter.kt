@@ -13,5 +13,7 @@ data class Chapter(
     val createdAt: Long = 0L,
     val teacherIds: List<String> = emptyList(),
     val isPublic: Boolean = true,
-    val isShared: Boolean = false
+    val isShared: Boolean = false,
+    // Id of the library item it was copied from; empty when the user created it
+    val sourceId: String = ""
 )
