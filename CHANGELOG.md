@@ -4,6 +4,10 @@ Les changements notables de chaque version. Le format suit [Keep a Changelog](ht
 
 ## [Non publié]
 
+### Ajouté
+
+- Nom d'utilisateur unique, sensible à la casse, demandé à la fin de l'inscription et modifiable dans le profil. Les comptes existants le choisissent au lancement suivant.
+
 ## [0.2.0-beta.1] - 2026-12-08
 
 Première beta, avec un compte et les données sur Firestore.

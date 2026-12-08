@@ -21,7 +21,8 @@ Depuis la beta, toutes les données d'un utilisateur sont dans Cloud Firestore. 
 | `progress` | id de la définition | niveau, dates des exercices | jamais |
 | `deadlines` | id de l'échéance | `courseId`, intitulé, date, chapitres à réviser, jours de rappel | jamais |
 | `library` | `<type>-<id de l'élément>` | fiche de recherche d'un élément partagé | oui, pour tout utilisateur connecté |
-| `users` | uid de l'utilisateur | profil : école, promo | jamais |
+| `users` | uid de l'utilisateur | profil : nom d'utilisateur, école, promo | jamais |
+| `usernames` | nom d'utilisateur, casse comprise | `ownerId` de l'utilisateur qui l'a réservé | oui, pour tout utilisateur connecté |
 | `schools` | nom de l'école normalisé | nom de l'école tel qu'il a été saisi la première fois | oui, pour tout utilisateur connecté |
 
 Les documents de `users` et `schools` n'ont pas de champ `ownerId` : le profil est identifié par l'uid lui-même, et une école n'appartient à personne.
@@ -66,6 +67,14 @@ Les fiches sont tenues à jour par `LibrarySync`, qui tourne tant que l'app est 
 
 Copier un élément de la librairie lit les documents publics d'origine (le cours, puis ses chapitres et définitions dont `visibility` vaut `PUBLIC`) et crée des copies privées, avec de nouveaux identifiants, sans progression ni échéances.
 
+## Noms d'utilisateur
+
+Chaque utilisateur choisit un nom d'utilisateur unique, demandé à la dernière étape de l'inscription et modifiable dans le profil. Les comptes créés avant cette étape passent par le même écran au lancement suivant. La casse compte : « Mathias » et « mathias » sont deux noms différents. Un nom fait de 3 à 20 caractères, lettres sans accent, chiffres, `_`, `.` et `-`, ce qui en fait aussi un identifiant de document valide.
+
+Firestore n'a pas de contrainte d'unicité. Un nom est donc réservé par un document `usernames/{nom}` qui contient l'`ownerId` de son propriétaire. `FirestoreProfileDataSource.claimUsername` fait tout dans une transaction : il lit la réservation et le profil, refuse si le nom appartient à quelqu'un d'autre, sinon supprime l'ancienne réservation, crée la nouvelle et écrit le nom dans `users/{uid}`. Une transaction a besoin du serveur : hors ligne, le choix du nom échoue avec un message, alors que l'école et la promo s'enregistrent comme le reste dans le cache.
+
+Les règles vérifient que le nom écrit dans un profil est bien réservé par le même utilisateur, au plus tard dans la même transaction (`getAfter`).
+
 ## Écoles suggérées
 
 Quand un utilisateur enregistre son profil, son école est ajoutée à `schools` si elle n'y est pas encore. L'identifiant du document ignore la casse, les accents et la ponctuation : « ISEN Nantes » et « isen-nantes » sont la même école, et la première orthographe saisie est gardée. Le champ École du profil propose ensuite ces noms à tous les utilisateurs.
@@ -80,7 +89,8 @@ Les règles sont dans [`firestore.rules`](../firestore.rules), à la racine du d
 | `progress`, `deadlines` | propriétaire | avec son propre `ownerId` | propriétaire, sans changer `ownerId` | propriétaire |
 | `library` | tout utilisateur connecté | avec son propre `ownerId` | propriétaire, sans changer `ownerId` | propriétaire |
 | `schools` | tout utilisateur connecté | tout utilisateur connecté, un seul champ `name` de 1 à 100 caractères | jamais | jamais |
-| `users/{uid}` | l'utilisateur `uid` | l'utilisateur `uid` | l'utilisateur `uid` | l'utilisateur `uid` |
+| `usernames` | tout utilisateur connecté | avec son propre `ownerId`, seul champ, nom de 3 à 20 caractères autorisés | jamais | propriétaire |
+| `users/{uid}` | l'utilisateur `uid` | l'utilisateur `uid`, avec un nom réservé à son `ownerId` | l'utilisateur `uid`, avec un nom réservé à son `ownerId` | l'utilisateur `uid` |
 
 Un document sans champ `visibility` est traité comme privé. Les requêtes de l'app filtrent toujours sur `visibility == "PUBLIC"` quand elles lisent les données d'un autre utilisateur : Firestore refuse une requête dont les résultats pourraient contenir un document interdit, même si aucun ne l'est en pratique.
 
@@ -89,7 +99,7 @@ Un document sans champ `visibility` est traité comme privé. Les requêtes de l
 La suppression d'un compte se fait en trois étapes, chacune bloquant la suivante si elle échoue :
 
 1. reconnexion (mot de passe ou Google), exigée par Firebase pour une opération sensible ;
-2. suppression de tous les documents de l'utilisateur dans `courses`, `chapters`, `definitions`, `progress`, `deadlines` et `library`, puis de son profil dans `users`, par lots de 450 (Firestore limite un batch à 500 écritures) ;
+2. suppression de tous les documents de l'utilisateur dans `courses`, `chapters`, `definitions`, `progress`, `deadlines`, `library` et `usernames` (le nom redevient libre), puis de son profil dans `users`, par lots de 450 (Firestore limite un batch à 500 écritures) ;
 3. suppression du compte Firebase Authentication.
 
 Les documents à supprimer sont lus depuis le serveur et non depuis le cache : hors ligne, la suppression échoue tout de suite au lieu d'effacer seulement ce que le téléphone connaît. Le nom d'école ajouté à `schools` reste, puisqu'il n'est rattaché à aucun compte.

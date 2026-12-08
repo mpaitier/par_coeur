@@ -230,14 +230,20 @@
 
     <!-- Profile -->
     <string name="profile_setup_title">Ton profil</string>
-    <string name="profile_setup_intro">Dernière étape&#160;: ton école et ta promo. Elles s’afficheront avec les cours que tu partages dans la librairie.</string>
-    <string name="profile_setup_optional">Facultatif. Tu pourras les remplir ou les changer plus tard dans les paramètres.</string>
+    <string name="profile_setup_intro">Dernière étape&#160;: choisis ton nom d’utilisateur. Il s’affichera avec ce que tu partages dans la librairie, tout comme ton école et ta promo.</string>
+    <string name="profile_setup_optional">L’école et la promo sont facultatives. Tu pourras tout changer plus tard dans les paramètres.</string>
     <string name="profile_setup_done">Terminer</string>
-    <string name="profile_setup_skip">Passer</string>
-    <string name="profile_studies">Études</string>
+    <string name="profile_section">Profil</string>
+    <string name="profile_username">Nom d’utilisateur</string>
+    <string name="profile_username_help">De %1$d à %2$d caractères&#160;: lettres sans accent, chiffres, _ . et -. Les majuscules comptent.</string>
+    <string name="profile_username_length">Entre %1$d et %2$d caractères</string>
+    <string name="profile_username_characters">Seulement des lettres sans accent, des chiffres, _ . et -</string>
+    <string name="profile_username_taken">Ce nom d’utilisateur est déjà pris</string>
+    <string name="profile_username_network">Il faut être connecté à Internet pour choisir un nom d’utilisateur</string>
+    <string name="profile_username_failed">Le nom d’utilisateur n’a pas pu être enregistré. Réessayer plus tard.</string>
     <string name="profile_school">École</string>
     <string name="profile_promo">Promo</string>
-    <string name="profile_info">L’école et la promo accompagneront les cours partagés dans la librairie.</string>
+    <string name="profile_info">Le nom d’utilisateur, l’école et la promo accompagnent ce que tu partages dans la librairie.</string>
 
     <!-- Account -->
     <string name="account_connection">Connexion</string>
