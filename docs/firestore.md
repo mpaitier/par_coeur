@@ -15,10 +15,11 @@ Depuis la beta, toutes les données d'un utilisateur sont dans Cloud Firestore. 
 
 | Collection | Identifiant du document | Contenu | Lecture par les autres |
 |---|---|---|---|
-| `courses` | id du cours | nom, couleur, numérotation, ordre de tri, profs, `isPublic`, `visibility`, `sourceId` | si `visibility` vaut `PUBLIC` |
+| `courses` | id du cours | nom, couleur, numérotation, ordre de tri, profs, `isPublic`, `visibility`, `sourceId`, `yearId`, `period` | si `visibility` vaut `PUBLIC` |
 | `chapters` | id du chapitre | `courseId`, titre, position, date de création, `teacherIds`, `isPublic`, `visibility`, `sourceId` | si `visibility` vaut `PUBLIC` |
 | `definitions` | id de la définition | `chapterId`, terme, texte, `isPublic`, `visibility`, `sourceId` | si `visibility` vaut `PUBLIC` |
 | `progress` | id de la définition | niveau, dates des exercices | jamais |
+| `years` | id de l'année | niveau (`FIRST` à `FIFTH`), appellation (`DEGREE` pour L1…M2, `YEAR` pour 1re…5e année), couleur, découpage (`SEMESTER` ou `TRIMESTER`), date de création | jamais |
 | `deadlines` | id de l'échéance | `courseId`, intitulé, date, chapitres à réviser, jours de rappel | jamais |
 | `library` | `<type>-<id de l'élément>` | fiche de recherche d'un élément partagé | oui, pour tout utilisateur connecté |
 | `users` | uid de l'utilisateur | profil : nom d'utilisateur, école, promo | jamais |
@@ -27,7 +28,13 @@ Depuis la beta, toutes les données d'un utilisateur sont dans Cloud Firestore. 
 
 Les documents de `users` et `schools` n'ont pas de champ `ownerId` : le profil est identifié par l'uid lui-même, et une école n'appartient à personne.
 
-Ce qui ne va pas dans Firestore reste dans les SharedPreferences du téléphone : le thème, l'activation des rappels, les couleurs récentes et la place des boutons flottants.
+Ce qui ne va pas dans Firestore reste dans les SharedPreferences du téléphone : le thème, l'activation des rappels, les couleurs récentes, la place des boutons flottants et la dernière période ouverte.
+
+## Années et périodes
+
+Chaque cours appartient à une année d'étude (`yearId`) et à une période de cette année (`period`, à partir de 1 : S1 et S2 en semestres, T1 à T3 en trimestres). Les cours créés avant les années ont un `yearId` vide et une période 0 : ils sont listés à part, sous « Sans année », jusqu'à ce qu'on les déplace. Passer une année de semestres en trimestres (ou l'inverse) déplace ses cours dans la période de la même saison : S1 et T1 en automne, S2 et T3 au printemps, T2 (hiver) va en S2. Supprimer une année supprime ses cours.
+
+La dernière période ouverte est gardée dans les SharedPreferences du téléphone, pas dans Firestore : chaque téléphone rouvre là où on l'a laissé.
 
 ## Texte et progression séparés
 
@@ -55,7 +62,7 @@ Exemple : un chapitre resté public dans un cours privé a `isPublic = true` et 
 
 Firestore ne sait pas chercher un mot à l'intérieur d'un texte. La librairie repose donc sur une collection à part, `library`, avec une fiche par élément réellement partagé.
 
-Une fiche contient le type (`COURSE`, `CHAPTER`, `DEFINITION`), l'identifiant de l'élément, son titre, le nom du cours et du chapitre qui le contiennent, le début du texte pour une définition (280 caractères), les profs, ainsi que le nom d'utilisateur, l'école et la promo de l'auteur. Elle contient aussi une liste `keywords` : les mots de tous ces champs, en minuscules et sans accents, ainsi que leurs débuts à partir de deux lettres.
+Une fiche contient le type (`COURSE`, `CHAPTER`, `DEFINITION`), l'identifiant de l'élément, son titre, le nom du cours et du chapitre qui le contiennent, le début du texte pour une définition (280 caractères), les profs, ainsi que le nom d'utilisateur, l'école et la promo de l'auteur. Elle recopie aussi le niveau, l'appellation, le découpage et la période de l'année où l'auteur range le cours (`level`, `naming`, `periodType`, `period`), puisque la collection `years` reste privée. Elle contient aussi une liste `keywords` : les mots de tous ces champs, en minuscules et sans accents, ainsi que leurs débuts à partir de deux lettres.
 
 ```
 "Jonction PN" → ["jo", "jon", "jonc", "jonct", "joncti", "jonctio", "jonction", "pn"]
@@ -67,7 +74,7 @@ Sur le téléphone, les résultats sont ensuite répartis en deux groupes. D'abo
 
 Les fiches sont tenues à jour par `LibrarySync`, qui tourne tant que l'app est ouverte. À chaque changement d'un cours, d'un chapitre, d'une définition ou du profil, il recalcule toutes les fiches de l'utilisateur, et `FirestoreListStore` n'écrit que celles qui ont changé. Il attend 1,5 seconde après le dernier changement, parce que renommer un cours modifie d'un coup les fiches de tous ses chapitres et définitions. Il attend aussi que toutes les collections soient chargées : sans ça, un chapitre pas encore reçu ferait supprimer sa fiche par erreur.
 
-Copier un élément de la librairie lit les documents publics d'origine (le cours, puis ses chapitres et définitions dont `visibility` vaut `PUBLIC`) et crée des copies privées, avec de nouveaux identifiants, sans progression ni échéances. Chaque copie garde l'identifiant de son original dans `sourceId` (vide pour un élément créé par l'utilisateur). La librairie s'en sert pour afficher « déjà ajouté » et placer ces résultats après les autres ; un cours copié en entier marque aussi ses chapitres et ses définitions. Les copies faites avant l'ajout de ce champ n'ont pas de `sourceId` et restent proposées.
+Copier un élément de la librairie lit les documents publics d'origine (le cours, puis ses chapitres et définitions dont `visibility` vaut `PUBLIC`) et crée des copies privées, avec de nouveaux identifiants, sans progression ni échéances. Un cours copié va dans l'année et la période choisies dans la fenêtre de copie, préremplie avec une année de l'utilisateur du même niveau (même appellation d'abord) et la période de la même saison ; une année peut être créée depuis cette fenêtre. Chaque copie garde l'identifiant de son original dans `sourceId` (vide pour un élément créé par l'utilisateur). La librairie s'en sert pour afficher « déjà ajouté » et placer ces résultats après les autres ; un cours copié en entier marque aussi ses chapitres et ses définitions. Les copies faites avant l'ajout de ce champ n'ont pas de `sourceId` et restent proposées.
 
 ## Noms d'utilisateur
 
@@ -88,7 +95,7 @@ Les règles sont dans [`firestore.rules`](../firestore.rules), à la racine du d
 | Collection | Lecture | Création | Modification | Suppression |
 |---|---|---|---|---|
 | `courses`, `chapters`, `definitions` | propriétaire, ou tout utilisateur connecté si `PUBLIC` | avec son propre `ownerId` | propriétaire, sans changer `ownerId` | propriétaire |
-| `progress`, `deadlines` | propriétaire | avec son propre `ownerId` | propriétaire, sans changer `ownerId` | propriétaire |
+| `progress`, `deadlines`, `years` | propriétaire | avec son propre `ownerId` | propriétaire, sans changer `ownerId` | propriétaire |
 | `library` | tout utilisateur connecté | avec son propre `ownerId` | propriétaire, sans changer `ownerId` | propriétaire |
 | `schools` | tout utilisateur connecté | tout utilisateur connecté, un seul champ `name` de 1 à 100 caractères | jamais | jamais |
 | `usernames` | tout utilisateur connecté | avec son propre `ownerId`, seul champ, nom de 3 à 20 caractères autorisés | jamais | propriétaire |
@@ -101,7 +108,7 @@ Un document sans champ `visibility` est traité comme privé. Les requêtes de l
 La suppression d'un compte se fait en trois étapes, chacune bloquant la suivante si elle échoue :
 
 1. reconnexion (mot de passe ou Google), exigée par Firebase pour une opération sensible ;
-2. suppression de tous les documents de l'utilisateur dans `courses`, `chapters`, `definitions`, `progress`, `deadlines`, `library` et `usernames` (le nom redevient libre), puis de son profil dans `users`, par lots de 450 (Firestore limite un batch à 500 écritures) ;
+2. suppression de tous les documents de l'utilisateur dans `courses`, `chapters`, `definitions`, `progress`, `deadlines`, `years`, `library` et `usernames` (le nom redevient libre), puis de son profil dans `users`, par lots de 450 (Firestore limite un batch à 500 écritures) ;
 3. suppression du compte Firebase Authentication.
 
 Les documents à supprimer sont lus depuis le serveur et non depuis le cache : hors ligne, la suppression échoue tout de suite au lieu d'effacer seulement ce que le téléphone connaît. Le nom d'école ajouté à `schools` reste, puisqu'il n'est rattaché à aucun compte.

@@ -55,6 +55,12 @@ import com.mpaitier.parcoeur.features.library.domain.repositories.LibraryReposit
 import com.mpaitier.parcoeur.features.settings.data.models.SettingsModel
 import com.mpaitier.parcoeur.features.settings.data.repositories.SettingsRepositoryImpl
 import com.mpaitier.parcoeur.features.settings.domain.repositories.SettingsRepository
+import com.mpaitier.parcoeur.features.year.data.models.YearModel
+import com.mpaitier.parcoeur.features.year.data.repositories.LastPlaceRepositoryImpl
+import com.mpaitier.parcoeur.features.year.data.repositories.YearRepositoryImpl
+import com.mpaitier.parcoeur.features.year.domain.repositories.LastPlaceRepository
+import com.mpaitier.parcoeur.features.year.domain.repositories.YearRepository
+import com.mpaitier.parcoeur.features.year.domain.usecases.DeleteYearUseCase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -79,6 +85,7 @@ object AppContainer {
     private const val DEFINITIONS = "definitions"
     private const val PROGRESS = "progress"
     private const val DEADLINES = "deadlines"
+    private const val YEARS = "years"
 
     // Shared items, readable by every signed-in user
     private const val LIBRARY = "library"
@@ -152,7 +159,16 @@ object AppContainer {
             UserDataDataSource(
                 firestore = firestore,
                 session = userSession,
-                ownedCollections = listOf(COURSES, CHAPTERS, DEFINITIONS, PROGRESS, DEADLINES, LIBRARY, USERNAMES),
+                ownedCollections = listOf(
+                    COURSES,
+                    CHAPTERS,
+                    DEFINITIONS,
+                    PROGRESS,
+                    DEADLINES,
+                    YEARS,
+                    LIBRARY,
+                    USERNAMES
+                ),
                 usersCollection = USERS
             )
         )
@@ -198,11 +214,12 @@ object AppContainer {
     private val librarySync: LibrarySync by lazy {
         LibrarySync(
             dataLoaded = combine(
-                listOf(courseStore, chapterStore, definitionStore, libraryStore).map { it.loaded }
+                listOf(courseStore, chapterStore, definitionStore, yearStore, libraryStore).map { it.loaded }
             ) { flags -> flags.all { it } },
             courses = courseRepository.getCourses(),
             chapters = chapterRepository.getAllChapters(),
             definitions = definitionRepository.getAllDefinitions(),
+            years = yearRepository.getYears(),
             profile = profileRepository.profile,
             library = libraryStore
         )
@@ -213,6 +230,13 @@ object AppContainer {
             DeadlineLocalDataSource(firestoreStore(DEADLINES, DeadlineModel.serializer()) { it.id })
         )
     }
+
+    private val yearStore by lazy { firestoreStore(YEARS, YearModel.serializer()) { it.id } }
+
+    val yearRepository: YearRepository by lazy { YearRepositoryImpl(yearStore) }
+
+    // Each phone opens on the period it was left on
+    val lastPlaceRepository: LastPlaceRepository by lazy { LastPlaceRepositoryImpl(preferences) }
 
     val floatingButtonsStore: FloatingButtonsStore by lazy { FloatingButtonsStore(preferences) }
 
@@ -256,5 +280,12 @@ object AppContainer {
         chapterRepository = chapterRepository,
         deadlineRepository = deadlineRepository,
         deleteChapter = deleteChapterUseCase()
+    )
+
+    fun deleteYearUseCase(): DeleteYearUseCase = DeleteYearUseCase(
+        repository = yearRepository,
+        courseRepository = courseRepository,
+        deleteCourse = deleteCourseUseCase(),
+        lastPlaceRepository = lastPlaceRepository
     )
 }

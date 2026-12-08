@@ -10,6 +10,8 @@ import com.mpaitier.parcoeur.core.utils.stateInViewModel
 import com.mpaitier.parcoeur.features.chapter.domain.entities.Chapter
 import com.mpaitier.parcoeur.features.chapter.domain.usecases.AddChapterUseCase
 import com.mpaitier.parcoeur.features.chapter.domain.usecases.GetAllChaptersUseCase
+import com.mpaitier.parcoeur.features.color.domain.usecases.AddRecentColorUseCase
+import com.mpaitier.parcoeur.features.color.domain.usecases.GetRecentColorsUseCase
 import com.mpaitier.parcoeur.features.course.domain.entities.Course
 import com.mpaitier.parcoeur.features.course.domain.usecases.GetCoursesUseCase
 import com.mpaitier.parcoeur.features.definition.domain.usecases.AddDefinitionUseCase
@@ -22,6 +24,12 @@ import com.mpaitier.parcoeur.features.library.domain.usecases.CopyCourseUseCase
 import com.mpaitier.parcoeur.features.library.domain.usecases.CopyDefinitionUseCase
 import com.mpaitier.parcoeur.features.library.domain.usecases.ObserveAddedSourcesUseCase
 import com.mpaitier.parcoeur.features.library.domain.usecases.SearchLibraryUseCase
+import com.mpaitier.parcoeur.features.year.domain.entities.StudyYear
+import com.mpaitier.parcoeur.features.year.domain.entities.YearPlace
+import com.mpaitier.parcoeur.features.year.domain.usecases.AddYearUseCase
+import com.mpaitier.parcoeur.features.year.domain.usecases.GetYearsUseCase
+import com.mpaitier.parcoeur.features.year.domain.usecases.MatchYearPlaceUseCase
+import com.mpaitier.parcoeur.features.year.presentation.components.YearDraft
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -57,13 +65,20 @@ data class LibraryUiState(
     val searchFailed: Boolean = false,
     val isCopying: Boolean = false,
     val message: CopyMessage? = null,
-    // Set once a course was copied: the screen opens it
-    val copiedCourseId: String? = null
+    // Set once a course was copied: the screen opens it, in its year and period
+    val copiedCourse: CopiedCourse? = null
 )
+
+data class CopiedCourse(val courseId: String, val place: YearPlace)
 
 class LibraryViewModel(
     getCoursesUseCase: GetCoursesUseCase,
     getAllChaptersUseCase: GetAllChaptersUseCase,
+    getYearsUseCase: GetYearsUseCase,
+    getRecentColorsUseCase: GetRecentColorsUseCase,
+    private val matchYearPlaceUseCase: MatchYearPlaceUseCase,
+    private val addYearUseCase: AddYearUseCase,
+    private val addRecentColorUseCase: AddRecentColorUseCase,
     observeAddedSourcesUseCase: ObserveAddedSourcesUseCase,
     private val arrangeLibraryResultsUseCase: ArrangeLibraryResultsUseCase,
     private val searchLibraryUseCase: SearchLibraryUseCase,
@@ -91,6 +106,11 @@ class LibraryViewModel(
             val chaptersByCourse = chapters.groupBy { it.courseId }
             courses.map { course -> CopyTarget(course, chaptersByCourse[course.id].orEmpty().sortedBy { it.position }) }
         }.stateInViewModel(viewModelScope, emptyList())
+
+    // Years of the user, where a copied course can go
+    val years: StateFlow<List<StudyYear>> = getYearsUseCase().stateInViewModel(viewModelScope, emptyList())
+
+    val recentColors: StateFlow<List<Int>> = getRecentColorsUseCase().stateInViewModel(viewModelScope, emptyList())
 
     private var searchJob: Job? = null
 
@@ -125,8 +145,22 @@ class LibraryViewModel(
         }
     }
 
-    fun copyCourse(entry: LibraryEntry) = copy(targetName = "") {
-        copyCourseUseCase(entry.itemId).onSuccess { courseId -> _state.update { it.copy(copiedCourseId = courseId) } }
+    // The year and period offered first for a copied course: those of the author, among the user's years
+    fun suggestedPlace(entry: LibraryEntry): YearPlace =
+        matchYearPlaceUseCase(years.value, entry.level, entry.naming, entry.periodType, entry.period)
+
+    fun copyCourse(entry: LibraryEntry, place: YearPlace) = copy(targetName = "") {
+        copyCourseUseCase(entry.itemId, place).onSuccess { courseId ->
+            _state.update { it.copy(copiedCourse = CopiedCourse(courseId, place)) }
+        }
+    }
+
+    // A year created from the copy dialog, selected there once saved
+    fun addYear(draft: YearDraft, onCreated: (StudyYear) -> Unit) {
+        viewModelScope.launch {
+            onCreated(addYearUseCase(draft.level, draft.naming, draft.color, draft.periodType))
+            addRecentColorUseCase(draft.color)
+        }
     }
 
     fun copyChapter(entry: LibraryEntry, target: Course) = copy(targetName = target.name) {
@@ -138,7 +172,7 @@ class LibraryViewModel(
     }
 
     // Called once the copied course is opened
-    fun onCourseOpened() = _state.update { it.copy(copiedCourseId = null) }
+    fun onCourseOpened() = _state.update { it.copy(copiedCourse = null) }
 
     private fun copy(targetName: String, action: suspend () -> Result<*>) {
         if (_state.value.isCopying) return
@@ -164,6 +198,11 @@ class LibraryViewModel(
                 LibraryViewModel(
                     getCoursesUseCase = GetCoursesUseCase(AppContainer.courseRepository),
                     getAllChaptersUseCase = GetAllChaptersUseCase(AppContainer.chapterRepository),
+                    getYearsUseCase = GetYearsUseCase(AppContainer.yearRepository),
+                    getRecentColorsUseCase = GetRecentColorsUseCase(AppContainer.recentColorRepository),
+                    matchYearPlaceUseCase = MatchYearPlaceUseCase(),
+                    addYearUseCase = AddYearUseCase(AppContainer.yearRepository),
+                    addRecentColorUseCase = AddRecentColorUseCase(AppContainer.recentColorRepository),
                     observeAddedSourcesUseCase = ObserveAddedSourcesUseCase(
                         AppContainer.courseRepository,
                         AppContainer.chapterRepository,

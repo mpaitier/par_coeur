@@ -13,7 +13,11 @@ data class Course(
     // Shared in the library, with the chapters and definitions that are not private
     val isPublic: Boolean = false,
     // Id of the library item it was copied from; empty when the user created it
-    val sourceId: String = ""
+    val sourceId: String = "",
+    // Year and period (from 1) where the course is listed; empty yearId and
+    // period 0 for the courses created before years existed
+    val yearId: String = "",
+    val period: Int = 0
 ) {
     companion object {
         const val DEFAULT_COLOR: Int = 0xFF2196F3.toInt()

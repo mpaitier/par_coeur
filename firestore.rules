@@ -61,6 +61,13 @@ service cloud.firestore {
       allow update: if isOwner() && keepsOwner();
     }
 
+    // Years of study and their periods, private like the deadlines
+    match /years/{yearId} {
+      allow read, delete: if isOwner();
+      allow create: if createsOwnDocument();
+      allow update: if isOwner() && keepsOwner();
+    }
+
     // Library entries: only shared items have one, every signed-in user reads them
     match /library/{entryId} {
       allow read: if signedIn();

@@ -1,10 +1,13 @@
 package com.mpaitier.parcoeur.features.course.presentation.viewmodels
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import androidx.navigation.toRoute
 import com.mpaitier.parcoeur.core.di.AppContainer
 import com.mpaitier.parcoeur.core.utils.stateInViewModel
 import com.mpaitier.parcoeur.features.color.domain.usecases.AddRecentColorUseCase
@@ -14,7 +17,8 @@ import com.mpaitier.parcoeur.features.course.domain.usecases.AddCourseUseCase
 import com.mpaitier.parcoeur.features.course.domain.usecases.AddTeacherUseCase
 import com.mpaitier.parcoeur.features.course.domain.usecases.DeleteCourseUseCase
 import com.mpaitier.parcoeur.features.course.domain.usecases.GetCoursesProgressUseCase
-import com.mpaitier.parcoeur.features.course.domain.usecases.GetCoursesUseCase
+import com.mpaitier.parcoeur.features.course.domain.usecases.GetPlaceCoursesUseCase
+import com.mpaitier.parcoeur.features.course.domain.usecases.MoveCourseUseCase
 import com.mpaitier.parcoeur.features.course.domain.usecases.RemoveTeacherUseCase
 import com.mpaitier.parcoeur.features.course.domain.usecases.RenameTeacherUseCase
 import com.mpaitier.parcoeur.features.course.domain.usecases.SetCourseVisibilityUseCase
@@ -22,6 +26,14 @@ import com.mpaitier.parcoeur.features.course.domain.usecases.UpdateCourseUseCase
 import com.mpaitier.parcoeur.features.deadline.domain.entities.Deadline
 import com.mpaitier.parcoeur.features.deadline.domain.usecases.GetNextDeadlinesUseCase
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningProgress
+import com.mpaitier.parcoeur.features.year.domain.entities.StudyYear
+import com.mpaitier.parcoeur.features.year.domain.entities.YearPlace
+import com.mpaitier.parcoeur.features.year.domain.usecases.AddYearUseCase
+import com.mpaitier.parcoeur.features.year.domain.usecases.ClearLastPlaceUseCase
+import com.mpaitier.parcoeur.features.year.domain.usecases.GetYearsUseCase
+import com.mpaitier.parcoeur.features.year.domain.usecases.SaveLastPlaceUseCase
+import com.mpaitier.parcoeur.features.year.presentation.components.YearDraft
+import com.mpaitier.parcoeur.navigation.Route
 import java.time.LocalDate
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -32,6 +44,12 @@ import kotlinx.coroutines.launch
 data class CourseListItem(val course: Course, val progress: LearningProgress, val nextDeadline: Deadline?)
 
 data class CourseListUiState(
+    // Where these courses live; year is null for the courses without a year,
+    // and while the years are loading
+    val place: YearPlace = YearPlace.UNPLACED,
+    val year: StudyYear? = null,
+    // Every year of the user, to move a course to another one
+    val years: List<StudyYear> = emptyList(),
     val courses: List<CourseListItem> = emptyList(),
     val recentColors: List<Int> = emptyList(),
     val today: LocalDate = LocalDate.now(),
@@ -39,7 +57,13 @@ data class CourseListUiState(
 )
 
 class CourseListViewModel(
-    getCoursesUseCase: GetCoursesUseCase,
+    savedStateHandle: SavedStateHandle,
+    getPlaceCoursesUseCase: GetPlaceCoursesUseCase,
+    getYearsUseCase: GetYearsUseCase,
+    saveLastPlaceUseCase: SaveLastPlaceUseCase,
+    private val clearLastPlaceUseCase: ClearLastPlaceUseCase,
+    private val moveCourseUseCase: MoveCourseUseCase,
+    private val addYearUseCase: AddYearUseCase,
     getCoursesProgressUseCase: GetCoursesProgressUseCase,
     getNextDeadlinesUseCase: GetNextDeadlinesUseCase,
     getRecentColorsUseCase: GetRecentColorsUseCase,
@@ -53,18 +77,28 @@ class CourseListViewModel(
     private val removeTeacherUseCase: RemoveTeacherUseCase
 ) : ViewModel() {
     private val today = LocalDate.now()
+    private val place = savedStateHandle.toRoute<Route.CourseList>().let { YearPlace(it.yearId, it.period) }
+
+    init {
+        // The app opens here next time, until the user goes back to the years
+        saveLastPlaceUseCase(place)
+    }
 
     // Course just created: the screen offers to add its teachers, until dismissed
     private val _newCourseId = MutableStateFlow<String?>(null)
     val newCourseId: StateFlow<String?> = _newCourseId.asStateFlow()
 
     val uiState: StateFlow<CourseListUiState> = combine(
-        getCoursesUseCase(),
+        getPlaceCoursesUseCase(place),
+        getYearsUseCase(),
         getCoursesProgressUseCase(),
         getNextDeadlinesUseCase(today),
         getRecentColorsUseCase()
-    ) { courses, progress, nextDeadlines, recentColors ->
+    ) { courses, years, progress, nextDeadlines, recentColors ->
         CourseListUiState(
+            place = place,
+            year = years.firstOrNull { it.id == place.yearId },
+            years = years,
             courses = courses.map {
                 CourseListItem(
                     course = it,
@@ -80,7 +114,7 @@ class CourseListViewModel(
 
     fun addCourse(name: String, color: Int, numberedChapters: Boolean) {
         viewModelScope.launch {
-            _newCourseId.value = addCourseUseCase(name, color, numberedChapters).id
+            _newCourseId.value = addCourseUseCase(name, color, numberedChapters, place).id
             addRecentColorUseCase(color)
         }
     }
@@ -108,6 +142,21 @@ class CourseListViewModel(
         }
     }
 
+    fun moveCourse(id: String, target: YearPlace) {
+        viewModelScope.launch { moveCourseUseCase(id, target) }
+    }
+
+    // A year created from the move dialog, selected there once saved
+    fun addYear(draft: YearDraft, onCreated: (StudyYear) -> Unit) {
+        viewModelScope.launch {
+            onCreated(addYearUseCase(draft.level, draft.naming, draft.color, draft.periodType))
+            addRecentColorUseCase(draft.color)
+        }
+    }
+
+    // Going back to the years: the app will open on them next time
+    fun leave() = clearLastPlaceUseCase()
+
     fun deleteCourse(id: String) {
         viewModelScope.launch { deleteCourseUseCase(id) }
     }
@@ -119,8 +168,15 @@ class CourseListViewModel(
     companion object {
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
+                val lastPlaceRepository = AppContainer.lastPlaceRepository
                 CourseListViewModel(
-                    getCoursesUseCase = GetCoursesUseCase(AppContainer.courseRepository),
+                    savedStateHandle = createSavedStateHandle(),
+                    getPlaceCoursesUseCase = GetPlaceCoursesUseCase(AppContainer.courseRepository),
+                    getYearsUseCase = GetYearsUseCase(AppContainer.yearRepository),
+                    saveLastPlaceUseCase = SaveLastPlaceUseCase(lastPlaceRepository),
+                    clearLastPlaceUseCase = ClearLastPlaceUseCase(lastPlaceRepository),
+                    moveCourseUseCase = MoveCourseUseCase(AppContainer.courseRepository),
+                    addYearUseCase = AddYearUseCase(AppContainer.yearRepository),
                     getCoursesProgressUseCase = GetCoursesProgressUseCase(
                         chapterRepository = AppContainer.chapterRepository,
                         definitionRepository = AppContainer.definitionRepository

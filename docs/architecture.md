@@ -38,9 +38,10 @@ Une feature ne contient que les couches dont elle a besoin : `calendar` n'a que 
 | Feature | Rôle |
 |---|---|
 | `auth` | connexion par e-mail ou Google, création de compte, mot de passe oublié |
-| `account` | profil (école, promo, écoles suggérées), suppression du compte et des données |
+| `account` | profil (nom d'utilisateur, école, promo, écoles suggérées), suppression du compte et des données |
 | `settings` | paramètres en onglets : apparence, notifications, profil, compte |
-| `course` | cours, couleur, profs, tri des chapitres, visibilité |
+| `year` | années d'étude, semestres ou trimestres, dernière période ouverte |
+| `course` | cours d'une période, couleur, profs, tri des chapitres, visibilité, déplacement |
 | `chapter` | chapitres d'un cours, numérotation, profs du chapitre |
 | `definition` | définitions, texte et progression |
 | `learning` | niveaux, construction et correction des exercices, mini-jeux |
