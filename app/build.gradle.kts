@@ -31,9 +31,9 @@ android {
         minSdk = 26
         targetSdk = 37
         // versionCode : +1 à chaque release publiée.
-        // versionName : doit correspondre au tag (v0.2.0-beta.1), vérifié par release.yml.
-        versionCode = 2
-        versionName = "0.2.0-beta.1"
+        // versionName : doit correspondre au tag (v0.2.0-beta.2), vérifié par release.yml.
+        versionCode = 3
+        versionName = "0.2.0-beta.2"
     }
 
     signingConfigs {
