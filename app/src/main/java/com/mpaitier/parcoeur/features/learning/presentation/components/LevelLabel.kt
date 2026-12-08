@@ -38,3 +38,9 @@ fun lastPracticeLabel(lastPracticedAt: Long?): String {
     val date = Instant.ofEpochMilli(lastPracticedAt).atZone(ZoneId.systemDefault()).toLocalDate()
     return stringResource(R.string.definition_last_practice, formatter.format(date))
 }
+
+// Same for a chapter or a course, from its most recent review: "Dernière
+// révision : 6 déc. 2026", or "Pas encore de révision"
+@Composable
+fun groupReviewLabel(lastReviewedAt: Long?): String =
+    if (lastReviewedAt == null) stringResource(R.string.group_never_reviewed) else lastPracticeLabel(lastReviewedAt)

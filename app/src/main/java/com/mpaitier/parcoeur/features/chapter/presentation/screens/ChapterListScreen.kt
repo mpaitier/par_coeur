@@ -16,6 +16,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -182,6 +184,8 @@ private fun ChapterListContent(
     var showGames by rememberSaveable { mutableStateOf(false) }
     var teachersChapterId by rememberSaveable { mutableStateOf<String?>(null) }
     val teachers = uiState.course?.teachers.orEmpty()
+    val deadlinePager = rememberPagerState { uiState.deadlines.size }
+    val deadlineChapterIds = uiState.deadlines.getOrNull(deadlinePager.currentPage)?.chapterIds.orEmpty()
 
     Scaffold(
         topBar = {
@@ -214,8 +218,17 @@ private fun ChapterListContent(
     ) { padding ->
         Box(modifier = Modifier.fillMaxSize()) {
             Column(modifier = Modifier.padding(padding)) {
-                uiState.nextDeadline?.let { deadline ->
-                    NextDeadlineBanner(deadline = deadline, today = uiState.today, onClick = onDeadlinesClick)
+                // One page per upcoming deadline: the one shown picks the chapters to revise
+                if (uiState.deadlines.isNotEmpty()) {
+                    HorizontalPager(state = deadlinePager) { page ->
+                        NextDeadlineBanner(
+                            deadline = uiState.deadlines[page],
+                            today = uiState.today,
+                            onClick = onDeadlinesClick,
+                            index = page,
+                            count = uiState.deadlines.size
+                        )
+                    }
                 }
                 if (teachers.isNotEmpty()) {
                     Text(
@@ -249,6 +262,8 @@ private fun ChapterListContent(
                                 chapter = chapter,
                                 number = item.number,
                                 progress = item.progress,
+                                stats = item.stats,
+                                highlighted = chapter.id in deadlineChapterIds,
                                 onClick = { onChapterClick(chapter.id) },
                                 onRename = { renamingChapterId = chapter.id },
                                 onDelete = { deletingChapterId = chapter.id },
@@ -440,7 +455,16 @@ private fun ChapterListPreview() {
                         progress = LearningProgress.EMPTY
                     )
                 ),
-                nextDeadline = Deadline(id = "d", courseId = "c", title = "Partiel", date = LocalDate.of(2027, 1, 15)),
+                deadlines = listOf(
+                    Deadline(
+                        id = "d",
+                        courseId = "c",
+                        title = "Partiel",
+                        date = LocalDate.of(2027, 1, 15),
+                        chapterIds = listOf("1")
+                    ),
+                    Deadline(id = "e", courseId = "c", title = "Oral", date = LocalDate.of(2027, 2, 3))
+                ),
                 today = LocalDate.of(2027, 1, 10),
                 isLoading = false
             ),

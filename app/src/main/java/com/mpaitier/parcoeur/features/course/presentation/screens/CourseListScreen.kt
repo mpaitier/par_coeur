@@ -52,6 +52,7 @@ import com.mpaitier.parcoeur.features.course.presentation.viewmodels.CourseListU
 import com.mpaitier.parcoeur.features.course.presentation.viewmodels.CourseListViewModel
 import com.mpaitier.parcoeur.features.deadline.domain.entities.Deadline
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningProgress
+import com.mpaitier.parcoeur.features.learning.domain.entities.ReviewStats
 import com.mpaitier.parcoeur.features.year.domain.entities.StudyYear
 import com.mpaitier.parcoeur.features.year.domain.entities.YearPlace
 import com.mpaitier.parcoeur.features.year.presentation.components.YearDraft
@@ -375,6 +376,7 @@ private fun CourseListBody(
                     CourseCard(
                         course = course,
                         progress = item.progress,
+                        stats = item.stats,
                         nextDeadline = item.nextDeadline,
                         today = uiState.today,
                         onClick = { onCourseClick(course.id) },
@@ -422,6 +424,7 @@ private fun UnplacedCourseList(
             CourseCard(
                 course = course,
                 progress = item.progress,
+                stats = item.stats,
                 nextDeadline = item.nextDeadline,
                 today = uiState.today,
                 onClick = { onCourseClick(course.id) },
@@ -508,6 +511,7 @@ private fun CourseListPreview() {
                     CourseListItem(
                         course = Course(id = "1", name = "Biologie cellulaire", color = presetColors[8]),
                         progress = LearningProgress(learned = 3, total = 10),
+                        stats = ReviewStats(flashcards = LearningProgress(learned = 2, total = 5), lastReviewedAt = 0L),
                         nextDeadline = Deadline(id = "d", courseId = "1", title = "Partiel", date = today.plusDays(5))
                     ),
                     CourseListItem(

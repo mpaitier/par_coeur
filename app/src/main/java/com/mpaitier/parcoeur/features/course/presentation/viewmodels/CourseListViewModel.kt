@@ -26,6 +26,8 @@ import com.mpaitier.parcoeur.features.course.domain.usecases.UpdateCourseUseCase
 import com.mpaitier.parcoeur.features.deadline.domain.entities.Deadline
 import com.mpaitier.parcoeur.features.deadline.domain.usecases.GetNextDeadlinesUseCase
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningProgress
+import com.mpaitier.parcoeur.features.learning.domain.entities.ReviewStats
+import com.mpaitier.parcoeur.features.learning.domain.usecases.GetReviewStatsUseCase
 import com.mpaitier.parcoeur.features.year.domain.entities.StudyYear
 import com.mpaitier.parcoeur.features.year.domain.entities.YearPlace
 import com.mpaitier.parcoeur.features.year.domain.usecases.AddYearUseCase
@@ -41,7 +43,12 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
-data class CourseListItem(val course: Course, val progress: LearningProgress, val nextDeadline: Deadline?)
+data class CourseListItem(
+    val course: Course,
+    val progress: LearningProgress,
+    val nextDeadline: Deadline?,
+    val stats: ReviewStats = ReviewStats.EMPTY
+)
 
 data class CourseListUiState(
     // Where these courses live; year is null for the courses without a year,
@@ -65,6 +72,7 @@ class CourseListViewModel(
     private val moveCourseUseCase: MoveCourseUseCase,
     private val addYearUseCase: AddYearUseCase,
     getCoursesProgressUseCase: GetCoursesProgressUseCase,
+    getReviewStatsUseCase: GetReviewStatsUseCase,
     getNextDeadlinesUseCase: GetNextDeadlinesUseCase,
     getRecentColorsUseCase: GetRecentColorsUseCase,
     private val addCourseUseCase: AddCourseUseCase,
@@ -91,10 +99,10 @@ class CourseListViewModel(
     val uiState: StateFlow<CourseListUiState> = combine(
         getPlaceCoursesUseCase(place),
         getYearsUseCase(),
-        getCoursesProgressUseCase(),
+        combine(getCoursesProgressUseCase(), getReviewStatsUseCase.byCourse(), ::Pair),
         getNextDeadlinesUseCase(today),
         getRecentColorsUseCase()
-    ) { courses, years, progress, nextDeadlines, recentColors ->
+    ) { courses, years, (progress, stats), nextDeadlines, recentColors ->
         CourseListUiState(
             place = place,
             year = years.firstOrNull { it.id == place.yearId },
@@ -103,7 +111,8 @@ class CourseListViewModel(
                 CourseListItem(
                     course = it,
                     progress = progress[it.id] ?: LearningProgress.EMPTY,
-                    nextDeadline = nextDeadlines[it.id]
+                    nextDeadline = nextDeadlines[it.id],
+                    stats = stats[it.id] ?: ReviewStats.EMPTY
                 )
             },
             recentColors = recentColors,
@@ -180,6 +189,11 @@ class CourseListViewModel(
                     getCoursesProgressUseCase = GetCoursesProgressUseCase(
                         chapterRepository = AppContainer.chapterRepository,
                         definitionRepository = AppContainer.definitionRepository
+                    ),
+                    getReviewStatsUseCase = GetReviewStatsUseCase(
+                        AppContainer.chapterRepository,
+                        AppContainer.definitionRepository,
+                        AppContainer.flashcardRepository
                     ),
                     getNextDeadlinesUseCase = GetNextDeadlinesUseCase(AppContainer.deadlineRepository),
                     getRecentColorsUseCase = GetRecentColorsUseCase(AppContainer.recentColorRepository),

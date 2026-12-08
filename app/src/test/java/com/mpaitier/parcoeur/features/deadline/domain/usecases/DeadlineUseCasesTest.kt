@@ -31,6 +31,18 @@ class DeadlineUseCasesTest {
     private val updateDeadline = UpdateDeadlineUseCase(repository)
 
     @Test
+    fun `upcoming deadlines of a course, the closest first, past ones left out`() = runBlocking {
+        addDeadline("course", "Oral", today.plusDays(20))
+        addDeadline("course", "Passé", today.minusDays(1))
+        addDeadline("course", "Partiel", today)
+        addDeadline("other", "Autre cours", today.plusDays(1))
+
+        val upcoming = GetUpcomingDeadlinesUseCase(repository)("course", today).first()
+
+        assertEquals(listOf("Partiel", "Oral"), upcoming.map { it.title })
+    }
+
+    @Test
     fun deadlinesAreSortedByDate() = runBlocking {
         addDeadline("course", "Oral", today.plusDays(20))
         addDeadline("course", "Partiel", today.plusDays(3))

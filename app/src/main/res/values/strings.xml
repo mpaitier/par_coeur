@@ -56,6 +56,7 @@
     <string name="course_color_label">Couleur du cours</string>
     <string name="course_numbered_chapters">Numéroter automatiquement les chapitres</string>
     <string name="definitions_learned">Définitions apprises&#160;: %1$d / %2$d</string>
+    <string name="flashcards_learned">Flashcards apprises&#160;: %1$d / %2$d</string>
     <string name="course_delete_title">Supprimer ce cours&#160;?</string>
     <string name="course_delete_message">«&#160;%1$s&#160;» sera supprimé, avec ses chapitres, leurs définitions et flashcards, et ses échéances.</string>
 
@@ -103,6 +104,7 @@
     <string name="definition_edit">Modifier la définition</string>
     <string name="definition_last_practice">Dernière révision&#160;: %1$s</string>
     <string name="definition_never_practiced">Jamais révisée</string>
+    <string name="group_never_reviewed">Pas encore de révision</string>
     <string name="definition_not_found">Cette définition n’existe plus.</string>
     <string name="definition_delete_title">Supprimer cette définition&#160;?</string>
     <string name="definition_delete_message">La définition de «&#160;%1$s&#160;» sera supprimée.</string>
@@ -158,6 +160,8 @@
     <!-- Deadlines -->
     <string name="deadline_list_open">Échéances</string>
     <string name="next_deadline_banner">Prochaine échéance&#160;: %1$s</string>
+    <string name="deadline_banner">Échéance&#160;: %1$s</string>
+    <string name="deadline_banner_position">%1$d / %2$d</string>
     <string name="deadline_list_title">Échéances · %1$s</string>
     <string name="deadline_list_empty">Aucune échéance pour ce cours.</string>
     <string name="deadline_add">Nouvelle échéance</string>
