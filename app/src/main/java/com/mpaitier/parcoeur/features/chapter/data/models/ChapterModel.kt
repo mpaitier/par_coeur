@@ -13,5 +13,7 @@ data class ChapterModel(
     val teacherIds: List<String> = emptyList(),
     val isPublic: Boolean = true,
     // Whether the chapter is really in the library (VISIBILITY_PUBLIC or VISIBILITY_PRIVATE)
-    val visibility: String = VISIBILITY_PRIVATE
+    val visibility: String = VISIBILITY_PRIVATE,
+    // Id of the library item it was copied from, empty otherwise
+    val sourceId: String = ""
 )

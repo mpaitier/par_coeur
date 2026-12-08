@@ -26,7 +26,8 @@ fun DefinitionModel.toEntity(): Definition = Definition(
     level = level.toLearningLevel(),
     practiceDates = practiceDates,
     isPublic = isPublic,
-    isShared = visibility == VISIBILITY_PUBLIC
+    isShared = visibility == VISIBILITY_PUBLIC,
+    sourceId = sourceId
 )
 
 fun Definition.toModel(): DefinitionModel = DefinitionModel(
@@ -37,5 +38,6 @@ fun Definition.toModel(): DefinitionModel = DefinitionModel(
     level = level.name,
     practiceDates = practiceDates,
     isPublic = isPublic,
-    visibility = visibilityOf(isShared)
+    visibility = visibilityOf(isShared),
+    sourceId = sourceId
 )

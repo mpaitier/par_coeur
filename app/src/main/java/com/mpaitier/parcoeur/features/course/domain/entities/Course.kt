@@ -11,7 +11,9 @@ data class Course(
     // In the order they were added
     val teachers: List<Teacher> = emptyList(),
     // Shared in the library, with the chapters and definitions that are not private
-    val isPublic: Boolean = false
+    val isPublic: Boolean = false,
+    // Id of the library item it was copied from; empty when the user created it
+    val sourceId: String = ""
 ) {
     companion object {
         const val DEFAULT_COLOR: Int = 0xFF2196F3.toInt()

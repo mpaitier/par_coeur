@@ -13,5 +13,6 @@ data class DefinitionModel(
     val level: String,
     val practiceDates: List<Long> = emptyList(),
     val isPublic: Boolean = true,
-    val visibility: String = VISIBILITY_PRIVATE
+    val visibility: String = VISIBILITY_PRIVATE,
+    val sourceId: String = ""
 )

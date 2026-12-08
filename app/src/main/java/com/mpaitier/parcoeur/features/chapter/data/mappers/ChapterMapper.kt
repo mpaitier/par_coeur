@@ -13,7 +13,8 @@ fun ChapterModel.toEntity(): Chapter = Chapter(
     createdAt = createdAt,
     teacherIds = teacherIds,
     isPublic = isPublic,
-    isShared = visibility == VISIBILITY_PUBLIC
+    isShared = visibility == VISIBILITY_PUBLIC,
+    sourceId = sourceId
 )
 
 fun Chapter.toModel(): ChapterModel = ChapterModel(
@@ -24,5 +25,6 @@ fun Chapter.toModel(): ChapterModel = ChapterModel(
     createdAt = createdAt,
     teacherIds = teacherIds,
     isPublic = isPublic,
-    visibility = visibilityOf(isShared)
+    visibility = visibilityOf(isShared),
+    sourceId = sourceId
 )

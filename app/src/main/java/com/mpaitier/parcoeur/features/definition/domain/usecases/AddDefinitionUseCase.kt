@@ -4,12 +4,13 @@ import com.mpaitier.parcoeur.features.chapter.domain.repositories.ChapterReposit
 import com.mpaitier.parcoeur.features.definition.domain.repositories.DefinitionRepository
 import kotlinx.coroutines.flow.first
 
-// A new definition is public by default: in the library right away when its chapter is
+// A new definition is public by default: in the library right away when its chapter is.
+// sourceId is the library item it is copied from, if any.
 class AddDefinitionUseCase(
     private val repository: DefinitionRepository,
     private val chapterRepository: ChapterRepository
 ) {
-    suspend operator fun invoke(chapterId: String, term: String, content: String): String {
+    suspend operator fun invoke(chapterId: String, term: String, content: String, sourceId: String = ""): String {
         val trimmedTerm = term.trim()
         val trimmedContent = content.trim()
         require(trimmedTerm.isNotEmpty()) { "Term must not be blank" }
@@ -19,7 +20,8 @@ class AddDefinitionUseCase(
             chapterId = chapterId,
             term = trimmedTerm,
             content = trimmedContent,
-            isShared = chapterIsShared
+            isShared = chapterIsShared,
+            sourceId = sourceId
         )
     }
 }

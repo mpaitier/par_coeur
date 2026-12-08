@@ -10,7 +10,9 @@ import kotlin.coroutines.cancellation.CancellationException
 
 // Copies a shared course with its public chapters and definitions into the
 // courses of the user. The copy is private, independent of the original,
-// and starts with no progress. Returns the id of the new course.
+// and starts with no progress. Every copied item keeps the id of its original
+// (sourceId), so the library shows it as already added. Returns the id of the
+// new course.
 class CopyCourseUseCase(
     private val libraryRepository: LibraryRepository,
     private val courseRepository: CourseRepository,
@@ -29,13 +31,21 @@ class CopyCourseUseCase(
                     numberedChapters = source.numberedChapters,
                     chapterSortOrder = source.chapterSortOrder,
                     // Same ids: the chapters keep pointing to their teachers
-                    teachers = source.teachers
+                    teachers = source.teachers,
+                    sourceId = source.id
                 )
             )
             source.chapters.sortedBy { it.position }.forEach { chapter ->
-                val chapterId = chapterRepository.addChapter(newCourseId, chapter.title, chapter.position)
+                val chapterId = chapterRepository.addChapter(
+                    courseId = newCourseId,
+                    title = chapter.title,
+                    position = chapter.position,
+                    sourceId = chapter.id
+                )
                 if (chapter.teacherIds.isNotEmpty()) chapterRepository.setTeachers(chapterId, chapter.teacherIds)
-                chapter.definitions.forEach { definitionRepository.addDefinition(chapterId, it.term, it.content) }
+                chapter.definitions.forEach {
+                    definitionRepository.addDefinition(chapterId, it.term, it.content, sourceId = it.id)
+                }
             }
             Result.success(newCourseId)
         } catch (e: CancellationException) {

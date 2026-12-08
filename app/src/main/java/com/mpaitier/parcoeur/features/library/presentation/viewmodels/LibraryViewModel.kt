@@ -15,14 +15,16 @@ import com.mpaitier.parcoeur.features.course.domain.usecases.GetCoursesUseCase
 import com.mpaitier.parcoeur.features.definition.domain.usecases.AddDefinitionUseCase
 import com.mpaitier.parcoeur.features.library.domain.entities.LibraryEntry
 import com.mpaitier.parcoeur.features.library.domain.entities.LibraryItemType
+import com.mpaitier.parcoeur.features.library.domain.entities.LibraryResult
+import com.mpaitier.parcoeur.features.library.domain.usecases.ArrangeLibraryResultsUseCase
 import com.mpaitier.parcoeur.features.library.domain.usecases.CopyChapterUseCase
 import com.mpaitier.parcoeur.features.library.domain.usecases.CopyCourseUseCase
 import com.mpaitier.parcoeur.features.library.domain.usecases.CopyDefinitionUseCase
+import com.mpaitier.parcoeur.features.library.domain.usecases.ObserveAddedSourcesUseCase
 import com.mpaitier.parcoeur.features.library.domain.usecases.SearchLibraryUseCase
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -39,9 +41,13 @@ sealed interface CopyMessage {
 
 data class LibraryUiState(
     val query: String = "",
-    // null: every kind of item
-    val type: LibraryItemType? = null,
-    val results: List<LibraryEntry> = emptyList(),
+    val type: LibraryItemType = LibraryItemType.COURSE,
+    // Hides the items the user already copied
+    val onlyNotAdded: Boolean = false,
+    // Entries returned by the last search, before they are arranged
+    val entries: List<LibraryEntry> = emptyList(),
+    // What the screen lists: not added first, already added after
+    val results: List<LibraryResult> = emptyList(),
     val isSearching: Boolean = false,
     // false until the first search: the screen explains what can be searched
     val hasSearched: Boolean = false,
@@ -55,13 +61,20 @@ data class LibraryUiState(
 class LibraryViewModel(
     getCoursesUseCase: GetCoursesUseCase,
     getAllChaptersUseCase: GetAllChaptersUseCase,
+    observeAddedSourcesUseCase: ObserveAddedSourcesUseCase,
+    private val arrangeLibraryResultsUseCase: ArrangeLibraryResultsUseCase,
     private val searchLibraryUseCase: SearchLibraryUseCase,
     private val copyCourseUseCase: CopyCourseUseCase,
     private val copyChapterUseCase: CopyChapterUseCase,
     private val copyDefinitionUseCase: CopyDefinitionUseCase
 ) : ViewModel() {
     private val _state = MutableStateFlow(LibraryUiState())
-    val state: StateFlow<LibraryUiState> = _state.asStateFlow()
+
+    // Arranged again whenever the user copies or deletes something: a copied
+    // item turns into "already added" right away
+    val state: StateFlow<LibraryUiState> = combine(_state, observeAddedSourcesUseCase()) { current, added ->
+        current.copy(results = arrangeLibraryResultsUseCase(current.entries, added, current.onlyNotAdded))
+    }.stateInViewModel(viewModelScope, LibraryUiState())
 
     // Courses of the user, each with its chapters sorted by position
     val copyTargets: StateFlow<List<CopyTarget>> =
@@ -74,10 +87,12 @@ class LibraryViewModel(
 
     fun onQueryChange(query: String) = _state.update { it.copy(query = query) }
 
-    fun onTypeChange(type: LibraryItemType?) {
+    fun onTypeChange(type: LibraryItemType) {
         _state.update { it.copy(type = type) }
         if (_state.value.hasSearched) search()
     }
+
+    fun onOnlyNotAddedChange(onlyNotAdded: Boolean) = _state.update { it.copy(onlyNotAdded = onlyNotAdded) }
 
     // A new search replaces the one still running
     fun search() {
@@ -88,7 +103,7 @@ class LibraryViewModel(
             val result = searchLibraryUseCase(current.query, current.type)
             _state.update {
                 it.copy(
-                    results = result.getOrDefault(emptyList()),
+                    entries = result.getOrDefault(emptyList()),
                     isSearching = false,
                     hasSearched = true,
                     searchFailed = result.isFailure
@@ -136,6 +151,12 @@ class LibraryViewModel(
                 LibraryViewModel(
                     getCoursesUseCase = GetCoursesUseCase(AppContainer.courseRepository),
                     getAllChaptersUseCase = GetAllChaptersUseCase(AppContainer.chapterRepository),
+                    observeAddedSourcesUseCase = ObserveAddedSourcesUseCase(
+                        AppContainer.courseRepository,
+                        AppContainer.chapterRepository,
+                        AppContainer.definitionRepository
+                    ),
+                    arrangeLibraryResultsUseCase = ArrangeLibraryResultsUseCase(),
                     searchLibraryUseCase = SearchLibraryUseCase(library),
                     copyCourseUseCase = CopyCourseUseCase(
                         library,

@@ -24,8 +24,15 @@ import com.mpaitier.parcoeur.R
 import com.mpaitier.parcoeur.features.library.domain.entities.LibraryEntry
 import com.mpaitier.parcoeur.features.library.domain.entities.LibraryItemType
 
+// alreadyAdded replaces the add button by a disabled "already added" one
 @Composable
-fun LibraryResultCard(entry: LibraryEntry, enabled: Boolean, onAdd: () -> Unit, modifier: Modifier = Modifier) {
+fun LibraryResultCard(
+    entry: LibraryEntry,
+    alreadyAdded: Boolean,
+    enabled: Boolean,
+    onAdd: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     Card(modifier = modifier.fillMaxWidth()) {
         // fillMaxWidth puts the button at the right edge of every card, whatever the length of the texts
         Column(
@@ -65,8 +72,12 @@ fun LibraryResultCard(entry: LibraryEntry, enabled: Boolean, onAdd: () -> Unit, 
             }
             val studies = listOf(entry.school, entry.promo).filter { it.isNotBlank() }
             if (studies.isNotEmpty()) SecondaryText(text = studies.joinToString(" · "))
-            TextButton(onClick = onAdd, enabled = enabled, modifier = Modifier.align(Alignment.End)) {
-                Text(text = stringResource(addLabel(entry.type)))
+            TextButton(
+                onClick = onAdd,
+                enabled = enabled && !alreadyAdded,
+                modifier = Modifier.align(Alignment.End)
+            ) {
+                Text(text = stringResource(if (alreadyAdded) addedLabel(entry.type) else addLabel(entry.type)))
             }
         }
     }
@@ -115,4 +126,11 @@ private fun addLabel(type: LibraryItemType): Int = when (type) {
     LibraryItemType.COURSE -> R.string.library_add_course
     LibraryItemType.CHAPTER -> R.string.library_add_chapter
     LibraryItemType.DEFINITION -> R.string.library_add_definition
+}
+
+@StringRes
+private fun addedLabel(type: LibraryItemType): Int = when (type) {
+    LibraryItemType.COURSE -> R.string.library_added_course
+    LibraryItemType.CHAPTER -> R.string.library_added_chapter
+    LibraryItemType.DEFINITION -> R.string.library_added_definition
 }

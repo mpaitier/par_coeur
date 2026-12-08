@@ -8,6 +8,11 @@ Les changements notables de chaque version. Le format suit [Keep a Changelog](ht
 
 - Nom d'utilisateur unique, sensible à la casse, demandé à la fin de l'inscription et modifiable dans le profil. Les comptes existants le choisissent au lancement suivant.
 - Librairie : le nom d'utilisateur de l'auteur s'affiche sur chaque résultat et peut être recherché. Les profs sont précédés de la même icône que dans les cours.
+- Librairie : un élément déjà copié affiche « déjà ajouté » et passe après les autres. Un filtre « Pas encore ajoutés » masque ceux qu'on a déjà.
+
+### Modifié
+
+- Librairie : le filtre « Tout » disparaît, la recherche porte sur un type à la fois (cours par défaut).
 
 ### Corrigé
 

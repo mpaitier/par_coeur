@@ -20,7 +20,13 @@ class DefinitionRepositoryImpl(private val dataSource: DefinitionDataSource) : D
 
     override fun getDefinition(id: String): Flow<Definition?> = dataSource.observeDefinition(id).map { it?.toEntity() }
 
-    override suspend fun addDefinition(chapterId: String, term: String, content: String, isShared: Boolean): String {
+    override suspend fun addDefinition(
+        chapterId: String,
+        term: String,
+        content: String,
+        isShared: Boolean,
+        sourceId: String
+    ): String {
         val id = UUID.randomUUID().toString()
         val definition = Definition(
             id = id,
@@ -28,7 +34,8 @@ class DefinitionRepositoryImpl(private val dataSource: DefinitionDataSource) : D
             term = term,
             content = content,
             level = LearningLevel.NOT_STARTED,
-            isShared = isShared
+            isShared = isShared,
+            sourceId = sourceId
         )
         dataSource.insert(definition.toModel())
         return id

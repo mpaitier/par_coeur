@@ -13,7 +13,9 @@ data class Definition(
     val level: LearningLevel,
     val practiceDates: List<Long> = emptyList(),
     val isPublic: Boolean = true,
-    val isShared: Boolean = false
+    val isShared: Boolean = false,
+    // Id of the library item it was copied from; empty when the user created it
+    val sourceId: String = ""
 ) {
     val lastPracticedAt: Long? get() = practiceDates.maxOrNull()
 }

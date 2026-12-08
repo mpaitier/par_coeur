@@ -15,9 +15,9 @@ Depuis la beta, toutes les données d'un utilisateur sont dans Cloud Firestore. 
 
 | Collection | Identifiant du document | Contenu | Lecture par les autres |
 |---|---|---|---|
-| `courses` | id du cours | nom, couleur, numérotation, ordre de tri, profs, `isPublic`, `visibility` | si `visibility` vaut `PUBLIC` |
-| `chapters` | id du chapitre | `courseId`, titre, position, date de création, `teacherIds`, `isPublic`, `visibility` | si `visibility` vaut `PUBLIC` |
-| `definitions` | id de la définition | `chapterId`, terme, texte, `isPublic`, `visibility` | si `visibility` vaut `PUBLIC` |
+| `courses` | id du cours | nom, couleur, numérotation, ordre de tri, profs, `isPublic`, `visibility`, `sourceId` | si `visibility` vaut `PUBLIC` |
+| `chapters` | id du chapitre | `courseId`, titre, position, date de création, `teacherIds`, `isPublic`, `visibility`, `sourceId` | si `visibility` vaut `PUBLIC` |
+| `definitions` | id de la définition | `chapterId`, terme, texte, `isPublic`, `visibility`, `sourceId` | si `visibility` vaut `PUBLIC` |
 | `progress` | id de la définition | niveau, dates des exercices | jamais |
 | `deadlines` | id de l'échéance | `courseId`, intitulé, date, chapitres à réviser, jours de rappel | jamais |
 | `library` | `<type>-<id de l'élément>` | fiche de recherche d'un élément partagé | oui, pour tout utilisateur connecté |
@@ -65,7 +65,7 @@ Une recherche sur « jonc » devient ainsi une égalité exacte sur un mot-clé 
 
 Les fiches sont tenues à jour par `LibrarySync`, qui tourne tant que l'app est ouverte. À chaque changement d'un cours, d'un chapitre, d'une définition ou du profil, il recalcule toutes les fiches de l'utilisateur, et `FirestoreListStore` n'écrit que celles qui ont changé. Il attend 1,5 seconde après le dernier changement, parce que renommer un cours modifie d'un coup les fiches de tous ses chapitres et définitions. Il attend aussi que toutes les collections soient chargées : sans ça, un chapitre pas encore reçu ferait supprimer sa fiche par erreur.
 
-Copier un élément de la librairie lit les documents publics d'origine (le cours, puis ses chapitres et définitions dont `visibility` vaut `PUBLIC`) et crée des copies privées, avec de nouveaux identifiants, sans progression ni échéances.
+Copier un élément de la librairie lit les documents publics d'origine (le cours, puis ses chapitres et définitions dont `visibility` vaut `PUBLIC`) et crée des copies privées, avec de nouveaux identifiants, sans progression ni échéances. Chaque copie garde l'identifiant de son original dans `sourceId` (vide pour un élément créé par l'utilisateur). La librairie s'en sert pour afficher « déjà ajouté » et placer ces résultats après les autres ; un cours copié en entier marque aussi ses chapitres et ses définitions. Les copies faites avant l'ajout de ce champ n'ont pas de `sourceId` et restent proposées.
 
 ## Noms d'utilisateur
 

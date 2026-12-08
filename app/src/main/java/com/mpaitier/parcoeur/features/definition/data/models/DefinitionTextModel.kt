@@ -12,5 +12,7 @@ data class DefinitionTextModel(
     val term: String,
     val content: String,
     val isPublic: Boolean = true,
-    val visibility: String = VISIBILITY_PRIVATE
+    val visibility: String = VISIBILITY_PRIVATE,
+    // Id of the library item it was copied from, empty otherwise
+    val sourceId: String = ""
 )

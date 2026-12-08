@@ -13,7 +13,7 @@ class CopyDefinitionUseCase(
     suspend operator fun invoke(definitionId: String, targetChapterId: String): Result<String> {
         val source = libraryRepository.getDefinition(definitionId).getOrElse { return Result.failure(it) }
         return try {
-            Result.success(addDefinition(targetChapterId, source.term, source.content))
+            Result.success(addDefinition(targetChapterId, source.term, source.content, sourceId = source.id))
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

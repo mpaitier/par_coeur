@@ -76,7 +76,8 @@ private fun DefinitionTextModel.withProgress(progress: ProgressModel?) = Definit
     level = progress?.level ?: ProgressModel.NOT_STARTED,
     practiceDates = progress?.practiceDates.orEmpty(),
     isPublic = isPublic,
-    visibility = visibility
+    visibility = visibility,
+    sourceId = sourceId
 )
 
 private fun DefinitionModel.toText() = DefinitionTextModel(
@@ -85,5 +86,6 @@ private fun DefinitionModel.toText() = DefinitionTextModel(
     term = term,
     content = content,
     isPublic = isPublic,
-    visibility = visibility
+    visibility = visibility,
+    sourceId = sourceId
 )
