@@ -62,7 +62,7 @@ Exemple : un chapitre resté public dans un cours privé a `isPublic = true` et 
 
 Firestore ne sait pas chercher un mot à l'intérieur d'un texte. La librairie repose donc sur une collection à part, `library`, avec une fiche par élément réellement partagé.
 
-Une fiche contient le type (`COURSE`, `CHAPTER`, `DEFINITION`), l'identifiant de l'élément, son titre, le nom du cours et du chapitre qui le contiennent, le début du texte pour une définition (280 caractères), les profs, ainsi que le nom d'utilisateur, l'école et la promo de l'auteur. Elle contient aussi une liste `keywords` : les mots de tous ces champs, en minuscules et sans accents, ainsi que leurs débuts à partir de deux lettres.
+Une fiche contient le type (`COURSE`, `CHAPTER`, `DEFINITION`), l'identifiant de l'élément, son titre, le nom du cours et du chapitre qui le contiennent, le début du texte pour une définition (280 caractères), les profs, ainsi que le nom d'utilisateur, l'école et la promo de l'auteur. Elle recopie aussi le niveau, l'appellation, le découpage et la période de l'année où l'auteur range le cours (`level`, `naming`, `periodType`, `period`), puisque la collection `years` reste privée. Elle contient aussi une liste `keywords` : les mots de tous ces champs, en minuscules et sans accents, ainsi que leurs débuts à partir de deux lettres.
 
 ```
 "Jonction PN" → ["jo", "jon", "jonc", "jonct", "joncti", "jonctio", "jonction", "pn"]
@@ -74,7 +74,7 @@ Sur le téléphone, les résultats sont ensuite répartis en deux groupes. D'abo
 
 Les fiches sont tenues à jour par `LibrarySync`, qui tourne tant que l'app est ouverte. À chaque changement d'un cours, d'un chapitre, d'une définition ou du profil, il recalcule toutes les fiches de l'utilisateur, et `FirestoreListStore` n'écrit que celles qui ont changé. Il attend 1,5 seconde après le dernier changement, parce que renommer un cours modifie d'un coup les fiches de tous ses chapitres et définitions. Il attend aussi que toutes les collections soient chargées : sans ça, un chapitre pas encore reçu ferait supprimer sa fiche par erreur.
 
-Copier un élément de la librairie lit les documents publics d'origine (le cours, puis ses chapitres et définitions dont `visibility` vaut `PUBLIC`) et crée des copies privées, avec de nouveaux identifiants, sans progression ni échéances. Chaque copie garde l'identifiant de son original dans `sourceId` (vide pour un élément créé par l'utilisateur). La librairie s'en sert pour afficher « déjà ajouté » et placer ces résultats après les autres ; un cours copié en entier marque aussi ses chapitres et ses définitions. Les copies faites avant l'ajout de ce champ n'ont pas de `sourceId` et restent proposées.
+Copier un élément de la librairie lit les documents publics d'origine (le cours, puis ses chapitres et définitions dont `visibility` vaut `PUBLIC`) et crée des copies privées, avec de nouveaux identifiants, sans progression ni échéances. Un cours copié va dans l'année et la période choisies dans la fenêtre de copie, préremplie avec une année de l'utilisateur du même niveau (même appellation d'abord) et la période de la même saison ; une année peut être créée depuis cette fenêtre. Chaque copie garde l'identifiant de son original dans `sourceId` (vide pour un élément créé par l'utilisateur). La librairie s'en sert pour afficher « déjà ajouté » et placer ces résultats après les autres ; un cours copié en entier marque aussi ses chapitres et ses définitions. Les copies faites avant l'ajout de ce champ n'ont pas de `sourceId` et restent proposées.
 
 ## Noms d'utilisateur
 

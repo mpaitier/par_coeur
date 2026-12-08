@@ -20,6 +20,7 @@ import com.mpaitier.parcoeur.features.library.domain.entities.LibraryItemType
 import com.mpaitier.parcoeur.features.library.domain.entities.PublicChapter
 import com.mpaitier.parcoeur.features.library.domain.entities.PublicCourse
 import com.mpaitier.parcoeur.features.library.domain.entities.PublicDefinition
+import com.mpaitier.parcoeur.features.year.domain.entities.YearPlace
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -145,10 +146,11 @@ class LibraryUseCasesTest {
     fun `a copied course is private, with its chapters, teachers and definitions, without progress`() = runTest {
         val copy = CopyCourseUseCase(library, courseRepository, chapterRepository, definitionRepository)
 
-        val newCourseId = copy("shared-course").getOrThrow()
+        val newCourseId = copy("shared-course", YearPlace("year", 2)).getOrThrow()
 
         val course = checkNotNull(courseRepository.getCourseById(newCourseId).first())
         assertEquals("Biologie", course.name)
+        assertEquals(YearPlace("year", 2), YearPlace(course.yearId, course.period))
         assertFalse(course.isPublic)
         assertEquals(listOf("Mme Martin"), course.teachers.map { it.name })
         val chapters = chapterRepository.getChapters(newCourseId).first()

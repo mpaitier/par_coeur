@@ -136,8 +136,10 @@ private fun AppNavGraph(signedIn: Boolean, needsProfileSetup: Boolean?) {
                 onCoursesClick = { navController.openCourses() },
                 onCalendarClick = { navController.openMainScreen(Route.Calendar) },
                 onSettingsClick = { navController.openMainScreen(Route.Settings) },
-                onOpenCourse = { courseId ->
+                // The copied course opens in its period, so going back shows it among its neighbours
+                onOpenCourse = { courseId, place ->
                     navController.popBackStack<Route.YearList>(inclusive = false)
+                    navController.navigate(Route.CourseList(place.yearId, place.period))
                     navController.navigate(Route.ChapterList(courseId))
                 },
                 floatingButtons = floatingButtons

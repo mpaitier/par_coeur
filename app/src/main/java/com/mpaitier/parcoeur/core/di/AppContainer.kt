@@ -214,11 +214,12 @@ object AppContainer {
     private val librarySync: LibrarySync by lazy {
         LibrarySync(
             dataLoaded = combine(
-                listOf(courseStore, chapterStore, definitionStore, libraryStore).map { it.loaded }
+                listOf(courseStore, chapterStore, definitionStore, yearStore, libraryStore).map { it.loaded }
             ) { flags -> flags.all { it } },
             courses = courseRepository.getCourses(),
             chapters = chapterRepository.getAllChapters(),
             definitions = definitionRepository.getAllDefinitions(),
+            years = yearRepository.getYears(),
             profile = profileRepository.profile,
             library = libraryStore
         )
@@ -230,9 +231,9 @@ object AppContainer {
         )
     }
 
-    val yearRepository: YearRepository by lazy {
-        YearRepositoryImpl(firestoreStore(YEARS, YearModel.serializer()) { it.id })
-    }
+    private val yearStore by lazy { firestoreStore(YEARS, YearModel.serializer()) { it.id } }
+
+    val yearRepository: YearRepository by lazy { YearRepositoryImpl(yearStore) }
 
     // Each phone opens on the period it was left on
     val lastPlaceRepository: LastPlaceRepository by lazy { LastPlaceRepositoryImpl(preferences) }

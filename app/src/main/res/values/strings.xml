@@ -219,6 +219,9 @@
     <string name="library_only_not_added">Pas encore ajoutés</string>
     <string name="library_related_courses">Voir les cours associés (%1$d)</string>
     <string name="library_related_chapters">Voir les chapitres et cours associés (%1$d)</string>
+    <string name="library_add_confirm">Ajouter</string>
+    <string name="library_type_place">%1$s · %2$s</string>
+    <string name="library_author_place">«&#160;%1$s&#160;» est rangé en %2$s par son auteur.</string>
     <string name="library_pick_course">Dans quel cours&#160;?</string>
     <string name="library_pick_chapter">Dans quel chapitre&#160;?</string>
     <string name="library_no_course">Il faut d’abord créer un cours.</string>

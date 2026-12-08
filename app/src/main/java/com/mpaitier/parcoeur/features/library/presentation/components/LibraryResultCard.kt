@@ -23,6 +23,8 @@ import androidx.compose.ui.unit.dp
 import com.mpaitier.parcoeur.R
 import com.mpaitier.parcoeur.features.library.domain.entities.LibraryEntry
 import com.mpaitier.parcoeur.features.library.domain.entities.LibraryItemType
+import com.mpaitier.parcoeur.features.year.presentation.components.levelLabel
+import com.mpaitier.parcoeur.features.year.presentation.components.periodLabel
 
 // alreadyAdded replaces the add button by a disabled "already added" one
 @Composable
@@ -41,8 +43,10 @@ fun LibraryResultCard(
                 .padding(start = 16.dp, top = 12.dp, end = 8.dp, bottom = 4.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
+            val type = stringResource(typeLabel(entry.type))
+            val place = entryPlaceLabel(entry)
             Text(
-                text = stringResource(typeLabel(entry.type)),
+                text = if (place == null) type else stringResource(R.string.library_type_place, type, place),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary
             )
@@ -104,6 +108,16 @@ private fun IconText(@DrawableRes iconRes: Int, iconDescription: String, text: S
         )
         SecondaryText(text = text)
     }
+}
+
+// "L1 · S1": the year and period where the author keeps the item, null without a year
+@Composable
+fun entryPlaceLabel(entry: LibraryEntry): String? {
+    val level = entry.level ?: return null
+    val levelText = levelLabel(level, entry.naming)
+    val periodType = entry.periodType
+    if (periodType == null || entry.period !in periodType.periods) return levelText
+    return stringResource(R.string.year_place, levelText, periodLabel(periodType, entry.period))
 }
 
 // Where the item comes from: the course of a chapter, the course and chapter of a definition

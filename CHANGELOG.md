@@ -10,6 +10,7 @@ Les changements notables de chaque version. Le format suit [Keep a Changelog](ht
 - Librairie : le nom d'utilisateur de l'auteur s'affiche sur chaque résultat et peut être recherché. Les profs sont précédés de la même icône que dans les cours.
 - Librairie : un élément déjà copié affiche « déjà ajouté » et passe après les autres. Un filtre « Pas encore ajoutés » masque ceux qu'on a déjà.
 - Années d'étude : L1 à M2 ou 1re à 5e année, avec une couleur et un découpage en semestres ou en trimestres. Chaque cours appartient à une année et à une période, et peut être déplacé depuis son menu.
+- Librairie : l'année et la période de l'auteur s'affichent sur chaque résultat. Copier un cours demande où le ranger, avec une proposition parmi ses propres années et la possibilité d'en créer une.
 - Librairie : les résultats dont le titre correspond à la recherche passent en premier. Ceux trouvés seulement par le nom de leur cours ou chapitre sont rangés dans une section « Voir les cours associés ».
 
 ### Modifié

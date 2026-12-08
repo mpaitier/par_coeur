@@ -7,6 +7,9 @@ import com.mpaitier.parcoeur.features.course.domain.entities.Teacher
 import com.mpaitier.parcoeur.features.definition.domain.entities.Definition
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningLevel
 import com.mpaitier.parcoeur.features.library.domain.entities.LibraryItemType
+import com.mpaitier.parcoeur.features.year.domain.entities.PeriodType
+import com.mpaitier.parcoeur.features.year.domain.entities.StudyLevel
+import com.mpaitier.parcoeur.features.year.domain.entities.StudyYear
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -68,5 +71,18 @@ class BuildLibraryEntriesUseCaseTest {
         listOf("cellule", "biologie", "durand", "isen", "nantes", "m2", "monsieurqueue").forEach {
             assertTrue(it, it in chapterEntry.keywords)
         }
+    }
+
+    @Test
+    fun `entries carry the year and period of their course, none without a year`() {
+        val year = StudyYear(id = "y1", level = StudyLevel.THIRD, periodType = PeriodType.TRIMESTER)
+        val placed = course.copy(yearId = "y1", period = 2)
+
+        val entries = build(listOf(placed), listOf(sharedChapter), emptyList(), profile, listOf(year))
+        val withoutYear = build(listOf(course), emptyList(), emptyList(), profile, listOf(year)).single()
+
+        assertTrue(entries.all { it.level == StudyLevel.THIRD && it.periodType == PeriodType.TRIMESTER })
+        assertEquals(listOf(2, 2), entries.map { it.period })
+        assertEquals(null, withoutYear.level)
     }
 }

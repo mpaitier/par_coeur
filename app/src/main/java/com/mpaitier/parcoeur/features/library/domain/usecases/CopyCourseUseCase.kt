@@ -5,21 +5,22 @@ import com.mpaitier.parcoeur.features.course.domain.entities.Course
 import com.mpaitier.parcoeur.features.course.domain.repositories.CourseRepository
 import com.mpaitier.parcoeur.features.definition.domain.repositories.DefinitionRepository
 import com.mpaitier.parcoeur.features.library.domain.repositories.LibraryRepository
+import com.mpaitier.parcoeur.features.year.domain.entities.YearPlace
 import java.util.UUID
 import kotlin.coroutines.cancellation.CancellationException
 
 // Copies a shared course with its public chapters and definitions into the
 // courses of the user. The copy is private, independent of the original,
 // and starts with no progress. Every copied item keeps the id of its original
-// (sourceId), so the library shows it as already added. Returns the id of the
-// new course.
+// (sourceId), so the library shows it as already added. The copy goes into the
+// year and period chosen by the user. Returns the id of the new course.
 class CopyCourseUseCase(
     private val libraryRepository: LibraryRepository,
     private val courseRepository: CourseRepository,
     private val chapterRepository: ChapterRepository,
     private val definitionRepository: DefinitionRepository
 ) {
-    suspend operator fun invoke(courseId: String): Result<String> {
+    suspend operator fun invoke(courseId: String, place: YearPlace = YearPlace.UNPLACED): Result<String> {
         val source = libraryRepository.getCourse(courseId).getOrElse { return Result.failure(it) }
         return try {
             val newCourseId = UUID.randomUUID().toString()
@@ -32,7 +33,9 @@ class CopyCourseUseCase(
                     chapterSortOrder = source.chapterSortOrder,
                     // Same ids: the chapters keep pointing to their teachers
                     teachers = source.teachers,
-                    sourceId = source.id
+                    sourceId = source.id,
+                    yearId = place.yearId,
+                    period = place.period
                 )
             )
             source.chapters.sortedBy { it.position }.forEach { chapter ->

@@ -32,6 +32,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -53,10 +54,16 @@ import com.mpaitier.parcoeur.features.library.domain.entities.LibrarySearchResul
 import com.mpaitier.parcoeur.features.library.presentation.components.ChapterTargetDialog
 import com.mpaitier.parcoeur.features.library.presentation.components.CourseTargetDialog
 import com.mpaitier.parcoeur.features.library.presentation.components.LibraryResultCard
+import com.mpaitier.parcoeur.features.library.presentation.components.entryPlaceLabel
 import com.mpaitier.parcoeur.features.library.presentation.components.typeLabel
 import com.mpaitier.parcoeur.features.library.presentation.viewmodels.CopyMessage
 import com.mpaitier.parcoeur.features.library.presentation.viewmodels.LibraryUiState
 import com.mpaitier.parcoeur.features.library.presentation.viewmodels.LibraryViewModel
+import com.mpaitier.parcoeur.features.year.domain.entities.PeriodType
+import com.mpaitier.parcoeur.features.year.domain.entities.StudyLevel
+import com.mpaitier.parcoeur.features.year.domain.entities.YearPlace
+import com.mpaitier.parcoeur.features.year.presentation.components.YearDraft
+import com.mpaitier.parcoeur.features.year.presentation.components.YearPlaceDialog
 import com.mpaitier.parcoeur.shared.components.EmptyState
 import com.mpaitier.parcoeur.shared.components.FloatingButtonsState
 import com.mpaitier.parcoeur.shared.components.MainDestination
@@ -70,22 +77,24 @@ fun LibraryScreen(
     onCoursesClick: () -> Unit,
     onCalendarClick: () -> Unit,
     onSettingsClick: () -> Unit,
-    onOpenCourse: (courseId: String) -> Unit,
+    onOpenCourse: (courseId: String, place: YearPlace) -> Unit,
     floatingButtons: FloatingButtonsState,
     viewModel: LibraryViewModel = viewModel(factory = LibraryViewModel.Factory)
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val results by viewModel.results.collectAsStateWithLifecycle()
     val copyTargets by viewModel.copyTargets.collectAsStateWithLifecycle()
+    val years by viewModel.years.collectAsStateWithLifecycle()
+    val recentColors by viewModel.recentColors.collectAsStateWithLifecycle()
     // Entry waiting for the user to choose where its copy goes
     var pendingEntryId by rememberSaveable { mutableStateOf<String?>(null) }
     val focusManager = LocalFocusManager.current
 
     // A copied course opens right away
-    LaunchedEffect(state.copiedCourseId) {
-        state.copiedCourseId?.let { courseId ->
+    LaunchedEffect(state.copiedCourse) {
+        state.copiedCourse?.let { copied ->
             viewModel.onCourseOpened()
-            onOpenCourse(courseId)
+            onOpenCourse(copied.courseId, copied.place)
         }
     }
 
@@ -112,13 +121,8 @@ fun LibraryScreen(
                     state = state,
                     results = results,
                     onRelatedExpandedChange = viewModel::onRelatedExpandedChange,
-                    onAdd = { entry ->
-                        if (entry.type == LibraryItemType.COURSE) {
-                            viewModel.copyCourse(entry)
-                        } else {
-                            pendingEntryId = entry.id
-                        }
-                    }
+                    // Every copy first asks where it goes
+                    onAdd = { entry -> pendingEntryId = entry.id }
                 )
             }
             MainFloatingButtons(
@@ -136,7 +140,25 @@ fun LibraryScreen(
 
     (results.direct + results.related).firstOrNull { it.entry.id == pendingEntryId }?.entry?.let { entry ->
         when (entry.type) {
-            LibraryItemType.COURSE -> Unit
+            LibraryItemType.COURSE -> YearPlaceDialog(
+                title = stringResource(R.string.library_add_course),
+                confirmLabel = stringResource(R.string.library_add_confirm),
+                years = years,
+                initialPlace = remember(entry.id) { viewModel.suggestedPlace(entry) },
+                recentColors = recentColors,
+                onCreateYear = viewModel::addYear,
+                onConfirm = { place ->
+                    pendingEntryId = null
+                    viewModel.copyCourse(entry, place)
+                },
+                onDismiss = { pendingEntryId = null },
+                suggestion = YearDraft(
+                    level = entry.level ?: StudyLevel.FIRST,
+                    naming = entry.naming,
+                    periodType = entry.periodType ?: PeriodType.SEMESTER
+                ),
+                message = authorPlaceMessage(entry)
+            )
 
             LibraryItemType.CHAPTER -> CourseTargetDialog(
                 targets = copyTargets,
@@ -315,4 +337,11 @@ private fun RelatedHeader(type: LibraryItemType, count: Int, expanded: Boolean, 
 private fun relatedLabel(type: LibraryItemType): Int = when (type) {
     LibraryItemType.COURSE, LibraryItemType.CHAPTER -> R.string.library_related_courses
     LibraryItemType.DEFINITION -> R.string.library_related_chapters
+}
+
+// "Rangé en L1 · S1 par son auteur", or just the title when the author gave it no year
+@Composable
+private fun authorPlaceMessage(entry: LibraryEntry): String {
+    val place = entryPlaceLabel(entry) ?: return entry.title
+    return stringResource(R.string.library_author_place, entry.title, place)
 }

@@ -17,5 +17,10 @@ data class LibraryEntryModel(
     val school: String = "",
     val promo: String = "",
     val author: String = "",
+    // Year of the course, copied from the private year of the author (enum names)
+    val level: String = "",
+    val naming: String = "",
+    val periodType: String = "",
+    val period: Int = 0,
     val keywords: List<String> = emptyList()
 )
