@@ -1,0 +1,49 @@
+# Journal des modifications
+
+Les changements notables de chaque version. Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et les versions suivent [SemVer](https://semver.org/lang/fr/), avec un suffixe pour les préversions.
+
+## [Non publié]
+
+Prévu pour `0.2.0-beta.1`.
+
+### Ajouté
+
+- Comptes : connexion par e-mail et mot de passe ou avec Google, mot de passe oublié, vérification de l'adresse, mot de passe ajoutable à un compte Google.
+- Données dans Firestore, utilisables hors ligne, avec la progression rangée à part et propre à chaque utilisateur.
+- Paramètres en onglets : apparence, notifications, profil et compte. Le compte peut être supprimé avec toutes ses données.
+- Profil facultatif après l'inscription (école et promo), avec des suggestions d'écoles partagées entre les utilisateurs.
+- Profs d'un cours et de chacun de ses chapitres. La liste des profs s'ouvre juste après la création d'un cours.
+- Cours, chapitres et définitions publics ou privés, avec propagation aux éléments enfants.
+- Librairie : recherche dans les éléments partagés (titres, termes, profs, école, promo) et copie dans ses propres cours.
+- Les écrans d'un cours prennent la teinte de sa couleur, en thème clair comme en sombre.
+- Mini-jeux depuis un cours ou un chapitre : choix des chapitres et d'une plage de niveaux, une définition au hasard ou toutes dans le désordre.
+- Séries d'exercices avec la position en cours et un récapitulatif à la fin.
+- Après un exercice réussi, passage direct au niveau suivant de la même définition.
+- Ajout de plusieurs définitions à la suite sans quitter le formulaire.
+- Fiche d'une définition ouverte d'un tap, avec le texte flouté jusqu'à ce qu'on le touche.
+- Boutons flottants déplaçables sur tous les écrans, dont la place est gardée entre deux lancements.
+
+### Modifié
+
+- Les données ne sont plus enregistrées dans le téléphone mais sur le compte. Celles de l'alpha ne sont pas reprises : la beta repart de zéro.
+
+## [0.1.0-alpha.1] - 2026-12-06
+
+Première version, sans compte : les données sont enregistrées dans le téléphone.
+
+### Ajouté
+
+- Cours, chapitres et définitions : création dans la liste, modification, suppression en cascade.
+- Couleur d'un cours, et progression affichée sur les cartes des cours et des chapitres.
+- Numérotation automatique des chapitres, tri par création, ordre alphabétique ou numéro, et réorganisation à la main.
+- Quatre niveaux de textes à trous, jusqu'à la feuille blanche comparée caractère par caractère.
+- Historique des révisions et frise de progression de chaque définition.
+- Échéances d'un cours avec les chapitres à réviser et des rappels par notification.
+- Prochaine échéance et compte à rebours sur la carte du cours.
+- Calendrier de toutes les échéances, avec ajout et modification depuis un jour.
+- Thème clair, sombre ou celui du téléphone.
+- Menu principal (cours, calendrier, paramètres).
+- CI GitHub Actions (ktlint, lint, tests) et release signée sur chaque tag.
+
+[Non publié]: https://github.com/mpaitier/par_coeur/compare/v0.1.0-alpha.1...main
+[0.1.0-alpha.1]: https://github.com/mpaitier/par_coeur/releases/tag/v0.1.0-alpha.1

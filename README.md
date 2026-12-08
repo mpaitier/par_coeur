@@ -121,4 +121,5 @@ Le fichier s'ouvre et se modifie dans VS Code avec l'extension [Draw.io Integrat
 - [Données dans Firestore](docs/firestore.md) : collections, visibilité, librairie et règles de sécurité
 - [Apprentissage](docs/apprentissage.md) : niveaux, choix des mots cachés, correction et mini-jeux
 - [Contribuer](CONTRIBUTING.md) : branches, commits, vérifications et releases
+- [Journal des modifications](CHANGELOG.md) : ce qui change d'une version à l'autre
 - [Visuels du README](docs/screenshots/raw/README.md) : captures à fournir et génération des images
