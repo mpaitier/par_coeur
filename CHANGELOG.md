@@ -4,6 +4,10 @@ Les changements notables de chaque version. Le format suit [Keep a Changelog](ht
 
 ## [Non publié]
 
+## [0.2.0-beta.2] - 2026-12-08
+
+Années d'étude et périodes, nom d'utilisateur, librairie plus lisible.
+
 ### Ajouté
 
 - Nom d'utilisateur unique, sensible à la casse, demandé à la fin de l'inscription et modifiable dans le profil. Les comptes existants le choisissent au lancement suivant.
@@ -65,6 +69,7 @@ Première version, sans compte : les données sont enregistrées dans le télép
 - Menu principal (cours, calendrier, paramètres).
 - CI GitHub Actions (ktlint, lint, tests) et release signée sur chaque tag.
 
-[Non publié]: https://github.com/mpaitier/par_coeur/compare/v0.2.0-beta.1...main
+[Non publié]: https://github.com/mpaitier/par_coeur/compare/v0.2.0-beta.2...main
+[0.2.0-beta.2]: https://github.com/mpaitier/par_coeur/compare/v0.2.0-beta.1...v0.2.0-beta.2
 [0.2.0-beta.1]: https://github.com/mpaitier/par_coeur/compare/v0.1.0-alpha.1...v0.2.0-beta.1
 [0.1.0-alpha.1]: https://github.com/mpaitier/par_coeur/releases/tag/v0.1.0-alpha.1
