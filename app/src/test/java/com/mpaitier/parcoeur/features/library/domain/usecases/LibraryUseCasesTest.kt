@@ -12,6 +12,8 @@ import com.mpaitier.parcoeur.features.course.domain.entities.Teacher
 import com.mpaitier.parcoeur.features.definition.data.datasources.DefinitionLocalDataSource
 import com.mpaitier.parcoeur.features.definition.data.repositories.DefinitionRepositoryImpl
 import com.mpaitier.parcoeur.features.definition.domain.usecases.AddDefinitionUseCase
+import com.mpaitier.parcoeur.features.flashcard.domain.usecases.AddFlashcardUseCase
+import com.mpaitier.parcoeur.features.flashcard.inMemoryFlashcardRepository
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningLevel
 import com.mpaitier.parcoeur.features.library.FakeLibraryRepository
 import com.mpaitier.parcoeur.features.library.domain.entities.AddedSources
@@ -20,6 +22,7 @@ import com.mpaitier.parcoeur.features.library.domain.entities.LibraryItemType
 import com.mpaitier.parcoeur.features.library.domain.entities.PublicChapter
 import com.mpaitier.parcoeur.features.library.domain.entities.PublicCourse
 import com.mpaitier.parcoeur.features.library.domain.entities.PublicDefinition
+import com.mpaitier.parcoeur.features.library.domain.entities.PublicFlashcard
 import com.mpaitier.parcoeur.features.year.domain.entities.YearPlace
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -34,6 +37,8 @@ class LibraryUseCasesTest {
     private val definitionRepository = DefinitionRepositoryImpl(DefinitionLocalDataSource(InMemoryListStore()))
     private val addChapter = AddChapterUseCase(chapterRepository, courseRepository)
     private val addDefinition = AddDefinitionUseCase(definitionRepository, chapterRepository)
+    private val flashcardRepository = inMemoryFlashcardRepository()
+    private val addFlashcard = AddFlashcardUseCase(flashcardRepository, chapterRepository)
 
     private val sharedCourse = PublicCourse(
         id = "shared-course",
@@ -47,7 +52,8 @@ class LibraryUseCasesTest {
                 id = "shared-chapter",
                 title = "La division",
                 position = 2,
-                definitions = listOf(PublicDefinition("shared-mitose", "Mitose", "Division en deux cellules"))
+                definitions = listOf(PublicDefinition("shared-mitose", "Mitose", "Division en deux cellules")),
+                flashcards = listOf(PublicFlashcard("shared-card", "Combien de cellules après une mitose ?", "Deux"))
             ),
             PublicChapter(
                 id = "shared-cell",
@@ -68,6 +74,9 @@ class LibraryUseCasesTest {
         chapters = mapOf("shared-chapter" to sharedCourse.chapters.first()),
         definitions = mapOf(
             "shared-definition" to PublicDefinition("shared-definition", "Méiose", "Deux divisions successives")
+        ),
+        flashcards = mapOf(
+            "shared-flashcard" to PublicFlashcard("shared-flashcard", "Organite de l’ATP ?", "Mitochondrie")
         )
     )
 
@@ -133,18 +142,31 @@ class LibraryUseCasesTest {
 
     @Test
     fun `a copied course marks itself, its chapters and its definitions as added`() = runTest {
-        CopyCourseUseCase(library, courseRepository, chapterRepository, definitionRepository)("shared-course")
+        CopyCourseUseCase(
+            library,
+            courseRepository,
+            chapterRepository,
+            definitionRepository,
+            flashcardRepository
+        )("shared-course")
 
-        val added = ObserveAddedSourcesUseCase(courseRepository, chapterRepository, definitionRepository)().first()
+        val added = ObserveAddedSourcesUseCase(
+            courseRepository,
+            chapterRepository,
+            definitionRepository,
+            flashcardRepository
+        )().first()
 
         assertEquals(setOf("shared-course"), added.courseIds)
         assertEquals(setOf("shared-chapter", "shared-cell"), added.chapterIds)
         assertEquals(setOf("shared-mitose", "shared-noyau"), added.definitionIds)
+        assertEquals(setOf("shared-card"), added.flashcardIds)
     }
 
     @Test
     fun `a copied course is private, with its chapters, teachers and definitions, without progress`() = runTest {
-        val copy = CopyCourseUseCase(library, courseRepository, chapterRepository, definitionRepository)
+        val copy =
+            CopyCourseUseCase(library, courseRepository, chapterRepository, definitionRepository, flashcardRepository)
 
         val newCourseId = copy("shared-course", YearPlace("year", 2)).getOrThrow()
 
@@ -166,7 +188,12 @@ class LibraryUseCasesTest {
         courseRepository.addCourse(Course(id = "mine", name = "Révisions"))
         addChapter("mine", "Déjà là")
 
-        val newChapterId = CopyChapterUseCase(library, addChapter, addDefinition)("shared-chapter", "mine").getOrThrow()
+        val newChapterId = CopyChapterUseCase(
+            library,
+            addChapter,
+            addDefinition,
+            addFlashcard
+        )("shared-chapter", "mine").getOrThrow()
 
         val chapter = checkNotNull(chapterRepository.getChapter(newChapterId).first())
         assertEquals("La division", chapter.title)
@@ -174,6 +201,21 @@ class LibraryUseCasesTest {
         assertEquals(2, chapter.position)
         assertTrue(chapter.teacherIds.isEmpty())
         assertEquals(listOf("Mitose"), definitionRepository.getDefinitions(newChapterId).first().map { it.term })
+        assertEquals(listOf("Deux"), flashcardRepository.getFlashcards(newChapterId).first().map { it.answer })
+    }
+
+    @Test
+    fun `a flashcard is copied into one of my chapters, without history`() = runTest {
+        courseRepository.addCourse(Course(id = "mine", name = "Révisions"))
+        val chapterId = addChapter("mine", "La cellule")
+
+        CopyFlashcardUseCase(library, addFlashcard)("shared-flashcard", chapterId).getOrThrow()
+
+        val flashcard = flashcardRepository.getFlashcards(chapterId).first().single()
+        assertEquals("Organite de l’ATP ?", flashcard.question)
+        assertEquals("shared-flashcard", flashcard.sourceId)
+        assertTrue(flashcard.reviews.isEmpty())
+        assertFalse(flashcard.isShared)
     }
 
     @Test
@@ -190,7 +232,14 @@ class LibraryUseCasesTest {
 
     @Test
     fun `copying an item that is not shared fails without writing anything`() = runTest {
-        val result = CopyCourseUseCase(library, courseRepository, chapterRepository, definitionRepository)("private")
+        val result =
+            CopyCourseUseCase(
+                library,
+                courseRepository,
+                chapterRepository,
+                definitionRepository,
+                flashcardRepository
+            )("private")
 
         assertTrue(result.isFailure)
         assertTrue(courseRepository.getCourses().first().isEmpty())

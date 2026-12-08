@@ -177,6 +177,15 @@ fun LibraryScreen(
                 },
                 onDismiss = { pendingEntryId = null }
             )
+
+            LibraryItemType.FLASHCARD -> ChapterTargetDialog(
+                targets = copyTargets,
+                onPick = { chapter ->
+                    pendingEntryId = null
+                    viewModel.copyFlashcard(entry, chapter)
+                },
+                onDismiss = { pendingEntryId = null }
+            )
         }
     }
 }
@@ -332,11 +341,11 @@ private fun RelatedHeader(type: LibraryItemType, count: Int, expanded: Boolean, 
     }
 }
 
-// Courses never have related items: only chapters and definitions sit inside something
+// Courses never have related items: only chapters, definitions and flashcards sit inside something
 @StringRes
 private fun relatedLabel(type: LibraryItemType): Int = when (type) {
     LibraryItemType.COURSE, LibraryItemType.CHAPTER -> R.string.library_related_courses
-    LibraryItemType.DEFINITION -> R.string.library_related_chapters
+    LibraryItemType.DEFINITION, LibraryItemType.FLASHCARD -> R.string.library_related_chapters
 }
 
 // "Rangé en L1 · S1 par son auteur", or just the title when the author gave it no year

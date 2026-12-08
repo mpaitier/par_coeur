@@ -224,7 +224,8 @@ object AppContainer {
                 libraryCollection = LIBRARY,
                 coursesCollection = COURSES,
                 chaptersCollection = CHAPTERS,
-                definitionsCollection = DEFINITIONS
+                definitionsCollection = DEFINITIONS,
+                flashcardsCollection = FLASHCARDS
             ),
             session = userSession
         )
@@ -233,12 +234,15 @@ object AppContainer {
     private val librarySync: LibrarySync by lazy {
         LibrarySync(
             dataLoaded = combine(
-                listOf(courseStore, chapterStore, definitionStore, yearStore, libraryStore).map { it.loaded }
+                listOf(courseStore, chapterStore, definitionStore, flashcardStore, yearStore, libraryStore).map {
+                    it.loaded
+                }
             ) { flags -> flags.all { it } },
             courses = courseRepository.getCourses(),
             chapters = chapterRepository.getAllChapters(),
             definitions = definitionRepository.getAllDefinitions(),
             years = yearRepository.getYears(),
+            flashcards = flashcardRepository.getAllFlashcards(),
             profile = profileRepository.profile,
             library = libraryStore
         )

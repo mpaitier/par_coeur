@@ -244,13 +244,14 @@
 
     <!-- Library -->
     <string name="library_title">Librairie</string>
-    <string name="library_search_hint">Cours, chapitre, définition, prof, école, utilisateur…</string>
-    <string name="library_intro">Les cours, chapitres et définitions partagés par les autres utilisateurs. La recherche porte sur les titres, les termes, les profs, l’école, la promo et le nom d’utilisateur.</string>
+    <string name="library_search_hint">Cours, chapitre, définition, flashcard, prof, école…</string>
+    <string name="library_intro">Les cours, chapitres, définitions et flashcards partagés par les autres utilisateurs. La recherche porte sur les titres, les termes, les questions, les profs, l’école, la promo et le nom d’utilisateur.</string>
     <string name="library_no_result">Aucun résultat</string>
     <string name="library_search_failed">La recherche n’a pas abouti. Vérifier la connexion puis réessayer.</string>
     <string name="library_type_course">Cours</string>
     <string name="library_type_chapter">Chapitre</string>
     <string name="library_type_definition">Définition</string>
+    <string name="library_type_flashcard">Flashcard</string>
     <string name="library_author">Partagé par</string>
     <string name="library_teachers">Profs</string>
     <string name="library_place">%1$s › %2$s</string>
@@ -260,6 +261,7 @@
     <string name="library_added_course">Cours déjà ajouté</string>
     <string name="library_added_chapter">Chapitre déjà ajouté</string>
     <string name="library_added_definition">Définition déjà ajoutée</string>
+    <string name="library_added_flashcard">Flashcard déjà ajoutée</string>
     <string name="library_only_not_added">Pas encore ajoutés</string>
     <string name="library_related_courses">Voir les cours associés (%1$d)</string>
     <string name="library_related_chapters">Voir les chapitres et cours associés (%1$d)</string>
@@ -280,7 +282,7 @@
     <string name="visibility_make_public">Rendre public</string>
     <string name="visibility_make_private">Rendre privé</string>
     <string name="visibility_publish_title">Partager ce cours&#160;?</string>
-    <string name="visibility_publish_message">«&#160;%1$s&#160;» sera visible dans la librairie par les autres utilisateurs, avec ses chapitres et définitions sauf ceux rendus privés. La progression et les échéances restent privées.</string>
+    <string name="visibility_publish_message">«&#160;%1$s&#160;» sera visible dans la librairie par les autres utilisateurs, avec ses chapitres, définitions et flashcards sauf ceux rendus privés. La progression et les échéances restent privées.</string>
 
     <!-- Profile -->
     <string name="profile_setup_title">Ton profil</string>

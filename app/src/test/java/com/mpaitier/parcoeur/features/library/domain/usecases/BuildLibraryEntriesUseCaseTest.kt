@@ -5,6 +5,7 @@ import com.mpaitier.parcoeur.features.chapter.domain.entities.Chapter
 import com.mpaitier.parcoeur.features.course.domain.entities.Course
 import com.mpaitier.parcoeur.features.course.domain.entities.Teacher
 import com.mpaitier.parcoeur.features.definition.domain.entities.Definition
+import com.mpaitier.parcoeur.features.flashcard.domain.entities.Flashcard
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningLevel
 import com.mpaitier.parcoeur.features.library.domain.entities.LibraryItemType
 import com.mpaitier.parcoeur.features.year.domain.entities.PeriodType
@@ -48,6 +49,25 @@ class BuildLibraryEntriesUseCaseTest {
         )
 
         assertEquals(listOf("course-c1", "chapter-ch1", "definition-d1"), entries.map { it.id })
+    }
+
+    @Test
+    fun `a shared flashcard gets an entry with its question and the start of its answer`() {
+        val flashcard =
+            Flashcard(id = "f1", chapterId = "ch1", question = "Organite de l’ATP ?", answer = "Mitochondrie")
+        val entries = build(
+            courses = listOf(course),
+            chapters = listOf(sharedChapter),
+            definitions = emptyList(),
+            profile = profile,
+            flashcards = listOf(flashcard.copy(isShared = true), flashcard.copy(id = "f2"))
+        )
+
+        val entry = entries.single { it.type == LibraryItemType.FLASHCARD }
+        assertEquals("flashcard-f1", entry.id)
+        assertEquals("Organite de l’ATP ?", entry.title)
+        assertEquals("Mitochondrie", entry.detail)
+        assertEquals("La cellule", entry.chapterTitle)
     }
 
     @Test

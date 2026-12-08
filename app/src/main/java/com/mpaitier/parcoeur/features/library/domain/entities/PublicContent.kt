@@ -9,13 +9,16 @@ import com.mpaitier.parcoeur.features.course.domain.entities.Teacher
 
 data class PublicDefinition(val id: String, val term: String, val content: String)
 
+data class PublicFlashcard(val id: String, val question: String, val answer: String)
+
 // teacherIds point to the teachers of the course the chapter comes from
 data class PublicChapter(
     val id: String,
     val title: String,
     val position: Int,
     val teacherIds: List<String> = emptyList(),
-    val definitions: List<PublicDefinition> = emptyList()
+    val definitions: List<PublicDefinition> = emptyList(),
+    val flashcards: List<PublicFlashcard> = emptyList()
 )
 
 data class PublicCourse(

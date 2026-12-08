@@ -120,12 +120,15 @@ fun entryPlaceLabel(entry: LibraryEntry): String? {
     return stringResource(R.string.year_place, levelText, periodLabel(periodType, entry.period))
 }
 
-// Where the item comes from: the course of a chapter, the course and chapter of a definition
+// Where the item comes from: the course of a chapter, the course and chapter of a definition or a flashcard
 @Composable
 private fun placeLabel(entry: LibraryEntry): String? = when (entry.type) {
     LibraryItemType.COURSE -> null
+
     LibraryItemType.CHAPTER -> entry.courseName
-    LibraryItemType.DEFINITION -> stringResource(R.string.library_place, entry.courseName, entry.chapterTitle)
+
+    LibraryItemType.DEFINITION, LibraryItemType.FLASHCARD ->
+        stringResource(R.string.library_place, entry.courseName, entry.chapterTitle)
 }
 
 @StringRes
@@ -133,13 +136,14 @@ fun typeLabel(type: LibraryItemType): Int = when (type) {
     LibraryItemType.COURSE -> R.string.library_type_course
     LibraryItemType.CHAPTER -> R.string.library_type_chapter
     LibraryItemType.DEFINITION -> R.string.library_type_definition
+    LibraryItemType.FLASHCARD -> R.string.library_type_flashcard
 }
 
 @StringRes
 private fun addLabel(type: LibraryItemType): Int = when (type) {
     LibraryItemType.COURSE -> R.string.library_add_course
     LibraryItemType.CHAPTER -> R.string.library_add_chapter
-    LibraryItemType.DEFINITION -> R.string.library_add_definition
+    LibraryItemType.DEFINITION, LibraryItemType.FLASHCARD -> R.string.library_add_definition
 }
 
 @StringRes
@@ -147,4 +151,5 @@ private fun addedLabel(type: LibraryItemType): Int = when (type) {
     LibraryItemType.COURSE -> R.string.library_added_course
     LibraryItemType.CHAPTER -> R.string.library_added_chapter
     LibraryItemType.DEFINITION -> R.string.library_added_definition
+    LibraryItemType.FLASHCARD -> R.string.library_added_flashcard
 }
