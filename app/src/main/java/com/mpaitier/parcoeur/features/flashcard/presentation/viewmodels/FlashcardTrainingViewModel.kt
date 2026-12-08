@@ -14,6 +14,7 @@ import com.mpaitier.parcoeur.features.flashcard.domain.entities.FlashcardResult
 import com.mpaitier.parcoeur.features.flashcard.domain.usecases.CheckFlashcardAnswerUseCase
 import com.mpaitier.parcoeur.features.flashcard.domain.usecases.GetFlashcardUseCase
 import com.mpaitier.parcoeur.features.flashcard.domain.usecases.ReviewFlashcardUseCase
+import com.mpaitier.parcoeur.features.flashcard.domain.usecases.UpdateFlashcardUseCase
 import com.mpaitier.parcoeur.navigation.Route
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -51,7 +52,8 @@ class FlashcardTrainingViewModel(
     private val savedStateHandle: SavedStateHandle,
     private val getFlashcardUseCase: GetFlashcardUseCase,
     private val checkFlashcardAnswerUseCase: CheckFlashcardAnswerUseCase,
-    private val reviewFlashcardUseCase: ReviewFlashcardUseCase
+    private val reviewFlashcardUseCase: ReviewFlashcardUseCase,
+    private val updateFlashcardUseCase: UpdateFlashcardUseCase
 ) : ViewModel() {
     // Kept in the saved state: the round goes on from the same card after the
     // app is killed. "Refaire les ratées" replaces the cards of the round.
@@ -106,6 +108,28 @@ class FlashcardTrainingViewModel(
         )
     }
 
+    // Fixes the flashcard from its correction, then goes back to it. The answer
+    // of the user is compared again: fixing the expected answer can make it exact.
+    fun editFlashcard(question: String, answer: String) {
+        val state = _uiState.value
+        val flashcard = state.flashcard ?: return
+        if (!state.isChecked || state.leaving != null) return
+        viewModelScope.launch {
+            updateFlashcardUseCase(flashcard.id, question, answer)
+            val updated = getFlashcardUseCase(flashcard.id).first() ?: return@launch
+            _uiState.update {
+                if (it.flashcard?.id != updated.id || it.leaving != null) {
+                    it
+                } else {
+                    it.copy(
+                        flashcard = updated,
+                        isExact = checkFlashcardAnswerUseCase(expected = updated.answer, given = it.answer)
+                    )
+                }
+            }
+        }
+    }
+
     // Saves the result right away, then lets the card leave the screen
     fun judge(result: FlashcardResult) {
         val state = _uiState.value
@@ -148,7 +172,8 @@ class FlashcardTrainingViewModel(
                     savedStateHandle = createSavedStateHandle(),
                     getFlashcardUseCase = GetFlashcardUseCase(repository),
                     checkFlashcardAnswerUseCase = CheckFlashcardAnswerUseCase(),
-                    reviewFlashcardUseCase = ReviewFlashcardUseCase(repository)
+                    reviewFlashcardUseCase = ReviewFlashcardUseCase(repository),
+                    updateFlashcardUseCase = UpdateFlashcardUseCase(repository)
                 )
             }
         }

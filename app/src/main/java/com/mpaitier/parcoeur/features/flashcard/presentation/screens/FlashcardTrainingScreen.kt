@@ -25,6 +25,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -34,8 +36,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -43,6 +48,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
@@ -61,6 +67,7 @@ import com.mpaitier.parcoeur.features.flashcard.presentation.viewmodels.Flashcar
 import com.mpaitier.parcoeur.features.flashcard.presentation.viewmodels.FlashcardTrainingViewModel
 import com.mpaitier.parcoeur.shared.components.EmptyState
 import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
+import com.mpaitier.parcoeur.shared.components.TwoFieldsDialog
 import kotlin.math.roundToInt
 import kotlin.random.Random
 
@@ -94,7 +101,8 @@ fun FlashcardTrainingScreen(
             onAnswerChange = viewModel::setAnswer,
             onValidate = viewModel::validate,
             onJudge = viewModel::judge,
-            onCardGone = viewModel::next
+            onCardGone = viewModel::next,
+            onEditFlashcard = viewModel::editFlashcard
         )
     }
 }
@@ -111,13 +119,31 @@ private fun FlashcardTrainingContent(
     onAnswerChange: (String) -> Unit,
     onValidate: () -> Unit,
     onJudge: (FlashcardResult) -> Unit,
-    onCardGone: () -> Unit
+    onCardGone: () -> Unit,
+    onEditFlashcard: (question: String, answer: String) -> Unit
 ) {
     val flashcard = uiState.flashcard
     val focusManager = LocalFocusManager.current
+    var isEditing by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
-        topBar = { ParCoeurTopAppBar(title = stringResource(R.string.flashcard_training_title), onBack = onBack) }
+        topBar = {
+            ParCoeurTopAppBar(
+                title = stringResource(R.string.flashcard_training_title),
+                onBack = onBack,
+                actions = {
+                    // During the correction: fix the flashcard if it holds a mistake
+                    if (flashcard != null && uiState.isChecked && uiState.leaving == null) {
+                        IconButton(onClick = { isEditing = true }) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_edit),
+                                contentDescription = stringResource(R.string.flashcard_edit)
+                            )
+                        }
+                    }
+                }
+            )
+        }
     ) { padding ->
         when {
             uiState.isLoading -> Unit
@@ -181,6 +207,21 @@ private fun FlashcardTrainingContent(
                 }
             }
         }
+    }
+
+    if (isEditing && flashcard != null) {
+        TwoFieldsDialog(
+            title = stringResource(R.string.flashcard_edit),
+            firstLabel = stringResource(R.string.flashcard_question),
+            initialFirst = flashcard.question,
+            secondLabel = stringResource(R.string.flashcard_answer),
+            initialSecond = flashcard.answer,
+            onConfirm = { question, answer ->
+                isEditing = false
+                onEditFlashcard(question, answer)
+            },
+            onDismiss = { isEditing = false }
+        )
     }
 }
 
@@ -430,7 +471,8 @@ private fun FlashcardTrainingPreview() {
             onAnswerChange = {},
             onValidate = {},
             onJudge = {},
-            onCardGone = {}
+            onCardGone = {},
+            onEditFlashcard = { _, _ -> }
         )
     }
 }
