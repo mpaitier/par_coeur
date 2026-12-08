@@ -11,6 +11,10 @@ sealed interface Route {
     @Serializable
     data object SignUp : Route
 
+    // Optional school and class year, right after an account is created
+    @Serializable
+    data object ProfileSetup : Route
+
     @Serializable
     data object CourseList : Route
 

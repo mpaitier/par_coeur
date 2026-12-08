@@ -13,6 +13,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.mpaitier.parcoeur.core.di.AppContainer
+import com.mpaitier.parcoeur.features.account.presentation.screens.ProfileSetupScreen
 import com.mpaitier.parcoeur.features.auth.presentation.screens.SignInScreen
 import com.mpaitier.parcoeur.features.auth.presentation.screens.SignUpScreen
 import com.mpaitier.parcoeur.features.auth.presentation.viewmodels.SessionState
@@ -30,34 +31,44 @@ import com.mpaitier.parcoeur.features.learning.presentation.screens.ExerciseScre
 import com.mpaitier.parcoeur.features.library.presentation.screens.LibraryScreen
 import com.mpaitier.parcoeur.features.settings.presentation.screens.SettingsScreen
 import com.mpaitier.parcoeur.shared.components.rememberFloatingButtonsState
+import kotlinx.coroutines.delay
 
 // The whole app needs a signed-in user: the sign in screens are shown
 // whenever nobody is signed in, and leave on their own after a sign in
 @Composable
 fun AppNavHost(sessionViewModel: SessionViewModel = viewModel(factory = SessionViewModel.Factory)) {
     val session by sessionViewModel.session.collectAsStateWithLifecycle()
+    val needsProfileSetup by sessionViewModel.needsProfileSetup.collectAsStateWithLifecycle()
 
     // Nothing to show during the few milliseconds it takes to restore the session
     if (session != SessionState.LOADING) {
-        AppNavGraph(signedIn = session == SessionState.SIGNED_IN)
+        AppNavGraph(signedIn = session == SessionState.SIGNED_IN, needsProfileSetup = needsProfileSetup)
     }
 }
 
+// Right after a sign in, how long to wait for the server to tell whether
+// the profile step comes first, before opening the courses anyway
+private const val PROFILE_SETUP_WAIT_MILLIS = 3_000L
+
 @Composable
-private fun AppNavGraph(signedIn: Boolean) {
+private fun AppNavGraph(signedIn: Boolean, needsProfileSetup: Boolean?) {
     val navController = rememberNavController()
     // The menu and add buttons keep the place chosen by the user on every main screen
     val floatingButtons = rememberFloatingButtonsState(AppContainer.floatingButtonsStore)
     // Chosen once: later sign ins and sign outs navigate instead of rebuilding the graph
     val startDestination: Route = remember { if (signedIn) Route.CourseList else Route.SignIn }
 
-    LaunchedEffect(signedIn) {
+    LaunchedEffect(signedIn, needsProfileSetup) {
         val destination = navController.currentDestination
         val onAuthScreen = destination != null &&
             (destination.hasRoute<Route.SignIn>() || destination.hasRoute<Route.SignUp>())
+        val onProfileSetup = destination?.hasRoute<Route.ProfileSetup>() == true
+        // Restarted as soon as the answer comes, which cancels the wait
+        if (signedIn && onAuthScreen && needsProfileSetup == null) delay(PROFILE_SETUP_WAIT_MILLIS)
         val target = when {
-            signedIn && onAuthScreen -> Route.CourseList
-            !signedIn && !onAuthScreen -> Route.SignIn
+            !signedIn -> Route.SignIn.takeIf { !onAuthScreen }
+            needsProfileSetup == true -> Route.ProfileSetup.takeIf { !onProfileSetup }
+            onAuthScreen || (onProfileSetup && needsProfileSetup == false) -> Route.CourseList
             else -> null
         }
         // The back stack is cleared: going back must not cross the sign in
@@ -75,6 +86,10 @@ private fun AppNavGraph(signedIn: Boolean) {
 
         composable<Route.SignUp> {
             SignUpScreen(onBack = { navController.navigateUp() })
+        }
+
+        composable<Route.ProfileSetup> {
+            ProfileSetupScreen()
         }
 
         composable<Route.CourseList> {

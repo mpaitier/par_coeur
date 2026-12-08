@@ -37,14 +37,16 @@ import com.mpaitier.parcoeur.R
 import com.mpaitier.parcoeur.features.course.domain.entities.Teacher
 import com.mpaitier.parcoeur.shared.components.TextInputDialog
 
-// Teachers of the course: add one with the field at the bottom, tap a name to rename it
+// Teachers of the course: add one with the field at the bottom, tap a name to rename it.
+// info is shown above the list, e.g. right after the course is created.
 @Composable
 fun ManageTeachersDialog(
     teachers: List<Teacher>,
     onAdd: (name: String) -> Unit,
     onRename: (id: String, name: String) -> Unit,
     onRemove: (id: String) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    info: String? = null
 ) {
     var newName by rememberSaveable { mutableStateOf("") }
     var renamingId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -63,6 +65,14 @@ fun ManageTeachersDialog(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
+                info?.let {
+                    Text(
+                        text = it,
+                        modifier = Modifier.padding(bottom = 8.dp),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
                 if (teachers.isEmpty()) {
                     Text(
                         text = stringResource(R.string.teachers_empty),

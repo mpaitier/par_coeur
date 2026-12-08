@@ -43,6 +43,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mpaitier.parcoeur.R
 import com.mpaitier.parcoeur.core.theme.ParCoeurTheme
+import com.mpaitier.parcoeur.features.chapter.presentation.components.ManageTeachersDialog
 import com.mpaitier.parcoeur.features.course.domain.entities.Course
 import com.mpaitier.parcoeur.features.course.presentation.components.CourseCard
 import com.mpaitier.parcoeur.features.course.presentation.viewmodels.CourseListItem
@@ -76,6 +77,7 @@ fun CourseListScreen(
     viewModel: CourseListViewModel = viewModel(factory = CourseListViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val newCourseId by viewModel.newCourseId.collectAsStateWithLifecycle()
 
     CourseListContent(
         uiState = uiState,
@@ -87,8 +89,32 @@ fun CourseListScreen(
         onAddCourse = viewModel::addCourse,
         onUpdateCourse = viewModel::updateCourse,
         onDeleteCourse = viewModel::deleteCourse,
-        onSetCourseVisibility = viewModel::setCourseVisibility
+        onSetCourseVisibility = viewModel::setCourseVisibility,
+        newCourseId = newCourseId,
+        newCourseTeachers = NewCourseTeacherActions(
+            onAdd = viewModel::addTeacher,
+            onRename = viewModel::renameTeacher,
+            onRemove = viewModel::removeTeacher,
+            onDone = viewModel::dismissNewCourse
+        )
     )
+}
+
+// Teachers of the course just created, offered once in a dialog
+private class NewCourseTeacherActions(
+    val onAdd: (courseId: String, name: String) -> Unit,
+    val onRename: (courseId: String, teacherId: String, name: String) -> Unit,
+    val onRemove: (courseId: String, teacherId: String) -> Unit,
+    val onDone: () -> Unit
+) {
+    companion object {
+        val NONE = NewCourseTeacherActions(
+            onAdd = { _, _ -> },
+            onRename = { _, _, _ -> },
+            onRemove = { _, _ -> },
+            onDone = {}
+        )
+    }
 }
 
 @Composable
@@ -102,7 +128,9 @@ private fun CourseListContent(
     onAddCourse: (name: String, color: Int, numberedChapters: Boolean) -> Unit,
     onUpdateCourse: (id: String, name: String, color: Int, numberedChapters: Boolean) -> Unit,
     onDeleteCourse: (id: String) -> Unit,
-    onSetCourseVisibility: (id: String, isPublic: Boolean) -> Unit
+    onSetCourseVisibility: (id: String, isPublic: Boolean) -> Unit,
+    newCourseId: String?,
+    newCourseTeachers: NewCourseTeacherActions
 ) {
     // Course being created or edited in place. Plain remember: leaving the screen drops it.
     var draft by remember { mutableStateOf<CourseDraft?>(null) }
@@ -209,6 +237,18 @@ private fun CourseListContent(
                     Text(text = stringResource(R.string.action_cancel))
                 }
             }
+        )
+    }
+
+    // Shown once the new course is in the list, which is almost immediate
+    uiState.courses.firstOrNull { it.course.id == newCourseId }?.course?.let { course ->
+        ManageTeachersDialog(
+            teachers = course.teachers,
+            onAdd = { name -> newCourseTeachers.onAdd(course.id, name) },
+            onRename = { id, name -> newCourseTeachers.onRename(course.id, id, name) },
+            onRemove = { id -> newCourseTeachers.onRemove(course.id, id) },
+            onDismiss = newCourseTeachers.onDone,
+            info = stringResource(R.string.teachers_optional_info, course.name)
         )
     }
 
@@ -376,6 +416,8 @@ private fun CourseListPreview() {
             onSettingsClick = {},
             floatingButtons = remember { FloatingButtonsState(emptyMap()) },
             onAddCourse = { _, _, _ -> },
+            newCourseId = null,
+            newCourseTeachers = NewCourseTeacherActions.NONE,
             onUpdateCourse = { _, _, _, _ -> },
             onDeleteCourse = {},
             onSetCourseVisibility = { _, _ -> }

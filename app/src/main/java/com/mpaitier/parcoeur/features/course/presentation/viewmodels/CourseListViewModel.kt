@@ -11,16 +11,21 @@ import com.mpaitier.parcoeur.features.color.domain.usecases.AddRecentColorUseCas
 import com.mpaitier.parcoeur.features.color.domain.usecases.GetRecentColorsUseCase
 import com.mpaitier.parcoeur.features.course.domain.entities.Course
 import com.mpaitier.parcoeur.features.course.domain.usecases.AddCourseUseCase
+import com.mpaitier.parcoeur.features.course.domain.usecases.AddTeacherUseCase
 import com.mpaitier.parcoeur.features.course.domain.usecases.DeleteCourseUseCase
 import com.mpaitier.parcoeur.features.course.domain.usecases.GetCoursesProgressUseCase
 import com.mpaitier.parcoeur.features.course.domain.usecases.GetCoursesUseCase
+import com.mpaitier.parcoeur.features.course.domain.usecases.RemoveTeacherUseCase
+import com.mpaitier.parcoeur.features.course.domain.usecases.RenameTeacherUseCase
 import com.mpaitier.parcoeur.features.course.domain.usecases.SetCourseVisibilityUseCase
 import com.mpaitier.parcoeur.features.course.domain.usecases.UpdateCourseUseCase
 import com.mpaitier.parcoeur.features.deadline.domain.entities.Deadline
 import com.mpaitier.parcoeur.features.deadline.domain.usecases.GetNextDeadlinesUseCase
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningProgress
 import java.time.LocalDate
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
@@ -42,9 +47,16 @@ class CourseListViewModel(
     private val updateCourseUseCase: UpdateCourseUseCase,
     private val deleteCourseUseCase: DeleteCourseUseCase,
     private val addRecentColorUseCase: AddRecentColorUseCase,
-    private val setCourseVisibilityUseCase: SetCourseVisibilityUseCase
+    private val setCourseVisibilityUseCase: SetCourseVisibilityUseCase,
+    private val addTeacherUseCase: AddTeacherUseCase,
+    private val renameTeacherUseCase: RenameTeacherUseCase,
+    private val removeTeacherUseCase: RemoveTeacherUseCase
 ) : ViewModel() {
     private val today = LocalDate.now()
+
+    // Course just created: the screen offers to add its teachers, until dismissed
+    private val _newCourseId = MutableStateFlow<String?>(null)
+    val newCourseId: StateFlow<String?> = _newCourseId.asStateFlow()
 
     val uiState: StateFlow<CourseListUiState> = combine(
         getCoursesUseCase(),
@@ -66,12 +78,27 @@ class CourseListViewModel(
         )
     }.stateInViewModel(viewModelScope, CourseListUiState())
 
-    // onCreated receives the id of the new course: the screen opens it right away
     fun addCourse(name: String, color: Int, numberedChapters: Boolean) {
         viewModelScope.launch {
-            addCourseUseCase(name, color, numberedChapters)
+            _newCourseId.value = addCourseUseCase(name, color, numberedChapters).id
             addRecentColorUseCase(color)
         }
+    }
+
+    fun dismissNewCourse() {
+        _newCourseId.value = null
+    }
+
+    fun addTeacher(courseId: String, name: String) {
+        viewModelScope.launch { addTeacherUseCase(courseId, name) }
+    }
+
+    fun renameTeacher(courseId: String, teacherId: String, name: String) {
+        viewModelScope.launch { renameTeacherUseCase(courseId, teacherId, name) }
+    }
+
+    fun removeTeacher(courseId: String, teacherId: String) {
+        viewModelScope.launch { removeTeacherUseCase(courseId, teacherId) }
     }
 
     fun updateCourse(id: String, name: String, color: Int, numberedChapters: Boolean) {
@@ -108,6 +135,12 @@ class CourseListViewModel(
                         AppContainer.courseRepository,
                         AppContainer.chapterRepository,
                         AppContainer.definitionRepository
+                    ),
+                    addTeacherUseCase = AddTeacherUseCase(AppContainer.courseRepository),
+                    renameTeacherUseCase = RenameTeacherUseCase(AppContainer.courseRepository),
+                    removeTeacherUseCase = RemoveTeacherUseCase(
+                        AppContainer.courseRepository,
+                        AppContainer.chapterRepository
                     )
                 )
             }

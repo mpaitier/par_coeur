@@ -80,6 +80,7 @@
     <string name="chapter_teachers">Profs</string>
     <string name="chapter_teachers_title">Profs de «&#160;%1$s&#160;»</string>
     <string name="chapter_teachers_none">Ce cours n’a pas encore de prof.</string>
+    <string name="teachers_optional_info">Facultatif&#160;: ajoute les profs de «&#160;%1$s&#160;». Tu pourras aussi le faire plus tard depuis le cours.</string>
     <string name="teachers_title">Profs du cours</string>
     <string name="teachers_empty">Aucun prof pour l’instant.</string>
     <string name="teachers_name">Nom du prof</string>
@@ -228,6 +229,11 @@
     <string name="visibility_publish_message">«&#160;%1$s&#160;» sera visible dans la librairie par les autres utilisateurs, avec ses chapitres et définitions sauf ceux rendus privés. La progression et les échéances restent privées.</string>
 
     <!-- Profile -->
+    <string name="profile_setup_title">Ton profil</string>
+    <string name="profile_setup_intro">Dernière étape&#160;: ton école et ta promo. Elles s’afficheront avec les cours que tu partages dans la librairie.</string>
+    <string name="profile_setup_optional">Facultatif. Tu pourras les remplir ou les changer plus tard dans les paramètres.</string>
+    <string name="profile_setup_done">Terminer</string>
+    <string name="profile_setup_skip">Passer</string>
     <string name="profile_studies">Études</string>
     <string name="profile_school">École</string>
     <string name="profile_promo">Promo</string>

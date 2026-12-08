@@ -69,6 +69,17 @@ service cloud.firestore {
       allow delete: if isOwner();
     }
 
+    // School names typed in the profiles, suggested to every user.
+    // A school is only created, never changed nor deleted.
+    match /schools/{schoolId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['name'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 100;
+    }
+
     // Profile (school, class year), for feat/account
     match /users/{userId} {
       allow read, write: if signedIn() && request.auth.uid == userId;

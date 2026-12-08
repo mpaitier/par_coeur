@@ -11,5 +11,7 @@ import kotlinx.coroutines.flow.map
 class ProfileRepositoryImpl(private val dataSource: ProfileDataSource) : ProfileRepository {
     override val profile: Flow<Profile> = dataSource.observeProfile().map { it?.toEntity() ?: Profile() }
 
+    override val needsSetup: Flow<Boolean?> = dataSource.observeMissing()
+
     override suspend fun saveProfile(profile: Profile) = dataSource.save(profile.toModel())
 }
