@@ -15,7 +15,8 @@ class SettingsRepositoryImpl(private val store: ListStore<SettingsModel>) : Sett
         AppSettings(
             // An unknown theme is read as SYSTEM instead of crashing
             themeMode = ThemeMode.entries.firstOrNull { it.name == model.themeMode } ?: ThemeMode.SYSTEM,
-            notificationsEnabled = model.notificationsEnabled
+            notificationsEnabled = model.notificationsEnabled,
+            vibrationsEnabled = model.vibrationsEnabled
         )
     }
 
@@ -25,6 +26,10 @@ class SettingsRepositoryImpl(private val store: ListStore<SettingsModel>) : Sett
 
     override suspend fun setNotificationsEnabled(enabled: Boolean) {
         update { it.copy(notificationsEnabled = enabled) }
+    }
+
+    override suspend fun setVibrationsEnabled(enabled: Boolean) {
+        update { it.copy(vibrationsEnabled = enabled) }
     }
 
     private fun update(transform: (SettingsModel) -> SettingsModel) {

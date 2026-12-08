@@ -12,28 +12,46 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.mpaitier.parcoeur.R
 
+// Deadline reminders and vibrations: what the phone does to get the attention of the user
 @Composable
 fun NotificationsTab(
     notificationsEnabled: Boolean,
     onNotificationsChange: (Boolean) -> Unit,
+    vibrationsEnabled: Boolean,
+    onVibrationsChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
     SettingsTabContent(modifier = modifier) {
         SettingsSection(title = stringResource(R.string.settings_reminders_section)) {
-            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(R.string.settings_reminders),
-                        style = MaterialTheme.typography.bodyLarge
-                    )
-                    Text(
-                        text = stringResource(R.string.settings_reminders_description),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                Switch(checked = notificationsEnabled, onCheckedChange = onNotificationsChange)
-            }
+            SwitchRow(
+                title = stringResource(R.string.settings_reminders),
+                description = stringResource(R.string.settings_reminders_description),
+                checked = notificationsEnabled,
+                onCheckedChange = onNotificationsChange
+            )
         }
+        SettingsSection(title = stringResource(R.string.settings_vibrations_section)) {
+            SwitchRow(
+                title = stringResource(R.string.settings_vibrations),
+                description = stringResource(R.string.settings_vibrations_description),
+                checked = vibrationsEnabled,
+                onCheckedChange = onVibrationsChange
+            )
+        }
+    }
+}
+
+@Composable
+private fun SwitchRow(title: String, description: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(text = title, style = MaterialTheme.typography.bodyLarge)
+            Text(
+                text = description,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        Switch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }

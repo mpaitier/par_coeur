@@ -10,4 +10,6 @@ interface SettingsRepository {
     suspend fun setThemeMode(themeMode: ThemeMode)
 
     suspend fun setNotificationsEnabled(enabled: Boolean)
+
+    suspend fun setVibrationsEnabled(enabled: Boolean)
 }

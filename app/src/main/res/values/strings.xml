@@ -30,7 +30,7 @@
     <string name="settings_theme_system">Comme le téléphone</string>
     <string name="settings_theme_light">Clair</string>
     <string name="settings_theme_dark">Sombre</string>
-    <string name="settings_notifications">Notifications</string>
+    <string name="settings_notifications">Notifications et vibrations</string>
     <string name="settings_reminders">Rappels d’échéances</string>
     <string name="settings_account">Compte</string>
     <string name="settings_sign_out">Se déconnecter</string>
@@ -38,6 +38,9 @@
     <string name="settings_theme">Thème</string>
     <string name="settings_reminders_section">Rappels</string>
     <string name="settings_reminders_description">Une notification avant chaque échéance, selon les rappels choisis</string>
+    <string name="settings_vibrations_section">Vibrations</string>
+    <string name="settings_vibrations">Vibrer en cas d’erreur</string>
+    <string name="settings_vibrations_description">Le téléphone vibre quand il manque quelque chose, par exemple la réponse d’une flashcard</string>
 
     <!-- Calendar -->
     <string name="calendar_no_chapter">Aucun chapitre associé</string>

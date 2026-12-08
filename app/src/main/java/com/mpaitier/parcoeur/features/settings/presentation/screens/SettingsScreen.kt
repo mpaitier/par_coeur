@@ -67,7 +67,8 @@ fun SettingsScreen(
             viewModel.setNotificationsEnabled(enabled)
             // Turning reminders on is useless without the Android permission
             if (enabled) requestNotificationPermission()
-        }
+        },
+        onVibrationsChange = viewModel::setVibrationsEnabled
     )
 }
 
@@ -81,7 +82,8 @@ private fun SettingsContent(
     onLibraryClick: () -> Unit,
     floatingButtons: FloatingButtonsState,
     onThemeModeChange: (ThemeMode) -> Unit,
-    onNotificationsChange: (Boolean) -> Unit
+    onNotificationsChange: (Boolean) -> Unit,
+    onVibrationsChange: (Boolean) -> Unit
 ) {
     val tabs = SettingsTab.entries
     val pagerState = rememberPagerState(pageCount = { tabs.size })
@@ -119,6 +121,8 @@ private fun SettingsContent(
                         SettingsTab.NOTIFICATIONS -> NotificationsTab(
                             notificationsEnabled = settings.notificationsEnabled,
                             onNotificationsChange = onNotificationsChange,
+                            vibrationsEnabled = settings.vibrationsEnabled,
+                            onVibrationsChange = onVibrationsChange,
                             modifier = pageModifier
                         )
 

@@ -14,6 +14,7 @@ class SettingsUseCasesTest {
     private val getSettings = GetSettingsUseCase(repository)
     private val setThemeMode = SetThemeModeUseCase(repository)
     private val setNotificationsEnabled = SetNotificationsEnabledUseCase(repository)
+    private val setVibrationsEnabled = SetVibrationsEnabledUseCase(repository)
 
     @Test
     fun `default settings follow the phone theme with notifications on`() = runTest {
@@ -26,5 +27,17 @@ class SettingsUseCasesTest {
         setNotificationsEnabled(false)
 
         assertEquals(AppSettings(ThemeMode.DARK, notificationsEnabled = false), getSettings().first())
+    }
+
+    @Test
+    fun `vibrations are on by default and can be turned off alone`() = runTest {
+        assertEquals(true, getSettings().first().vibrationsEnabled)
+
+        setVibrationsEnabled(false)
+
+        assertEquals(
+            AppSettings(ThemeMode.SYSTEM, notificationsEnabled = true, vibrationsEnabled = false),
+            getSettings().first()
+        )
     }
 }
