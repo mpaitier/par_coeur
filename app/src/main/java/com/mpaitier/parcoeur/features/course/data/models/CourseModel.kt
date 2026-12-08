@@ -18,5 +18,8 @@ data class CourseModel(
     // Copy of isPublic for the Firestore rules, like on chapters and definitions
     val visibility: String = VISIBILITY_PRIVATE,
     // Id of the library item it was copied from, empty otherwise
-    val sourceId: String = ""
+    val sourceId: String = "",
+    // Year (document of "years") and period of the course
+    val yearId: String = "",
+    val period: Int = 0
 )

@@ -47,6 +47,10 @@ class CourseRepositoryImpl(private val dataSource: CourseDataSource) : CourseRep
         dataSource.update(courseId) { it.copy(isPublic = isPublic, visibility = visibilityOf(isPublic)) }
     }
 
+    override suspend fun moveCourse(courseId: String, yearId: String, period: Int) {
+        dataSource.update(courseId) { it.copy(yearId = yearId, period = period) }
+    }
+
     override suspend fun deleteCourse(courseId: String) {
         dataSource.delete(courseId)
     }

@@ -23,5 +23,8 @@ interface CourseRepository {
 
     suspend fun setVisibility(courseId: String, isPublic: Boolean)
 
+    // Lists the course in another year or period
+    suspend fun moveCourse(courseId: String, yearId: String, period: Int)
+
     suspend fun deleteCourse(courseId: String)
 }

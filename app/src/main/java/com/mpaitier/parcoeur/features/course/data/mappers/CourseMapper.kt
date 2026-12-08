@@ -18,7 +18,9 @@ fun CourseModel.toEntity(): Course = Course(
     } ?: ChapterSortOrder.CREATION,
     teachers = teachers.map { Teacher(id = it.id, name = it.name) },
     isPublic = isPublic,
-    sourceId = sourceId
+    sourceId = sourceId,
+    yearId = yearId,
+    period = period
 )
 
 fun Course.toModel(): CourseModel = CourseModel(
@@ -30,5 +32,7 @@ fun Course.toModel(): CourseModel = CourseModel(
     teachers = teachers.map { TeacherModel(id = it.id, name = it.name) },
     isPublic = isPublic,
     visibility = visibilityOf(isPublic),
-    sourceId = sourceId
+    sourceId = sourceId,
+    yearId = yearId,
+    period = period
 )

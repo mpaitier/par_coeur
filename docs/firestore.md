@@ -15,10 +15,11 @@ Depuis la beta, toutes les données d'un utilisateur sont dans Cloud Firestore. 
 
 | Collection | Identifiant du document | Contenu | Lecture par les autres |
 |---|---|---|---|
-| `courses` | id du cours | nom, couleur, numérotation, ordre de tri, profs, `isPublic`, `visibility`, `sourceId` | si `visibility` vaut `PUBLIC` |
+| `courses` | id du cours | nom, couleur, numérotation, ordre de tri, profs, `isPublic`, `visibility`, `sourceId`, `yearId`, `period` | si `visibility` vaut `PUBLIC` |
 | `chapters` | id du chapitre | `courseId`, titre, position, date de création, `teacherIds`, `isPublic`, `visibility`, `sourceId` | si `visibility` vaut `PUBLIC` |
 | `definitions` | id de la définition | `chapterId`, terme, texte, `isPublic`, `visibility`, `sourceId` | si `visibility` vaut `PUBLIC` |
 | `progress` | id de la définition | niveau, dates des exercices | jamais |
+| `years` | id de l'année | niveau (`FIRST` à `FIFTH`), appellation (`DEGREE` pour L1…M2, `YEAR` pour 1re…5e année), couleur, découpage (`SEMESTER` ou `TRIMESTER`), date de création | jamais |
 | `deadlines` | id de l'échéance | `courseId`, intitulé, date, chapitres à réviser, jours de rappel | jamais |
 | `library` | `<type>-<id de l'élément>` | fiche de recherche d'un élément partagé | oui, pour tout utilisateur connecté |
 | `users` | uid de l'utilisateur | profil : nom d'utilisateur, école, promo | jamais |
@@ -27,7 +28,13 @@ Depuis la beta, toutes les données d'un utilisateur sont dans Cloud Firestore. 
 
 Les documents de `users` et `schools` n'ont pas de champ `ownerId` : le profil est identifié par l'uid lui-même, et une école n'appartient à personne.
 
-Ce qui ne va pas dans Firestore reste dans les SharedPreferences du téléphone : le thème, l'activation des rappels, les couleurs récentes et la place des boutons flottants.
+Ce qui ne va pas dans Firestore reste dans les SharedPreferences du téléphone : le thème, l'activation des rappels, les couleurs récentes, la place des boutons flottants et la dernière période ouverte.
+
+## Années et périodes
+
+Chaque cours appartient à une année d'étude (`yearId`) et à une période de cette année (`period`, à partir de 1 : S1 et S2 en semestres, T1 à T3 en trimestres). Les cours créés avant les années ont un `yearId` vide et une période 0 : ils sont listés à part, sous « Sans année », jusqu'à ce qu'on les déplace. Passer une année de semestres en trimestres (ou l'inverse) déplace ses cours dans la période de la même saison : S1 et T1 en automne, S2 et T3 au printemps, T2 (hiver) va en S2. Supprimer une année supprime ses cours.
+
+La dernière période ouverte est gardée dans les SharedPreferences du téléphone, pas dans Firestore : chaque téléphone rouvre là où on l'a laissé.
 
 ## Texte et progression séparés
 
@@ -88,7 +95,7 @@ Les règles sont dans [`firestore.rules`](../firestore.rules), à la racine du d
 | Collection | Lecture | Création | Modification | Suppression |
 |---|---|---|---|---|
 | `courses`, `chapters`, `definitions` | propriétaire, ou tout utilisateur connecté si `PUBLIC` | avec son propre `ownerId` | propriétaire, sans changer `ownerId` | propriétaire |
-| `progress`, `deadlines` | propriétaire | avec son propre `ownerId` | propriétaire, sans changer `ownerId` | propriétaire |
+| `progress`, `deadlines`, `years` | propriétaire | avec son propre `ownerId` | propriétaire, sans changer `ownerId` | propriétaire |
 | `library` | tout utilisateur connecté | avec son propre `ownerId` | propriétaire, sans changer `ownerId` | propriétaire |
 | `schools` | tout utilisateur connecté | tout utilisateur connecté, un seul champ `name` de 1 à 100 caractères | jamais | jamais |
 | `usernames` | tout utilisateur connecté | avec son propre `ownerId`, seul champ, nom de 3 à 20 caractères autorisés | jamais | propriétaire |
@@ -101,7 +108,7 @@ Un document sans champ `visibility` est traité comme privé. Les requêtes de l
 La suppression d'un compte se fait en trois étapes, chacune bloquant la suivante si elle échoue :
 
 1. reconnexion (mot de passe ou Google), exigée par Firebase pour une opération sensible ;
-2. suppression de tous les documents de l'utilisateur dans `courses`, `chapters`, `definitions`, `progress`, `deadlines`, `library` et `usernames` (le nom redevient libre), puis de son profil dans `users`, par lots de 450 (Firestore limite un batch à 500 écritures) ;
+2. suppression de tous les documents de l'utilisateur dans `courses`, `chapters`, `definitions`, `progress`, `deadlines`, `years`, `library` et `usernames` (le nom redevient libre), puis de son profil dans `users`, par lots de 450 (Firestore limite un batch à 500 écritures) ;
 3. suppression du compte Firebase Authentication.
 
 Les documents à supprimer sont lus depuis le serveur et non depuis le cache : hors ligne, la suppression échoue tout de suite au lieu d'effacer seulement ce que le téléphone connaît. Le nom d'école ajouté à `schools` reste, puisqu'il n'est rattaché à aucun compte.
