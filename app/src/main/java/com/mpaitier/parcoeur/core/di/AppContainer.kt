@@ -47,6 +47,11 @@ import com.mpaitier.parcoeur.features.definition.data.models.DefinitionTextModel
 import com.mpaitier.parcoeur.features.definition.data.models.ProgressModel
 import com.mpaitier.parcoeur.features.definition.data.repositories.DefinitionRepositoryImpl
 import com.mpaitier.parcoeur.features.definition.domain.repositories.DefinitionRepository
+import com.mpaitier.parcoeur.features.flashcard.data.datasources.FlashcardWithProgressDataSource
+import com.mpaitier.parcoeur.features.flashcard.data.models.FlashcardProgressModel
+import com.mpaitier.parcoeur.features.flashcard.data.models.FlashcardTextModel
+import com.mpaitier.parcoeur.features.flashcard.data.repositories.FlashcardRepositoryImpl
+import com.mpaitier.parcoeur.features.flashcard.domain.repositories.FlashcardRepository
 import com.mpaitier.parcoeur.features.library.data.datasources.LibraryDataSource
 import com.mpaitier.parcoeur.features.library.data.models.LibraryEntryModel
 import com.mpaitier.parcoeur.features.library.data.repositories.LibraryRepositoryImpl
@@ -70,7 +75,7 @@ import kotlinx.serialization.KSerializer
 import kotlinx.serialization.builtins.serializer
 
 // Manual dependency injection: one instance of each repository for the whole app.
-// Courses, chapters, definitions and deadlines are in Firestore, one document
+// Courses, chapters, definitions, flashcards and deadlines are in Firestore, one document
 // per item, owned by the signed-in user. Settings and recent colors belong to
 // the phone and stay in SharedPreferences.
 object AppContainer {
@@ -84,6 +89,8 @@ object AppContainer {
     private const val CHAPTERS = "chapters"
     private const val DEFINITIONS = "definitions"
     private const val PROGRESS = "progress"
+    private const val FLASHCARDS = "flashcards"
+    private const val FLASHCARD_PROGRESS = "flashcardProgress"
     private const val DEADLINES = "deadlines"
     private const val YEARS = "years"
 
@@ -164,6 +171,8 @@ object AppContainer {
                     CHAPTERS,
                     DEFINITIONS,
                     PROGRESS,
+                    FLASHCARDS,
+                    FLASHCARD_PROGRESS,
                     DEADLINES,
                     YEARS,
                     LIBRARY,
@@ -179,6 +188,7 @@ object AppContainer {
     private val courseStore by lazy { firestoreStore(COURSES, CourseModel.serializer()) { it.id } }
     private val chapterStore by lazy { firestoreStore(CHAPTERS, ChapterModel.serializer()) { it.id } }
     private val definitionStore by lazy { firestoreStore(DEFINITIONS, DefinitionTextModel.serializer()) { it.id } }
+    private val flashcardStore by lazy { firestoreStore(FLASHCARDS, FlashcardTextModel.serializer()) { it.id } }
     private val libraryStore by lazy { firestoreStore(LIBRARY, LibraryEntryModel.serializer()) { it.id } }
 
     val courseRepository: CourseRepository by lazy {
@@ -194,6 +204,15 @@ object AppContainer {
             DefinitionWithProgressDataSource(
                 texts = definitionStore,
                 progress = firestoreStore(PROGRESS, ProgressModel.serializer()) { it.definitionId }
+            )
+        )
+    }
+
+    val flashcardRepository: FlashcardRepository by lazy {
+        FlashcardRepositoryImpl(
+            FlashcardWithProgressDataSource(
+                texts = flashcardStore,
+                progress = firestoreStore(FLASHCARD_PROGRESS, FlashcardProgressModel.serializer()) { it.flashcardId }
             )
         )
     }
@@ -272,7 +291,8 @@ object AppContainer {
     fun deleteChapterUseCase(): DeleteChapterUseCase = DeleteChapterUseCase(
         chapterRepository = chapterRepository,
         definitionRepository = definitionRepository,
-        deadlineRepository = deadlineRepository
+        deadlineRepository = deadlineRepository,
+        flashcardRepository = flashcardRepository
     )
 
     fun deleteCourseUseCase(): DeleteCourseUseCase = DeleteCourseUseCase(

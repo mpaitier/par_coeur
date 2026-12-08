@@ -1,0 +1,60 @@
+package com.mpaitier.parcoeur.features.flashcard.data.repositories
+
+import com.mpaitier.parcoeur.core.firebase.visibilityOf
+import com.mpaitier.parcoeur.features.flashcard.data.datasources.FlashcardDataSource
+import com.mpaitier.parcoeur.features.flashcard.data.mappers.toEntity
+import com.mpaitier.parcoeur.features.flashcard.data.mappers.toModel
+import com.mpaitier.parcoeur.features.flashcard.domain.entities.Flashcard
+import com.mpaitier.parcoeur.features.flashcard.domain.entities.FlashcardResult
+import com.mpaitier.parcoeur.features.flashcard.domain.entities.FlashcardReview
+import com.mpaitier.parcoeur.features.flashcard.domain.repositories.FlashcardRepository
+import java.util.UUID
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+
+class FlashcardRepositoryImpl(private val dataSource: FlashcardDataSource) : FlashcardRepository {
+    override fun getAllFlashcards(): Flow<List<Flashcard>> =
+        dataSource.observeAllFlashcards().map { models -> models.map { it.toEntity() } }
+
+    override fun getFlashcards(chapterId: String): Flow<List<Flashcard>> =
+        getAllFlashcards().map { list -> list.filter { it.chapterId == chapterId } }
+
+    override fun getFlashcard(id: String): Flow<Flashcard?> =
+        getAllFlashcards().map { list -> list.firstOrNull { it.id == id } }
+
+    override suspend fun addFlashcard(
+        chapterId: String,
+        question: String,
+        answer: String,
+        isShared: Boolean,
+        sourceId: String
+    ): String {
+        val id = UUID.randomUUID().toString()
+        val flashcard = Flashcard(
+            id = id,
+            chapterId = chapterId,
+            question = question,
+            answer = answer,
+            isShared = isShared,
+            sourceId = sourceId
+        )
+        dataSource.insert(flashcard.toModel())
+        return id
+    }
+
+    override suspend fun updateFlashcard(id: String, question: String, answer: String) {
+        dataSource.updateText(id = id, question = question, answer = answer)
+    }
+
+    override suspend fun setVisibility(id: String, isPublic: Boolean, isShared: Boolean) {
+        dataSource.updateVisibility(id = id, isPublic = isPublic, visibility = visibilityOf(isShared))
+    }
+
+    override suspend fun recordReview(id: String, result: FlashcardResult, reviewedAt: Long) {
+        dataSource.addReview(id, FlashcardReview(result, reviewedAt).toModel())
+    }
+
+    override suspend fun deleteFlashcard(id: String) {
+        dataSource.delete(id)
+    }
+}

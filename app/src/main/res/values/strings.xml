@@ -54,7 +54,7 @@
     <string name="course_numbered_chapters">Numéroter automatiquement les chapitres</string>
     <string name="definitions_learned">Définitions apprises&#160;: %1$d / %2$d</string>
     <string name="course_delete_title">Supprimer ce cours&#160;?</string>
-    <string name="course_delete_message">«&#160;%1$s&#160;» sera supprimé, avec ses chapitres, leurs définitions et ses échéances.</string>
+    <string name="course_delete_message">«&#160;%1$s&#160;» sera supprimé, avec ses chapitres, leurs définitions et flashcards, et ses échéances.</string>
 
     <!-- Colors -->
     <string name="color_picker_title">Choisir une couleur</string>
@@ -90,7 +90,7 @@
     <string name="teachers_manage">Gérer les profs du cours</string>
     <string name="teachers_list">Profs&#160;: %1$s</string>
     <string name="chapter_delete_title">Supprimer ce chapitre&#160;?</string>
-    <string name="chapter_delete_message">Le chapitre «&#160;%1$s&#160;» et ses définitions seront supprimés.</string>
+    <string name="chapter_delete_message">Le chapitre «&#160;%1$s&#160;», ses définitions et ses flashcards seront supprimés.</string>
 
     <!-- Definitions -->
     <string name="definition_list_empty">Aucune définition dans ce chapitre.</string>
@@ -272,7 +272,7 @@
     <string name="account_delete_section">Suppression</string>
     <string name="account_delete">Supprimer mon compte</string>
     <string name="account_delete_title">Supprimer le compte ?</string>
-    <string name="account_delete_warning">Le compte est supprimé avec tous ses cours, chapitres, définitions, échéances et la progression. Impossible de revenir en arrière.</string>
+    <string name="account_delete_warning">Le compte est supprimé avec tous ses cours, chapitres, définitions, flashcards, échéances et la progression. Impossible de revenir en arrière.</string>
     <string name="account_delete_google">Pour confirmer, il faut se reconnecter avec Google.</string>
     <string name="account_sign_out_info">Les cours restent enregistrés sur le compte et reviennent à la prochaine connexion, sur ce téléphone ou un autre.</string>
 

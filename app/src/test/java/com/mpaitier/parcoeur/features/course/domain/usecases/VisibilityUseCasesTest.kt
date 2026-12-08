@@ -12,6 +12,7 @@ import com.mpaitier.parcoeur.features.definition.data.datasources.DefinitionLoca
 import com.mpaitier.parcoeur.features.definition.data.repositories.DefinitionRepositoryImpl
 import com.mpaitier.parcoeur.features.definition.domain.usecases.AddDefinitionUseCase
 import com.mpaitier.parcoeur.features.definition.domain.usecases.SetDefinitionVisibilityUseCase
+import com.mpaitier.parcoeur.features.flashcard.inMemoryFlashcardRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertFalse
@@ -22,12 +23,13 @@ class VisibilityUseCasesTest {
     private val courseRepository = CourseRepositoryImpl(CourseLocalDataSource(InMemoryListStore()))
     private val chapterRepository = ChapterRepositoryImpl(ChapterLocalDataSource(InMemoryListStore()))
     private val definitionRepository = DefinitionRepositoryImpl(DefinitionLocalDataSource(InMemoryListStore()))
+    private val flashcardRepository = inMemoryFlashcardRepository()
     private val addChapter = AddChapterUseCase(chapterRepository, courseRepository)
     private val addDefinition = AddDefinitionUseCase(definitionRepository, chapterRepository)
     private val setCourseVisibility =
-        SetCourseVisibilityUseCase(courseRepository, chapterRepository, definitionRepository)
+        SetCourseVisibilityUseCase(courseRepository, chapterRepository, definitionRepository, flashcardRepository)
     private val setChapterVisibility =
-        SetChapterVisibilityUseCase(chapterRepository, courseRepository, definitionRepository)
+        SetChapterVisibilityUseCase(chapterRepository, courseRepository, definitionRepository, flashcardRepository)
     private val setDefinitionVisibility = SetDefinitionVisibilityUseCase(definitionRepository, chapterRepository)
 
     private suspend fun chapter(id: String) = checkNotNull(chapterRepository.getChapter(id).first())

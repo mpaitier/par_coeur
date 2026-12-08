@@ -242,7 +242,8 @@ class ChapterListViewModel(
                     setChapterVisibilityUseCase = SetChapterVisibilityUseCase(
                         AppContainer.chapterRepository,
                         AppContainer.courseRepository,
-                        AppContainer.definitionRepository
+                        AppContainer.definitionRepository,
+                        AppContainer.flashcardRepository
                     ),
                     getCourseDefinitionsUseCase = GetCourseDefinitionsUseCase(
                         AppContainer.chapterRepository,

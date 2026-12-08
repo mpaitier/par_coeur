@@ -1,0 +1,39 @@
+package com.mpaitier.parcoeur.features.flashcard.data.models
+
+import com.mpaitier.parcoeur.core.firebase.VISIBILITY_PRIVATE
+import kotlinx.serialization.Serializable
+
+// What can be shared of a flashcard (Firestore collection "flashcards").
+// The history belongs to each user and lives in FlashcardProgressModel.
+@Serializable
+data class FlashcardTextModel(
+    val id: String,
+    val chapterId: String,
+    val question: String,
+    val answer: String,
+    val isPublic: Boolean = true,
+    val visibility: String = VISIBILITY_PRIVATE,
+    // Id of the library item it was copied from, empty otherwise
+    val sourceId: String = ""
+)
+
+// The result is stored as text (the enum name)
+@Serializable
+data class FlashcardReviewModel(val result: String, val reviewedAt: Long)
+
+// History of the user on one flashcard (Firestore collection "flashcardProgress").
+// No document until the first review.
+@Serializable
+data class FlashcardProgressModel(val flashcardId: String, val reviews: List<FlashcardReviewModel> = emptyList())
+
+// A flashcard and the history of the user, put back together for the repository
+data class FlashcardModel(
+    val id: String,
+    val chapterId: String,
+    val question: String,
+    val answer: String,
+    val reviews: List<FlashcardReviewModel> = emptyList(),
+    val isPublic: Boolean = true,
+    val visibility: String = VISIBILITY_PRIVATE,
+    val sourceId: String = ""
+)

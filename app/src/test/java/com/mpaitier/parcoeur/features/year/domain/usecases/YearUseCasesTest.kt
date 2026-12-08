@@ -14,6 +14,7 @@ import com.mpaitier.parcoeur.features.deadline.data.datasources.DeadlineLocalDat
 import com.mpaitier.parcoeur.features.deadline.data.repositories.DeadlineRepositoryImpl
 import com.mpaitier.parcoeur.features.definition.data.datasources.DefinitionLocalDataSource
 import com.mpaitier.parcoeur.features.definition.data.repositories.DefinitionRepositoryImpl
+import com.mpaitier.parcoeur.features.flashcard.inMemoryFlashcardRepository
 import com.mpaitier.parcoeur.features.year.data.repositories.YearRepositoryImpl
 import com.mpaitier.parcoeur.features.year.domain.entities.LevelNaming
 import com.mpaitier.parcoeur.features.year.domain.entities.PeriodType
@@ -110,7 +111,12 @@ class YearUseCasesTest {
             courseRepository = courses,
             chapterRepository = chapterRepository,
             deadlineRepository = deadlineRepository,
-            deleteChapter = DeleteChapterUseCase(chapterRepository, definitionRepository, deadlineRepository)
+            deleteChapter = DeleteChapterUseCase(
+                chapterRepository,
+                definitionRepository,
+                deadlineRepository,
+                inMemoryFlashcardRepository()
+            )
         )
 
         DeleteYearUseCase(years, courses, deleteCourse, lastPlace)(year.id)

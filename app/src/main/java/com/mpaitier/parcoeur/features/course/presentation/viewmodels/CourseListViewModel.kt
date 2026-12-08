@@ -190,7 +190,8 @@ class CourseListViewModel(
                     setCourseVisibilityUseCase = SetCourseVisibilityUseCase(
                         AppContainer.courseRepository,
                         AppContainer.chapterRepository,
-                        AppContainer.definitionRepository
+                        AppContainer.definitionRepository,
+                        AppContainer.flashcardRepository
                     ),
                     addTeacherUseCase = AddTeacherUseCase(AppContainer.courseRepository),
                     renameTeacherUseCase = RenameTeacherUseCase(AppContainer.courseRepository),

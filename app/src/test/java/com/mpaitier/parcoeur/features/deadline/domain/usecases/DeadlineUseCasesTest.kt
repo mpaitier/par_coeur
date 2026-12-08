@@ -12,6 +12,7 @@ import com.mpaitier.parcoeur.features.deadline.data.datasources.DeadlineLocalDat
 import com.mpaitier.parcoeur.features.deadline.data.repositories.DeadlineRepositoryImpl
 import com.mpaitier.parcoeur.features.definition.data.datasources.DefinitionLocalDataSource
 import com.mpaitier.parcoeur.features.definition.data.repositories.DefinitionRepositoryImpl
+import com.mpaitier.parcoeur.features.flashcard.inMemoryFlashcardRepository
 import com.mpaitier.parcoeur.features.settings.data.repositories.SettingsRepositoryImpl
 import java.time.LocalDate
 import kotlinx.coroutines.flow.first
@@ -72,7 +73,12 @@ class DeadlineUseCasesTest {
             courseRepository = courseRepository,
             chapterRepository = chapterRepository,
             deadlineRepository = repository,
-            deleteChapter = DeleteChapterUseCase(chapterRepository, definitionRepository, repository)
+            deleteChapter = DeleteChapterUseCase(
+                chapterRepository,
+                definitionRepository,
+                repository,
+                inMemoryFlashcardRepository()
+            )
         )
         val courseId = AddCourseUseCase(courseRepository)("Cours").id
         addDeadline(courseId, "Partiel", today)
@@ -99,7 +105,8 @@ class DeadlineUseCasesTest {
     fun `deleting a chapter removes it from the deadlines`() = runBlocking {
         val chapterRepository = ChapterRepositoryImpl(ChapterLocalDataSource(InMemoryListStore()))
         val definitionRepository = DefinitionRepositoryImpl(DefinitionLocalDataSource(InMemoryListStore()))
-        val deleteChapter = DeleteChapterUseCase(chapterRepository, definitionRepository, repository)
+        val deleteChapter =
+            DeleteChapterUseCase(chapterRepository, definitionRepository, repository, inMemoryFlashcardRepository())
         val chapterA = chapterRepository.addChapter("course", "A", position = 1)
         val chapterB = chapterRepository.addChapter("course", "B", position = 2)
         addDeadline("course", "Partiel", today, chapterIds = listOf(chapterA, chapterB))
