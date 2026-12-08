@@ -1,0 +1,95 @@
+# Données dans Firestore
+
+Depuis la beta, toutes les données d'un utilisateur sont dans Cloud Firestore. Cette page décrit les collections, la façon dont l'app les lit et les écrit, et les règles de sécurité qui les protègent. L'organisation du code côté app est dans [architecture.md](architecture.md).
+
+## Principes
+
+- **Un document par élément**, dans une collection par type : un cours est un document de `courses`, un chapitre un document de `chapters`. Pas de sous-collections : un chapitre pointe vers son cours par `courseId`, ce qui permet de chercher les chapitres publics d'un cours sans lire tout le reste.
+- **Un propriétaire par document** : chaque document porte un champ `ownerId`, ajouté par `FirestoreListStore` au moment de l'écriture. Les modèles Kotlin ne le connaissent pas.
+- **Hors ligne d'abord** : le cache local de Firestore est illimité. L'app lit dans le cache, et les écritures y attendent le retour du réseau. Elles ne sont jamais attendues (`await`), sinon un écran resterait bloqué tant que le téléphone est hors ligne.
+- **Écritures en batch** : à chaque modification, seuls les documents qui ont changé sont écrits, dans un seul batch. Réordonner des chapitres est enregistré en entier ou pas du tout.
+- **Champs manquants tolérés** : un champ inconnu est ignoré et un champ absent prend sa valeur par défaut. Les documents écrits par une version plus ancienne de l'app restent lisibles.
+- **Texte pour les enums et les dates** : le niveau, l'ordre de tri ou le type d'une fiche sont stockés sous forme de nom d'enum (`"LEVEL_2_FEW_BLANKS"`), les dates d'échéance au format ISO (`"2027-01-12"`).
+
+## Collections
+
+| Collection | Identifiant du document | Contenu | Lecture par les autres |
+|---|---|---|---|
+| `courses` | id du cours | nom, couleur, numérotation, ordre de tri, profs, `isPublic`, `visibility` | si `visibility` vaut `PUBLIC` |
+| `chapters` | id du chapitre | `courseId`, titre, position, date de création, `teacherIds`, `isPublic`, `visibility` | si `visibility` vaut `PUBLIC` |
+| `definitions` | id de la définition | `chapterId`, terme, texte, `isPublic`, `visibility` | si `visibility` vaut `PUBLIC` |
+| `progress` | id de la définition | niveau, dates des exercices | jamais |
+| `deadlines` | id de l'échéance | `courseId`, intitulé, date, chapitres à réviser, jours de rappel | jamais |
+| `library` | `<type>-<id de l'élément>` | fiche de recherche d'un élément partagé | oui, pour tout utilisateur connecté |
+| `users` | uid de l'utilisateur | profil : école, promo | jamais |
+| `schools` | nom de l'école normalisé | nom de l'école tel qu'il a été saisi la première fois | oui, pour tout utilisateur connecté |
+
+Les documents de `users` et `schools` n'ont pas de champ `ownerId` : le profil est identifié par l'uid lui-même, et une école n'appartient à personne.
+
+Ce qui ne va pas dans Firestore reste dans les SharedPreferences du téléphone : le thème, l'activation des rappels, les couleurs récentes et la place des boutons flottants.
+
+## Texte et progression séparés
+
+Une définition est coupée en deux documents qui portent le même identifiant :
+
+- `definitions/{id}` contient ce qui peut être partagé : le terme et le texte ;
+- `progress/{id}` contient la progression de l'utilisateur : le niveau et les dates des exercices.
+
+Les règles peuvent ainsi ouvrir la lecture d'une définition publique sans jamais exposer la progression de son auteur. Il n'y a pas de document `progress` tant que la définition n'a jamais été travaillée : une définition sans progression est au niveau `NOT_STARTED`.
+
+Dans l'app, `DefinitionWithProgressDataSource` réunit les deux collections, et le reste du code voit une seule définition avec son niveau.
+
+## Visibilité
+
+Chaque cours, chapitre et définition a deux informations :
+
+- `isPublic` : le choix fait sur l'élément lui-même. Un cours est privé par défaut, un chapitre et une définition sont publics par défaut ;
+- `visibility` : l'état réel, `PUBLIC` ou `PRIVATE`. Un élément n'est `PUBLIC` que si lui et tous ses parents sont publics.
+
+Exemple : un chapitre resté public dans un cours privé a `isPublic = true` et `visibility = PRIVATE`. Le jour où le cours devient public, le chapitre passe à `PUBLIC` sans qu'on y touche. Si le cours redevient privé, tout sort de la librairie, mais chaque chapitre et chaque définition garde son propre choix pour la fois suivante.
+
+`visibility` est recalculé par les use cases à chaque changement (`SetCourseVisibilityUseCase` et ses équivalents pour les chapitres et les définitions). C'est le champ que lisent les règles de sécurité et les requêtes de la librairie : elles n'ont pas à remonter la chaîne des parents.
+
+## Librairie
+
+Firestore ne sait pas chercher un mot à l'intérieur d'un texte. La librairie repose donc sur une collection à part, `library`, avec une fiche par élément réellement partagé.
+
+Une fiche contient le type (`COURSE`, `CHAPTER`, `DEFINITION`), l'identifiant de l'élément, son titre, le nom du cours et du chapitre qui le contiennent, le début du texte pour une définition (280 caractères), les profs, l'école et la promo de l'auteur. Elle contient aussi une liste `keywords` : les mots de tous ces champs, en minuscules et sans accents, ainsi que leurs débuts à partir de deux lettres.
+
+```
+"Jonction PN" → ["jo", "jon", "jonc", "jonct", "joncti", "jonctio", "jonction", "pn"]
+```
+
+Une recherche sur « jonc » devient ainsi une égalité exacte sur un mot-clé (`whereArrayContains("keywords", "jonc")`). Quand la recherche contient plusieurs mots, l'app interroge Firestore sur le plus long, au plus 100 résultats, puis vérifie les autres mots sur le téléphone. Les fiches de l'utilisateur lui-même sont écartées des résultats.
+
+Les fiches sont tenues à jour par `LibrarySync`, qui tourne tant que l'app est ouverte. À chaque changement d'un cours, d'un chapitre, d'une définition ou du profil, il recalcule toutes les fiches de l'utilisateur, et `FirestoreListStore` n'écrit que celles qui ont changé. Il attend 1,5 seconde après le dernier changement, parce que renommer un cours modifie d'un coup les fiches de tous ses chapitres et définitions. Il attend aussi que toutes les collections soient chargées : sans ça, un chapitre pas encore reçu ferait supprimer sa fiche par erreur.
+
+Copier un élément de la librairie lit les documents publics d'origine (le cours, puis ses chapitres et définitions dont `visibility` vaut `PUBLIC`) et crée des copies privées, avec de nouveaux identifiants, sans progression ni échéances.
+
+## Écoles suggérées
+
+Quand un utilisateur enregistre son profil, son école est ajoutée à `schools` si elle n'y est pas encore. L'identifiant du document ignore la casse, les accents et la ponctuation : « ISEN Nantes » et « isen-nantes » sont la même école, et la première orthographe saisie est gardée. Le champ École du profil propose ensuite ces noms à tous les utilisateurs.
+
+## Règles de sécurité
+
+Les règles sont dans [`firestore.rules`](../firestore.rules), à la racine du dépôt. Elles ne se déploient pas toutes seules : il faut les republier dans la console Firebase (ou avec `firebase deploy --only firestore:rules`) à chaque modification, et le noter dans la section « Déploiement Firebase » de la PR.
+
+| Collection | Lecture | Création | Modification | Suppression |
+|---|---|---|---|---|
+| `courses`, `chapters`, `definitions` | propriétaire, ou tout utilisateur connecté si `PUBLIC` | avec son propre `ownerId` | propriétaire, sans changer `ownerId` | propriétaire |
+| `progress`, `deadlines` | propriétaire | avec son propre `ownerId` | propriétaire, sans changer `ownerId` | propriétaire |
+| `library` | tout utilisateur connecté | avec son propre `ownerId` | propriétaire, sans changer `ownerId` | propriétaire |
+| `schools` | tout utilisateur connecté | tout utilisateur connecté, un seul champ `name` de 1 à 100 caractères | jamais | jamais |
+| `users/{uid}` | l'utilisateur `uid` | l'utilisateur `uid` | l'utilisateur `uid` | l'utilisateur `uid` |
+
+Un document sans champ `visibility` est traité comme privé. Les requêtes de l'app filtrent toujours sur `visibility == "PUBLIC"` quand elles lisent les données d'un autre utilisateur : Firestore refuse une requête dont les résultats pourraient contenir un document interdit, même si aucun ne l'est en pratique.
+
+## Suppression du compte
+
+La suppression d'un compte se fait en trois étapes, chacune bloquant la suivante si elle échoue :
+
+1. reconnexion (mot de passe ou Google), exigée par Firebase pour une opération sensible ;
+2. suppression de tous les documents de l'utilisateur dans `courses`, `chapters`, `definitions`, `progress`, `deadlines` et `library`, puis de son profil dans `users`, par lots de 450 (Firestore limite un batch à 500 écritures) ;
+3. suppression du compte Firebase Authentication.
+
+Les documents à supprimer sont lus depuis le serveur et non depuis le cache : hors ligne, la suppression échoue tout de suite au lieu d'effacer seulement ce que le téléphone connaît. Le nom d'école ajouté à `schools` reste, puisqu'il n'est rattaché à aucun compte.
