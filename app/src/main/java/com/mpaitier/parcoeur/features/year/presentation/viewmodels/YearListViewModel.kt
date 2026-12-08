@@ -16,9 +16,7 @@ import com.mpaitier.parcoeur.features.year.domain.usecases.DeleteYearUseCase
 import com.mpaitier.parcoeur.features.year.domain.usecases.GetYearsUseCase
 import com.mpaitier.parcoeur.features.year.domain.usecases.UpdateYearUseCase
 import com.mpaitier.parcoeur.features.year.presentation.components.YearDraft
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
@@ -44,10 +42,6 @@ class YearListViewModel(
     private val deleteYearUseCase: DeleteYearUseCase,
     private val addRecentColorUseCase: AddRecentColorUseCase
 ) : ViewModel() {
-    // Year just created: the screen opens its periods right away, like a new course opens
-    private val _newYearId = MutableStateFlow<String?>(null)
-    val newYearId: StateFlow<String?> = _newYearId.asStateFlow()
-
     val uiState: StateFlow<YearListUiState> = combine(
         getYearsUseCase(),
         getCoursesUseCase(),
@@ -69,13 +63,9 @@ class YearListViewModel(
 
     fun addYear(draft: YearDraft) {
         viewModelScope.launch {
-            _newYearId.value = addYearUseCase(draft.level, draft.naming, draft.color, draft.periodType).id
+            addYearUseCase(draft.level, draft.naming, draft.color, draft.periodType)
             addRecentColorUseCase(draft.color)
         }
-    }
-
-    fun onNewYearShown() {
-        _newYearId.value = null
     }
 
     fun updateYear(id: String, draft: YearDraft) {
