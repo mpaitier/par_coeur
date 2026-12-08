@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -61,12 +62,16 @@ import com.mpaitier.parcoeur.features.flashcard.presentation.viewmodels.Flashcar
 import com.mpaitier.parcoeur.shared.components.EmptyState
 import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
 import kotlin.math.roundToInt
+import kotlin.random.Random
 
 private val CARD_HEIGHT = 260.dp
 private val CARD_CORNER = 16.dp
 private const val EXIT_DURATION_MS = 350
 private const val EXIT_DISTANCE = 1.2f
 private const val ARRIVAL_DAMPING = 0.75f
+
+// Largest tilt of the axis the card turns around, either way
+private const val MAX_FLIP_TILT = 60
 
 // Layers of the glow around a checked card
 private const val GLOW_LAYERS = 10
@@ -190,6 +195,9 @@ private fun TrainingCard(
     val offsetX = remember { Animatable(0f) }
     val offsetY = remember { Animatable(-areaHeight) }
     val currentOnCardGone by rememberUpdatedState(onCardGone)
+    // Each card turns around its own random axis, from a random side
+    val flipTilt = remember { Random.nextInt(-MAX_FLIP_TILT, MAX_FLIP_TILT + 1).toFloat() }
+    val flipDirection = remember { if (Random.nextBoolean()) 1f else -1f }
     // Green for an exact answer, red for anything else
     val glowColor = if (uiState.isExact) resultColor(FlashcardResult.RIGHT) else resultColor(FlashcardResult.WRONG)
     val glow by animateFloatAsState(targetValue = if (uiState.isChecked) 1f else 0f, label = "glow")
@@ -233,6 +241,8 @@ private fun TrainingCard(
             flipped = uiState.isChecked,
             modifier = Modifier.fillMaxSize(),
             shape = MaterialTheme.shapes.large,
+            axisAngle = flipTilt,
+            direction = flipDirection,
             front = { CardText(label = stringResource(R.string.flashcard_question), text = flashcard.question) },
             back = { CardText(label = stringResource(R.string.flashcard_answer), text = flashcard.answer) }
         )
@@ -261,8 +271,9 @@ private fun CardText(label: String, text: String) {
     }
 }
 
-// Before: "Valider". After: one button for an exact answer; otherwise the
-// user judges, with "Pas su" alone when nothing was written.
+// Before: "Valider". After, three places: "Non" on the left, "Un peu" in
+// the middle, "Oui" on the right. An exact answer only gets "Oui", an empty
+// one only "Non", each at its usual place.
 @Composable
 private fun TrainingActions(
     uiState: FlashcardTrainingUiState,
@@ -275,53 +286,38 @@ private fun TrainingActions(
         }
         return
     }
-    val enabled = uiState.leaving == null
-    when {
-        uiState.isExact -> Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            JudgeButton(
-                result = FlashcardResult.RIGHT,
-                label = R.string.action_validate,
-                enabled = enabled,
-                onJudge = onJudge
-            )
-        }
-
-        uiState.answer.isBlank() -> Row(modifier = Modifier.fillMaxWidth()) {
-            JudgeButton(
-                result = FlashcardResult.WRONG,
-                label = R.string.flashcard_judge_wrong,
-                enabled = enabled,
-                onJudge = onJudge
-            )
-        }
-
-        else -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    val shown = when {
+        uiState.isExact -> setOf(FlashcardResult.RIGHT)
+        uiState.answer.isBlank() -> setOf(FlashcardResult.WRONG)
+        else -> FlashcardResult.entries.toSet()
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (shown.size > 1) {
             Text(text = stringResource(R.string.flashcard_judge_question), style = MaterialTheme.typography.titleSmall)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                JudgeButton(
-                    result = FlashcardResult.WRONG,
-                    label = R.string.flashcard_judge_wrong,
-                    enabled = enabled,
-                    onJudge = onJudge,
-                    modifier = Modifier.weight(1f)
-                )
-                JudgeButton(
-                    result = FlashcardResult.ALMOST,
-                    label = R.string.flashcard_judge_almost,
-                    enabled = enabled,
-                    onJudge = onJudge,
-                    modifier = Modifier.weight(1f)
-                )
-                JudgeButton(
-                    result = FlashcardResult.RIGHT,
-                    label = R.string.flashcard_judge_right,
-                    enabled = enabled,
-                    onJudge = onJudge,
-                    modifier = Modifier.weight(1f)
-                )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlashcardResult.entries.forEach { result ->
+                if (result in shown) {
+                    JudgeButton(
+                        result = result,
+                        label = judgeLabel(result),
+                        enabled = uiState.leaving == null,
+                        onJudge = onJudge,
+                        modifier = Modifier.weight(1f)
+                    )
+                } else {
+                    Spacer(modifier = Modifier.weight(1f))
+                }
             }
         }
     }
+}
+
+@StringRes
+private fun judgeLabel(result: FlashcardResult): Int = when (result) {
+    FlashcardResult.WRONG -> R.string.flashcard_judge_wrong
+    FlashcardResult.ALMOST -> R.string.flashcard_judge_almost
+    FlashcardResult.RIGHT -> R.string.flashcard_judge_right
 }
 
 // A button in the color of its result, its symbol above the label

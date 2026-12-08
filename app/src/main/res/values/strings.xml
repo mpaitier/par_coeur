@@ -228,9 +228,9 @@
     <string name="flashcard_training_position">Carte %1$d sur %2$d</string>
     <string name="flashcard_my_answer">Ma réponse</string>
     <string name="flashcard_judge_question">Pas tout à fait la réponse attendue. Tu la connaissais&#160;?</string>
-    <string name="flashcard_judge_wrong">Pas su</string>
+    <string name="flashcard_judge_wrong">Non</string>
     <string name="flashcard_judge_almost">Un peu</string>
-    <string name="flashcard_judge_right">Su, juste des fautes</string>
+    <string name="flashcard_judge_right">Oui</string>
     <string name="flashcard_retry_missed">Refaire les ratées (%1$d)</string>
     <string name="flashcard_delete_message">La flashcard «&#160;%1$s&#160;» sera supprimée.</string>
 

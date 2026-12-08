@@ -25,6 +25,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryScrollableTabRow
@@ -296,10 +297,18 @@ private fun FlashcardGame(
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FlashcardStatus.entries.forEach { status ->
                 val result = status.result
+                val selected = status in filter.statuses
                 FilterChip(
-                    selected = status in filter.statuses,
+                    selected = selected,
                     onClick = { onStatusToggle(status) },
                     label = { Text(text = statusLabel(status)) },
+                    // A dark border on the chosen statuses, the colored icons alone do not show it
+                    border = FilterChipDefaults.filterChipBorder(
+                        enabled = true,
+                        selected = selected,
+                        selectedBorderColor = MaterialTheme.colorScheme.onSurface,
+                        selectedBorderWidth = SELECTED_BORDER_WIDTH
+                    ),
                     leadingIcon = if (result != null) {
                         { ResultBadge(result = result, size = 18.dp) }
                     } else {
@@ -453,6 +462,7 @@ private fun TurningSquare(
 
 private val SliderHeight = 40.dp
 private val CHAPTERS_MAX_HEIGHT = 136.dp
+private val SELECTED_BORDER_WIDTH = 2.dp
 private val ThumbSize = 32.dp
 private val SquareSize = 20.dp
 

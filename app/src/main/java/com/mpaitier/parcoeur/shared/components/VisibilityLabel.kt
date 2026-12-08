@@ -16,9 +16,10 @@ import com.mpaitier.parcoeur.R
 
 // "Dans la librairie" when the item is really shared, "Privé" when it was
 // made private itself. Nothing when it is public but its parent is not:
-// it simply follows the parent.
+// it simply follows the parent. iconOnly keeps the globe or the lock alone,
+// for small cards; the text is then read by screen readers only.
 @Composable
-fun VisibilityLabel(isShared: Boolean, isPublic: Boolean, modifier: Modifier = Modifier) {
+fun VisibilityLabel(isShared: Boolean, isPublic: Boolean, modifier: Modifier = Modifier, iconOnly: Boolean = false) {
     val (iconRes, textRes) = when {
         isShared -> R.drawable.ic_public to R.string.visibility_shared
         !isPublic -> R.drawable.ic_lock to R.string.visibility_private
@@ -27,16 +28,18 @@ fun VisibilityLabel(isShared: Boolean, isPublic: Boolean, modifier: Modifier = M
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
         Icon(
             painter = painterResource(iconRes),
-            contentDescription = null,
+            contentDescription = if (iconOnly) stringResource(textRes) else null,
             modifier = Modifier.size(16.dp),
             tint = MaterialTheme.colorScheme.primary
         )
-        Text(
-            text = stringResource(textRes),
-            modifier = Modifier.padding(start = 6.dp),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.primary
-        )
+        if (!iconOnly) {
+            Text(
+                text = stringResource(textRes),
+                modifier = Modifier.padding(start = 6.dp),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
     }
 }
 

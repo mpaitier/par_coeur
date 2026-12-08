@@ -14,12 +14,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mpaitier.parcoeur.R
 import com.mpaitier.parcoeur.features.flashcard.domain.entities.Flashcard
+import com.mpaitier.parcoeur.shared.components.VisibilityLabel
 
 private val CARD_HEIGHT = 200.dp
 
@@ -79,11 +81,15 @@ private fun GridFace(flashcard: Flashcard, showAnswer: Boolean, onFlip: () -> Un
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             FlashcardHistory(results = flashcard.recentResults)
-            Text(
-                text = shortReviewLabel(flashcard.lastReviewedAt),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = shortReviewLabel(flashcard.lastReviewedAt),
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                VisibilityLabel(isShared = flashcard.isShared, isPublic = flashcard.isPublic, iconOnly = true)
+            }
         }
     }
 }

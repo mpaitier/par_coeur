@@ -24,9 +24,11 @@ private const val QUARTER_TURN = 90f
 // Keeps the turn from looking stretched on large cards
 private const val CAMERA_DISTANCE = 16f
 
-// A card with two faces that turns around its vertical axis. The back face
-// shows once the card has turned past its edge. The card needs a bounded
-// size: each face fills it.
+// A card with two faces that turns over. The back face shows once the card
+// has turned past its edge. The card needs a bounded size: each face fills it.
+// axisAngle tilts the axis of the turn (0 = vertical axis, in degrees) and
+// direction (1 or -1) chooses the side it starts from. With a tilted axis the
+// card also spins a little, so it always lands straight.
 @Composable
 fun FlipCard(
     flipped: Boolean,
@@ -34,6 +36,8 @@ fun FlipCard(
     onClick: (() -> Unit)? = null,
     shape: Shape = MaterialTheme.shapes.large,
     colors: CardColors = CardDefaults.cardColors(),
+    axisAngle: Float = 0f,
+    direction: Float = 1f,
     front: @Composable BoxScope.() -> Unit,
     back: @Composable BoxScope.() -> Unit
 ) {
@@ -44,10 +48,14 @@ fun FlipCard(
     )
     Card(
         modifier = modifier
+            // Tilt the axis, turn around it, then spin back: a turn of a
+            // half circle ends exactly like a turn around the vertical axis
+            .graphicsLayer { rotationZ = axisAngle * (1f - 2f * rotation / HALF_TURN) }
             .graphicsLayer {
-                rotationY = rotation
+                rotationY = rotation * direction
                 cameraDistance = CAMERA_DISTANCE * density
             }
+            .graphicsLayer { rotationZ = -axisAngle }
             .clip(shape)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
         shape = shape,
