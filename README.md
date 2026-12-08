@@ -61,13 +61,13 @@ Un cours peut avoir des échéances (partiel, DS, oral) avec les chapitres à r�
 
 ### Librairie partagée
 
-Un cours, un chapitre ou une définition peut être rendu public. Un élément n'apparaît dans la librairie que si ses parents sont publics eux aussi, ce qui évite de partager par erreur le contenu d'un cours resté privé. La recherche porte sur les titres, les termes, les profs, l'école et la promo, avec un filtre par type de résultat. Copier un élément l'ajoute à ses propres cours sous forme de copie privée et indépendante, sans la progression de son auteur.
+Un cours, un chapitre ou une définition peut être rendu public. Un élément n'apparaît dans la librairie que si ses parents sont publics eux aussi, ce qui évite de partager par erreur le contenu d'un cours resté privé. Chaque résultat affiche le nom d'utilisateur de son auteur. La recherche porte sur les titres, les termes, les profs, l'école, la promo et l'auteur, un type de résultat à la fois. Les éléments dont le titre correspond passent en premier, et ceux trouvés seulement par le nom de leur cours sont rangés à part. Copier un élément l'ajoute à ses propres cours sous forme de copie privée et indépendante, sans la progression de son auteur. Un élément déjà copié est marqué comme tel et passe en fin de liste, ou disparaît avec le filtre « Pas encore ajoutés ».
 
 ### Compte, synchronisation et paramètres
 
 La connexion se fait par e-mail et mot de passe ou avec Google, et un compte Google peut aussi se voir ajouter un mot de passe. Les données sont dans Firestore avec un cache local : l'app fonctionne hors ligne et rattrape ses écritures au retour du réseau. La progression est propre à chaque utilisateur, donc un cours copié depuis la librairie repart de zéro.
 
-Les paramètres sont rangés en onglets : apparence (thème clair, sombre ou celui du téléphone), notifications, profil (école et promo, affichées avec les cours partagés) et compte (vérification de l'adresse, changement de mot de passe, déconnexion, suppression du compte avec toutes ses données).
+Les paramètres sont rangés en onglets : apparence (thème clair, sombre ou celui du téléphone), notifications, profil (nom d'utilisateur unique, école et promo, affichés avec les cours partagés) et compte (vérification de l'adresse, changement de mot de passe, déconnexion, suppression du compte avec toutes ses données).
 
 ## Stack
 

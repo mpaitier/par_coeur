@@ -217,6 +217,8 @@
     <string name="library_added_chapter">Chapitre déjà ajouté</string>
     <string name="library_added_definition">Définition déjà ajoutée</string>
     <string name="library_only_not_added">Pas encore ajoutés</string>
+    <string name="library_related_courses">Voir les cours associés (%1$d)</string>
+    <string name="library_related_chapters">Voir les chapitres et cours associés (%1$d)</string>
     <string name="library_pick_course">Dans quel cours&#160;?</string>
     <string name="library_pick_chapter">Dans quel chapitre&#160;?</string>
     <string name="library_no_course">Il faut d’abord créer un cours.</string>

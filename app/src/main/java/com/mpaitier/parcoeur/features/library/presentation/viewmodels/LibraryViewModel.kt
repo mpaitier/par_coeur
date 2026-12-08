@@ -15,7 +15,7 @@ import com.mpaitier.parcoeur.features.course.domain.usecases.GetCoursesUseCase
 import com.mpaitier.parcoeur.features.definition.domain.usecases.AddDefinitionUseCase
 import com.mpaitier.parcoeur.features.library.domain.entities.LibraryEntry
 import com.mpaitier.parcoeur.features.library.domain.entities.LibraryItemType
-import com.mpaitier.parcoeur.features.library.domain.entities.LibraryResult
+import com.mpaitier.parcoeur.features.library.domain.entities.LibrarySearchResults
 import com.mpaitier.parcoeur.features.library.domain.usecases.ArrangeLibraryResultsUseCase
 import com.mpaitier.parcoeur.features.library.domain.usecases.CopyChapterUseCase
 import com.mpaitier.parcoeur.features.library.domain.usecases.CopyCourseUseCase
@@ -25,6 +25,7 @@ import com.mpaitier.parcoeur.features.library.domain.usecases.SearchLibraryUseCa
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -44,10 +45,12 @@ data class LibraryUiState(
     val type: LibraryItemType = LibraryItemType.COURSE,
     // Hides the items the user already copied
     val onlyNotAdded: Boolean = false,
-    // Entries returned by the last search, before they are arranged
+    // Entries returned by the last search, before they are arranged, and the
+    // query that found them (the field may have changed since)
     val entries: List<LibraryEntry> = emptyList(),
-    // What the screen lists: not added first, already added after
-    val results: List<LibraryResult> = emptyList(),
+    val searchedQuery: String = "",
+    // Opens the section of the items found through their course or chapter
+    val relatedExpanded: Boolean = false,
     val isSearching: Boolean = false,
     // false until the first search: the screen explains what can be searched
     val hasSearched: Boolean = false,
@@ -70,11 +73,17 @@ class LibraryViewModel(
 ) : ViewModel() {
     private val _state = MutableStateFlow(LibraryUiState())
 
-    // Arranged again whenever the user copies or deletes something: a copied
-    // item turns into "already added" right away
-    val state: StateFlow<LibraryUiState> = combine(_state, observeAddedSourcesUseCase()) { current, added ->
-        current.copy(results = arrangeLibraryResultsUseCase(current.entries, added, current.onlyNotAdded))
-    }.stateInViewModel(viewModelScope, LibraryUiState())
+    // Read directly by the search field: an update that goes through another
+    // flow would reach the field late and move its cursor
+    val state: StateFlow<LibraryUiState> = _state.asStateFlow()
+
+    // What the screen lists: direct matches, then those found through their
+    // course or chapter. Arranged again whenever the user copies or deletes
+    // something, so a copied item turns into "already added" right away.
+    val results: StateFlow<LibrarySearchResults> =
+        combine(_state, observeAddedSourcesUseCase()) { current, added ->
+            arrangeLibraryResultsUseCase(current.entries, current.searchedQuery, added, current.onlyNotAdded)
+        }.stateInViewModel(viewModelScope, LibrarySearchResults())
 
     // Courses of the user, each with its chapters sorted by position
     val copyTargets: StateFlow<List<CopyTarget>> =
@@ -94,6 +103,8 @@ class LibraryViewModel(
 
     fun onOnlyNotAddedChange(onlyNotAdded: Boolean) = _state.update { it.copy(onlyNotAdded = onlyNotAdded) }
 
+    fun onRelatedExpandedChange(expanded: Boolean) = _state.update { it.copy(relatedExpanded = expanded) }
+
     // A new search replaces the one still running
     fun search() {
         val current = _state.value
@@ -104,6 +115,8 @@ class LibraryViewModel(
             _state.update {
                 it.copy(
                     entries = result.getOrDefault(emptyList()),
+                    searchedQuery = current.query,
+                    relatedExpanded = false,
                     isSearching = false,
                     hasSearched = true,
                     searchFailed = result.isFailure

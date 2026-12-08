@@ -1,5 +1,8 @@
 package com.mpaitier.parcoeur.features.library.presentation.screens
 
+import androidx.annotation.StringRes
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,11 +15,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -31,7 +36,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -40,6 +48,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mpaitier.parcoeur.R
 import com.mpaitier.parcoeur.features.library.domain.entities.LibraryEntry
 import com.mpaitier.parcoeur.features.library.domain.entities.LibraryItemType
+import com.mpaitier.parcoeur.features.library.domain.entities.LibraryResult
+import com.mpaitier.parcoeur.features.library.domain.entities.LibrarySearchResults
 import com.mpaitier.parcoeur.features.library.presentation.components.ChapterTargetDialog
 import com.mpaitier.parcoeur.features.library.presentation.components.CourseTargetDialog
 import com.mpaitier.parcoeur.features.library.presentation.components.LibraryResultCard
@@ -65,6 +75,7 @@ fun LibraryScreen(
     viewModel: LibraryViewModel = viewModel(factory = LibraryViewModel.Factory)
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val results by viewModel.results.collectAsStateWithLifecycle()
     val copyTargets by viewModel.copyTargets.collectAsStateWithLifecycle()
     // Entry waiting for the user to choose where its copy goes
     var pendingEntryId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -99,6 +110,8 @@ fun LibraryScreen(
                 )
                 LibraryResults(
                     state = state,
+                    results = results,
+                    onRelatedExpandedChange = viewModel::onRelatedExpandedChange,
                     onAdd = { entry ->
                         if (entry.type == LibraryItemType.COURSE) {
                             viewModel.copyCourse(entry)
@@ -121,7 +134,7 @@ fun LibraryScreen(
         }
     }
 
-    state.results.firstOrNull { it.entry.id == pendingEntryId }?.entry?.let { entry ->
+    (results.direct + results.related).firstOrNull { it.entry.id == pendingEntryId }?.entry?.let { entry ->
         when (entry.type) {
             LibraryItemType.COURSE -> Unit
 
@@ -216,29 +229,90 @@ private fun CopyFeedback(message: CopyMessage?) {
 }
 
 @Composable
-private fun LibraryResults(state: LibraryUiState, onAdd: (LibraryEntry) -> Unit) {
+private fun LibraryResults(
+    state: LibraryUiState,
+    results: LibrarySearchResults,
+    onRelatedExpandedChange: (Boolean) -> Unit,
+    onAdd: (LibraryEntry) -> Unit
+) {
     when {
         !state.hasSearched -> EmptyState(message = stringResource(R.string.library_intro))
 
         state.searchFailed -> EmptyState(message = stringResource(R.string.library_search_failed))
 
-        state.results.isEmpty() && !state.isSearching -> EmptyState(
-            message = stringResource(R.string.library_no_result)
-        )
+        results.isEmpty && !state.isSearching -> EmptyState(message = stringResource(R.string.library_no_result))
 
-        else -> LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 96.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            items(items = state.results, key = { it.entry.id }) { result ->
-                LibraryResultCard(
-                    entry = result.entry,
-                    alreadyAdded = result.alreadyAdded,
-                    enabled = !state.isCopying,
-                    onAdd = { onAdd(result.entry) }
-                )
+        else -> {
+            // With no direct match, the related items are the whole answer: shown at once
+            val relatedShown = state.relatedExpanded || results.direct.isEmpty()
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 96.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                resultItems(results = results.direct, isCopying = state.isCopying, onAdd = onAdd)
+                if (results.related.isNotEmpty()) {
+                    item(key = RELATED_HEADER_KEY) {
+                        RelatedHeader(
+                            type = state.type,
+                            count = results.related.size,
+                            expanded = relatedShown,
+                            onClick = { onRelatedExpandedChange(!relatedShown) }
+                        )
+                    }
+                    if (relatedShown) {
+                        resultItems(results = results.related, isCopying = state.isCopying, onAdd = onAdd)
+                    }
+                }
             }
         }
     }
+}
+
+private const val RELATED_HEADER_KEY = "related-header"
+
+private fun LazyListScope.resultItems(results: List<LibraryResult>, isCopying: Boolean, onAdd: (LibraryEntry) -> Unit) {
+    items(items = results, key = { it.entry.id }) { result ->
+        LibraryResultCard(
+            entry = result.entry,
+            alreadyAdded = result.alreadyAdded,
+            enabled = !isCopying,
+            onAdd = { onAdd(result.entry) }
+        )
+    }
+}
+
+// Opens or closes the items found through the name of their course or chapter
+@Composable
+private fun RelatedHeader(type: LibraryItemType, count: Int, expanded: Boolean, onClick: () -> Unit) {
+    val rotation by animateFloatAsState(targetValue = if (expanded) 180f else 0f, label = "related-arrow")
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.small)
+            .clickable(onClick = onClick)
+            .padding(vertical = 12.dp, horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text(
+            text = stringResource(relatedLabel(type), count),
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.primary
+        )
+        Icon(
+            painter = painterResource(R.drawable.ic_expand_more),
+            contentDescription = null,
+            modifier = Modifier.rotate(rotation),
+            tint = MaterialTheme.colorScheme.primary
+        )
+    }
+}
+
+// Courses never have related items: only chapters and definitions sit inside something
+@StringRes
+private fun relatedLabel(type: LibraryItemType): Int = when (type) {
+    LibraryItemType.COURSE, LibraryItemType.CHAPTER -> R.string.library_related_courses
+    LibraryItemType.DEFINITION -> R.string.library_related_chapters
 }

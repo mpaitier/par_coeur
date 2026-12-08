@@ -98,11 +98,36 @@ class LibraryUseCasesTest {
         val added = AddedSources(chapterIds = setOf("Anatomie"))
         val arrange = ArrangeLibraryResultsUseCase()
 
-        val all = arrange(entries, added, onlyNotAdded = false)
+        val all = arrange(entries, "bio", added, onlyNotAdded = false).related
         assertEquals(listOf("Botanique", "Zoologie", "Anatomie"), all.map { it.entry.title })
         assertEquals(listOf(false, false, true), all.map { it.alreadyAdded })
 
-        assertEquals(listOf("Botanique", "Zoologie"), arrange(entries, added, true).map { it.entry.title })
+        val notAdded = arrange(entries, "bio", added, onlyNotAdded = true).related
+        assertEquals(listOf("Botanique", "Zoologie"), notAdded.map { it.entry.title })
+    }
+
+    @Test
+    fun `items matching by their own title come before those found through their course`() {
+        val entries = listOf(
+            entry(LibraryItemType.CHAPTER, "Composants", "Semi-conducteurs"),
+            entry(LibraryItemType.CHAPTER, "Bases des semi-conducteurs", "Semi-conducteurs"),
+            entry(LibraryItemType.CHAPTER, "Jonction PN", "Semi-conducteurs")
+        )
+
+        val results = ArrangeLibraryResultsUseCase()(entries, "semi", AddedSources(), onlyNotAdded = false)
+
+        assertEquals(listOf("Bases des semi-conducteurs"), results.direct.map { it.entry.title })
+        assertEquals(listOf("Composants", "Jonction PN"), results.related.map { it.entry.title })
+    }
+
+    @Test
+    fun `a match on the teacher or the author is direct`() {
+        val byAuthor = entry(LibraryItemType.CHAPTER, "Composants", "Électronique").copy(author = "Frakas")
+
+        val results = ArrangeLibraryResultsUseCase()(listOf(byAuthor), "frak", AddedSources(), onlyNotAdded = false)
+
+        assertEquals(listOf("Composants"), results.direct.map { it.entry.title })
+        assertTrue(results.related.isEmpty())
     }
 
     @Test
