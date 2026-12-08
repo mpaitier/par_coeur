@@ -58,5 +58,5 @@ fun yearPlaceLabel(year: StudyYear, period: Int): String =
 fun seasonColor(season: Season): Color = when (season) {
     Season.AUTUMN -> Color(0xFFC8642A)
     Season.WINTER -> Color(0xFF3F7FB5)
-    Season.SPRING -> Color(0xFF4E9A4A)
+    Season.SPRING -> Color(0xFFE0739B)
 }
