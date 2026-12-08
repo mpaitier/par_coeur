@@ -15,8 +15,13 @@ sealed interface Route {
     @Serializable
     data object ProfileSetup : Route
 
+    // Home: the years of study
     @Serializable
-    data object CourseList : Route
+    data object YearList : Route
+
+    // Courses of one period of a year; an empty yearId lists the courses without a year
+    @Serializable
+    data class CourseList(val yearId: String, val period: Int) : Route
 
     @Serializable
     data object Calendar : Route

@@ -29,6 +29,7 @@ import com.mpaitier.parcoeur.R
 import com.mpaitier.parcoeur.features.course.domain.entities.Course
 import com.mpaitier.parcoeur.features.deadline.domain.entities.Deadline
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningProgress
+import com.mpaitier.parcoeur.shared.components.ItemAction
 import com.mpaitier.parcoeur.shared.components.ItemActionsMenu
 import com.mpaitier.parcoeur.shared.components.VisibilityLabel
 import com.mpaitier.parcoeur.shared.components.countdownLabel
@@ -49,6 +50,7 @@ fun CourseCard(
     onEdit: () -> Unit,
     onDelete: () -> Unit,
     onToggleVisibility: () -> Unit,
+    onMove: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card(onClick = onClick, modifier = modifier.fillMaxWidth()) {
@@ -92,7 +94,14 @@ fun CourseCard(
                 onEdit = onEdit,
                 onDelete = onDelete,
                 modifier = Modifier.padding(top = 4.dp),
-                extraActions = listOf(visibilityAction(isPublic = course.isPublic, onToggle = onToggleVisibility))
+                extraActions = listOf(
+                    ItemAction(
+                        text = stringResource(R.string.course_move),
+                        iconRes = R.drawable.ic_move,
+                        onClick = onMove
+                    ),
+                    visibilityAction(isPublic = course.isPublic, onToggle = onToggleVisibility)
+                )
             )
         }
     }

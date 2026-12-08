@@ -1,5 +1,6 @@
 package com.mpaitier.parcoeur.features.course.presentation.screens
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -51,6 +52,11 @@ import com.mpaitier.parcoeur.features.course.presentation.viewmodels.CourseListU
 import com.mpaitier.parcoeur.features.course.presentation.viewmodels.CourseListViewModel
 import com.mpaitier.parcoeur.features.deadline.domain.entities.Deadline
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningProgress
+import com.mpaitier.parcoeur.features.year.domain.entities.StudyYear
+import com.mpaitier.parcoeur.features.year.domain.entities.YearPlace
+import com.mpaitier.parcoeur.features.year.presentation.components.YearDraft
+import com.mpaitier.parcoeur.features.year.presentation.components.YearPlaceDialog
+import com.mpaitier.parcoeur.features.year.presentation.components.yearPlaceLabel
 import com.mpaitier.parcoeur.shared.components.ColorPickerDialog
 import com.mpaitier.parcoeur.shared.components.ConfirmDeleteDialog
 import com.mpaitier.parcoeur.shared.components.EmptyState
@@ -59,16 +65,18 @@ import com.mpaitier.parcoeur.shared.components.FloatingButtonsState
 import com.mpaitier.parcoeur.shared.components.InlineCreationCard
 import com.mpaitier.parcoeur.shared.components.MainDestination
 import com.mpaitier.parcoeur.shared.components.MainFloatingButtons
-import com.mpaitier.parcoeur.shared.components.ParCoeurLogoTopAppBar
+import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
 import com.mpaitier.parcoeur.shared.components.mainMenuItems
 import com.mpaitier.parcoeur.shared.components.presetColors
 import java.time.LocalDate
 
 private const val NEW_COURSE_KEY = "new-course"
+private const val UNPLACED_INFO_KEY = "unplaced-info"
 private val NewCourseStripeWidth = 48.dp
 
 @Composable
 fun CourseListScreen(
+    onBack: () -> Unit,
     onCourseClick: (courseId: String) -> Unit,
     onCalendarClick: () -> Unit,
     onLibraryClick: () -> Unit,
@@ -78,9 +86,16 @@ fun CourseListScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val newCourseId by viewModel.newCourseId.collectAsStateWithLifecycle()
+    // Back to the years, by the arrow or the system: the app will open there next time
+    val leave = {
+        viewModel.leave()
+        onBack()
+    }
+    BackHandler(onBack = leave)
 
     CourseListContent(
         uiState = uiState,
+        onBack = leave,
         onCourseClick = onCourseClick,
         onCalendarClick = onCalendarClick,
         onLibraryClick = onLibraryClick,
@@ -90,6 +105,7 @@ fun CourseListScreen(
         onUpdateCourse = viewModel::updateCourse,
         onDeleteCourse = viewModel::deleteCourse,
         onSetCourseVisibility = viewModel::setCourseVisibility,
+        moveActions = MoveCourseActions(onMove = viewModel::moveCourse, onCreateYear = viewModel::addYear),
         newCourseId = newCourseId,
         newCourseTeachers = NewCourseTeacherActions(
             onAdd = viewModel::addTeacher,
@@ -98,6 +114,16 @@ fun CourseListScreen(
             onDone = viewModel::dismissNewCourse
         )
     )
+}
+
+// Moving a course to another year or period, creating a year on the way if needed
+private class MoveCourseActions(
+    val onMove: (courseId: String, target: YearPlace) -> Unit,
+    val onCreateYear: (draft: YearDraft, onCreated: (StudyYear) -> Unit) -> Unit
+) {
+    companion object {
+        val NONE = MoveCourseActions(onMove = { _, _ -> }, onCreateYear = { _, _ -> })
+    }
 }
 
 // Teachers of the course just created, offered once in a dialog
@@ -120,6 +146,7 @@ private class NewCourseTeacherActions(
 @Composable
 private fun CourseListContent(
     uiState: CourseListUiState,
+    onBack: () -> Unit,
     onCourseClick: (id: String) -> Unit,
     onCalendarClick: () -> Unit,
     onLibraryClick: () -> Unit,
@@ -129,6 +156,7 @@ private fun CourseListContent(
     onUpdateCourse: (id: String, name: String, color: Int, numberedChapters: Boolean) -> Unit,
     onDeleteCourse: (id: String) -> Unit,
     onSetCourseVisibility: (id: String, isPublic: Boolean) -> Unit,
+    moveActions: MoveCourseActions,
     newCourseId: String?,
     newCourseTeachers: NewCourseTeacherActions
 ) {
@@ -138,9 +166,10 @@ private fun CourseListContent(
     // Only ids are saved: they survive a rotation, unlike Course objects
     var deletingCourseId by rememberSaveable { mutableStateOf<String?>(null) }
     var publishingCourseId by rememberSaveable { mutableStateOf<String?>(null) }
+    var movingCourseId by rememberSaveable { mutableStateOf<String?>(null) }
 
     Scaffold(
-        topBar = { ParCoeurLogoTopAppBar() }
+        topBar = { ParCoeurTopAppBar(title = placeTitle(uiState), onBack = onBack) }
     ) { padding ->
         Box(
             modifier = Modifier
@@ -174,6 +203,7 @@ private fun CourseListContent(
                     )
                 },
                 onDelete = { deletingCourseId = it },
+                onMove = { movingCourseId = it },
                 onToggleVisibility = { course ->
                     // Making a course public is confirmed, making it private is not
                     if (course.isPublic) {
@@ -192,7 +222,7 @@ private fun CourseListContent(
                     onLibraryClick = onLibraryClick,
                     onSettingsClick = onSettingsClick
                 ),
-                addAction = if (draft != null) {
+                addAction = if (draft != null || uiState.place.isUnplaced) {
                     null
                 } else {
                     // Each new course starts with a different preset color
@@ -252,6 +282,23 @@ private fun CourseListContent(
         )
     }
 
+    uiState.courses.firstOrNull { it.course.id == movingCourseId }?.course?.let { course ->
+        YearPlaceDialog(
+            title = stringResource(R.string.course_move_title),
+            confirmLabel = stringResource(R.string.course_move),
+            years = uiState.years,
+            initialPlace = YearPlace(course.yearId, course.period),
+            recentColors = uiState.recentColors,
+            onCreateYear = moveActions.onCreateYear,
+            onConfirm = { target ->
+                movingCourseId = null
+                moveActions.onMove(course.id, target)
+            },
+            onDismiss = { movingCourseId = null },
+            message = course.name
+        )
+    }
+
     uiState.courses.firstOrNull { it.course.id == deletingCourseId }?.course?.let { course ->
         ConfirmDeleteDialog(
             title = stringResource(R.string.course_delete_title),
@@ -288,6 +335,7 @@ private fun CourseListBody(
     onCourseClick: (id: String) -> Unit,
     onEdit: (Course) -> Unit,
     onDelete: (id: String) -> Unit,
+    onMove: (id: String) -> Unit,
     onToggleVisibility: (Course) -> Unit
 ) {
     val listState = rememberLazyListState()
@@ -300,6 +348,15 @@ private fun CourseListBody(
 
         uiState.courses.isEmpty() && !isCreating -> EmptyState(
             message = stringResource(R.string.course_list_empty)
+        )
+
+        uiState.place.isUnplaced -> UnplacedCourseList(
+            uiState = uiState,
+            onCourseClick = onCourseClick,
+            onEdit = onEdit,
+            onDelete = onDelete,
+            onMove = onMove,
+            onToggleVisibility = onToggleVisibility
         )
 
         else -> LazyColumn(
@@ -323,6 +380,7 @@ private fun CourseListBody(
                         onClick = { onCourseClick(course.id) },
                         onEdit = { onEdit(course) },
                         onDelete = { onDelete(course.id) },
+                        onMove = { onMove(course.id) },
                         onToggleVisibility = { onToggleVisibility(course) }
                     )
                 }
@@ -333,6 +391,57 @@ private fun CourseListBody(
                 }
             }
         }
+    }
+}
+
+// Courses created before years existed: no creation here, they are only moved away
+@Composable
+private fun UnplacedCourseList(
+    uiState: CourseListUiState,
+    onCourseClick: (id: String) -> Unit,
+    onEdit: (Course) -> Unit,
+    onDelete: (id: String) -> Unit,
+    onMove: (id: String) -> Unit,
+    onToggleVisibility: (Course) -> Unit
+) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 88.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        item(key = UNPLACED_INFO_KEY) {
+            Text(
+                text = stringResource(R.string.year_unplaced_info),
+                modifier = Modifier.padding(bottom = 8.dp),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        items(items = uiState.courses, key = { it.course.id }) { item ->
+            val course = item.course
+            CourseCard(
+                course = course,
+                progress = item.progress,
+                nextDeadline = item.nextDeadline,
+                today = uiState.today,
+                onClick = { onCourseClick(course.id) },
+                onEdit = { onEdit(course) },
+                onDelete = { onDelete(course.id) },
+                onMove = { onMove(course.id) },
+                onToggleVisibility = { onToggleVisibility(course) }
+            )
+        }
+    }
+}
+
+// "L1 · S1", or "Sans année" for the courses created before years existed
+@Composable
+private fun placeTitle(uiState: CourseListUiState): String {
+    val year = uiState.year
+    return when {
+        uiState.place.isUnplaced -> stringResource(R.string.year_unplaced)
+        year != null -> yearPlaceLabel(year, uiState.place.period)
+        else -> stringResource(R.string.menu_courses)
     }
 }
 
@@ -410,6 +519,7 @@ private fun CourseListPreview() {
                 today = today,
                 isLoading = false
             ),
+            onBack = {},
             onCourseClick = {},
             onCalendarClick = {},
             onLibraryClick = {},
@@ -420,7 +530,8 @@ private fun CourseListPreview() {
             newCourseTeachers = NewCourseTeacherActions.NONE,
             onUpdateCourse = { _, _, _, _ -> },
             onDeleteCourse = {},
-            onSetCourseVisibility = { _, _ -> }
+            onSetCourseVisibility = { _, _ -> },
+            moveActions = MoveCourseActions.NONE
         )
     }
 }

@@ -32,7 +32,9 @@ L'APK signé de chaque version est publié sur la page [Releases](https://github
 
 ### Cours, chapitres et définitions
 
-L'accueil liste les cours. Chaque carte affiche le nombre de définitions apprises, la prochaine échéance avec son compte à rebours (J-9, demain, aujourd'hui) et un repère quand le cours est partagé dans la librairie. Un cours a sa propre couleur, choisie dans une palette, parmi les couleurs récentes ou à la main (code hexadécimal, teinte, saturation, luminosité), et tous ses écrans en prennent la teinte.
+L'accueil liste les années d'étude (L1 à M2, ou 1re à 5e année), chacune avec sa couleur et découpée en semestres ou en trimestres. Toucher une année propose ses périodes, aux couleurs des saisons (automne, hiver, printemps), puis ouvre les cours de la période choisie. L'app rouvre la dernière période consultée, sauf si on l'a quittée sur la liste des années. Un cours peut être déplacé dans une autre année ou période depuis son menu.
+
+Chaque carte de cours affiche le nombre de définitions apprises, la prochaine échéance avec son compte à rebours (J-9, demain, aujourd'hui) et un repère quand le cours est partagé dans la librairie. Un cours a sa propre couleur, choisie dans une palette, parmi les couleurs récentes ou à la main (code hexadécimal, teinte, saturation, luminosité), et tous ses écrans en prennent la teinte.
 
 Les chapitres peuvent être numérotés automatiquement et se trient par ordre de création, par ordre alphabétique ou par numéro. On note les profs d'un cours, puis ceux de chaque chapitre parmi eux. Supprimer un cours supprime aussi ses chapitres, ses définitions et ses échéances, après confirmation.
 

@@ -296,4 +296,38 @@
     <string name="auth_error_network">Pas de connexion internet</string>
     <string name="auth_error_unknown">Une erreur est survenue, merci de réessayer</string>
     <string name="auth_error_passwords_mismatch">Les mots de passe ne correspondent pas</string>
+    <!-- Years of study -->
+    <string name="year_list_empty">Aucune année pour l’instant. Commence par créer ton année d’étude.</string>
+    <string name="year_add">Nouvelle année</string>
+    <string name="year_edit_title">Modifier l’année</string>
+    <string name="year_color_label">Couleur de l’année</string>
+    <string name="year_semesters">Semestres</string>
+    <string name="year_trimesters">Trimestres</string>
+    <string name="year_degree_1">L1</string>
+    <string name="year_degree_2">L2</string>
+    <string name="year_degree_3">L3</string>
+    <string name="year_degree_4">M1</string>
+    <string name="year_degree_5">M2</string>
+    <string name="year_number_1">1re année</string>
+    <string name="year_number_2">2e année</string>
+    <string name="year_number_3">3e année</string>
+    <string name="year_number_4">4e année</string>
+    <string name="year_number_5">5e année</string>
+    <string name="period_semester">S%1$d</string>
+    <string name="period_trimester">T%1$d</string>
+    <string name="year_place">%1$s · %2$s</string>
+    <plurals name="year_course_count">
+        <item quantity="one">%1$d cours</item>
+        <item quantity="many">%1$d cours</item>
+        <item quantity="other">%1$d cours</item>
+    </plurals>
+    <string name="year_summary">%1$s · %2$s</string>
+    <string name="year_unplaced">Sans année</string>
+    <string name="year_unplaced_info">Cours créés avant les années. Déplace-les dans une année avec le menu de chaque cours.</string>
+    <string name="year_delete_title">Supprimer cette année&#160;?</string>
+    <string name="year_delete_message">«&#160;%1$s&#160;» sera supprimée, avec ses %2$d cours, leurs chapitres, définitions et échéances.</string>
+    <string name="year_new_entry">Créer une année…</string>
+    <string name="year_none_yet">Crée d’abord une année.</string>
+    <string name="course_move">Déplacer</string>
+    <string name="course_move_title">Déplacer le cours</string>
 </resources>

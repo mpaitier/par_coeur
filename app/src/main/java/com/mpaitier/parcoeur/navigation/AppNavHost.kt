@@ -30,6 +30,8 @@ import com.mpaitier.parcoeur.features.definition.presentation.screens.Definition
 import com.mpaitier.parcoeur.features.learning.presentation.screens.ExerciseScreen
 import com.mpaitier.parcoeur.features.library.presentation.screens.LibraryScreen
 import com.mpaitier.parcoeur.features.settings.presentation.screens.SettingsScreen
+import com.mpaitier.parcoeur.features.year.domain.usecases.GetLastPlaceUseCase
+import com.mpaitier.parcoeur.features.year.presentation.screens.YearListScreen
 import com.mpaitier.parcoeur.shared.components.rememberFloatingButtonsState
 import kotlinx.coroutines.delay
 
@@ -56,7 +58,13 @@ private fun AppNavGraph(signedIn: Boolean, needsProfileSetup: Boolean?) {
     // The menu and add buttons keep the place chosen by the user on every main screen
     val floatingButtons = rememberFloatingButtonsState(AppContainer.floatingButtonsStore)
     // Chosen once: later sign ins and sign outs navigate instead of rebuilding the graph
-    val startDestination: Route = remember { if (signedIn) Route.CourseList else Route.SignIn }
+    val startDestination: Route = remember { if (signedIn) Route.YearList else Route.SignIn }
+    // The period left open last time, reopened above the years at launch
+    val lastPlace = remember { if (signedIn) GetLastPlaceUseCase(AppContainer.lastPlaceRepository)() else null }
+
+    LaunchedEffect(Unit) {
+        lastPlace?.let { navController.navigate(Route.CourseList(it.yearId, it.period)) }
+    }
 
     LaunchedEffect(signedIn, needsProfileSetup) {
         val destination = navController.currentDestination
@@ -68,7 +76,7 @@ private fun AppNavGraph(signedIn: Boolean, needsProfileSetup: Boolean?) {
         val target = when {
             !signedIn -> Route.SignIn.takeIf { !onAuthScreen }
             needsProfileSetup == true -> Route.ProfileSetup.takeIf { !onProfileSetup }
-            onAuthScreen || (onProfileSetup && needsProfileSetup == false) -> Route.CourseList
+            onAuthScreen || (onProfileSetup && needsProfileSetup == false) -> Route.YearList
             else -> null
         }
         // The back stack is cleared: going back must not cross the sign in
@@ -92,8 +100,19 @@ private fun AppNavGraph(signedIn: Boolean, needsProfileSetup: Boolean?) {
             ProfileSetupScreen()
         }
 
+        composable<Route.YearList> {
+            YearListScreen(
+                onOpenPlace = { place -> navController.navigate(Route.CourseList(place.yearId, place.period)) },
+                onCalendarClick = { navController.openMainScreen(Route.Calendar) },
+                onLibraryClick = { navController.openMainScreen(Route.Library) },
+                onSettingsClick = { navController.openMainScreen(Route.Settings) },
+                floatingButtons = floatingButtons
+            )
+        }
+
         composable<Route.CourseList> {
             CourseListScreen(
+                onBack = { navController.popBackStack() },
                 onCourseClick = { courseId -> navController.navigate(Route.ChapterList(courseId)) },
                 onCalendarClick = { navController.openMainScreen(Route.Calendar) },
                 onLibraryClick = { navController.openMainScreen(Route.Library) },
@@ -102,10 +121,10 @@ private fun AppNavGraph(signedIn: Boolean, needsProfileSetup: Boolean?) {
             )
         }
 
-        // Main screens reached from the menu: going back always leads to the courses
+        // Main screens reached from the menu: going back always leads to the courses (or the years)
         composable<Route.Calendar> {
             CalendarScreen(
-                onCoursesClick = { navController.popBackStack<Route.CourseList>(inclusive = false) },
+                onCoursesClick = { navController.openCourses() },
                 onLibraryClick = { navController.openMainScreen(Route.Library) },
                 onSettingsClick = { navController.openMainScreen(Route.Settings) },
                 floatingButtons = floatingButtons
@@ -114,11 +133,11 @@ private fun AppNavGraph(signedIn: Boolean, needsProfileSetup: Boolean?) {
 
         composable<Route.Library> {
             LibraryScreen(
-                onCoursesClick = { navController.popBackStack<Route.CourseList>(inclusive = false) },
+                onCoursesClick = { navController.openCourses() },
                 onCalendarClick = { navController.openMainScreen(Route.Calendar) },
                 onSettingsClick = { navController.openMainScreen(Route.Settings) },
                 onOpenCourse = { courseId ->
-                    navController.popBackStack<Route.CourseList>(inclusive = false)
+                    navController.popBackStack<Route.YearList>(inclusive = false)
                     navController.navigate(Route.ChapterList(courseId))
                 },
                 floatingButtons = floatingButtons
@@ -127,7 +146,7 @@ private fun AppNavGraph(signedIn: Boolean, needsProfileSetup: Boolean?) {
 
         composable<Route.Settings> {
             SettingsScreen(
-                onCoursesClick = { navController.popBackStack<Route.CourseList>(inclusive = false) },
+                onCoursesClick = { navController.openCourses() },
                 onCalendarClick = { navController.openMainScreen(Route.Calendar) },
                 onLibraryClick = { navController.openMainScreen(Route.Library) },
                 floatingButtons = floatingButtons
@@ -195,11 +214,32 @@ private fun AppNavGraph(signedIn: Boolean, needsProfileSetup: Boolean?) {
     }
 }
 
-// Calendar and settings sit right above the courses: switching between them
-// replaces the current one, so going back always leads to the courses
+// Calendar, library and settings sit right above the courses (or the years
+// when no period is open): switching between them replaces the current one,
+// so going back always leads to the courses
 private fun NavController.openMainScreen(route: Route) {
+    val coursesOpen = hasCourseList()
     navigate(route) {
-        popUpTo<Route.CourseList>()
+        if (coursesOpen) popUpTo<Route.CourseList>() else popUpTo<Route.YearList>()
         launchSingleTop = true
     }
 }
+
+// "Courses" in the menu: the open period, or the last one, or the years
+private fun NavController.openCourses() {
+    if (hasCourseList()) {
+        popBackStack<Route.CourseList>(inclusive = false)
+        return
+    }
+    val place = GetLastPlaceUseCase(AppContainer.lastPlaceRepository)()
+    if (place == null) {
+        popBackStack<Route.YearList>(inclusive = false)
+    } else {
+        navigate(Route.CourseList(place.yearId, place.period)) {
+            popUpTo<Route.YearList>()
+            launchSingleTop = true
+        }
+    }
+}
+
+private fun NavController.hasCourseList(): Boolean = runCatching { getBackStackEntry<Route.CourseList>() }.isSuccess
