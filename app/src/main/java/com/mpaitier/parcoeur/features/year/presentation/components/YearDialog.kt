@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -38,7 +37,7 @@ data class YearDraft(
     }
 }
 
-// Level, color and split of a year. The switch is off for semesters, on for trimesters.
+// Level, color and split (semesters or trimesters) of a year.
 // editing changes the title and the confirm button.
 @Composable
 fun YearDialog(
@@ -69,21 +68,10 @@ fun YearDialog(
                     )
                     ColorSwatch(color = draft.color, onClick = { showColorPicker = true })
                 }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    val trimesters = draft.periodType == PeriodType.TRIMESTER
-                    SplitLabel(text = stringResource(R.string.year_semesters), active = !trimesters)
-                    Switch(
-                        checked = trimesters,
-                        onCheckedChange = { checked ->
-                            draft = draft.copy(periodType = if (checked) PeriodType.TRIMESTER else PeriodType.SEMESTER)
-                        }
-                    )
-                    SplitLabel(text = stringResource(R.string.year_trimesters), active = trimesters)
-                }
+                PeriodTypeSelector(
+                    type = draft.periodType,
+                    onChange = { type -> draft = draft.copy(periodType = type) }
+                )
             }
         },
         confirmButton = {
@@ -109,13 +97,4 @@ fun YearDialog(
             onDismiss = { showColorPicker = false }
         )
     }
-}
-
-@Composable
-private fun SplitLabel(text: String, active: Boolean) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.bodyLarge,
-        color = if (active) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
-    )
 }
