@@ -48,6 +48,14 @@ sealed interface Route {
     @Serializable
     data class DefinitionDetail(val definitionId: String, val startEditing: Boolean = false) : Route
 
+    // An empty flashcardId creates a new flashcard in the chapter, otherwise edits it
+    @Serializable
+    data class FlashcardEditor(val chapterId: String, val flashcardId: String = "") : Route
+
+    // A flashcard in full screen
+    @Serializable
+    data class FlashcardDetail(val flashcardId: String) : Route
+
     @Serializable
     data class Exercise(val definitionId: String, val queue: String = "") : Route {
         // Definitions to practice after this one, in order

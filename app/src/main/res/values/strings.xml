@@ -192,6 +192,33 @@
 
     <!-- Chapter tabs -->
     <string name="chapter_tab_definitions">Définitions</string>
+    <string name="chapter_tab_flashcards">Flashcards</string>
+
+    <!-- Flashcards -->
+    <string name="flashcard_title">Flashcard</string>
+    <string name="flashcard_list_empty">Aucune flashcard dans ce chapitre.</string>
+    <string name="flashcard_add">Nouvelle flashcard</string>
+    <string name="flashcard_edit">Modifier la flashcard</string>
+    <string name="flashcard_question">Question</string>
+    <string name="flashcard_answer">Réponse</string>
+    <string name="flashcard_placeholder">Écrire ici</string>
+    <string name="flashcard_flip">Retourner la carte</string>
+    <string name="flashcard_add_another">En ajouter une autre&#160;?</string>
+    <string name="flashcard_added">«&#160;%1$s&#160;» ajoutée</string>
+    <string name="flashcard_missing_question">Entrer une question</string>
+    <string name="flashcard_missing_answer_flip">Entrer la réponse&#160;: retourner la carte</string>
+    <string name="flashcard_missing_answer">Entrer la réponse</string>
+    <string name="flashcard_answer_hidden">Réponse masquée</string>
+    <string name="flashcard_answer_reveal">Toucher la carte pour afficher la réponse</string>
+    <string name="flashcard_answer_hide">Toucher la carte pour la masquer</string>
+    <string name="flashcard_never_reviewed">Jamais révisée</string>
+    <string name="flashcard_history">Derniers résultats&#160;: %1$s</string>
+    <string name="flashcard_result_wrong">Faux</string>
+    <string name="flashcard_result_almost">Presque</string>
+    <string name="flashcard_result_right">Vrai</string>
+    <string name="flashcard_not_found">Cette flashcard n’existe plus.</string>
+    <string name="flashcard_delete_title">Supprimer cette flashcard&#160;?</string>
+    <string name="flashcard_delete_message">La flashcard «&#160;%1$s&#160;» sera supprimée.</string>
 
     <!-- Definition creation -->
     <string name="definition_add_another">En ajouter une autre&#160;?</string>

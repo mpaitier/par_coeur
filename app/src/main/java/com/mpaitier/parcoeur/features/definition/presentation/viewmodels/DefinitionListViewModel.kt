@@ -13,6 +13,8 @@ import com.mpaitier.parcoeur.core.utils.stateInViewModel
 import com.mpaitier.parcoeur.features.chapter.domain.usecases.GetChapterUseCase
 import com.mpaitier.parcoeur.features.definition.domain.entities.Definition
 import com.mpaitier.parcoeur.features.definition.domain.usecases.GetDefinitionsUseCase
+import com.mpaitier.parcoeur.features.flashcard.domain.entities.Flashcard
+import com.mpaitier.parcoeur.features.flashcard.domain.usecases.GetFlashcardsUseCase
 import com.mpaitier.parcoeur.features.learning.domain.entities.ExerciseFilter
 import com.mpaitier.parcoeur.features.learning.domain.usecases.PickExerciseDefinitionsUseCase
 import com.mpaitier.parcoeur.navigation.Route
@@ -22,6 +24,7 @@ import kotlinx.coroutines.flow.combine
 data class DefinitionListUiState(
     val chapterTitle: String = "",
     val definitions: List<Definition> = emptyList(),
+    val flashcards: List<Flashcard> = emptyList(),
     val isLoading: Boolean = true
 )
 
@@ -29,15 +32,22 @@ class DefinitionListViewModel(
     savedStateHandle: SavedStateHandle,
     getChapterUseCase: GetChapterUseCase,
     getDefinitionsUseCase: GetDefinitionsUseCase,
+    getFlashcardsUseCase: GetFlashcardsUseCase,
     private val pickExerciseDefinitionsUseCase: PickExerciseDefinitionsUseCase
 ) : ViewModel() {
     private val chapterId = savedStateHandle.toRoute<Route.DefinitionList>().chapterId
 
     val uiState: StateFlow<DefinitionListUiState> = combine(
         getChapterUseCase(chapterId),
-        getDefinitionsUseCase(chapterId)
-    ) { chapter, definitions ->
-        DefinitionListUiState(chapterTitle = chapter?.title.orEmpty(), definitions = definitions, isLoading = false)
+        getDefinitionsUseCase(chapterId),
+        getFlashcardsUseCase(chapterId)
+    ) { chapter, definitions, flashcards ->
+        DefinitionListUiState(
+            chapterTitle = chapter?.title.orEmpty(),
+            definitions = definitions,
+            flashcards = flashcards,
+            isLoading = false
+        )
     }.stateInViewModel(viewModelScope, DefinitionListUiState())
 
     // The games dialog is opened from the screen, which collects the state
@@ -58,6 +68,7 @@ class DefinitionListViewModel(
                     savedStateHandle = createSavedStateHandle(),
                     getChapterUseCase = GetChapterUseCase(AppContainer.chapterRepository),
                     getDefinitionsUseCase = GetDefinitionsUseCase(AppContainer.definitionRepository),
+                    getFlashcardsUseCase = GetFlashcardsUseCase(AppContainer.flashcardRepository),
                     pickExerciseDefinitionsUseCase = PickExerciseDefinitionsUseCase()
                 )
             }

@@ -19,13 +19,15 @@ import com.mpaitier.parcoeur.features.course.domain.usecases.GetCourseColorUseCa
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 
-// What a screen inside a course knows: the course itself, a chapter or a definition
+// What a screen inside a course knows: the course itself, a chapter, a definition or a flashcard
 sealed interface CourseColorSource {
     data class Course(val courseId: String) : CourseColorSource
 
     data class Chapter(val chapterId: String) : CourseColorSource
 
     data class Definition(val definitionId: String) : CourseColorSource
+
+    data class Flashcard(val flashcardId: String) : CourseColorSource
 }
 
 class CourseColorViewModel(color: Flow<Int?>) : ViewModel() {
@@ -37,13 +39,15 @@ class CourseColorViewModel(color: Flow<Int?>) : ViewModel() {
                 val useCase = GetCourseColorUseCase(
                     AppContainer.courseRepository,
                     AppContainer.chapterRepository,
-                    AppContainer.definitionRepository
+                    AppContainer.definitionRepository,
+                    AppContainer.flashcardRepository
                 )
                 CourseColorViewModel(
                     when (source) {
                         is CourseColorSource.Course -> useCase.forCourse(source.courseId)
                         is CourseColorSource.Chapter -> useCase.forChapter(source.chapterId)
                         is CourseColorSource.Definition -> useCase.forDefinition(source.definitionId)
+                        is CourseColorSource.Flashcard -> useCase.forFlashcard(source.flashcardId)
                     }
                 )
             }

@@ -27,6 +27,8 @@ import com.mpaitier.parcoeur.features.deadline.presentation.screens.DeadlineList
 import com.mpaitier.parcoeur.features.definition.presentation.screens.DefinitionCreationScreen
 import com.mpaitier.parcoeur.features.definition.presentation.screens.DefinitionDetailScreen
 import com.mpaitier.parcoeur.features.definition.presentation.screens.DefinitionListScreen
+import com.mpaitier.parcoeur.features.flashcard.presentation.screens.FlashcardDetailScreen
+import com.mpaitier.parcoeur.features.flashcard.presentation.screens.FlashcardEditorScreen
 import com.mpaitier.parcoeur.features.learning.presentation.screens.ExerciseScreen
 import com.mpaitier.parcoeur.features.library.presentation.screens.LibraryScreen
 import com.mpaitier.parcoeur.features.settings.presentation.screens.SettingsScreen
@@ -182,6 +184,8 @@ private fun AppNavGraph(signedIn: Boolean, needsProfileSetup: Boolean?) {
                     onBack = { navController.navigateUp() },
                     onAddDefinition = { navController.navigate(Route.DefinitionCreation(chapterId)) },
                     onShowDefinition = { definitionId -> navController.navigate(Route.DefinitionDetail(definitionId)) },
+                    onAddFlashcard = { navController.navigate(Route.FlashcardEditor(chapterId)) },
+                    onShowFlashcard = { flashcardId -> navController.navigate(Route.FlashcardDetail(flashcardId)) },
                     floatingButtons = floatingButtons,
                     onStartExercises = { definitionIds -> navController.navigate(Route.Exercise.series(definitionIds)) }
                 )
@@ -203,6 +207,25 @@ private fun AppNavGraph(signedIn: Boolean, needsProfileSetup: Boolean?) {
                     startEditing = route.startEditing,
                     onBack = { navController.navigateUp() },
                     onExercise = { navController.navigate(Route.Exercise(definitionId)) }
+                )
+            }
+        }
+
+        composable<Route.FlashcardEditor> { backStackEntry ->
+            val chapterId = backStackEntry.toRoute<Route.FlashcardEditor>().chapterId
+            CourseThemed(CourseColorSource.Chapter(chapterId)) {
+                FlashcardEditorScreen(onBack = { navController.navigateUp() })
+            }
+        }
+
+        composable<Route.FlashcardDetail> { backStackEntry ->
+            val flashcardId = backStackEntry.toRoute<Route.FlashcardDetail>().flashcardId
+            CourseThemed(CourseColorSource.Flashcard(flashcardId)) {
+                FlashcardDetailScreen(
+                    onBack = { navController.navigateUp() },
+                    onEdit = { chapterId ->
+                        navController.navigate(Route.FlashcardEditor(chapterId = chapterId, flashcardId = flashcardId))
+                    }
                 )
             }
         }
