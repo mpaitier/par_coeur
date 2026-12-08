@@ -41,6 +41,7 @@ import com.mpaitier.parcoeur.features.definition.presentation.viewmodels.Definit
 import com.mpaitier.parcoeur.features.flashcard.presentation.components.FlashcardGridCard
 import com.mpaitier.parcoeur.features.learning.domain.entities.ExerciseFilter
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningLevel
+import com.mpaitier.parcoeur.features.learning.presentation.components.FlashcardGameActions
 import com.mpaitier.parcoeur.features.learning.presentation.components.GamesDialog
 import com.mpaitier.parcoeur.features.learning.presentation.components.LearningProgress
 import com.mpaitier.parcoeur.shared.components.EmptyState
@@ -61,6 +62,7 @@ fun DefinitionListScreen(
     onAddFlashcard: () -> Unit,
     floatingButtons: FloatingButtonsState,
     onStartExercises: (definitionIds: List<String>) -> Unit,
+    onStartFlashcards: (flashcardIds: List<String>) -> Unit,
     viewModel: DefinitionListViewModel = viewModel(factory = DefinitionListViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -77,7 +79,14 @@ fun DefinitionListScreen(
         onStartGame = { filter, all ->
             val ids = viewModel.pickDefinitions(filter, all)
             if (ids.isNotEmpty()) onStartExercises(ids)
-        }
+        },
+        flashcardGame = FlashcardGameActions(
+            count = viewModel::countFlashcards,
+            onStart = { filter, all ->
+                val ids = viewModel.pickFlashcards(filter, all)
+                if (ids.isNotEmpty()) onStartFlashcards(ids)
+            }
+        )
     )
 }
 
@@ -98,7 +107,8 @@ private fun DefinitionListContent(
     onAddFlashcard: () -> Unit,
     floatingButtons: FloatingButtonsState,
     countDefinitions: (ExerciseFilter) -> Int,
-    onStartGame: (filter: ExerciseFilter, all: Boolean) -> Unit
+    onStartGame: (filter: ExerciseFilter, all: Boolean) -> Unit,
+    flashcardGame: FlashcardGameActions
 ) {
     val tabs = ChapterTab.entries
     var showGames by rememberSaveable { mutableStateOf(false) }
@@ -168,6 +178,13 @@ private fun DefinitionListContent(
                 showGames = false
                 onStartGame(filter, all)
             },
+            flashcards = FlashcardGameActions(
+                count = flashcardGame.count,
+                onStart = { filter, all ->
+                    showGames = false
+                    flashcardGame.onStart(filter, all)
+                }
+            ),
             onDismiss = { showGames = false }
         )
     }
@@ -254,7 +271,8 @@ private fun DefinitionListPreview() {
             onAddFlashcard = {},
             floatingButtons = remember { FloatingButtonsState(emptyMap()) },
             countDefinitions = { 0 },
-            onStartGame = { _, _ -> }
+            onStartGame = { _, _ -> },
+            flashcardGame = FlashcardGameActions(count = { 0 }, onStart = { _, _ -> })
         )
     }
 }

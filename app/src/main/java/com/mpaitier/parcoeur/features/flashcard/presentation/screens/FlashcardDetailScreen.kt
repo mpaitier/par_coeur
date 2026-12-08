@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -47,6 +48,7 @@ import com.mpaitier.parcoeur.shared.components.VisibilityLabel
 fun FlashcardDetailScreen(
     onBack: () -> Unit,
     onEdit: (chapterId: String) -> Unit,
+    onTrain: () -> Unit,
     viewModel: FlashcardDetailViewModel = viewModel(factory = FlashcardDetailViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -55,6 +57,7 @@ fun FlashcardDetailScreen(
         uiState = uiState,
         onBack = onBack,
         onEdit = onEdit,
+        onTrain = onTrain,
         onDelete = { viewModel.deleteFlashcard(onDeleted = onBack) },
         onSetVisibility = viewModel::setVisibility
     )
@@ -67,6 +70,7 @@ private fun FlashcardDetailContent(
     uiState: FlashcardDetailUiState,
     onBack: () -> Unit,
     onEdit: (chapterId: String) -> Unit,
+    onTrain: () -> Unit,
     onDelete: () -> Unit,
     onSetVisibility: (isPublic: Boolean) -> Unit
 ) {
@@ -173,6 +177,9 @@ private fun FlashcardDetailContent(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                Button(onClick = onTrain, modifier = Modifier.fillMaxWidth()) {
+                    Text(text = stringResource(R.string.exercise_action_train))
+                }
             }
         }
     }
@@ -239,6 +246,7 @@ private fun FlashcardDetailPreview() {
             ),
             onBack = {},
             onEdit = {},
+            onTrain = {},
             onDelete = {},
             onSetVisibility = {}
         )

@@ -31,6 +31,10 @@ import com.mpaitier.parcoeur.features.course.domain.usecases.SetChapterSortOrder
 import com.mpaitier.parcoeur.features.deadline.domain.entities.Deadline
 import com.mpaitier.parcoeur.features.deadline.domain.usecases.GetNextDeadlinesUseCase
 import com.mpaitier.parcoeur.features.definition.domain.entities.Definition
+import com.mpaitier.parcoeur.features.flashcard.domain.entities.Flashcard
+import com.mpaitier.parcoeur.features.flashcard.domain.entities.FlashcardFilter
+import com.mpaitier.parcoeur.features.flashcard.domain.usecases.GetCourseFlashcardsUseCase
+import com.mpaitier.parcoeur.features.flashcard.domain.usecases.PickFlashcardsUseCase
 import com.mpaitier.parcoeur.features.learning.domain.entities.ExerciseFilter
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningProgress
 import com.mpaitier.parcoeur.features.learning.domain.usecases.GetCourseDefinitionsUseCase
@@ -83,7 +87,9 @@ class ChapterListViewModel(
     private val setChapterTeachersUseCase: SetChapterTeachersUseCase,
     private val setChapterVisibilityUseCase: SetChapterVisibilityUseCase,
     getCourseDefinitionsUseCase: GetCourseDefinitionsUseCase,
-    private val pickExerciseDefinitionsUseCase: PickExerciseDefinitionsUseCase
+    private val pickExerciseDefinitionsUseCase: PickExerciseDefinitionsUseCase,
+    getCourseFlashcardsUseCase: GetCourseFlashcardsUseCase,
+    private val pickFlashcardsUseCase: PickFlashcardsUseCase
 ) : ViewModel() {
     private val courseId = savedStateHandle.toRoute<Route.ChapterList>().courseId
     private val today = LocalDate.now()
@@ -95,6 +101,10 @@ class ChapterListViewModel(
     // by the games dialog, so kept up to date even without a collector.
     private val courseDefinitions: StateFlow<List<Definition>> =
         getCourseDefinitionsUseCase(courseId).stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    // Flashcards of the whole course, read the same way by the exercises dialog
+    private val courseFlashcards: StateFlow<List<Flashcard>> =
+        getCourseFlashcardsUseCase(courseId).stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     val uiState: StateFlow<ChapterListUiState> = combine(
         getCourseUseCase(courseId),
@@ -209,6 +219,15 @@ class ChapterListViewModel(
         pickExerciseDefinitionsUseCase.one(courseDefinitions.value, filter)
     }
 
+    fun countFlashcards(filter: FlashcardFilter): Int = pickFlashcardsUseCase.count(courseFlashcards.value, filter)
+
+    // Ids of the flashcards to answer, in order: one at random or all of them shuffled
+    fun pickFlashcards(filter: FlashcardFilter, all: Boolean): List<String> = if (all) {
+        pickFlashcardsUseCase.all(courseFlashcards.value, filter)
+    } else {
+        pickFlashcardsUseCase.one(courseFlashcards.value, filter)
+    }
+
     fun setChapterVisibility(chapterId: String, isPublic: Boolean) {
         viewModelScope.launch { setChapterVisibilityUseCase(chapterId, isPublic) }
     }
@@ -249,7 +268,12 @@ class ChapterListViewModel(
                         AppContainer.chapterRepository,
                         AppContainer.definitionRepository
                     ),
-                    pickExerciseDefinitionsUseCase = PickExerciseDefinitionsUseCase()
+                    pickExerciseDefinitionsUseCase = PickExerciseDefinitionsUseCase(),
+                    getCourseFlashcardsUseCase = GetCourseFlashcardsUseCase(
+                        AppContainer.chapterRepository,
+                        AppContainer.flashcardRepository
+                    ),
+                    pickFlashcardsUseCase = PickFlashcardsUseCase()
                 )
             }
         }

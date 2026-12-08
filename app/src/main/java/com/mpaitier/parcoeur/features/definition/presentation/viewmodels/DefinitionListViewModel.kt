@@ -14,7 +14,9 @@ import com.mpaitier.parcoeur.features.chapter.domain.usecases.GetChapterUseCase
 import com.mpaitier.parcoeur.features.definition.domain.entities.Definition
 import com.mpaitier.parcoeur.features.definition.domain.usecases.GetDefinitionsUseCase
 import com.mpaitier.parcoeur.features.flashcard.domain.entities.Flashcard
+import com.mpaitier.parcoeur.features.flashcard.domain.entities.FlashcardFilter
 import com.mpaitier.parcoeur.features.flashcard.domain.usecases.GetFlashcardsUseCase
+import com.mpaitier.parcoeur.features.flashcard.domain.usecases.PickFlashcardsUseCase
 import com.mpaitier.parcoeur.features.learning.domain.entities.ExerciseFilter
 import com.mpaitier.parcoeur.features.learning.domain.usecases.PickExerciseDefinitionsUseCase
 import com.mpaitier.parcoeur.navigation.Route
@@ -33,7 +35,8 @@ class DefinitionListViewModel(
     getChapterUseCase: GetChapterUseCase,
     getDefinitionsUseCase: GetDefinitionsUseCase,
     getFlashcardsUseCase: GetFlashcardsUseCase,
-    private val pickExerciseDefinitionsUseCase: PickExerciseDefinitionsUseCase
+    private val pickExerciseDefinitionsUseCase: PickExerciseDefinitionsUseCase,
+    private val pickFlashcardsUseCase: PickFlashcardsUseCase
 ) : ViewModel() {
     private val chapterId = savedStateHandle.toRoute<Route.DefinitionList>().chapterId
 
@@ -61,6 +64,15 @@ class DefinitionListViewModel(
         pickExerciseDefinitionsUseCase.one(uiState.value.definitions, filter)
     }
 
+    fun countFlashcards(filter: FlashcardFilter): Int = pickFlashcardsUseCase.count(uiState.value.flashcards, filter)
+
+    // Ids of the flashcards to answer, in order: one at random or all of them shuffled
+    fun pickFlashcards(filter: FlashcardFilter, all: Boolean): List<String> = if (all) {
+        pickFlashcardsUseCase.all(uiState.value.flashcards, filter)
+    } else {
+        pickFlashcardsUseCase.one(uiState.value.flashcards, filter)
+    }
+
     companion object {
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
@@ -69,7 +81,8 @@ class DefinitionListViewModel(
                     getChapterUseCase = GetChapterUseCase(AppContainer.chapterRepository),
                     getDefinitionsUseCase = GetDefinitionsUseCase(AppContainer.definitionRepository),
                     getFlashcardsUseCase = GetFlashcardsUseCase(AppContainer.flashcardRepository),
-                    pickExerciseDefinitionsUseCase = PickExerciseDefinitionsUseCase()
+                    pickExerciseDefinitionsUseCase = PickExerciseDefinitionsUseCase(),
+                    pickFlashcardsUseCase = PickFlashcardsUseCase()
                 )
             }
         }

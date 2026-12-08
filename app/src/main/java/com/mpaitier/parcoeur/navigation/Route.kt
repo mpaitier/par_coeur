@@ -56,6 +56,20 @@ sealed interface Route {
     @Serializable
     data class FlashcardDetail(val flashcardId: String) : Route
 
+    // A series of flashcards to answer: the first one, then the queued ones in order
+    @Serializable
+    data class FlashcardTraining(val flashcardId: String, val queue: String = "") : Route {
+        val flashcardIds: List<String>
+            get() = listOf(flashcardId) + queue.split(QUEUE_SEPARATOR).filter { it.isNotBlank() }
+
+        companion object {
+            private const val QUEUE_SEPARATOR = ","
+
+            fun series(flashcardIds: List<String>): FlashcardTraining =
+                FlashcardTraining(flashcardIds.first(), flashcardIds.drop(1).joinToString(QUEUE_SEPARATOR))
+        }
+    }
+
     @Serializable
     data class Exercise(val definitionId: String, val queue: String = "") : Route {
         // Definitions to practice after this one, in order

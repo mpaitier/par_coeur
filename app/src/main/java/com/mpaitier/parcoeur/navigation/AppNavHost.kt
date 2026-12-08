@@ -29,6 +29,7 @@ import com.mpaitier.parcoeur.features.definition.presentation.screens.Definition
 import com.mpaitier.parcoeur.features.definition.presentation.screens.DefinitionListScreen
 import com.mpaitier.parcoeur.features.flashcard.presentation.screens.FlashcardDetailScreen
 import com.mpaitier.parcoeur.features.flashcard.presentation.screens.FlashcardEditorScreen
+import com.mpaitier.parcoeur.features.flashcard.presentation.screens.FlashcardTrainingScreen
 import com.mpaitier.parcoeur.features.learning.presentation.screens.ExerciseScreen
 import com.mpaitier.parcoeur.features.library.presentation.screens.LibraryScreen
 import com.mpaitier.parcoeur.features.settings.presentation.screens.SettingsScreen
@@ -165,7 +166,12 @@ private fun AppNavGraph(signedIn: Boolean, needsProfileSetup: Boolean?) {
                     onChapterClick = { chapterId -> navController.navigate(Route.DefinitionList(chapterId)) },
                     onDeadlinesClick = { navController.navigate(Route.DeadlineList(courseId)) },
                     floatingButtons = floatingButtons,
-                    onStartExercises = { definitionIds -> navController.navigate(Route.Exercise.series(definitionIds)) }
+                    onStartExercises = { definitionIds ->
+                        navController.navigate(Route.Exercise.series(definitionIds))
+                    },
+                    onStartFlashcards = { flashcardIds ->
+                        navController.navigate(Route.FlashcardTraining.series(flashcardIds))
+                    }
                 )
             }
         }
@@ -187,7 +193,12 @@ private fun AppNavGraph(signedIn: Boolean, needsProfileSetup: Boolean?) {
                     onAddFlashcard = { navController.navigate(Route.FlashcardEditor(chapterId)) },
                     onShowFlashcard = { flashcardId -> navController.navigate(Route.FlashcardDetail(flashcardId)) },
                     floatingButtons = floatingButtons,
-                    onStartExercises = { definitionIds -> navController.navigate(Route.Exercise.series(definitionIds)) }
+                    onStartExercises = { definitionIds ->
+                        navController.navigate(Route.Exercise.series(definitionIds))
+                    },
+                    onStartFlashcards = { flashcardIds ->
+                        navController.navigate(Route.FlashcardTraining.series(flashcardIds))
+                    }
                 )
             }
         }
@@ -225,8 +236,16 @@ private fun AppNavGraph(signedIn: Boolean, needsProfileSetup: Boolean?) {
                     onBack = { navController.navigateUp() },
                     onEdit = { chapterId ->
                         navController.navigate(Route.FlashcardEditor(chapterId = chapterId, flashcardId = flashcardId))
-                    }
+                    },
+                    onTrain = { navController.navigate(Route.FlashcardTraining(flashcardId)) }
                 )
+            }
+        }
+
+        composable<Route.FlashcardTraining> { backStackEntry ->
+            val flashcardId = backStackEntry.toRoute<Route.FlashcardTraining>().flashcardId
+            CourseThemed(CourseColorSource.Flashcard(flashcardId)) {
+                FlashcardTrainingScreen(onBack = { navController.navigateUp() })
             }
         }
 
