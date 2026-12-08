@@ -1,0 +1,59 @@
+{
+  "raw_dir": "docs/screenshots/raw",
+  "output_dir": "docs/screenshots",
+  "size": [1080, 1920],
+  "background": ["#3A0C1A", "#9B3D52"],
+  "accent": "#FFC165",
+  "banner": {
+    "file": "banner.png",
+    "size": [1280, 640],
+    "title": "Par cœur",
+    "subtitle": "Apprendre ses définitions de cours, niveau par niveau",
+    "logo": "app/src/main/res/drawable-nodpi/logo_par_coeur.webp",
+    "screens": ["02_texte_a_trous.png", "01_niveaux.png", "07_librairie.png"]
+  },
+  "screens": [
+    {
+      "file": "01_niveaux.png",
+      "layout": "top",
+      "raw": "01_niveaux.png",
+      "title": "Quatre niveaux par définition",
+      "subtitle": "Des mots à placer d'abord, la feuille blanche à la fin"
+    },
+    {
+      "file": "02_texte_a_trous.png",
+      "layout": "bottom",
+      "raw": "02_texte_a_trous.png",
+      "title": "Des textes à trous",
+      "subtitle": "Le niveau monte à chaque exercice réussi"
+    },
+    {
+      "file": "03_mini_jeux.png",
+      "layout": "tilted",
+      "raw": "03_mini_jeux.png",
+      "title": "Réviser à son rythme",
+      "subtitle": "Une définition au hasard ou toute une série, filtrée par niveau"
+    },
+    {
+      "file": "04_cours.png",
+      "layout": "duo",
+      "raw": ["04_couleur.png", "05_chapitres.png"],
+      "title": "Chaque cours a sa couleur",
+      "subtitle": "Avec ses chapitres numérotés et ses profs"
+    },
+    {
+      "file": "05_calendrier.png",
+      "layout": "bottom",
+      "raw": "06_calendrier.png",
+      "title": "Les partiels dans le calendrier",
+      "subtitle": "Et un rappel quelques jours avant"
+    },
+    {
+      "file": "06_librairie.png",
+      "layout": "top",
+      "raw": "07_librairie.png",
+      "title": "Une librairie partagée",
+      "subtitle": "Chercher les cours des autres étudiants et les copier dans les siens"
+    }
+  ]
+}
