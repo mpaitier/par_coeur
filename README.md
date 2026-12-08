@@ -6,6 +6,7 @@
 
 [![CI](https://github.com/mpaitier/par_coeur/actions/workflows/ci.yml/badge.svg)](https://github.com/mpaitier/par_coeur/actions/workflows/ci.yml)
 [![Dernière version](https://img.shields.io/github/v/release/mpaitier/par_coeur?include_prereleases&label=APK)](https://github.com/mpaitier/par_coeur/releases)
+[![Licence MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 ![Kotlin](https://img.shields.io/badge/Kotlin-7F52FF?logo=kotlin&logoColor=white)
 ![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-4285F4?logo=jetpackcompose&logoColor=white)
 ![Firebase](https://img.shields.io/badge/Firebase-DD2C00?logo=firebase&logoColor=white)
@@ -123,3 +124,7 @@ Le fichier s'ouvre et se modifie dans VS Code avec l'extension [Draw.io Integrat
 - [Contribuer](CONTRIBUTING.md) : branches, commits, vérifications et releases
 - [Journal des modifications](CHANGELOG.md) : ce qui change d'une version à l'autre
 - [Visuels du README](docs/screenshots/raw/README.md) : captures à fournir et génération des images
+
+## Licence
+
+Le code est publié sous licence [MIT](LICENSE).
