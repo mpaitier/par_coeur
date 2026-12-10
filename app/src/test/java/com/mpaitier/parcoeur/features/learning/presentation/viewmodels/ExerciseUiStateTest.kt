@@ -54,14 +54,15 @@ class ExerciseUiStateTest {
     }
 
     @Test
-    fun `a typo accepted by the user counts as right`() {
-        val partly = checked(ExerciseKind.EMPTY_BLANKS, correct = setOf(0))
-            .copy(acceptedBlanks = setOf(1), blanksConfirmed = true)
-        val fully = partly.copy(acceptedBlanks = setOf(1, 2))
+    fun `the verdict of the user decides the result`() {
+        val state = checked(ExerciseKind.EMPTY_BLANKS, correct = setOf(0))
+        val right = state.copy(blanksAccepted = true)
+        val wrong = state.copy(blanksAccepted = false)
 
-        assertTrue(partly.isDecided)
-        assertFalse(partly.isPassed)
-        assertTrue(fully.isPassed)
+        assertTrue(right.isDecided)
+        assertTrue(right.isPassed)
+        assertTrue(wrong.isDecided)
+        assertFalse(wrong.isPassed)
     }
 
     @Test

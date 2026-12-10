@@ -154,9 +154,9 @@
         <item quantity="many">%1$d réponses ne correspondent pas</item>
         <item quantity="other">%1$d réponses ne correspondent pas</item>
     </plurals>
-    <string name="exercise_blanks_judge">Barré&#160;: ta réponse, suivie du mot attendu. Touche celles qui ne sont qu’une faute de frappe pour les compter justes.</string>
-    <string name="exercise_blanks_accepted">Comptées justes&#160;: %1$d sur %2$d</string>
-    <string name="exercise_blanks_confirm">Valider la correction</string>
+    <string name="exercise_blanks_judge">Barré&#160;: ta réponse, suivie du mot attendu. Si ce ne sont que des fautes de frappe, tu peux compter l’exercice juste.</string>
+    <string name="exercise_blanks_wrong">✗ Faux</string>
+    <string name="exercise_blanks_right">✓ Vrai</string>
 
 
     <!-- Reminders -->

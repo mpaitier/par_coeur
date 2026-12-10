@@ -45,8 +45,6 @@ private val UnderlineWidth = 1.5.dp
 // The definition text with its blanks, wrapped like a paragraph.
 // correctBlanks is null until the exercise is checked; then each blank turns green or red,
 // and a wrong blank shows the answer given, struck through, next to the expected word.
-// While onWrongBlankClick is set, tapping a wrong blank counts it as a typo
-// (acceptedBlanks): it turns green and its answer is no longer struck through.
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ClozeText(
@@ -57,11 +55,9 @@ fun ClozeText(
     selectedBlank: Int?,
     correctBlanks: Set<Int>?,
     givenAnswers: Map<Int, String>,
-    acceptedBlanks: Set<Int>,
     onBlankClick: (Int) -> Unit,
     onAnswerChange: (index: Int, text: String) -> Unit,
-    modifier: Modifier = Modifier,
-    onWrongBlankClick: ((Int) -> Unit)? = null
+    modifier: Modifier = Modifier
 ) {
     FlowRow(modifier = modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         parts.forEach { part ->
@@ -77,9 +73,7 @@ fun ClozeText(
                     when {
                         result == false -> WrongAnswerBox(
                             given = givenAnswers[part.index].orEmpty(),
-                            expected = part.answer,
-                            accepted = part.index in acceptedBlanks,
-                            onClick = onWrongBlankClick?.let { { it(part.index) } }
+                            expected = part.answer
                         )
 
                         result == true && kind == ExerciseKind.PLACE_WORDS ->
@@ -188,36 +182,18 @@ private fun CorrectionBox(text: String, color: Color) {
     }
 }
 
-// After the check, a wrong blank: the answer given, then the expected word. Struck
-// through in red while it counts as wrong, plain on green once accepted as a typo.
+// After the check, a wrong blank: the answer given, struck through, then the expected word
 @Composable
-private fun WrongAnswerBox(given: String, expected: String, accepted: Boolean, onClick: (() -> Unit)?) {
-    val color = if (accepted) SuccessColor else ErrorColor
-    val shape = RoundedCornerShape(6.dp)
+private fun WrongAnswerBox(given: String, expected: String) {
     Surface(
-        modifier = Modifier
-            .padding(horizontal = 2.dp)
-            .then(
-                if (onClick != null) {
-                    Modifier
-                        .border(width = 1.dp, color = color, shape = shape)
-                        .clickable(onClick = onClick)
-                } else {
-                    Modifier
-                }
-            ),
-        shape = shape,
-        color = color.copy(alpha = 0.2f),
+        modifier = Modifier.padding(horizontal = 2.dp),
+        shape = RoundedCornerShape(6.dp),
+        color = ErrorColor.copy(alpha = 0.2f),
         contentColor = MaterialTheme.colorScheme.onSurface
     ) {
         Text(
             text = buildAnnotatedString {
-                withStyle(
-                    SpanStyle(
-                        color = color,
-                        textDecoration = if (accepted) null else TextDecoration.LineThrough
-                    )
-                ) {
+                withStyle(SpanStyle(color = ErrorColor, textDecoration = TextDecoration.LineThrough)) {
                     append(given)
                 }
                 append(" → ")
