@@ -33,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -75,6 +76,8 @@ fun ExerciseScreen(onBack: () -> Unit, viewModel: ExerciseViewModel = viewModel(
         onBlankPageChange = viewModel::setBlankPageText,
         onCheck = viewModel::check,
         onJudgeBlankPage = viewModel::judgeBlankPage,
+        onToggleAcceptedBlank = viewModel::toggleAcceptedBlank,
+        onConfirmBlanks = viewModel::confirmBlanks,
         onRetry = viewModel::start,
         onNext = viewModel::next,
         onRecap = viewModel::showRecap,
@@ -92,6 +95,8 @@ private fun ExerciseContent(
     onBlankPageChange: (String) -> Unit,
     onCheck: () -> Unit,
     onJudgeBlankPage: (accepted: Boolean) -> Unit,
+    onToggleAcceptedBlank: (Int) -> Unit,
+    onConfirmBlanks: () -> Unit,
     onRetry: () -> Unit,
     onNext: () -> Unit,
     onRecap: () -> Unit,
@@ -169,8 +174,18 @@ private fun ExerciseContent(
                             placedWords = uiState.placedChoices.mapValues { (_, choice) -> exercise.choices[choice] },
                             selectedBlank = uiState.selectedBlank,
                             correctBlanks = uiState.correctBlanks,
+                            givenAnswers = uiState.givenAnswers,
+                            acceptedBlanks = uiState.acceptedBlanks,
                             onBlankClick = onBlankClick,
-                            onAnswerChange = onAnswerChange
+                            onAnswerChange = onAnswerChange,
+                            onWrongBlankClick = onToggleAcceptedBlank.takeIf { uiState.awaitsBlanksVerdict }
+                        )
+                    }
+                    if (uiState.awaitsBlanksVerdict) {
+                        BlanksJudgement(
+                            acceptedCount = uiState.acceptedBlanks.size,
+                            wrongCount = uiState.wrongBlanks.size,
+                            onConfirm = onConfirmBlanks
                         )
                     }
                     if (exercise.kind == ExerciseKind.PLACE_WORDS && !uiState.isChecked) {
@@ -338,6 +353,36 @@ private fun BlankPageJudgement(onJudge: (accepted: Boolean) -> Unit) {
             }
             Button(onClick = { onJudge(true) }, modifier = Modifier.weight(1f)) {
                 Text(text = stringResource(R.string.exercise_blank_page_accept))
+            }
+        }
+    }
+}
+
+// Some typed answers do not match: the user taps the ones that are only typos,
+// then confirms. The exercise is passed if every wrong answer was accepted.
+@Composable
+private fun BlanksJudgement(acceptedCount: Int, wrongCount: Int, onConfirm: () -> Unit) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(
+                text = pluralStringResource(R.plurals.exercise_blanks_errors, wrongCount, wrongCount),
+                style = MaterialTheme.typography.titleSmall,
+                color = LevelColors.first()
+            )
+            Text(
+                text = stringResource(R.string.exercise_blanks_judge),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            if (acceptedCount > 0) {
+                Text(
+                    text = stringResource(R.string.exercise_blanks_accepted, acceptedCount, wrongCount),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = LevelColors.last()
+                )
+            }
+            Button(onClick = onConfirm, modifier = Modifier.fillMaxWidth()) {
+                Text(text = stringResource(R.string.exercise_blanks_confirm))
             }
         }
     }

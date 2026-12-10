@@ -6,6 +6,8 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -38,6 +40,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -47,6 +50,11 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -68,8 +76,10 @@ import com.mpaitier.parcoeur.features.flashcard.presentation.viewmodels.Flashcar
 import com.mpaitier.parcoeur.shared.components.EmptyState
 import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
 import com.mpaitier.parcoeur.shared.components.TwoFieldsDialog
+import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.random.Random
+import kotlinx.coroutines.launch
 
 private val CARD_HEIGHT = 260.dp
 private val CARD_CORNER = 16.dp
@@ -79,6 +89,14 @@ private const val ARRIVAL_DAMPING = 0.75f
 
 // Largest tilt of the axis the card turns around, either way
 private const val MAX_FLIP_TILT = 60
+
+// Distance past which a released card is judged, as a share of the area width
+// (left or right) and in dp (down). Under it, the card comes back to its place.
+private const val SWIPE_SIDE_THRESHOLD = 0.3f
+private val SWIPE_DOWN_THRESHOLD = 120.dp
+
+// Tilt of a card dragged all the way to the edge of the area
+private const val MAX_DRAG_ROTATION = 12f
 
 // Layers of the glow around a checked card
 private const val GLOW_LAYERS = 10
@@ -109,9 +127,9 @@ fun FlashcardTrainingScreen(
 
 // The card comes down from the top with its question. Once the answer is
 // validated it turns over: a green glow when the answer is exactly right, a
-// red one otherwise, and the user says how well they knew it. The card then
-// leaves on the side of the button pressed: left for wrong, down for almost,
-// right for right.
+// red one otherwise, and the user says how well they knew it, with a button or
+// by swiping the card. The card then leaves on the side of its result: left for
+// wrong, down for almost, right for right.
 @Composable
 private fun FlashcardTrainingContent(
     uiState: FlashcardTrainingUiState,
@@ -185,6 +203,7 @@ private fun FlashcardTrainingContent(
                             flashcard = flashcard,
                             areaWidth = areaWidth,
                             areaHeight = areaHeight,
+                            onJudge = onJudge,
                             onCardGone = onCardGone
                         )
                     }
@@ -231,16 +250,34 @@ private fun TrainingCard(
     flashcard: Flashcard,
     areaWidth: Float,
     areaHeight: Float,
+    onJudge: (FlashcardResult) -> Unit,
     onCardGone: () -> Unit
 ) {
     val offsetX = remember { Animatable(0f) }
     val offsetY = remember { Animatable(-areaHeight) }
+    val scope = rememberCoroutineScope()
+    val density = LocalDensity.current
+    val downThreshold = with(density) { SWIPE_DOWN_THRESHOLD.toPx() }
     val currentOnCardGone by rememberUpdatedState(onCardGone)
+    val currentOnJudge by rememberUpdatedState(onJudge)
+    val available by rememberUpdatedState(availableResults(uiState))
+    val canSwipe = uiState.isChecked && uiState.leaving == null
+    // Result the card would get if released now, shown by the glow while dragging
+    val swipeTarget = if (canSwipe) {
+        resultOfSwipe(offsetX.value, offsetY.value, areaWidth * SWIPE_SIDE_THRESHOLD, downThreshold)
+            ?.takeIf { it in available }
+    } else {
+        null
+    }
     // Each card turns around its own random axis, from a random side
     val flipTilt = remember { Random.nextInt(-MAX_FLIP_TILT, MAX_FLIP_TILT + 1).toFloat() }
     val flipDirection = remember { if (Random.nextBoolean()) 1f else -1f }
-    // Green for an exact answer, red for anything else
-    val glowColor = if (uiState.isExact) resultColor(FlashcardResult.RIGHT) else resultColor(FlashcardResult.WRONG)
+    // Green for an exact answer, red for anything else, or the color of the swipe
+    val glowColor = when {
+        swipeTarget != null -> resultColor(swipeTarget)
+        uiState.isExact -> resultColor(FlashcardResult.RIGHT)
+        else -> resultColor(FlashcardResult.WRONG)
+    }
     val glow by animateFloatAsState(targetValue = if (uiState.isChecked) 1f else 0f, label = "glow")
 
     LaunchedEffect(Unit) {
@@ -249,8 +286,15 @@ private fun TrainingCard(
     LaunchedEffect(uiState.leaving) {
         when (uiState.leaving) {
             null -> return@LaunchedEffect
+
             FlashcardResult.WRONG -> offsetX.animateTo(-areaWidth * EXIT_DISTANCE, tween(EXIT_DURATION_MS))
-            FlashcardResult.ALMOST -> offsetY.animateTo(areaHeight * EXIT_DISTANCE, tween(EXIT_DURATION_MS))
+
+            FlashcardResult.ALMOST -> {
+                // Straight down, even if it was swiped a bit to the side
+                launch { offsetX.animateTo(0f, tween(EXIT_DURATION_MS)) }
+                offsetY.animateTo(areaHeight * EXIT_DISTANCE, tween(EXIT_DURATION_MS))
+            }
+
             FlashcardResult.RIGHT -> offsetX.animateTo(areaWidth * EXIT_DISTANCE, tween(EXIT_DURATION_MS))
         }
         currentOnCardGone()
@@ -260,7 +304,32 @@ private fun TrainingCard(
         modifier = Modifier
             .fillMaxWidth()
             .height(CARD_HEIGHT)
+            // Read before the offset: the drag is measured where the card started, not where it is
+            .swipeToJudge(
+                enabled = canSwipe,
+                onDrag = { delta ->
+                    scope.launch {
+                        offsetX.snapTo(offsetX.value + delta.x)
+                        offsetY.snapTo(offsetY.value + delta.y)
+                    }
+                },
+                onRelease = {
+                    val result = resultOfSwipe(
+                        offsetX.value,
+                        offsetY.value,
+                        areaWidth * SWIPE_SIDE_THRESHOLD,
+                        downThreshold
+                    )
+                    if (result != null && result in available) {
+                        currentOnJudge(result)
+                    } else {
+                        scope.launch { offsetX.animateTo(0f, spring()) }
+                        scope.launch { offsetY.animateTo(0f, spring()) }
+                    }
+                }
+            )
             .offset { IntOffset(offsetX.value.roundToInt(), offsetY.value.roundToInt()) }
+            .graphicsLayer { rotationZ = offsetX.value / areaWidth * MAX_DRAG_ROTATION }
             .drawBehind {
                 if (glow > 0f) {
                     val spread = GLOW_SPREAD.toPx()
@@ -298,6 +367,50 @@ private fun TrainingCard(
     }
 }
 
+// Result of a card released at this offset: the side it went the furthest to,
+// if past its threshold. Swiping up gives nothing.
+private fun resultOfSwipe(x: Float, y: Float, sideThreshold: Float, downThreshold: Float): FlashcardResult? = when {
+    abs(x) >= y && x > sideThreshold -> FlashcardResult.RIGHT
+    abs(x) >= y && x < -sideThreshold -> FlashcardResult.WRONG
+    y > abs(x) && y > downThreshold -> FlashcardResult.ALMOST
+    else -> null
+}
+
+// Drags the card with the finger once it moves sideways or down. The events are
+// read before the children get them, so the text of the card does not scroll
+// instead; a drag starting upwards is left to that text.
+private fun Modifier.swipeToJudge(enabled: Boolean, onDrag: (Offset) -> Unit, onRelease: () -> Unit): Modifier =
+    if (!enabled) {
+        this
+    } else {
+        pointerInput(Unit) {
+            awaitEachGesture {
+                val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                var total = Offset.Zero
+                var dragging = false
+                while (true) {
+                    val change = awaitPointerEvent(PointerEventPass.Initial).changes
+                        .firstOrNull { it.id == down.id }
+                    if (change == null || !change.pressed) break
+                    val delta = change.positionChange()
+                    if (dragging) {
+                        change.consume()
+                        onDrag(delta)
+                        continue
+                    }
+                    total += delta
+                    if (total.getDistance() > viewConfiguration.touchSlop) {
+                        if (abs(total.x) < abs(total.y) && total.y < 0) break
+                        dragging = true
+                        change.consume()
+                        onDrag(total)
+                    }
+                }
+                if (dragging) onRelease()
+            }
+        }
+    }
+
 @Composable
 private fun CardText(label: String, text: String) {
     Column(
@@ -314,7 +427,7 @@ private fun CardText(label: String, text: String) {
 
 // Before: "Valider". After, three places: "Non" on the left, "Un peu" in
 // the middle, "Oui" on the right. An exact answer only gets "Oui", an empty
-// one only "Non", each at its usual place.
+// one only "Non", each at its usual place. Swiping the card gives the same choices.
 @Composable
 private fun TrainingActions(
     uiState: FlashcardTrainingUiState,
@@ -327,14 +440,15 @@ private fun TrainingActions(
         }
         return
     }
-    val shown = when {
-        uiState.isExact -> setOf(FlashcardResult.RIGHT)
-        uiState.answer.isBlank() -> setOf(FlashcardResult.WRONG)
-        else -> FlashcardResult.entries.toSet()
-    }
+    val shown = availableResults(uiState)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (shown.size > 1) {
             Text(text = stringResource(R.string.flashcard_judge_question), style = MaterialTheme.typography.titleSmall)
+            Text(
+                text = stringResource(R.string.flashcard_swipe_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FlashcardResult.entries.forEach { result ->
@@ -352,6 +466,13 @@ private fun TrainingActions(
             }
         }
     }
+}
+
+// Results the user can give: only right for an exact answer, only wrong for an empty one
+private fun availableResults(uiState: FlashcardTrainingUiState): Set<FlashcardResult> = when {
+    uiState.isExact -> setOf(FlashcardResult.RIGHT)
+    uiState.answer.isBlank() -> setOf(FlashcardResult.WRONG)
+    else -> FlashcardResult.entries.toSet()
 }
 
 @StringRes

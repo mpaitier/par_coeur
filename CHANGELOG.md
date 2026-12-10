@@ -4,6 +4,11 @@ Les changements notables de chaque version. Le format suit [Keep a Changelog](ht
 
 ## [Non publié]
 
+### Modifié
+
+- Textes à trous : la correction montre chaque réponse fausse barrée à côté du mot attendu. Si des réponses tapées ne correspondent pas, on touche celles qui ne sont qu'une faute de frappe pour les compter justes, puis on valide la correction.
+- Entraînement aux flashcards : une fois la réponse affichée, on peut glisser la carte à droite (oui), en bas (un peu) ou à gauche (non) au lieu de toucher un bouton.
+
 ## [0.2.0-beta.2] - 2026-12-08
 
 Années d'étude et périodes, nom d'utilisateur, librairie plus lisible.

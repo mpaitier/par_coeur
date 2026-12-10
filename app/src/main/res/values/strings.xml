@@ -149,6 +149,14 @@
     <string name="exercise_blank_page_reject">À revoir</string>
     <string name="exercise_blank_page_accept">Je valide</string>
     <string name="exercise_blank_page_answer">Définition attendue</string>
+    <plurals name="exercise_blanks_errors">
+        <item quantity="one">%1$d réponse ne correspond pas</item>
+        <item quantity="many">%1$d réponses ne correspondent pas</item>
+        <item quantity="other">%1$d réponses ne correspondent pas</item>
+    </plurals>
+    <string name="exercise_blanks_judge">Barré&#160;: ta réponse, suivie du mot attendu. Touche celles qui ne sont qu’une faute de frappe pour les compter justes.</string>
+    <string name="exercise_blanks_accepted">Comptées justes&#160;: %1$d sur %2$d</string>
+    <string name="exercise_blanks_confirm">Valider la correction</string>
 
 
     <!-- Reminders -->
@@ -235,6 +243,7 @@
     <string name="flashcard_judge_wrong">Non</string>
     <string name="flashcard_judge_almost">Un peu</string>
     <string name="flashcard_judge_right">Oui</string>
+    <string name="flashcard_swipe_hint">Tu peux aussi glisser la carte&#160;: à gauche pour non, en bas pour un peu, à droite pour oui.</string>
     <string name="flashcard_retry_missed">Refaire les ratées (%1$d)</string>
     <string name="flashcard_delete_message">La flashcard «&#160;%1$s&#160;» sera supprimée.</string>
 
