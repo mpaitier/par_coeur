@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -76,8 +77,7 @@ fun ExerciseScreen(onBack: () -> Unit, viewModel: ExerciseViewModel = viewModel(
         onBlankPageChange = viewModel::setBlankPageText,
         onCheck = viewModel::check,
         onJudgeBlankPage = viewModel::judgeBlankPage,
-        onToggleAcceptedBlank = viewModel::toggleAcceptedBlank,
-        onConfirmBlanks = viewModel::confirmBlanks,
+        onJudgeBlanks = viewModel::judgeBlanks,
         onRetry = viewModel::start,
         onNext = viewModel::next,
         onRecap = viewModel::showRecap,
@@ -95,8 +95,7 @@ private fun ExerciseContent(
     onBlankPageChange: (String) -> Unit,
     onCheck: () -> Unit,
     onJudgeBlankPage: (accepted: Boolean) -> Unit,
-    onToggleAcceptedBlank: (Int) -> Unit,
-    onConfirmBlanks: () -> Unit,
+    onJudgeBlanks: (accepted: Boolean) -> Unit,
     onRetry: () -> Unit,
     onNext: () -> Unit,
     onRecap: () -> Unit,
@@ -175,17 +174,15 @@ private fun ExerciseContent(
                             selectedBlank = uiState.selectedBlank,
                             correctBlanks = uiState.correctBlanks,
                             givenAnswers = uiState.givenAnswers,
-                            acceptedBlanks = uiState.acceptedBlanks,
                             onBlankClick = onBlankClick,
-                            onAnswerChange = onAnswerChange,
-                            onWrongBlankClick = onToggleAcceptedBlank.takeIf { uiState.awaitsBlanksVerdict }
+                            onAnswerChange = onAnswerChange
                         )
                     }
                     if (uiState.awaitsBlanksVerdict) {
                         BlanksJudgement(
-                            acceptedCount = uiState.acceptedBlanks.size,
                             wrongCount = uiState.wrongBlanks.size,
-                            onConfirm = onConfirmBlanks
+                            onJudge = onJudgeBlanks,
+                            onRetry = onRetry
                         )
                     }
                     if (exercise.kind == ExerciseKind.PLACE_WORDS && !uiState.isChecked) {
@@ -358,10 +355,10 @@ private fun BlankPageJudgement(onJudge: (accepted: Boolean) -> Unit) {
     }
 }
 
-// Some typed answers do not match: the user taps the ones that are only typos,
-// then confirms. The exercise is passed if every wrong answer was accepted.
+// Some typed answers do not match: the user counts them as wrong (cross) or as
+// right if they are only typos (check), or tries again without recording anything
 @Composable
-private fun BlanksJudgement(acceptedCount: Int, wrongCount: Int, onConfirm: () -> Unit) {
+private fun BlanksJudgement(wrongCount: Int, onJudge: (accepted: Boolean) -> Unit, onRetry: () -> Unit) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
@@ -374,15 +371,24 @@ private fun BlanksJudgement(acceptedCount: Int, wrongCount: Int, onConfirm: () -
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            if (acceptedCount > 0) {
-                Text(
-                    text = stringResource(R.string.exercise_blanks_accepted, acceptedCount, wrongCount),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = LevelColors.last()
-                )
-            }
-            Button(onClick = onConfirm, modifier = Modifier.fillMaxWidth()) {
-                Text(text = stringResource(R.string.exercise_blanks_confirm))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(
+                    onClick = { onJudge(false) },
+                    modifier = Modifier.weight(1f),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = LevelColors.first())
+                ) {
+                    Text(text = stringResource(R.string.exercise_blanks_wrong))
+                }
+                OutlinedButton(onClick = onRetry, modifier = Modifier.weight(1f)) {
+                    Text(text = stringResource(R.string.exercise_retry))
+                }
+                OutlinedButton(
+                    onClick = { onJudge(true) },
+                    modifier = Modifier.weight(1f),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = LevelColors.last())
+                ) {
+                    Text(text = stringResource(R.string.exercise_blanks_right))
+                }
             }
         }
     }

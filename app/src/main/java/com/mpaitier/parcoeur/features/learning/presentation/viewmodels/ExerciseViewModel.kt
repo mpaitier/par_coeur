@@ -32,8 +32,8 @@ import kotlinx.coroutines.launch
 // (PLACE_WORDS). correctBlanks or blankPageResult are set once the exercise is checked,
 // givenAnswers then keeps the complete word given in each blank.
 // A blank page with differences waits for the user's own verdict (blankPageAccepted).
-// Typed blanks with wrong answers wait too: the user marks the typos (acceptedBlanks),
-// then confirms the correction (blanksConfirmed).
+// Typed blanks with wrong answers wait too: the user counts the answer as right
+// or wrong (blanksAccepted), or tries again.
 data class ExerciseUiState(
     val exercise: Exercise? = null,
     val answers: Map<Int, String> = emptyMap(),
@@ -42,8 +42,7 @@ data class ExerciseUiState(
     val blankPageText: String = "",
     val correctBlanks: Set<Int>? = null,
     val givenAnswers: Map<Int, String> = emptyMap(),
-    val acceptedBlanks: Set<Int> = emptySet(),
-    val blanksConfirmed: Boolean = false,
+    val blanksAccepted: Boolean? = null,
     val blankPageResult: BlankPageResult? = null,
     val blankPageAccepted: Boolean? = null,
     val attempt: Int = 0,
@@ -68,19 +67,19 @@ data class ExerciseUiState(
             exercise?.blanks.orEmpty().map { it.index }.filter { it !in correct }.toSet()
         } ?: emptySet()
 
-    // Typed answers can hold a typo: the user looks at the wrong ones before the result.
+    // Typed answers can hold a typo: the user decides whether the wrong ones count.
     // Placed words (level 1) are always spelled right, so they are never judged.
     val awaitsBlanksVerdict: Boolean
         get() = correctBlanks != null &&
             exercise?.kind != ExerciseKind.PLACE_WORDS &&
             wrongBlanks.isNotEmpty() &&
-            !blanksConfirmed
+            blanksAccepted == null
 
     val isPassed: Boolean
         get() = if (blankPageResult != null) {
             blankPageResult.isExact || blankPageAccepted == true
         } else {
-            correctBlanks != null && (correctBlanks + acceptedBlanks).size == exercise?.blanks?.size
+            correctBlanks != null && (correctBlanks.size == exercise?.blanks?.size || blanksAccepted == true)
         }
 
     // The result is known once the user has given a verdict on what the correction could not decide
@@ -201,27 +200,15 @@ class ExerciseViewModel(
         if (checked.isDecided) record(reviewed, passed = checked.isPassed)
     }
 
-    // A wrong answer that is only a typo counts as right; tapping it again takes that back
-    fun toggleAcceptedBlank(index: Int) {
-        _uiState.update { state ->
-            if (!state.awaitsBlanksVerdict || index !in state.wrongBlanks) return@update state
-            val accepted = if (index in state.acceptedBlanks) {
-                state.acceptedBlanks - index
-            } else {
-                state.acceptedBlanks + index
-            }
-            state.copy(acceptedBlanks = accepted)
-        }
-    }
-
-    // The user is done with the wrong answers: the result is recorded
-    fun confirmBlanks() {
+    // The user counts the answers as right (only typos) or wrong, and the result is recorded.
+    // Trying again instead (start) records nothing.
+    fun judgeBlanks(accepted: Boolean) {
         val state = _uiState.value
         val reviewed = definition ?: return
         if (!state.awaitsBlanksVerdict) return
-        val confirmed = state.copy(blanksConfirmed = true)
-        _uiState.value = confirmed
-        record(reviewed, passed = confirmed.isPassed)
+        val judged = state.copy(blanksAccepted = accepted)
+        _uiState.value = judged
+        record(reviewed, passed = judged.isPassed)
     }
 
     // The user decides whether the differences of the blank page invalidate it
