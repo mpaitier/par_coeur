@@ -22,7 +22,10 @@ Le plus utile est de s'en servir pour de vrai, avec ses propres cours. Si vous v
 - [ ] Créer deux ou trois chapitres, essayer la numérotation automatique et les différents tris
 - [ ] Ajouter une dizaine de définitions, dont plusieurs à la suite
 - [ ] Faire monter une définition jusqu'à la feuille blanche
-- [ ] Lancer les mini-jeux depuis un cours, avec une plage de niveaux, puis une série complète jusqu'au récapitulatif
+- [ ] Lancer un exercice depuis un cours, avec une plage de niveaux, puis une série complète jusqu'au récapitulatif
+- [ ] Créer des flashcards dans un chapitre, les trier, puis s'entraîner dessus en glissant les cartes pour se noter
+- [ ] Mettre en forme une définition en Markdown (gras, liste, lien) et vérifier l'aperçu
+- [ ] Ajouter une image à une définition, une fois par lien et une fois depuis la galerie, puis l'ouvrir en plein écran
 - [ ] Ajouter une échéance avec des chapitres à réviser et un rappel, et vérifier que la notification arrive (vers 9 h le jour prévu)
 - [ ] Retrouver l'échéance dans le calendrier
 - [ ] Rendre un cours public, puis le chercher dans la librairie depuis un autre compte et le copier
@@ -32,7 +35,8 @@ Le plus utile est de s'en servir pour de vrai, avec ses propres cours. Si vous v
 
 ## Limites connues
 
-- Les textes à trous sont le seul mini-jeu pour l'instant ; l'onglet « … » annonce les suivants.
+- Le site web n'affiche pas encore les images ajoutées depuis le téléphone (elles restent bien enregistrées).
+- On peut importer 30 images depuis la galerie par compte ; les images ajoutées par lien ne comptent pas.
 - La recherche dans la librairie et la copie demandent une connexion internet. Le reste de l'app fonctionne hors ligne.
 - La suppression du compte demande aussi une connexion, pour être sûre de tout effacer.
 - L'app n'existe qu'en français.
