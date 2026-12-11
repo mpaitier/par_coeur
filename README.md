@@ -53,6 +53,8 @@ Les trois premiers niveaux se valident d'abord avec peu de trous, puis avec beau
 
 Dans un chapitre, chaque définition montre sa progression sur une frise de couleur et la date de sa dernière révision.
 
+Une définition, comme la question d'une flashcard, peut avoir jusqu'à 5 images : un lien vers une image en ligne, ou une photo de la galerie, compressée puis envoyée sur Firebase Storage. Les photos sont limitées à 30 par compte, les liens ne comptent pas. Les images restent visibles pendant les exercices et s'ouvrent en plein écran avec un zoom.
+
 ### Mini-jeux
 
 Depuis un cours ou un chapitre, le bouton des mini-jeux lance une révision sur les chapitres choisis. Deux curseurs gardent seulement une plage de niveaux, par exemple les définitions pas encore commencées ou celles qui bloquent au niveau 2. On tire ensuite une définition au hasard ou toute la sélection dans le désordre, avec un récapitulatif des réussites à la fin de la série.
@@ -79,14 +81,15 @@ Les paramètres sont rangés en onglets : apparence (thème clair, sombre ou cel
 | UI | Jetpack Compose, Material 3 |
 | Navigation | Navigation Compose, routes type-safe |
 | Architecture | Clean architecture, MVVM (ViewModel et StateFlow), découpage par feature |
-| Cloud | Firebase Authentication (e-mail et Google via Credential Manager), Cloud Firestore |
+| Cloud | Firebase Authentication (e-mail et Google via Credential Manager), Cloud Firestore, Cloud Storage |
+| Images | Coil 3 (affichage et compression avant envoi) |
 | Build | Gradle (wrapper), AGP 9, versions centralisées dans `gradle/libs.versions.toml` |
 | Qualité | ktlint, Android Lint et compilateur Kotlin sans aucun avertissement, tests unitaires JUnit |
 | CI/CD | GitHub Actions (vérifications sur chaque PR, APK et AAB signés sur chaque tag), Dependabot |
 
 ## Lancer le projet
 
-Prérequis : JDK 17, SDK Android (variable `ANDROID_HOME`), un téléphone en débogage USB ou un émulateur, et un projet Firebase avec Authentication et Firestore activés. Son fichier `google-services.json` se place dans `app/` ; il n'est pas versionné.
+Prérequis : JDK 17, SDK Android (variable `ANDROID_HOME`), un téléphone en débogage USB ou un émulateur, et un projet Firebase avec Authentication, Firestore et Storage activés. Son fichier `google-services.json` se place dans `app/` ; il n'est pas versionné.
 
 ```powershell
 git clone https://github.com/mpaitier/par_coeur.git
@@ -102,7 +105,7 @@ Pour lancer les mêmes vérifications que la CI :
 .\gradlew ktlintCheck lintDebug testDebugUnitTest
 ```
 
-Les règles de sécurité Firestore sont dans `firestore.rules`, à la racine.
+Les règles de sécurité sont à la racine : `firestore.rules` pour Firestore, `storage.rules` pour les images de Storage.
 
 ## Modèle du domaine
 
