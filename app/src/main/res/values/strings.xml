@@ -402,4 +402,20 @@
     <string name="year_none_yet">Crée d’abord une année.</string>
     <string name="course_move">Déplacer</string>
     <string name="course_move_title">Déplacer le cours</string>
+    <!-- Markdown -->
+    <string name="markdown_write">Écrire</string>
+    <string name="markdown_preview">Aperçu</string>
+    <string name="markdown_nothing_to_preview">Rien à afficher</string>
+    <string name="markdown_heading">Titre</string>
+    <string name="markdown_bold">Gras</string>
+    <string name="markdown_italic">Italique</string>
+    <string name="markdown_strikethrough">Barré</string>
+    <string name="markdown_quote">Citation</string>
+    <string name="markdown_code">Code</string>
+    <string name="markdown_link">Lien</string>
+    <string name="markdown_numbered_list">Liste numérotée</string>
+    <string name="markdown_bulleted_list">Liste à puces</string>
+    <string name="markdown_task_list">Liste de tâches</string>
+    <string name="markdown_task_done">Fait</string>
+    <string name="markdown_task_todo">À faire</string>
 </resources>
