@@ -4,13 +4,26 @@ Les changements notables de chaque version. Le format suit [Keep a Changelog](ht
 
 ## [Non publié]
 
+## [0.2.0-beta.3] - 2026-12-11
+
+Flashcards, réponses en Markdown et images.
+
 ### Ajouté
 
+- Flashcards dans chaque chapitre, dans un onglet à côté des définitions : une question au recto, une réponse au verso, une grille de cartes qui se retournent et une flèche avec les 4 derniers résultats. Elles se partagent dans la librairie comme les définitions et sont copiées avec leur chapitre ou leur cours, sans historique.
+- Entraînement aux flashcards : une réponse exacte est juste d'office, sinon on juge soi-même (non, un peu, oui). Chaque résultat est enregistré tout de suite, avec un bilan en fin de série et la possibilité de refaire les ratées.
+- Tri des flashcards d'un chapitre : ordre alphabétique, ajoutées récemment ou dernier résultat. Rechoisir le même tri l'inverse, et le choix est gardé sur le téléphone.
+- Les définitions et les réponses des flashcards s'écrivent en Markdown (titres, gras, italique, barré, code, liens, citations, listes), avec une barre d'outils qui ne ferme pas le clavier et un onglet Aperçu. Les exercices ignorent la mise en forme.
+- Pendant la correction d'un exercice ou d'une flashcard, un crayon permet de corriger la définition ou la carte sans quitter la série.
+- Réglage « Vibrer en cas d'erreur », activé par défaut, dans l'onglet Notifications et vibrations.
 - Images dans les définitions et dans la question des flashcards, jusqu'à 5 par élément : depuis un lien (l'image est chargée pour vérifier qu'elle s'affiche) ou depuis la galerie du téléphone. Les images de la galerie sont compressées puis envoyées sur Firebase Storage, dans la limite de 30 par compte ; les liens ne comptent pas. Un appui ouvre l'image en plein écran, avec zoom.
 - Les images s'affichent aussi pendant les exercices et l'entraînement, et sont copiées avec les éléments de la librairie.
 
 ### Modifié
 
+- Les mini-jeux deviennent « Exercice » : on choisit d'abord les chapitres, puis les textes à trous ou les flashcards (filtrées par dernier résultat).
+- Les cartes d'année affichent un bouton par semestre ou trimestre, qui ouvre directement la période.
+- Les cartes de cours et de chapitre indiquent les flashcards sues et la date de la dernière révision. Dans un cours, le bandeau des échéances se fait défiler d'une échéance à l'autre et met en avant les chapitres concernés.
 - Textes à trous : la correction montre chaque réponse fausse barrée à côté du mot attendu. Si des réponses tapées ne correspondent pas, on choisit de compter l'exercice faux, de le compter juste (fautes de frappe) ou de réessayer.
 - Entraînement aux flashcards : une fois la réponse affichée, on peut glisser la carte à droite (oui), en bas (un peu) ou à gauche (non) au lieu de toucher un bouton.
 
@@ -79,7 +92,8 @@ Première version, sans compte : les données sont enregistrées dans le télép
 - Menu principal (cours, calendrier, paramètres).
 - CI GitHub Actions (ktlint, lint, tests) et release signée sur chaque tag.
 
-[Non publié]: https://github.com/mpaitier/par_coeur/compare/v0.2.0-beta.2...main
+[Non publié]: https://github.com/mpaitier/par_coeur/compare/v0.2.0-beta.3...main
+[0.2.0-beta.3]: https://github.com/mpaitier/par_coeur/compare/v0.2.0-beta.2...v0.2.0-beta.3
 [0.2.0-beta.2]: https://github.com/mpaitier/par_coeur/compare/v0.2.0-beta.1...v0.2.0-beta.2
 [0.2.0-beta.1]: https://github.com/mpaitier/par_coeur/compare/v0.1.0-alpha.1...v0.2.0-beta.1
 [0.1.0-alpha.1]: https://github.com/mpaitier/par_coeur/releases/tag/v0.1.0-alpha.1
