@@ -5,12 +5,13 @@ import com.mpaitier.parcoeur.features.course.domain.entities.Course
 import com.mpaitier.parcoeur.features.course.domain.repositories.CourseRepository
 import com.mpaitier.parcoeur.features.definition.domain.repositories.DefinitionRepository
 import com.mpaitier.parcoeur.features.flashcard.domain.repositories.FlashcardRepository
+import com.mpaitier.parcoeur.features.image.domain.usecases.CopyImagesUseCase
 import com.mpaitier.parcoeur.features.library.domain.repositories.LibraryRepository
 import com.mpaitier.parcoeur.features.year.domain.entities.YearPlace
 import java.util.UUID
 import kotlin.coroutines.cancellation.CancellationException
 
-// Copies a shared course with its public chapters, definitions and flashcards into the
+// Copies a shared course with its public chapters, definitions, flashcards and images into the
 // courses of the user. The copy is private, independent of the original,
 // and starts with no progress. Every copied item keeps the id of its original
 // (sourceId), so the library shows it as already added. The copy goes into the
@@ -20,7 +21,8 @@ class CopyCourseUseCase(
     private val courseRepository: CourseRepository,
     private val chapterRepository: ChapterRepository,
     private val definitionRepository: DefinitionRepository,
-    private val flashcardRepository: FlashcardRepository
+    private val flashcardRepository: FlashcardRepository,
+    private val copyImages: CopyImagesUseCase
 ) {
     suspend operator fun invoke(courseId: String, place: YearPlace = YearPlace.UNPLACED): Result<String> {
         val source = libraryRepository.getCourse(courseId).getOrElse { return Result.failure(it) }
@@ -49,10 +51,22 @@ class CopyCourseUseCase(
                 )
                 if (chapter.teacherIds.isNotEmpty()) chapterRepository.setTeachers(chapterId, chapter.teacherIds)
                 chapter.definitions.forEach {
-                    definitionRepository.addDefinition(chapterId, it.term, it.content, sourceId = it.id)
+                    definitionRepository.addDefinition(
+                        chapterId = chapterId,
+                        term = it.term,
+                        content = it.content,
+                        sourceId = it.id,
+                        images = copyImages(it.images)
+                    )
                 }
                 chapter.flashcards.forEach {
-                    flashcardRepository.addFlashcard(chapterId, it.question, it.answer, sourceId = it.id)
+                    flashcardRepository.addFlashcard(
+                        chapterId = chapterId,
+                        question = it.question,
+                        answer = it.answer,
+                        sourceId = it.id,
+                        images = copyImages(it.images)
+                    )
                 }
             }
             Result.success(newCourseId)

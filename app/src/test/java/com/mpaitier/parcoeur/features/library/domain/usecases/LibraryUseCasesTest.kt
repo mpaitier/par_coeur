@@ -14,6 +14,10 @@ import com.mpaitier.parcoeur.features.definition.data.repositories.DefinitionRep
 import com.mpaitier.parcoeur.features.definition.domain.usecases.AddDefinitionUseCase
 import com.mpaitier.parcoeur.features.flashcard.domain.usecases.AddFlashcardUseCase
 import com.mpaitier.parcoeur.features.flashcard.inMemoryFlashcardRepository
+import com.mpaitier.parcoeur.features.image.FakeImageRepository
+import com.mpaitier.parcoeur.features.image.domain.entities.ElementImage
+import com.mpaitier.parcoeur.features.image.domain.entities.ImageOrigin
+import com.mpaitier.parcoeur.features.image.domain.usecases.CopyImagesUseCase
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningLevel
 import com.mpaitier.parcoeur.features.library.FakeLibraryRepository
 import com.mpaitier.parcoeur.features.library.domain.entities.AddedSources
@@ -39,6 +43,14 @@ class LibraryUseCasesTest {
     private val addDefinition = AddDefinitionUseCase(definitionRepository, chapterRepository)
     private val flashcardRepository = inMemoryFlashcardRepository()
     private val addFlashcard = AddFlashcardUseCase(flashcardRepository, chapterRepository)
+    private val imageRepository = FakeImageRepository()
+    private val copyImages = CopyImagesUseCase(imageRepository)
+    private val sharedImage = ElementImage(
+        url = "https://storage/images/author/cell.jpg",
+        origin = ImageOrigin.UPLOAD,
+        storagePath = "images/author/cell.jpg"
+    )
+    private val linkImage = ElementImage(url = "https://example.com/meiosis.png", origin = ImageOrigin.LINK)
 
     private val sharedCourse = PublicCourse(
         id = "shared-course",
@@ -73,10 +85,20 @@ class LibraryUseCasesTest {
         courses = mapOf("shared-course" to sharedCourse),
         chapters = mapOf("shared-chapter" to sharedCourse.chapters.first()),
         definitions = mapOf(
-            "shared-definition" to PublicDefinition("shared-definition", "Méiose", "Deux divisions successives")
+            "shared-definition" to PublicDefinition(
+                "shared-definition",
+                "Méiose",
+                "Deux divisions successives",
+                images = listOf(sharedImage, linkImage)
+            )
         ),
         flashcards = mapOf(
-            "shared-flashcard" to PublicFlashcard("shared-flashcard", "Organite de l’ATP ?", "Mitochondrie")
+            "shared-flashcard" to PublicFlashcard(
+                "shared-flashcard",
+                "Organite de l’ATP ?",
+                "Mitochondrie",
+                images = listOf(sharedImage)
+            )
         )
     )
 
@@ -147,7 +169,8 @@ class LibraryUseCasesTest {
             courseRepository,
             chapterRepository,
             definitionRepository,
-            flashcardRepository
+            flashcardRepository,
+            copyImages
         )("shared-course")
 
         val added = ObserveAddedSourcesUseCase(
@@ -166,7 +189,14 @@ class LibraryUseCasesTest {
     @Test
     fun `a copied course is private, with its chapters, teachers and definitions, without progress`() = runTest {
         val copy =
-            CopyCourseUseCase(library, courseRepository, chapterRepository, definitionRepository, flashcardRepository)
+            CopyCourseUseCase(
+                library,
+                courseRepository,
+                chapterRepository,
+                definitionRepository,
+                flashcardRepository,
+                copyImages
+            )
 
         val newCourseId = copy("shared-course", YearPlace("year", 2)).getOrThrow()
 
@@ -192,7 +222,8 @@ class LibraryUseCasesTest {
             library,
             addChapter,
             addDefinition,
-            addFlashcard
+            addFlashcard,
+            copyImages
         )("shared-chapter", "mine").getOrThrow()
 
         val chapter = checkNotNull(chapterRepository.getChapter(newChapterId).first())
@@ -209,10 +240,11 @@ class LibraryUseCasesTest {
         courseRepository.addCourse(Course(id = "mine", name = "Révisions"))
         val chapterId = addChapter("mine", "La cellule")
 
-        CopyFlashcardUseCase(library, addFlashcard)("shared-flashcard", chapterId).getOrThrow()
+        CopyFlashcardUseCase(library, addFlashcard, copyImages)("shared-flashcard", chapterId).getOrThrow()
 
         val flashcard = flashcardRepository.getFlashcards(chapterId).first().single()
         assertEquals("Organite de l’ATP ?", flashcard.question)
+        assertEquals(listOf(ImageOrigin.COPY), flashcard.images.map { it.origin })
         assertEquals("shared-flashcard", flashcard.sourceId)
         assertTrue(flashcard.reviews.isEmpty())
         assertFalse(flashcard.isShared)
@@ -223,11 +255,16 @@ class LibraryUseCasesTest {
         courseRepository.addCourse(Course(id = "mine", name = "Révisions"))
         val chapterId = addChapter("mine", "Division")
 
-        CopyDefinitionUseCase(library, addDefinition)("shared-definition", chapterId).getOrThrow()
+        CopyDefinitionUseCase(library, addDefinition, copyImages)("shared-definition", chapterId).getOrThrow()
 
         val definitions = definitionRepository.getDefinitions(chapterId).first()
         assertEquals(listOf("Méiose"), definitions.map { it.term })
         assertEquals("shared-definition", definitions.single().sourceId)
+        // The sent file is duplicated in my folder, the link is kept as it is
+        val images = definitions.single().images
+        assertEquals(listOf(ImageOrigin.COPY, ImageOrigin.LINK), images.map { it.origin })
+        assertTrue(images.first().storagePath in imageRepository.files)
+        assertEquals(linkImage, images.last())
     }
 
     @Test
@@ -238,7 +275,8 @@ class LibraryUseCasesTest {
                 courseRepository,
                 chapterRepository,
                 definitionRepository,
-                flashcardRepository
+                flashcardRepository,
+                copyImages
             )("private")
 
         assertTrue(result.isFailure)

@@ -1,6 +1,7 @@
 package com.mpaitier.parcoeur.features.definition.data.datasources
 
 import com.mpaitier.parcoeur.features.definition.data.models.DefinitionModel
+import com.mpaitier.parcoeur.features.image.data.models.ImageModel
 import kotlinx.coroutines.flow.Flow
 
 interface DefinitionDataSource {
@@ -12,8 +13,8 @@ interface DefinitionDataSource {
 
     suspend fun insert(definition: DefinitionModel)
 
-    // Replaces the term and the content
-    suspend fun updateText(id: String, term: String, content: String)
+    // Replaces the term and the content, and the images unless images is null
+    suspend fun updateText(id: String, term: String, content: String, images: List<ImageModel>? = null)
 
     suspend fun updateVisibility(id: String, isPublic: Boolean, visibility: String)
 

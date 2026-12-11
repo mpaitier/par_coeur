@@ -4,6 +4,7 @@ import com.mpaitier.parcoeur.core.storage.ListStore
 import com.mpaitier.parcoeur.features.definition.data.models.DefinitionModel
 import com.mpaitier.parcoeur.features.definition.data.models.DefinitionTextModel
 import com.mpaitier.parcoeur.features.definition.data.models.ProgressModel
+import com.mpaitier.parcoeur.features.image.data.models.ImageModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
@@ -36,8 +37,12 @@ class DefinitionWithProgressDataSource(
         }
     }
 
-    override suspend fun updateText(id: String, term: String, content: String) {
-        texts.update { list -> list.map { if (it.id == id) it.copy(term = term, content = content) else it } }
+    override suspend fun updateText(id: String, term: String, content: String, images: List<ImageModel>?) {
+        texts.update { list ->
+            list.map {
+                if (it.id == id) it.copy(term = term, content = content, images = images ?: it.images) else it
+            }
+        }
     }
 
     override suspend fun updateVisibility(id: String, isPublic: Boolean, visibility: String) {
@@ -77,7 +82,8 @@ private fun DefinitionTextModel.withProgress(progress: ProgressModel?) = Definit
     practiceDates = progress?.practiceDates.orEmpty(),
     isPublic = isPublic,
     visibility = visibility,
-    sourceId = sourceId
+    sourceId = sourceId,
+    images = images
 )
 
 private fun DefinitionModel.toText() = DefinitionTextModel(
@@ -87,5 +93,6 @@ private fun DefinitionModel.toText() = DefinitionTextModel(
     content = content,
     isPublic = isPublic,
     visibility = visibility,
-    sourceId = sourceId
+    sourceId = sourceId,
+    images = images
 )

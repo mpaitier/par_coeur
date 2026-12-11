@@ -1,6 +1,7 @@
 package com.mpaitier.parcoeur.features.definition.data.models
 
 import com.mpaitier.parcoeur.core.firebase.VISIBILITY_PRIVATE
+import com.mpaitier.parcoeur.features.image.data.models.ImageModel
 import kotlinx.serialization.Serializable
 
 // What can be shared of a definition (Firestore collection "definitions").
@@ -14,5 +15,7 @@ data class DefinitionTextModel(
     val isPublic: Boolean = true,
     val visibility: String = VISIBILITY_PRIVATE,
     // Id of the library item it was copied from, empty otherwise
-    val sourceId: String = ""
+    val sourceId: String = "",
+    // Images shown with the content, empty for the definitions created before
+    val images: List<ImageModel> = emptyList()
 )

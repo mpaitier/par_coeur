@@ -1,6 +1,7 @@
 package com.mpaitier.parcoeur.features.flashcard.data.models
 
 import com.mpaitier.parcoeur.core.firebase.VISIBILITY_PRIVATE
+import com.mpaitier.parcoeur.features.image.data.models.ImageModel
 import kotlinx.serialization.Serializable
 
 // What can be shared of a flashcard (Firestore collection "flashcards").
@@ -16,7 +17,9 @@ data class FlashcardTextModel(
     // Id of the library item it was copied from, empty otherwise
     val sourceId: String = "",
     // Creation time in epoch milliseconds, 0 when it was not recorded
-    val createdAt: Long = 0L
+    val createdAt: Long = 0L,
+    // Images shown with the question, empty for the flashcards created before
+    val images: List<ImageModel> = emptyList()
 )
 
 // The result is stored as text (the enum name)
@@ -38,5 +41,6 @@ data class FlashcardModel(
     val isPublic: Boolean = true,
     val visibility: String = VISIBILITY_PRIVATE,
     val sourceId: String = "",
-    val createdAt: Long = 0L
+    val createdAt: Long = 0L,
+    val images: List<ImageModel> = emptyList()
 )

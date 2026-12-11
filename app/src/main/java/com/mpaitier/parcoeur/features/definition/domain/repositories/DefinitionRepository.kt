@@ -1,6 +1,7 @@
 package com.mpaitier.parcoeur.features.definition.domain.repositories
 
 import com.mpaitier.parcoeur.features.definition.domain.entities.Definition
+import com.mpaitier.parcoeur.features.image.domain.entities.ElementImage
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningLevel
 import kotlinx.coroutines.flow.Flow
 
@@ -14,16 +15,18 @@ interface DefinitionRepository {
 
     // Returns the id of the created definition, which starts at LearningLevel.NOT_STARTED.
     // It is public unless made private later; isShared tells whether its chapter is in the library.
-    // sourceId is the library item it is copied from, if any.
+    // sourceId is the library item it is copied from, if any. images are already stored.
     suspend fun addDefinition(
         chapterId: String,
         term: String,
         content: String,
         isShared: Boolean = false,
-        sourceId: String = ""
+        sourceId: String = "",
+        images: List<ElementImage> = emptyList()
     ): String
 
-    suspend fun updateDefinition(id: String, term: String, content: String)
+    // images replaces the images, null keeps them
+    suspend fun updateDefinition(id: String, term: String, content: String, images: List<ElementImage>? = null)
 
     suspend fun setVisibility(id: String, isPublic: Boolean, isShared: Boolean)
 

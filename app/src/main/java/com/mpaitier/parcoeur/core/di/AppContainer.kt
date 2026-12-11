@@ -1,5 +1,6 @@
 package com.mpaitier.parcoeur.core.di
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
@@ -7,6 +8,7 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreSettings
 import com.google.firebase.firestore.PersistentCacheSettings
+import com.google.firebase.storage.FirebaseStorage
 import com.mpaitier.parcoeur.core.firebase.FirestoreListStore
 import com.mpaitier.parcoeur.core.session.FirebaseUserSession
 import com.mpaitier.parcoeur.core.session.UserSession
@@ -55,6 +57,15 @@ import com.mpaitier.parcoeur.features.flashcard.data.repositories.FlashcardRepos
 import com.mpaitier.parcoeur.features.flashcard.data.repositories.FlashcardSortRepositoryImpl
 import com.mpaitier.parcoeur.features.flashcard.domain.repositories.FlashcardRepository
 import com.mpaitier.parcoeur.features.flashcard.domain.repositories.FlashcardSortRepository
+import com.mpaitier.parcoeur.features.image.data.datasources.ImageCompressor
+import com.mpaitier.parcoeur.features.image.data.datasources.StorageImageDataSource
+import com.mpaitier.parcoeur.features.image.data.repositories.ImageRepositoryImpl
+import com.mpaitier.parcoeur.features.image.data.sync.ImageCleanup
+import com.mpaitier.parcoeur.features.image.domain.repositories.ImageRepository
+import com.mpaitier.parcoeur.features.image.domain.usecases.CleanUpImagesUseCase
+import com.mpaitier.parcoeur.features.image.domain.usecases.ObserveUploadedImageCountUseCase
+import com.mpaitier.parcoeur.features.image.domain.usecases.PrepareImagesUseCase
+import com.mpaitier.parcoeur.features.image.domain.usecases.ReleaseImagesUseCase
 import com.mpaitier.parcoeur.features.library.data.datasources.LibraryDataSource
 import com.mpaitier.parcoeur.features.library.data.models.LibraryEntryModel
 import com.mpaitier.parcoeur.features.library.data.repositories.LibraryRepositoryImpl
@@ -79,8 +90,8 @@ import kotlinx.serialization.builtins.serializer
 
 // Manual dependency injection: one instance of each repository for the whole app.
 // Courses, chapters, definitions, flashcards and deadlines are in Firestore, one document
-// per item, owned by the signed-in user. Settings and recent colors belong to
-// the phone and stay in SharedPreferences.
+// per item, owned by the signed-in user. The images sent from the phone are files in
+// Firebase Storage. Settings and recent colors belong to the phone and stay in SharedPreferences.
 object AppContainer {
     private const val PREFERENCES_NAME = "par_coeur_data"
 
@@ -107,17 +118,26 @@ object AppContainer {
     private const val USERNAMES = "usernames"
     private const val SCHOOLS = "schools"
 
+    // Offline, a Storage call gives up after this time instead of retrying for minutes
+    private const val STORAGE_RETRY_MS = 15_000L
+
     private lateinit var preferences: SharedPreferences
+
+    // The application context lives as long as the process: keeping it here leaks nothing
+    @SuppressLint("StaticFieldLeak")
+    private lateinit var appContext: Context
 
     // Keeps the Firestore listeners running as long as the app process lives
     private val dataScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     // Called once by ParCoeurApplication, before any screen is shown
     fun init(context: Context) {
+        appContext = context.applicationContext
         preferences = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
         // The beta starts from scratch: the data of the alpha is not migrated
         preferences.edit { ALPHA_DATA_KEYS.forEach { remove(it) } }
         dataScope.launch { librarySync.run() }
+        dataScope.launch { imageCleanup.run() }
     }
 
     private val firestore: FirebaseFirestore by lazy {
@@ -135,6 +155,16 @@ object AppContainer {
     }
 
     private val userSession: UserSession by lazy { FirebaseUserSession(FirebaseAuth.getInstance()) }
+
+    private val storage: FirebaseStorage by lazy {
+        FirebaseStorage.getInstance().apply {
+            maxUploadRetryTimeMillis = STORAGE_RETRY_MS
+            maxDownloadRetryTimeMillis = STORAGE_RETRY_MS
+            maxOperationRetryTimeMillis = STORAGE_RETRY_MS
+        }
+    }
+
+    private val storageImageDataSource by lazy { StorageImageDataSource(storage = { storage }, session = userSession) }
 
     private fun <T> firestoreStore(collection: String, serializer: KSerializer<T>, idOf: (T) -> String) =
         FirestoreListStore(
@@ -182,7 +212,8 @@ object AppContainer {
                     USERNAMES
                 ),
                 usersCollection = USERS
-            )
+            ),
+            deleteImages = storageImageDataSource::deleteAll
         )
     }
 
@@ -251,6 +282,22 @@ object AppContainer {
         )
     }
 
+    val imageRepository: ImageRepository by lazy {
+        ImageRepositoryImpl(ImageCompressor(appContext), storageImageDataSource)
+    }
+
+    private val imageCleanup: ImageCleanup by lazy {
+        ImageCleanup(
+            userId = userSession.userId,
+            dataLoaded = combine(definitionStore.loaded, flashcardStore.loaded) { definitions, flashcards ->
+                definitions && flashcards
+            },
+            definitions = definitionRepository.getAllDefinitions(),
+            flashcards = flashcardRepository.getAllFlashcards(),
+            cleanUp = CleanUpImagesUseCase(imageRepository)
+        )
+    }
+
     val deadlineRepository: DeadlineRepository by lazy {
         DeadlineRepositoryImpl(
             DeadlineLocalDataSource(firestoreStore(DEADLINES, DeadlineModel.serializer()) { it.id })
@@ -304,6 +351,14 @@ object AppContainer {
         ),
         settingsRepository = settingsRepository
     )
+
+    fun observeUploadedImageCountUseCase(): ObserveUploadedImageCountUseCase =
+        ObserveUploadedImageCountUseCase(definitionRepository, flashcardRepository)
+
+    fun prepareImagesUseCase(): PrepareImagesUseCase =
+        PrepareImagesUseCase(imageRepository, observeUploadedImageCountUseCase())
+
+    fun releaseImagesUseCase(): ReleaseImagesUseCase = ReleaseImagesUseCase(imageRepository)
 
     fun deleteChapterUseCase(): DeleteChapterUseCase = DeleteChapterUseCase(
         chapterRepository = chapterRepository,

@@ -6,6 +6,8 @@ import com.mpaitier.parcoeur.features.definition.data.mappers.toEntity
 import com.mpaitier.parcoeur.features.definition.data.mappers.toModel
 import com.mpaitier.parcoeur.features.definition.domain.entities.Definition
 import com.mpaitier.parcoeur.features.definition.domain.repositories.DefinitionRepository
+import com.mpaitier.parcoeur.features.image.data.mappers.toImageModels
+import com.mpaitier.parcoeur.features.image.domain.entities.ElementImage
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningLevel
 import java.util.UUID
 import kotlinx.coroutines.flow.Flow
@@ -25,7 +27,8 @@ class DefinitionRepositoryImpl(private val dataSource: DefinitionDataSource) : D
         term: String,
         content: String,
         isShared: Boolean,
-        sourceId: String
+        sourceId: String,
+        images: List<ElementImage>
     ): String {
         val id = UUID.randomUUID().toString()
         val definition = Definition(
@@ -35,14 +38,15 @@ class DefinitionRepositoryImpl(private val dataSource: DefinitionDataSource) : D
             content = content,
             level = LearningLevel.NOT_STARTED,
             isShared = isShared,
-            sourceId = sourceId
+            sourceId = sourceId,
+            images = images
         )
         dataSource.insert(definition.toModel())
         return id
     }
 
-    override suspend fun updateDefinition(id: String, term: String, content: String) {
-        dataSource.updateText(id = id, term = term, content = content)
+    override suspend fun updateDefinition(id: String, term: String, content: String, images: List<ElementImage>?) {
+        dataSource.updateText(id = id, term = term, content = content, images = images?.toImageModels())
     }
 
     override suspend fun setVisibility(id: String, isPublic: Boolean, isShared: Boolean) {
