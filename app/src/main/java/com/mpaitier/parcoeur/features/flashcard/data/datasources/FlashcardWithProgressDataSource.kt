@@ -5,6 +5,7 @@ import com.mpaitier.parcoeur.features.flashcard.data.models.FlashcardModel
 import com.mpaitier.parcoeur.features.flashcard.data.models.FlashcardProgressModel
 import com.mpaitier.parcoeur.features.flashcard.data.models.FlashcardReviewModel
 import com.mpaitier.parcoeur.features.flashcard.data.models.FlashcardTextModel
+import com.mpaitier.parcoeur.features.image.data.models.ImageModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 
@@ -31,8 +32,12 @@ class FlashcardWithProgressDataSource(
         }
     }
 
-    override suspend fun updateText(id: String, question: String, answer: String) {
-        texts.update { list -> list.map { if (it.id == id) it.copy(question = question, answer = answer) else it } }
+    override suspend fun updateText(id: String, question: String, answer: String, images: List<ImageModel>?) {
+        texts.update { list ->
+            list.map {
+                if (it.id == id) it.copy(question = question, answer = answer, images = images ?: it.images) else it
+            }
+        }
     }
 
     override suspend fun updateVisibility(id: String, isPublic: Boolean, visibility: String) {
@@ -64,7 +69,8 @@ private fun FlashcardTextModel.withProgress(progress: FlashcardProgressModel?) =
     isPublic = isPublic,
     visibility = visibility,
     sourceId = sourceId,
-    createdAt = createdAt
+    createdAt = createdAt,
+    images = images
 )
 
 private fun FlashcardModel.toText() = FlashcardTextModel(
@@ -75,5 +81,6 @@ private fun FlashcardModel.toText() = FlashcardTextModel(
     isPublic = isPublic,
     visibility = visibility,
     sourceId = sourceId,
-    createdAt = createdAt
+    createdAt = createdAt,
+    images = images
 )

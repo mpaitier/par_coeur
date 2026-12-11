@@ -46,6 +46,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mpaitier.parcoeur.R
 import com.mpaitier.parcoeur.core.theme.LevelColors
+import com.mpaitier.parcoeur.features.image.presentation.components.ImageGallery
 import com.mpaitier.parcoeur.features.learning.domain.entities.BlankPageResult
 import com.mpaitier.parcoeur.features.learning.domain.entities.DiffKind
 import com.mpaitier.parcoeur.features.learning.domain.entities.DiffSegment
@@ -152,6 +153,7 @@ private fun ExerciseContent(
                     )
                 }
                 ExerciseHeader(exercise = exercise)
+                ImageGallery(images = exercise.images)
 
                 if (exercise.kind == ExerciseKind.BLANK_PAGE) {
                     BlankPage(

@@ -50,6 +50,12 @@ import com.mpaitier.parcoeur.features.flashcard.presentation.components.FlipButt
 import com.mpaitier.parcoeur.features.flashcard.presentation.components.FlipCard
 import com.mpaitier.parcoeur.features.flashcard.presentation.viewmodels.FlashcardEditorUiState
 import com.mpaitier.parcoeur.features.flashcard.presentation.viewmodels.FlashcardEditorViewModel
+import com.mpaitier.parcoeur.features.image.domain.entities.ImageError
+import com.mpaitier.parcoeur.features.image.domain.entities.ImageInput
+import com.mpaitier.parcoeur.features.image.presentation.components.ImageEditorSection
+import com.mpaitier.parcoeur.features.image.presentation.components.ImageInputListSaver
+import com.mpaitier.parcoeur.features.image.presentation.components.imageErrorMessage
+import com.mpaitier.parcoeur.features.image.presentation.components.toImageInputs
 import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
 import com.mpaitier.parcoeur.shared.components.markdown.MarkdownTextField
 
@@ -78,16 +84,20 @@ private enum class MissingField {
 // The question on one side of the card, the answer on the other: the flip
 // button turns it. "Enregistrer" looks disabled until both are written, but
 // a tap says what is missing; a missing answer also shakes the card, makes
-// the phone vibrate and lights up the flip button.
-// onSave saves the flashcard, then calls its last parameter once it is saved.
+// the phone vibrate and lights up the flip button. The images of the question
+// are chosen under the card.
+// onSave saves the flashcard, then calls its last parameter with null once it
+// is saved, or with what went wrong with the images.
 @Composable
 private fun FlashcardEditorContent(
     uiState: FlashcardEditorUiState,
     onBack: () -> Unit,
-    onSave: (question: String, answer: String, onSaved: () -> Unit) -> Unit
+    onSave: (question: String, answer: String, images: List<ImageInput>, onDone: (ImageError?) -> Unit) -> Unit
 ) {
     var question by rememberSaveable { mutableStateOf("") }
     var answer by rememberSaveable { mutableStateOf("") }
+    var images by rememberSaveable(stateSaver = ImageInputListSaver) { mutableStateOf(emptyList<ImageInput>()) }
+    var saveError by rememberSaveable { mutableStateOf<ImageError?>(null) }
     var flipped by rememberSaveable { mutableStateOf(false) }
     var missing by rememberSaveable { mutableStateOf<MissingField?>(null) }
     var isSaving by rememberSaveable { mutableStateOf(false) }
@@ -106,6 +116,7 @@ private fun FlashcardEditorContent(
         if (original != null && !filled) {
             question = original.question
             answer = original.answer
+            images = original.images.toImageInputs()
             filled = true
         }
     }
@@ -143,16 +154,25 @@ private fun FlashcardEditorContent(
             else -> {
                 val savedQuestion = question.trim()
                 isSaving = true
-                onSave(savedQuestion, answer.trim()) {
-                    if (addAnother && !uiState.isEditing) {
-                        lastAdded = savedQuestion
-                        question = ""
-                        answer = ""
-                        flipped = false
-                        missing = null
-                        isSaving = false
-                    } else {
-                        onBack()
+                saveError = null
+                onSave(savedQuestion, answer.trim(), images) { error ->
+                    when {
+                        error != null -> {
+                            saveError = error
+                            isSaving = false
+                        }
+
+                        addAnother && !uiState.isEditing -> {
+                            lastAdded = savedQuestion
+                            question = ""
+                            answer = ""
+                            images = emptyList()
+                            flipped = false
+                            missing = null
+                            isSaving = false
+                        }
+
+                        else -> onBack()
                     }
                 }
             }
@@ -197,6 +217,13 @@ private fun FlashcardEditorContent(
                         color = MaterialTheme.colorScheme.error
                     )
                 }
+                saveError?.let {
+                    Text(
+                        text = imageErrorMessage(it),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
                 Button(
                     onClick = { save() },
                     enabled = !isSaving && !uiState.isLoading,
@@ -211,7 +238,8 @@ private fun FlashcardEditorContent(
                         )
                     }
                 ) {
-                    Text(text = stringResource(R.string.action_save))
+                    val sending = isSaving && images.any { it is ImageInput.Device }
+                    Text(text = stringResource(if (sending) R.string.image_saving else R.string.action_save))
                 }
             }
         }
@@ -268,6 +296,17 @@ private fun FlashcardEditorContent(
                         isMarkdown = true
                     )
                 }
+            )
+            ImageEditorSection(
+                images = images,
+                onImagesChange = {
+                    images = it
+                    saveError = null
+                },
+                uploadedCount = uiState.uploadedImageCount,
+                original = uiState.original?.images.orEmpty(),
+                title = stringResource(R.string.image_section_question),
+                enabled = !isSaving
             )
             if (!uiState.isEditing) {
                 // How the new flashcard will start, faded
@@ -353,7 +392,7 @@ private fun FlashcardEditorPreview() {
         FlashcardEditorContent(
             uiState = FlashcardEditorUiState(isLoading = false),
             onBack = {},
-            onSave = { _, _, _ -> }
+            onSave = { _, _, _, _ -> }
         )
     }
 }

@@ -1,5 +1,7 @@
 package com.mpaitier.parcoeur.features.flashcard.domain.entities
 
+import com.mpaitier.parcoeur.features.image.domain.entities.ElementImage
+
 // How the user judged their answer to a flashcard
 enum class FlashcardResult {
     WRONG,
@@ -23,7 +25,7 @@ enum class FlashcardStatus {
 // the user, oldest first. Like a definition, isPublic is the choice made on
 // the flashcard and isShared tells whether it is really in the library.
 // createdAt is the creation time in epoch milliseconds, 0 for the flashcards
-// created before it was recorded.
+// created before it was recorded. images go with the question.
 data class Flashcard(
     val id: String,
     val chapterId: String,
@@ -34,7 +36,8 @@ data class Flashcard(
     val isShared: Boolean = false,
     // Id of the library item it was copied from; empty when the user created it
     val sourceId: String = "",
-    val createdAt: Long = 0L
+    val createdAt: Long = 0L,
+    val images: List<ElementImage> = emptyList()
 ) {
     val lastReviewedAt: Long? get() = reviews.lastOrNull()?.reviewedAt
 

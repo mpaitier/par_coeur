@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -36,6 +37,13 @@ import com.mpaitier.parcoeur.features.definition.presentation.components.Definit
 import com.mpaitier.parcoeur.features.definition.presentation.components.HiddenDefinition
 import com.mpaitier.parcoeur.features.definition.presentation.viewmodels.DefinitionDetailUiState
 import com.mpaitier.parcoeur.features.definition.presentation.viewmodels.DefinitionDetailViewModel
+import com.mpaitier.parcoeur.features.image.domain.entities.ImageError
+import com.mpaitier.parcoeur.features.image.domain.entities.ImageInput
+import com.mpaitier.parcoeur.features.image.presentation.components.ImageEditorSection
+import com.mpaitier.parcoeur.features.image.presentation.components.ImageGallery
+import com.mpaitier.parcoeur.features.image.presentation.components.ImageInputListSaver
+import com.mpaitier.parcoeur.features.image.presentation.components.imageErrorMessage
+import com.mpaitier.parcoeur.features.image.presentation.components.toImageInputs
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningLevel
 import com.mpaitier.parcoeur.features.learning.presentation.components.LevelTimeline
 import com.mpaitier.parcoeur.features.learning.presentation.components.exerciseActionRes
@@ -72,7 +80,7 @@ private fun DefinitionDetailContent(
     startEditing: Boolean,
     onBack: () -> Unit,
     onExercise: () -> Unit,
-    onUpdate: (term: String, content: String) -> Unit,
+    onUpdate: (term: String, content: String, images: List<ImageInput>, onDone: (ImageError?) -> Unit) -> Unit,
     onDelete: () -> Unit,
     onSetVisibility: (isPublic: Boolean) -> Unit
 ) {
@@ -83,26 +91,35 @@ private fun DefinitionDetailContent(
     var isEditing by rememberSaveable { mutableStateOf(false) }
     var editedTerm by rememberSaveable { mutableStateOf("") }
     var editedContent by rememberSaveable { mutableStateOf("") }
+    var editedImages by rememberSaveable(stateSaver = ImageInputListSaver) { mutableStateOf(emptyList<ImageInput>()) }
+    // Not saved: a save interrupted by the system must not leave the button disabled
+    var isSaving by remember { mutableStateOf(false) }
+    var saveError by rememberSaveable { mutableStateOf<ImageError?>(null) }
+    val startEdit = { current: Definition ->
+        editedTerm = current.term
+        editedContent = current.content
+        editedImages = current.images.toImageInputs()
+        saveError = null
+        isEditing = true
+    }
     var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
     // Opened with "Modifier": edit mode starts once the definition is loaded, only once
     var startEditingHandled by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(definition) {
         if (startEditing && !startEditingHandled && definition != null) {
-            editedTerm = definition.term
-            editedContent = definition.content
-            isEditing = true
+            startEdit(definition)
             startEditingHandled = true
         }
     }
 
-    // Back leaves the edit mode without saving
-    BackHandler(enabled = isEditing) { isEditing = false }
+    // Back leaves the edit mode without saving (not while the images are sent)
+    BackHandler(enabled = isEditing) { if (!isSaving) isEditing = false }
 
     Scaffold(
         topBar = {
             ParCoeurTopAppBar(
                 title = if (isEditing) stringResource(R.string.definition_edit) else definition?.term.orEmpty(),
-                onBack = if (isEditing) ({ isEditing = false }) else onBack,
+                onBack = if (isEditing) ({ if (!isSaving) isEditing = false }) else onBack,
                 actions = {
                     if (definition != null && !isEditing) {
                         IconButton(onClick = { onSetVisibility(!definition.isPublic) }) {
@@ -119,13 +136,7 @@ private fun DefinitionDetailContent(
                                 )
                             )
                         }
-                        IconButton(
-                            onClick = {
-                                editedTerm = definition.term
-                                editedContent = definition.content
-                                isEditing = true
-                            }
-                        ) {
+                        IconButton(onClick = { startEdit(definition) }) {
                             Icon(
                                 painter = painterResource(R.drawable.ic_edit),
                                 contentDescription = stringResource(R.string.action_edit)
@@ -143,19 +154,37 @@ private fun DefinitionDetailContent(
         },
         bottomBar = {
             if (isEditing) {
-                Button(
-                    onClick = {
-                        isEditing = false
-                        onUpdate(editedTerm.trim(), editedContent.trim())
-                    },
-                    enabled = editedTerm.isNotBlank() && editedContent.isNotBlank(),
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .navigationBarsPadding()
                         .imePadding()
-                        .padding(16.dp)
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text(text = stringResource(R.string.action_save))
+                    saveError?.let {
+                        Text(
+                            text = imageErrorMessage(it),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
+                    Button(
+                        onClick = {
+                            isSaving = true
+                            saveError = null
+                            onUpdate(editedTerm.trim(), editedContent.trim(), editedImages) { error ->
+                                saveError = error
+                                if (error == null) isEditing = false
+                                isSaving = false
+                            }
+                        },
+                        enabled = !isSaving && editedTerm.isNotBlank() && editedContent.isNotBlank(),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        val sending = isSaving && editedImages.any { it is ImageInput.Device }
+                        Text(text = stringResource(if (sending) R.string.image_saving else R.string.action_save))
+                    }
                 }
             }
         }
@@ -183,6 +212,16 @@ private fun DefinitionDetailContent(
                         content = editedContent,
                         onContentChange = { editedContent = it }
                     )
+                    ImageEditorSection(
+                        images = editedImages,
+                        onImagesChange = {
+                            editedImages = it
+                            saveError = null
+                        },
+                        uploadedCount = uiState.uploadedImageCount,
+                        original = definition.images,
+                        enabled = !isSaving
+                    )
                 } else {
                     VisibilityLabel(isShared = definition.isShared, isPublic = definition.isPublic)
                     HiddenDefinition(
@@ -190,6 +229,7 @@ private fun DefinitionDetailContent(
                         revealed = revealed,
                         onToggle = { revealed = !revealed }
                     )
+                    ImageGallery(images = definition.images)
                     LevelTimeline(level = definition.level)
                     Text(text = levelLabel(definition.level), style = MaterialTheme.typography.bodyMedium)
                     Text(
@@ -236,7 +276,7 @@ private fun DefinitionDetailPreview() {
             ),
             onBack = {},
             onExercise = {},
-            onUpdate = { _, _ -> },
+            onUpdate = { _, _, _, _ -> },
             onDelete = {},
             onSetVisibility = {}
         )

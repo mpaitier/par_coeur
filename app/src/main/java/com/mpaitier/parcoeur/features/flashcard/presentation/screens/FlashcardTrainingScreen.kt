@@ -73,6 +73,8 @@ import com.mpaitier.parcoeur.features.flashcard.presentation.components.resultCo
 import com.mpaitier.parcoeur.features.flashcard.presentation.viewmodels.FlashcardOutcome
 import com.mpaitier.parcoeur.features.flashcard.presentation.viewmodels.FlashcardTrainingUiState
 import com.mpaitier.parcoeur.features.flashcard.presentation.viewmodels.FlashcardTrainingViewModel
+import com.mpaitier.parcoeur.features.image.domain.entities.ElementImage
+import com.mpaitier.parcoeur.features.image.presentation.components.ImageGallery
 import com.mpaitier.parcoeur.shared.components.EmptyState
 import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
 import com.mpaitier.parcoeur.shared.components.TwoFieldsDialog
@@ -83,6 +85,7 @@ import kotlin.random.Random
 import kotlinx.coroutines.launch
 
 private val CARD_HEIGHT = 260.dp
+private val TRAINING_IMAGE_HEIGHT = 96.dp
 private val CARD_CORNER = 16.dp
 private const val EXIT_DURATION_MS = 350
 private const val EXIT_DISTANCE = 1.2f
@@ -355,7 +358,13 @@ private fun TrainingCard(
             shape = MaterialTheme.shapes.large,
             axisAngle = flipTilt,
             direction = flipDirection,
-            front = { CardText(label = stringResource(R.string.flashcard_question), text = flashcard.question) },
+            front = {
+                CardText(
+                    label = stringResource(R.string.flashcard_question),
+                    text = flashcard.question,
+                    images = flashcard.images
+                )
+            },
             back = {
                 CardText(label = stringResource(R.string.flashcard_answer), text = flashcard.answer, isMarkdown = true)
             }
@@ -416,7 +425,12 @@ private fun Modifier.swipeToJudge(enabled: Boolean, onDrag: (Offset) -> Unit, on
     }
 
 @Composable
-private fun CardText(label: String, text: String, isMarkdown: Boolean = false) {
+private fun CardText(
+    label: String,
+    text: String,
+    isMarkdown: Boolean = false,
+    images: List<ElementImage> = emptyList()
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -430,6 +444,7 @@ private fun CardText(label: String, text: String, isMarkdown: Boolean = false) {
         } else {
             Text(text = text, style = MaterialTheme.typography.titleLarge)
         }
+        ImageGallery(images = images, height = TRAINING_IMAGE_HEIGHT)
     }
 }
 

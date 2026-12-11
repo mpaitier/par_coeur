@@ -3,6 +3,7 @@ package com.mpaitier.parcoeur.features.definition.data.datasources
 import com.mpaitier.parcoeur.core.storage.ListStore
 import com.mpaitier.parcoeur.features.chapter.data.datasources.ChapterLocalDataSource
 import com.mpaitier.parcoeur.features.definition.data.models.DefinitionModel
+import com.mpaitier.parcoeur.features.image.data.models.ImageModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -22,9 +23,11 @@ class DefinitionLocalDataSource(private val store: ListStore<DefinitionModel>) :
         store.update { it + definition }
     }
 
-    override suspend fun updateText(id: String, term: String, content: String) {
+    override suspend fun updateText(id: String, term: String, content: String, images: List<ImageModel>?) {
         store.update { list ->
-            list.map { if (it.id == id) it.copy(term = term, content = content) else it }
+            list.map {
+                if (it.id == id) it.copy(term = term, content = content, images = images ?: it.images) else it
+            }
         }
     }
 

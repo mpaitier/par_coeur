@@ -16,6 +16,7 @@ import com.mpaitier.parcoeur.features.course.domain.entities.Course
 import com.mpaitier.parcoeur.features.course.domain.usecases.GetCoursesUseCase
 import com.mpaitier.parcoeur.features.definition.domain.usecases.AddDefinitionUseCase
 import com.mpaitier.parcoeur.features.flashcard.domain.usecases.AddFlashcardUseCase
+import com.mpaitier.parcoeur.features.image.domain.usecases.CopyImagesUseCase
 import com.mpaitier.parcoeur.features.library.domain.entities.LibraryEntry
 import com.mpaitier.parcoeur.features.library.domain.entities.LibraryItemType
 import com.mpaitier.parcoeur.features.library.domain.entities.LibrarySearchResults
@@ -203,6 +204,7 @@ class LibraryViewModel(
                 val addDefinition =
                     AddDefinitionUseCase(AppContainer.definitionRepository, AppContainer.chapterRepository)
                 val addFlashcard = AddFlashcardUseCase(AppContainer.flashcardRepository, AppContainer.chapterRepository)
+                val copyImages = CopyImagesUseCase(AppContainer.imageRepository)
                 LibraryViewModel(
                     getCoursesUseCase = GetCoursesUseCase(AppContainer.courseRepository),
                     getAllChaptersUseCase = GetAllChaptersUseCase(AppContainer.chapterRepository),
@@ -224,11 +226,18 @@ class LibraryViewModel(
                         AppContainer.courseRepository,
                         AppContainer.chapterRepository,
                         AppContainer.definitionRepository,
-                        AppContainer.flashcardRepository
+                        AppContainer.flashcardRepository,
+                        copyImages
                     ),
-                    copyChapterUseCase = CopyChapterUseCase(library, addChapter, addDefinition, addFlashcard),
-                    copyDefinitionUseCase = CopyDefinitionUseCase(library, addDefinition),
-                    copyFlashcardUseCase = CopyFlashcardUseCase(library, addFlashcard)
+                    copyChapterUseCase = CopyChapterUseCase(
+                        library,
+                        addChapter,
+                        addDefinition,
+                        addFlashcard,
+                        copyImages
+                    ),
+                    copyDefinitionUseCase = CopyDefinitionUseCase(library, addDefinition, copyImages),
+                    copyFlashcardUseCase = CopyFlashcardUseCase(library, addFlashcard, copyImages)
                 )
             }
         }

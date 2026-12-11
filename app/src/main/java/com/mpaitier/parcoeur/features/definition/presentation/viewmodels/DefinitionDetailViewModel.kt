@@ -15,29 +15,59 @@ import com.mpaitier.parcoeur.features.definition.domain.usecases.DeleteDefinitio
 import com.mpaitier.parcoeur.features.definition.domain.usecases.GetDefinitionUseCase
 import com.mpaitier.parcoeur.features.definition.domain.usecases.SetDefinitionVisibilityUseCase
 import com.mpaitier.parcoeur.features.definition.domain.usecases.UpdateDefinitionUseCase
+import com.mpaitier.parcoeur.features.image.domain.entities.ImageError
+import com.mpaitier.parcoeur.features.image.domain.entities.ImageException
+import com.mpaitier.parcoeur.features.image.domain.entities.ImageInput
+import com.mpaitier.parcoeur.features.image.domain.usecases.ObserveUploadedImageCountUseCase
+import com.mpaitier.parcoeur.features.image.domain.usecases.PrepareImagesUseCase
+import com.mpaitier.parcoeur.features.image.domain.usecases.ReleaseImagesUseCase
 import com.mpaitier.parcoeur.navigation.Route
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
-// definition is null once loaded if it does not exist
-data class DefinitionDetailUiState(val definition: Definition? = null, val isLoading: Boolean = true)
+// definition is null once loaded if it does not exist. uploadedImageCount is
+// the number of images the user sent from their device, for the editor.
+data class DefinitionDetailUiState(
+    val definition: Definition? = null,
+    val uploadedImageCount: Int = 0,
+    val isLoading: Boolean = true
+)
 
 class DefinitionDetailViewModel(
     savedStateHandle: SavedStateHandle,
-    getDefinitionUseCase: GetDefinitionUseCase,
+    private val getDefinitionUseCase: GetDefinitionUseCase,
+    observeUploadedImageCountUseCase: ObserveUploadedImageCountUseCase,
     private val updateDefinitionUseCase: UpdateDefinitionUseCase,
+    private val prepareImagesUseCase: PrepareImagesUseCase,
+    private val releaseImagesUseCase: ReleaseImagesUseCase,
     private val deleteDefinitionUseCase: DeleteDefinitionUseCase,
     private val setDefinitionVisibilityUseCase: SetDefinitionVisibilityUseCase
 ) : ViewModel() {
     private val definitionId = savedStateHandle.toRoute<Route.DefinitionDetail>().definitionId
 
-    val uiState: StateFlow<DefinitionDetailUiState> = getDefinitionUseCase(definitionId)
-        .map { definition -> DefinitionDetailUiState(definition = definition, isLoading = false) }
-        .stateInViewModel(viewModelScope, DefinitionDetailUiState())
+    val uiState: StateFlow<DefinitionDetailUiState> = combine(
+        getDefinitionUseCase(definitionId),
+        observeUploadedImageCountUseCase()
+    ) { definition, uploadedImageCount ->
+        DefinitionDetailUiState(definition = definition, uploadedImageCount = uploadedImageCount, isLoading = false)
+    }.stateInViewModel(viewModelScope, DefinitionDetailUiState())
 
-    fun updateDefinition(term: String, content: String) {
-        viewModelScope.launch { updateDefinitionUseCase(definitionId, term, content) }
+    // Sends the new images, saves the definition, then deletes the files of the
+    // removed images. onDone gets null once it is saved, or what went wrong with
+    // the images (nothing is saved then).
+    fun updateDefinition(term: String, content: String, images: List<ImageInput>, onDone: (ImageError?) -> Unit) {
+        viewModelScope.launch {
+            val before = getDefinitionUseCase(definitionId).first()?.images.orEmpty()
+            val prepared = prepareImagesUseCase(original = before, inputs = images).getOrElse { error ->
+                onDone((error as? ImageException)?.error ?: ImageError.NETWORK)
+                return@launch
+            }
+            updateDefinitionUseCase(definitionId, term, content, prepared)
+            onDone(null)
+            releaseImagesUseCase(before = before, after = prepared)
+        }
     }
 
     fun setVisibility(isPublic: Boolean) {
@@ -59,7 +89,10 @@ class DefinitionDetailViewModel(
                 DefinitionDetailViewModel(
                     savedStateHandle = createSavedStateHandle(),
                     getDefinitionUseCase = GetDefinitionUseCase(repository),
+                    observeUploadedImageCountUseCase = AppContainer.observeUploadedImageCountUseCase(),
                     updateDefinitionUseCase = UpdateDefinitionUseCase(repository),
+                    prepareImagesUseCase = AppContainer.prepareImagesUseCase(),
+                    releaseImagesUseCase = AppContainer.releaseImagesUseCase(),
                     deleteDefinitionUseCase = DeleteDefinitionUseCase(repository),
                     setDefinitionVisibilityUseCase = SetDefinitionVisibilityUseCase(
                         repository,

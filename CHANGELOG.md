@@ -4,6 +4,11 @@ Les changements notables de chaque version. Le format suit [Keep a Changelog](ht
 
 ## [Non publié]
 
+### Ajouté
+
+- Images dans les définitions et dans la question des flashcards, jusqu'à 5 par élément : depuis un lien (l'image est chargée pour vérifier qu'elle s'affiche) ou depuis la galerie du téléphone. Les images de la galerie sont compressées puis envoyées sur Firebase Storage, dans la limite de 30 par compte ; les liens ne comptent pas. Un appui ouvre l'image en plein écran, avec zoom.
+- Les images s'affichent aussi pendant les exercices et l'entraînement, et sont copiées avec les éléments de la librairie.
+
 ### Modifié
 
 - Textes à trous : la correction montre chaque réponse fausse barrée à côté du mot attendu. Si des réponses tapées ne correspondent pas, on choisit de compter l'exercice faux, de le compter juste (fautes de frappe) ou de réessayer.

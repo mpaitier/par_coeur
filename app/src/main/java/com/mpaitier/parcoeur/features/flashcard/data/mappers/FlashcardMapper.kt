@@ -7,6 +7,8 @@ import com.mpaitier.parcoeur.features.flashcard.data.models.FlashcardReviewModel
 import com.mpaitier.parcoeur.features.flashcard.domain.entities.Flashcard
 import com.mpaitier.parcoeur.features.flashcard.domain.entities.FlashcardResult
 import com.mpaitier.parcoeur.features.flashcard.domain.entities.FlashcardReview
+import com.mpaitier.parcoeur.features.image.data.mappers.toImageEntities
+import com.mpaitier.parcoeur.features.image.data.mappers.toImageModels
 
 // A review with an unknown result (corrupted data) is skipped instead of crashing
 private fun FlashcardReviewModel.toEntity(): FlashcardReview? =
@@ -24,7 +26,8 @@ fun FlashcardModel.toEntity(): Flashcard = Flashcard(
     isPublic = isPublic,
     isShared = visibility == VISIBILITY_PUBLIC,
     sourceId = sourceId,
-    createdAt = createdAt
+    createdAt = createdAt,
+    images = images.toImageEntities()
 )
 
 fun Flashcard.toModel(): FlashcardModel = FlashcardModel(
@@ -36,5 +39,6 @@ fun Flashcard.toModel(): FlashcardModel = FlashcardModel(
     isPublic = isPublic,
     visibility = visibilityOf(isShared),
     sourceId = sourceId,
-    createdAt = createdAt
+    createdAt = createdAt,
+    images = images.toImageModels()
 )

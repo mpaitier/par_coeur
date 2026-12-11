@@ -5,6 +5,7 @@ import com.mpaitier.parcoeur.core.session.UserSession
 import com.mpaitier.parcoeur.features.course.data.mappers.toEntity
 import com.mpaitier.parcoeur.features.definition.data.models.DefinitionTextModel
 import com.mpaitier.parcoeur.features.flashcard.data.models.FlashcardTextModel
+import com.mpaitier.parcoeur.features.image.data.mappers.toImageEntities
 import com.mpaitier.parcoeur.features.library.data.datasources.LibraryDataSource
 import com.mpaitier.parcoeur.features.library.data.mappers.toEntity
 import com.mpaitier.parcoeur.features.library.domain.entities.LibraryEntry
@@ -79,9 +80,11 @@ class LibraryRepositoryImpl(private val dataSource: LibraryDataSource, private v
     }
 }
 
-private fun DefinitionTextModel.toPublic() = PublicDefinition(id = id, term = term, content = content)
+private fun DefinitionTextModel.toPublic() =
+    PublicDefinition(id = id, term = term, content = content, images = images.toImageEntities())
 
-private fun FlashcardTextModel.toPublic() = PublicFlashcard(id = id, question = question, answer = answer)
+private fun FlashcardTextModel.toPublic() =
+    PublicFlashcard(id = id, question = question, answer = answer, images = images.toImageEntities())
 
 // Like runCatching, but lets cancellation through
 private suspend fun <T> result(block: suspend () -> T): Result<T> = try {

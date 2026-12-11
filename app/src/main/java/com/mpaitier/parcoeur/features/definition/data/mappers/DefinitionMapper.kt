@@ -4,6 +4,8 @@ import com.mpaitier.parcoeur.core.firebase.VISIBILITY_PUBLIC
 import com.mpaitier.parcoeur.core.firebase.visibilityOf
 import com.mpaitier.parcoeur.features.definition.data.models.DefinitionModel
 import com.mpaitier.parcoeur.features.definition.domain.entities.Definition
+import com.mpaitier.parcoeur.features.image.data.mappers.toImageEntities
+import com.mpaitier.parcoeur.features.image.data.mappers.toImageModels
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningLevel
 
 // Level names saved by the alpha, before the 4 levels of fill-in-the-blanks
@@ -27,7 +29,8 @@ fun DefinitionModel.toEntity(): Definition = Definition(
     practiceDates = practiceDates,
     isPublic = isPublic,
     isShared = visibility == VISIBILITY_PUBLIC,
-    sourceId = sourceId
+    sourceId = sourceId,
+    images = images.toImageEntities()
 )
 
 fun Definition.toModel(): DefinitionModel = DefinitionModel(
@@ -39,5 +42,6 @@ fun Definition.toModel(): DefinitionModel = DefinitionModel(
     practiceDates = practiceDates,
     isPublic = isPublic,
     visibility = visibilityOf(isShared),
-    sourceId = sourceId
+    sourceId = sourceId,
+    images = images.toImageModels()
 )

@@ -8,6 +8,8 @@ import com.mpaitier.parcoeur.features.flashcard.domain.entities.Flashcard
 import com.mpaitier.parcoeur.features.flashcard.domain.entities.FlashcardResult
 import com.mpaitier.parcoeur.features.flashcard.domain.entities.FlashcardReview
 import com.mpaitier.parcoeur.features.flashcard.domain.repositories.FlashcardRepository
+import com.mpaitier.parcoeur.features.image.data.mappers.toImageModels
+import com.mpaitier.parcoeur.features.image.domain.entities.ElementImage
 import java.util.UUID
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -31,7 +33,8 @@ class FlashcardRepositoryImpl(
         question: String,
         answer: String,
         isShared: Boolean,
-        sourceId: String
+        sourceId: String,
+        images: List<ElementImage>
     ): String {
         val id = UUID.randomUUID().toString()
         val flashcard = Flashcard(
@@ -41,14 +44,15 @@ class FlashcardRepositoryImpl(
             answer = answer,
             isShared = isShared,
             sourceId = sourceId,
-            createdAt = clock()
+            createdAt = clock(),
+            images = images
         )
         dataSource.insert(flashcard.toModel())
         return id
     }
 
-    override suspend fun updateFlashcard(id: String, question: String, answer: String) {
-        dataSource.updateText(id = id, question = question, answer = answer)
+    override suspend fun updateFlashcard(id: String, question: String, answer: String, images: List<ElementImage>?) {
+        dataSource.updateText(id = id, question = question, answer = answer, images = images?.toImageModels())
     }
 
     override suspend fun setVisibility(id: String, isPublic: Boolean, isShared: Boolean) {

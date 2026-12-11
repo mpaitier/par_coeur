@@ -2,6 +2,7 @@ package com.mpaitier.parcoeur.features.flashcard.domain.repositories
 
 import com.mpaitier.parcoeur.features.flashcard.domain.entities.Flashcard
 import com.mpaitier.parcoeur.features.flashcard.domain.entities.FlashcardResult
+import com.mpaitier.parcoeur.features.image.domain.entities.ElementImage
 import kotlinx.coroutines.flow.Flow
 
 interface FlashcardRepository {
@@ -15,15 +16,18 @@ interface FlashcardRepository {
     // Returns the id of the created flashcard, which has no review yet.
     // It is public unless made private later; isShared tells whether its
     // chapter is in the library. sourceId is the library item it is copied from.
+    // images, already stored, go with the question.
     suspend fun addFlashcard(
         chapterId: String,
         question: String,
         answer: String,
         isShared: Boolean = false,
-        sourceId: String = ""
+        sourceId: String = "",
+        images: List<ElementImage> = emptyList()
     ): String
 
-    suspend fun updateFlashcard(id: String, question: String, answer: String)
+    // images replaces the images, null keeps them
+    suspend fun updateFlashcard(id: String, question: String, answer: String, images: List<ElementImage>? = null)
 
     suspend fun setVisibility(id: String, isPublic: Boolean, isShared: Boolean)
 
