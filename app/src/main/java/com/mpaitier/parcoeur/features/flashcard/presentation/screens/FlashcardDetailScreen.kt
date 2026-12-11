@@ -38,6 +38,7 @@ import com.mpaitier.parcoeur.features.flashcard.presentation.components.FlipCard
 import com.mpaitier.parcoeur.features.flashcard.presentation.components.HiddenText
 import com.mpaitier.parcoeur.features.flashcard.presentation.viewmodels.FlashcardDetailUiState
 import com.mpaitier.parcoeur.features.flashcard.presentation.viewmodels.FlashcardDetailViewModel
+import com.mpaitier.parcoeur.features.image.presentation.components.ImageGallery
 import com.mpaitier.parcoeur.features.learning.presentation.components.lastPracticeLabel
 import com.mpaitier.parcoeur.shared.components.ConfirmDeleteDialog
 import com.mpaitier.parcoeur.shared.components.EmptyState
@@ -148,6 +149,7 @@ private fun FlashcardDetailContent(
                             }
                         ) {
                             Text(text = flashcard.question, style = MaterialTheme.typography.headlineSmall)
+                            ImageGallery(images = flashcard.images, modifier = Modifier.padding(top = 16.dp))
                         }
                     },
                     back = {

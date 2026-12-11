@@ -29,7 +29,8 @@ class BuildExerciseUseCase(private val random: Random = Random.Default) {
             targetLevel = target,
             kind = kind,
             parts = parts,
-            choices = if (kind == ExerciseKind.PLACE_WORDS) blanks.map { it.answer }.shuffled(random) else emptyList()
+            choices = if (kind == ExerciseKind.PLACE_WORDS) blanks.map { it.answer }.shuffled(random) else emptyList(),
+            images = definition.images
         )
     }
 

@@ -14,53 +14,79 @@ import com.mpaitier.parcoeur.features.flashcard.domain.entities.Flashcard
 import com.mpaitier.parcoeur.features.flashcard.domain.usecases.AddFlashcardUseCase
 import com.mpaitier.parcoeur.features.flashcard.domain.usecases.GetFlashcardUseCase
 import com.mpaitier.parcoeur.features.flashcard.domain.usecases.UpdateFlashcardUseCase
+import com.mpaitier.parcoeur.features.image.domain.entities.ImageError
+import com.mpaitier.parcoeur.features.image.domain.entities.ImageException
+import com.mpaitier.parcoeur.features.image.domain.entities.ImageInput
+import com.mpaitier.parcoeur.features.image.domain.usecases.ObserveUploadedImageCountUseCase
+import com.mpaitier.parcoeur.features.image.domain.usecases.PrepareImagesUseCase
+import com.mpaitier.parcoeur.features.image.domain.usecases.ReleaseImagesUseCase
 import com.mpaitier.parcoeur.features.settings.domain.usecases.GetSettingsUseCase
 import com.mpaitier.parcoeur.navigation.Route
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 
-// original is the flashcard being edited, null for a new one
+// original is the flashcard being edited, null for a new one. uploadedImageCount
+// is the number of images the user sent from their device, for the editor.
 data class FlashcardEditorUiState(
     val isEditing: Boolean = false,
     val original: Flashcard? = null,
     val vibrationsEnabled: Boolean = true,
+    val uploadedImageCount: Int = 0,
     val isLoading: Boolean = true
 )
 
 // Creation of a flashcard in its chapter, or edition of an existing one
 class FlashcardEditorViewModel(
     savedStateHandle: SavedStateHandle,
-    getFlashcardUseCase: GetFlashcardUseCase,
+    private val getFlashcardUseCase: GetFlashcardUseCase,
     getSettingsUseCase: GetSettingsUseCase,
+    observeUploadedImageCountUseCase: ObserveUploadedImageCountUseCase,
     private val addFlashcardUseCase: AddFlashcardUseCase,
-    private val updateFlashcardUseCase: UpdateFlashcardUseCase
+    private val updateFlashcardUseCase: UpdateFlashcardUseCase,
+    private val prepareImagesUseCase: PrepareImagesUseCase,
+    private val releaseImagesUseCase: ReleaseImagesUseCase
 ) : ViewModel() {
     private val route = savedStateHandle.toRoute<Route.FlashcardEditor>()
     private val isEditing = route.flashcardId.isNotEmpty()
 
     val uiState: StateFlow<FlashcardEditorUiState> = combine(
         if (isEditing) getFlashcardUseCase(route.flashcardId) else flowOf(null),
-        getSettingsUseCase()
-    ) { flashcard, settings ->
+        getSettingsUseCase(),
+        observeUploadedImageCountUseCase()
+    ) { flashcard, settings, uploadedImageCount ->
         FlashcardEditorUiState(
             isEditing = isEditing,
             original = flashcard,
             vibrationsEnabled = settings.vibrationsEnabled,
+            uploadedImageCount = uploadedImageCount,
             isLoading = false
         )
     }.stateInViewModel(viewModelScope, FlashcardEditorUiState(isEditing = isEditing))
 
-    // onSaved is called once the flashcard is saved
-    fun save(question: String, answer: String, onSaved: () -> Unit) {
+    // Sends the new images of the question, saves the flashcard, then deletes the
+    // files of the removed images. onDone gets null once it is saved, or what went
+    // wrong with the images (nothing is saved then).
+    fun save(question: String, answer: String, images: List<ImageInput>, onDone: (ImageError?) -> Unit) {
         viewModelScope.launch {
-            if (isEditing) {
-                updateFlashcardUseCase(route.flashcardId, question, answer)
+            val before = if (isEditing) {
+                getFlashcardUseCase(route.flashcardId).first()?.images.orEmpty()
             } else {
-                addFlashcardUseCase(route.chapterId, question, answer)
+                emptyList()
             }
-            onSaved()
+            val prepared = prepareImagesUseCase(original = before, inputs = images).getOrElse { error ->
+                onDone((error as? ImageException)?.error ?: ImageError.NETWORK)
+                return@launch
+            }
+            if (isEditing) {
+                updateFlashcardUseCase(route.flashcardId, question, answer, prepared)
+            } else {
+                addFlashcardUseCase(route.chapterId, question, answer, images = prepared)
+            }
+            onDone(null)
+            releaseImagesUseCase(before = before, after = prepared)
         }
     }
 
@@ -72,8 +98,11 @@ class FlashcardEditorViewModel(
                     savedStateHandle = createSavedStateHandle(),
                     getFlashcardUseCase = GetFlashcardUseCase(repository),
                     getSettingsUseCase = GetSettingsUseCase(AppContainer.settingsRepository),
+                    observeUploadedImageCountUseCase = AppContainer.observeUploadedImageCountUseCase(),
                     addFlashcardUseCase = AddFlashcardUseCase(repository, AppContainer.chapterRepository),
-                    updateFlashcardUseCase = UpdateFlashcardUseCase(repository)
+                    updateFlashcardUseCase = UpdateFlashcardUseCase(repository),
+                    prepareImagesUseCase = AppContainer.prepareImagesUseCase(),
+                    releaseImagesUseCase = AppContainer.releaseImagesUseCase()
                 )
             }
         }

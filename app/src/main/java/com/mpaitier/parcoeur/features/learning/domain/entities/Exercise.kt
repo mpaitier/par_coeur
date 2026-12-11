@@ -1,5 +1,7 @@
 package com.mpaitier.parcoeur.features.learning.domain.entities
 
+import com.mpaitier.parcoeur.features.image.domain.entities.ElementImage
+
 // The four exercises, one per level. Levels 1 to 3 are fill-in-the-blanks texts.
 enum class ExerciseKind {
     // Level 1: the missing words are given below the text and placed in the blanks
@@ -24,6 +26,7 @@ sealed interface ExercisePart {
 
 // targetLevel is the step reached if the exercise is passed.
 // choices holds the words to place, shuffled, for PLACE_WORDS only.
+// images are those of the definition, shown as a hint.
 data class Exercise(
     val definitionId: String,
     val term: String,
@@ -31,7 +34,8 @@ data class Exercise(
     val targetLevel: LearningLevel,
     val kind: ExerciseKind,
     val parts: List<ExercisePart>,
-    val choices: List<String>
+    val choices: List<String>,
+    val images: List<ElementImage> = emptyList()
 ) {
     val blanks: List<ExercisePart.Blank> get() = parts.filterIsInstance<ExercisePart.Blank>()
 }

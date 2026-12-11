@@ -418,4 +418,30 @@
     <string name="markdown_task_list">Liste de tâches</string>
     <string name="markdown_task_done">Fait</string>
     <string name="markdown_task_todo">À faire</string>
+
+    <!-- Images of the definitions and of the flashcard questions -->
+    <string name="image_section_title">Images</string>
+    <string name="image_section_question">Images de la question</string>
+    <string name="image_count">%1$d / %2$d</string>
+    <string name="image_add">Ajouter une image</string>
+    <string name="image_add_link">Depuis un lien</string>
+    <string name="image_add_device">Depuis l’appareil</string>
+    <string name="image_hint">Préfère les liens quand l’image existe en ligne&#160;: ils ne comptent pas dans la limite. Images importées depuis l’appareil&#160;: %1$d sur %2$d.</string>
+    <string name="image_quota_reached">Limite de %1$d images importées atteinte. Tu peux toujours ajouter une image par lien, ou retirer une image importée.</string>
+    <string name="image_max_reached">%1$d images au maximum par élément.</string>
+    <string name="image_link_title">Image depuis un lien</string>
+    <string name="image_link_label">Adresse de l’image</string>
+    <string name="image_link_invalid">L’adresse doit commencer par https:// ou http://</string>
+    <string name="image_link_loading">Chargement de l’image…</string>
+    <string name="image_link_failed">Impossible d’afficher cette image. Vérifie que l’adresse mène directement à une image.</string>
+    <string name="image_remove">Retirer l’image</string>
+    <string name="image_description">Image %1$d</string>
+    <string name="image_close">Fermer</string>
+    <string name="image_previous">Image précédente</string>
+    <string name="image_next">Image suivante</string>
+    <string name="image_saving">Envoi des images…</string>
+    <string name="image_error_quota">Limite de %1$d images importées atteinte. Remplace une image importée par un lien.</string>
+    <string name="image_error_too_many">%1$d images au maximum par élément.</string>
+    <string name="image_error_network">Les images n’ont pas pu être envoyées. Vérifie ta connexion et réessaie.</string>
+    <string name="image_error_unreadable">Une des images choisies ne peut pas être lue.</string>
 </resources>
