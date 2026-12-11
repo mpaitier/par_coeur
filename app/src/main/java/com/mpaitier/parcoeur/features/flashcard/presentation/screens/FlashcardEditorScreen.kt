@@ -51,6 +51,7 @@ import com.mpaitier.parcoeur.features.flashcard.presentation.components.FlipCard
 import com.mpaitier.parcoeur.features.flashcard.presentation.viewmodels.FlashcardEditorUiState
 import com.mpaitier.parcoeur.features.flashcard.presentation.viewmodels.FlashcardEditorViewModel
 import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
+import com.mpaitier.parcoeur.shared.components.markdown.MarkdownTextField
 
 private const val PREVIEW_ALPHA = 0.5f
 private const val DISABLED_CONTAINER_ALPHA = 0.12f
@@ -263,7 +264,8 @@ private fun FlashcardEditorContent(
                             if (missing == MissingField.ANSWER) missing = null
                         },
                         onFlip = { flipped = false },
-                        highlightFlip = highlightFlip
+                        highlightFlip = highlightFlip,
+                        isMarkdown = true
                     )
                 }
             )
@@ -288,14 +290,16 @@ private fun missingMessage(field: MissingField, flipped: Boolean): Int = when {
     else -> R.string.flashcard_missing_answer_flip
 }
 
-// One side of the card being written: its name, the flip button and a field filling the rest
+// One side of the card being written: its name, the flip button and a field filling the rest.
+// The answer is written in Markdown, with its toolbar.
 @Composable
 private fun EditorFace(
     label: String,
     value: String,
     onValueChange: (String) -> Unit,
     onFlip: () -> Unit,
-    highlightFlip: Boolean
+    highlightFlip: Boolean,
+    isMarkdown: Boolean = false
 ) {
     Column(
         modifier = Modifier
@@ -311,22 +315,34 @@ private fun EditorFace(
             )
             FlipButton(onClick = onFlip, highlighted = highlightFlip)
         }
-        TextField(
-            value = value,
-            onValueChange = onValueChange,
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
-                .padding(end = 12.dp),
-            placeholder = { Text(text = stringResource(R.string.flashcard_placeholder)) },
-            textStyle = MaterialTheme.typography.bodyLarge,
-            colors = TextFieldDefaults.colors(
-                focusedContainerColor = Color.Transparent,
-                unfocusedContainerColor = Color.Transparent,
-                focusedIndicatorColor = Color.Transparent,
-                unfocusedIndicatorColor = Color.Transparent
+        val fieldModifier = Modifier
+            .fillMaxWidth()
+            .weight(1f)
+            .padding(end = 12.dp)
+        if (isMarkdown) {
+            MarkdownTextField(
+                value = value,
+                onValueChange = onValueChange,
+                modifier = fieldModifier,
+                placeholder = stringResource(R.string.flashcard_placeholder),
+                framed = false,
+                fillHeight = true
             )
-        )
+        } else {
+            TextField(
+                value = value,
+                onValueChange = onValueChange,
+                modifier = fieldModifier,
+                placeholder = { Text(text = stringResource(R.string.flashcard_placeholder)) },
+                textStyle = MaterialTheme.typography.bodyLarge,
+                colors = TextFieldDefaults.colors(
+                    focusedContainerColor = Color.Transparent,
+                    unfocusedContainerColor = Color.Transparent,
+                    focusedIndicatorColor = Color.Transparent,
+                    unfocusedIndicatorColor = Color.Transparent
+                )
+            )
+        }
     }
 }
 
