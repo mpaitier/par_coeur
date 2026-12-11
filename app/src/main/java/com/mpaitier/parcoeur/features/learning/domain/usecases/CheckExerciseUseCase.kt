@@ -1,5 +1,6 @@
 package com.mpaitier.parcoeur.features.learning.domain.usecases
 
+import com.mpaitier.parcoeur.core.markdown.markdownToPlainText
 import com.mpaitier.parcoeur.features.learning.domain.entities.BlankPageResult
 import com.mpaitier.parcoeur.features.learning.domain.entities.Exercise
 
@@ -15,9 +16,10 @@ class CheckExerciseUseCase {
         correctBlanks(exercise, answers).size == exercise.blanks.size
 
     // A blank page must match the definition character by character. Only the spaces
-    // at both ends and the kind of line breaks are ignored.
+    // at both ends, the kind of line breaks and the Markdown are ignored: on both sides,
+    // the formatting is removed before comparing.
     fun checkBlankPage(content: String, written: String): BlankPageResult =
         BlankPageResult(segments = diffCharacters(cleanText(content), cleanText(written)))
 
-    private fun cleanText(text: String): String = text.replace("\r\n", "\n").trim()
+    private fun cleanText(text: String): String = markdownToPlainText(text.replace("\r\n", "\n")).trim()
 }

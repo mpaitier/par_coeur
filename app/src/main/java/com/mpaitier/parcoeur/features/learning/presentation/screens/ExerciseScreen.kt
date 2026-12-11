@@ -61,6 +61,7 @@ import com.mpaitier.parcoeur.features.learning.presentation.viewmodels.ExerciseV
 import com.mpaitier.parcoeur.shared.components.EmptyState
 import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
 import com.mpaitier.parcoeur.shared.components.TwoFieldsDialog
+import com.mpaitier.parcoeur.shared.components.markdown.MarkdownText
 
 // Exercise of the next step of a definition, then its correction. The pencil
 // of the correction fixes the definition, then comes back to the correction.
@@ -221,6 +222,7 @@ private fun ExerciseContent(
             initialFirst = exercise.term,
             secondLabel = stringResource(R.string.definition_content_label),
             initialSecond = exercise.content,
+            secondIsMarkdown = true,
             onConfirm = { term, content ->
                 isEditing = false
                 onEditDefinition(term, content)
@@ -311,7 +313,7 @@ private fun BlankPage(text: String, result: BlankPageResult?, content: String, o
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Text(text = content, style = MaterialTheme.typography.bodyLarge)
+                MarkdownText(markdown = content, style = MaterialTheme.typography.bodyLarge)
             }
         }
     }
