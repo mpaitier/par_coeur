@@ -1,5 +1,6 @@
 package com.mpaitier.parcoeur.features.learning.domain.usecases
 
+import com.mpaitier.parcoeur.core.markdown.markdownToPlainText
 import com.mpaitier.parcoeur.features.definition.domain.entities.Definition
 import com.mpaitier.parcoeur.features.learning.domain.entities.Exercise
 import com.mpaitier.parcoeur.features.learning.domain.entities.ExerciseKind
@@ -9,7 +10,8 @@ import kotlin.math.roundToInt
 import kotlin.random.Random
 
 // Builds the exercise of the next step of a definition. Once the definition is learned,
-// the blank page is offered again as training.
+// the blank page is offered again as training. The blanks are made in the plain text:
+// the Markdown of the definition plays no part in the exercises.
 class BuildExerciseUseCase(private val random: Random = Random.Default) {
     operator fun invoke(definition: Definition): Exercise {
         val target = definition.level.next() ?: LearningLevel.LEVEL_4
@@ -17,7 +19,7 @@ class BuildExerciseUseCase(private val random: Random = Random.Default) {
         val parts = if (kind == ExerciseKind.BLANK_PAGE) {
             emptyList()
         } else {
-            clozeParts(definition.content, manyBlanks = !target.isHalfway)
+            clozeParts(markdownToPlainText(definition.content), manyBlanks = !target.isHalfway)
         }
         val blanks = parts.filterIsInstance<ExercisePart.Blank>()
         return Exercise(

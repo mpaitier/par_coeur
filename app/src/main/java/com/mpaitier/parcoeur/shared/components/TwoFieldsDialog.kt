@@ -18,12 +18,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.mpaitier.parcoeur.R
+import com.mpaitier.parcoeur.shared.components.markdown.MarkdownTextField
 
 private const val SECOND_FIELD_MIN_LINES = 4
 
 // A short text and a long one edited together, such as a term and its
 // definition during a correction. "Enregistrer" stays disabled while one of
-// them is blank. onConfirm receives both texts, trimmed.
+// them is blank. onConfirm receives both texts, trimmed. secondIsMarkdown gives
+// the long text the Markdown field and its toolbar.
 @Composable
 fun TwoFieldsDialog(
     title: String,
@@ -32,7 +34,8 @@ fun TwoFieldsDialog(
     secondLabel: String,
     initialSecond: String,
     onConfirm: (first: String, second: String) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    secondIsMarkdown: Boolean = false
 ) {
     var first by rememberSaveable { mutableStateOf(initialFirst) }
     var second by rememberSaveable { mutableStateOf(initialSecond) }
@@ -51,13 +54,23 @@ fun TwoFieldsDialog(
                     modifier = Modifier.fillMaxWidth(),
                     label = { Text(text = firstLabel) }
                 )
-                OutlinedTextField(
-                    value = second,
-                    onValueChange = { second = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text(text = secondLabel) },
-                    minLines = SECOND_FIELD_MIN_LINES
-                )
+                if (secondIsMarkdown) {
+                    MarkdownTextField(
+                        value = second,
+                        onValueChange = { second = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = secondLabel,
+                        minLines = SECOND_FIELD_MIN_LINES
+                    )
+                } else {
+                    OutlinedTextField(
+                        value = second,
+                        onValueChange = { second = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text(text = secondLabel) },
+                        minLines = SECOND_FIELD_MIN_LINES
+                    )
+                }
             }
         },
         confirmButton = {

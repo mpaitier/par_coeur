@@ -76,6 +76,7 @@ import com.mpaitier.parcoeur.features.flashcard.presentation.viewmodels.Flashcar
 import com.mpaitier.parcoeur.shared.components.EmptyState
 import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
 import com.mpaitier.parcoeur.shared.components.TwoFieldsDialog
+import com.mpaitier.parcoeur.shared.components.markdown.MarkdownText
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.random.Random
@@ -235,6 +236,7 @@ private fun FlashcardTrainingContent(
             initialFirst = flashcard.question,
             secondLabel = stringResource(R.string.flashcard_answer),
             initialSecond = flashcard.answer,
+            secondIsMarkdown = true,
             onConfirm = { question, answer ->
                 isEditing = false
                 onEditFlashcard(question, answer)
@@ -354,7 +356,9 @@ private fun TrainingCard(
             axisAngle = flipTilt,
             direction = flipDirection,
             front = { CardText(label = stringResource(R.string.flashcard_question), text = flashcard.question) },
-            back = { CardText(label = stringResource(R.string.flashcard_answer), text = flashcard.answer) }
+            back = {
+                CardText(label = stringResource(R.string.flashcard_answer), text = flashcard.answer, isMarkdown = true)
+            }
         )
         if (uiState.isChecked) {
             ResultBadge(
@@ -412,7 +416,7 @@ private fun Modifier.swipeToJudge(enabled: Boolean, onDrag: (Offset) -> Unit, on
     }
 
 @Composable
-private fun CardText(label: String, text: String) {
+private fun CardText(label: String, text: String, isMarkdown: Boolean = false) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -421,7 +425,11 @@ private fun CardText(label: String, text: String) {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text(text = label, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-        Text(text = text, style = MaterialTheme.typography.titleLarge)
+        if (isMarkdown) {
+            MarkdownText(markdown = text, style = MaterialTheme.typography.titleLarge)
+        } else {
+            Text(text = text, style = MaterialTheme.typography.titleLarge)
+        }
     }
 }
 

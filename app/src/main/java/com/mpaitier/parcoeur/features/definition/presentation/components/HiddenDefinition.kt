@@ -22,6 +22,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import com.mpaitier.parcoeur.R
+import com.mpaitier.parcoeur.shared.components.markdown.MarkdownText
 
 // The definition is blurred so the user can try to remember it first; a tap
 // shows it, another tap hides it again. Blur needs Android 12: before that,
@@ -38,8 +39,8 @@ fun HiddenDefinition(content: String, revealed: Boolean, onToggle: () -> Unit, m
             color = MaterialTheme.colorScheme.surfaceContainer
         ) {
             Box(modifier = Modifier.padding(16.dp), contentAlignment = Alignment.Center) {
-                Text(
-                    text = content,
+                MarkdownText(
+                    markdown = content,
                     modifier = if (revealed) {
                         Modifier.fillMaxWidth()
                     } else {
@@ -50,7 +51,8 @@ fun HiddenDefinition(content: String, revealed: Boolean, onToggle: () -> Unit, m
                             .alpha(if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) 1f else 0f)
                             .clearAndSetSemantics { contentDescription = hint }
                     },
-                    style = MaterialTheme.typography.bodyLarge
+                    style = MaterialTheme.typography.bodyLarge,
+                    linksEnabled = revealed
                 )
             }
         }

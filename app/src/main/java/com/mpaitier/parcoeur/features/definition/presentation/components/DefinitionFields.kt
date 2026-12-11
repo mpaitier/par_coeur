@@ -9,8 +9,10 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import com.mpaitier.parcoeur.R
+import com.mpaitier.parcoeur.shared.components.markdown.MarkdownTextField
 
 // Term and content fields, shared by the creation screen and the edit mode of a definition.
+// The content is written in Markdown.
 // termFocusRequester lets the creation screen put the cursor back in the term.
 @Composable
 fun DefinitionFields(
@@ -29,11 +31,10 @@ fun DefinitionFields(
         label = { Text(text = stringResource(R.string.definition_term_label)) },
         singleLine = true
     )
-    OutlinedTextField(
+    MarkdownTextField(
         value = content,
         onValueChange = onContentChange,
         modifier = Modifier.fillMaxWidth(),
-        label = { Text(text = stringResource(R.string.definition_content_label)) },
-        minLines = 6
+        label = stringResource(R.string.definition_content_label)
     )
 }
