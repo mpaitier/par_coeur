@@ -12,7 +12,11 @@ import java.util.UUID
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-class FlashcardRepositoryImpl(private val dataSource: FlashcardDataSource) : FlashcardRepository {
+// clock gives the current time in epoch milliseconds; tests replace it to control creation dates
+class FlashcardRepositoryImpl(
+    private val dataSource: FlashcardDataSource,
+    private val clock: () -> Long = System::currentTimeMillis
+) : FlashcardRepository {
     override fun getAllFlashcards(): Flow<List<Flashcard>> =
         dataSource.observeAllFlashcards().map { models -> models.map { it.toEntity() } }
 
@@ -36,7 +40,8 @@ class FlashcardRepositoryImpl(private val dataSource: FlashcardDataSource) : Fla
             question = question,
             answer = answer,
             isShared = isShared,
-            sourceId = sourceId
+            sourceId = sourceId,
+            createdAt = clock()
         )
         dataSource.insert(flashcard.toModel())
         return id

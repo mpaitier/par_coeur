@@ -23,7 +23,8 @@ fun FlashcardModel.toEntity(): Flashcard = Flashcard(
     reviews = reviews.mapNotNull { it.toEntity() },
     isPublic = isPublic,
     isShared = visibility == VISIBILITY_PUBLIC,
-    sourceId = sourceId
+    sourceId = sourceId,
+    createdAt = createdAt
 )
 
 fun Flashcard.toModel(): FlashcardModel = FlashcardModel(
@@ -34,5 +35,6 @@ fun Flashcard.toModel(): FlashcardModel = FlashcardModel(
     reviews = reviews.map { it.toModel() },
     isPublic = isPublic,
     visibility = visibilityOf(isShared),
-    sourceId = sourceId
+    sourceId = sourceId,
+    createdAt = createdAt
 )
