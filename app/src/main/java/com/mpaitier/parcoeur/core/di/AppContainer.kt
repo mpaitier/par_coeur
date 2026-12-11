@@ -49,9 +49,12 @@ import com.mpaitier.parcoeur.features.definition.data.repositories.DefinitionRep
 import com.mpaitier.parcoeur.features.definition.domain.repositories.DefinitionRepository
 import com.mpaitier.parcoeur.features.flashcard.data.datasources.FlashcardWithProgressDataSource
 import com.mpaitier.parcoeur.features.flashcard.data.models.FlashcardProgressModel
+import com.mpaitier.parcoeur.features.flashcard.data.models.FlashcardSortModel
 import com.mpaitier.parcoeur.features.flashcard.data.models.FlashcardTextModel
 import com.mpaitier.parcoeur.features.flashcard.data.repositories.FlashcardRepositoryImpl
+import com.mpaitier.parcoeur.features.flashcard.data.repositories.FlashcardSortRepositoryImpl
 import com.mpaitier.parcoeur.features.flashcard.domain.repositories.FlashcardRepository
+import com.mpaitier.parcoeur.features.flashcard.domain.repositories.FlashcardSortRepository
 import com.mpaitier.parcoeur.features.library.data.datasources.LibraryDataSource
 import com.mpaitier.parcoeur.features.library.data.models.LibraryEntryModel
 import com.mpaitier.parcoeur.features.library.data.repositories.LibraryRepositoryImpl
@@ -270,6 +273,16 @@ object AppContainer {
             serializer = Int.serializer()
         )
         RecentColorRepositoryImpl(store)
+    }
+
+    // Order of the flashcards in a chapter, the same for every chapter of this phone
+    val flashcardSortRepository: FlashcardSortRepository by lazy {
+        val store = SharedPreferencesListStore(
+            preferences = preferences,
+            key = "flashcard_sort",
+            serializer = FlashcardSortModel.serializer()
+        )
+        FlashcardSortRepositoryImpl(store)
     }
 
     val settingsRepository: SettingsRepository by lazy {

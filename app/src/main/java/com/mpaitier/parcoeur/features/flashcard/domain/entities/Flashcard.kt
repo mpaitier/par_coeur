@@ -22,6 +22,8 @@ enum class FlashcardStatus {
 // A question on one side, its answer on the other. reviews is the history of
 // the user, oldest first. Like a definition, isPublic is the choice made on
 // the flashcard and isShared tells whether it is really in the library.
+// createdAt is the creation time in epoch milliseconds, 0 for the flashcards
+// created before it was recorded.
 data class Flashcard(
     val id: String,
     val chapterId: String,
@@ -31,7 +33,8 @@ data class Flashcard(
     val isPublic: Boolean = true,
     val isShared: Boolean = false,
     // Id of the library item it was copied from; empty when the user created it
-    val sourceId: String = ""
+    val sourceId: String = "",
+    val createdAt: Long = 0L
 ) {
     val lastReviewedAt: Long? get() = reviews.lastOrNull()?.reviewedAt
 

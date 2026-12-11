@@ -63,7 +63,8 @@ private fun FlashcardTextModel.withProgress(progress: FlashcardProgressModel?) =
     reviews = progress?.reviews.orEmpty(),
     isPublic = isPublic,
     visibility = visibility,
-    sourceId = sourceId
+    sourceId = sourceId,
+    createdAt = createdAt
 )
 
 private fun FlashcardModel.toText() = FlashcardTextModel(
@@ -73,5 +74,6 @@ private fun FlashcardModel.toText() = FlashcardTextModel(
     answer = answer,
     isPublic = isPublic,
     visibility = visibility,
-    sourceId = sourceId
+    sourceId = sourceId,
+    createdAt = createdAt
 )

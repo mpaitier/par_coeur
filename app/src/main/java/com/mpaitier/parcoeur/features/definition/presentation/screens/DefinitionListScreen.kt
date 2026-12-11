@@ -38,7 +38,9 @@ import com.mpaitier.parcoeur.features.definition.domain.entities.Definition
 import com.mpaitier.parcoeur.features.definition.presentation.components.DefinitionCard
 import com.mpaitier.parcoeur.features.definition.presentation.viewmodels.DefinitionListUiState
 import com.mpaitier.parcoeur.features.definition.presentation.viewmodels.DefinitionListViewModel
+import com.mpaitier.parcoeur.features.flashcard.domain.entities.FlashcardSortOrder
 import com.mpaitier.parcoeur.features.flashcard.presentation.components.FlashcardGridCard
+import com.mpaitier.parcoeur.features.flashcard.presentation.components.FlashcardSortMenu
 import com.mpaitier.parcoeur.features.learning.domain.entities.ExerciseFilter
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningLevel
 import com.mpaitier.parcoeur.features.learning.presentation.components.FlashcardGameActions
@@ -75,6 +77,7 @@ fun DefinitionListScreen(
         onShowFlashcard = onShowFlashcard,
         onAddFlashcard = onAddFlashcard,
         floatingButtons = floatingButtons,
+        onSelectFlashcardSort = viewModel::selectFlashcardSort,
         countDefinitions = viewModel::countDefinitions,
         onStartGame = { filter, all ->
             val ids = viewModel.pickDefinitions(filter, all)
@@ -106,6 +109,7 @@ private fun DefinitionListContent(
     onShowFlashcard: (id: String) -> Unit,
     onAddFlashcard: () -> Unit,
     floatingButtons: FloatingButtonsState,
+    onSelectFlashcardSort: (FlashcardSortOrder) -> Unit,
     countDefinitions: (ExerciseFilter) -> Int,
     onStartGame: (filter: ExerciseFilter, all: Boolean) -> Unit,
     flashcardGame: FlashcardGameActions
@@ -116,7 +120,18 @@ private fun DefinitionListContent(
     val scope = rememberCoroutineScope()
 
     Scaffold(
-        topBar = { ParCoeurTopAppBar(title = uiState.chapterTitle, onBack = onBack) }
+        topBar = {
+            ParCoeurTopAppBar(
+                title = uiState.chapterTitle,
+                onBack = onBack,
+                actions = {
+                    // Sorting is offered on the flashcards tab, once there is something to sort
+                    if (tabs[pagerState.currentPage] == ChapterTab.FLASHCARDS && uiState.flashcards.size > 1) {
+                        FlashcardSortMenu(sort = uiState.flashcardSort, onSelect = onSelectFlashcardSort)
+                    }
+                }
+            )
+        }
     ) { padding ->
         Box(modifier = Modifier.fillMaxSize()) {
             Column(
@@ -270,6 +285,7 @@ private fun DefinitionListPreview() {
             onShowFlashcard = {},
             onAddFlashcard = {},
             floatingButtons = remember { FloatingButtonsState(emptyMap()) },
+            onSelectFlashcardSort = {},
             countDefinitions = { 0 },
             onStartGame = { _, _ -> },
             flashcardGame = FlashcardGameActions(count = { 0 }, onStart = { _, _ -> })

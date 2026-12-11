@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -43,14 +44,17 @@ fun AppDropdownMenu(expanded: Boolean, onDismissRequest: () -> Unit, content: @C
 }
 
 // Rounded entry of an AppDropdownMenu. The selected entry is filled with the light main color,
-// a destructive one (delete) is written in red.
+// a destructive one (delete) is written in red. trailingIconRes is drawn after the text (the
+// direction of a sort), read by screen readers as trailingIconDescription.
 @Composable
 fun AppMenuItem(
     text: String,
     onClick: () -> Unit,
     @DrawableRes iconRes: Int? = null,
     selected: Boolean = false,
-    destructive: Boolean = false
+    destructive: Boolean = false,
+    @DrawableRes trailingIconRes: Int? = null,
+    trailingIconDescription: String? = null
 ) {
     val colors = MaterialTheme.colorScheme
     val contentColor = when {
@@ -83,5 +87,16 @@ fun AppMenuItem(
             style = MaterialTheme.typography.bodyLarge,
             fontWeight = if (selected) FontWeight.SemiBold else null
         )
+        if (trailingIconRes != null) {
+            Spacer(modifier = Modifier.weight(1f))
+            Icon(
+                painter = painterResource(trailingIconRes),
+                contentDescription = trailingIconDescription,
+                modifier = Modifier
+                    .padding(start = 12.dp)
+                    .size(20.dp),
+                tint = contentColor
+            )
+        }
     }
 }

@@ -29,8 +29,8 @@ class FlashcardUseCasesTest {
     private val courseRepository = CourseRepositoryImpl(CourseLocalDataSource(InMemoryListStore()))
     private val chapterRepository = ChapterRepositoryImpl(ChapterLocalDataSource(InMemoryListStore()))
     private val definitionRepository = DefinitionRepositoryImpl(DefinitionLocalDataSource(InMemoryListStore()))
-    private val repository = inMemoryFlashcardRepository()
     private var now = 1_000L
+    private val repository = inMemoryFlashcardRepository { now }
     private val addChapter = AddChapterUseCase(chapterRepository, courseRepository)
     private val addFlashcard = AddFlashcardUseCase(repository, chapterRepository)
     private val updateFlashcard = UpdateFlashcardUseCase(repository)
@@ -54,6 +54,7 @@ class FlashcardUseCasesTest {
         assertEquals("46", flashcard.answer)
         assertEquals(FlashcardStatus.NEW, flashcard.status)
         assertNull(flashcard.lastReviewedAt)
+        assertEquals(1_000L, flashcard.createdAt)
     }
 
     @Test(expected = IllegalArgumentException::class)

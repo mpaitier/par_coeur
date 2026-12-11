@@ -14,7 +14,9 @@ data class FlashcardTextModel(
     val isPublic: Boolean = true,
     val visibility: String = VISIBILITY_PRIVATE,
     // Id of the library item it was copied from, empty otherwise
-    val sourceId: String = ""
+    val sourceId: String = "",
+    // Creation time in epoch milliseconds, 0 when it was not recorded
+    val createdAt: Long = 0L
 )
 
 // The result is stored as text (the enum name)
@@ -35,5 +37,6 @@ data class FlashcardModel(
     val reviews: List<FlashcardReviewModel> = emptyList(),
     val isPublic: Boolean = true,
     val visibility: String = VISIBILITY_PRIVATE,
-    val sourceId: String = ""
+    val sourceId: String = "",
+    val createdAt: Long = 0L
 )
