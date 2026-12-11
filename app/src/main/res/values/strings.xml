@@ -245,6 +245,16 @@
     <string name="flashcard_judge_right">Oui</string>
     <string name="flashcard_swipe_hint">Tu peux aussi glisser la carte&#160;: à gauche pour non, en bas pour un peu, à droite pour oui.</string>
     <string name="flashcard_retry_missed">Refaire les ratées (%1$d)</string>
+    <string name="flashcard_sort">Trier les flashcards</string>
+    <string name="flashcard_sort_question">Ordre alphabétique</string>
+    <string name="flashcard_sort_creation">Récemment ajoutées</string>
+    <string name="flashcard_sort_last_result">Dernier résultat</string>
+    <string name="flashcard_sort_a_to_z">De A à Z</string>
+    <string name="flashcard_sort_z_to_a">De Z à A</string>
+    <string name="flashcard_sort_newest">Les plus récentes d’abord</string>
+    <string name="flashcard_sort_oldest">Les plus anciennes d’abord</string>
+    <string name="flashcard_sort_wrong">Les fausses d’abord</string>
+    <string name="flashcard_sort_right">Les vraies d’abord</string>
     <string name="flashcard_delete_message">La flashcard «&#160;%1$s&#160;» sera supprimée.</string>
 
     <!-- Definition creation -->
