@@ -60,6 +60,7 @@ import com.mpaitier.parcoeur.features.library.presentation.viewmodels.LibraryMes
 import com.mpaitier.parcoeur.features.library.presentation.viewmodels.LibraryUiState
 import com.mpaitier.parcoeur.features.library.presentation.viewmodels.LibraryViewModel
 import com.mpaitier.parcoeur.features.moderation.domain.entities.ReportTarget
+import com.mpaitier.parcoeur.features.moderation.presentation.components.BlockAuthorDialog
 import com.mpaitier.parcoeur.features.moderation.presentation.components.ReportDialog
 import com.mpaitier.parcoeur.features.year.domain.entities.PeriodType
 import com.mpaitier.parcoeur.features.year.domain.entities.StudyLevel
@@ -93,6 +94,8 @@ fun LibraryScreen(
     // Entry being reported, and whether the item or its author is
     var reportedEntryId by rememberSaveable { mutableStateOf<String?>(null) }
     var reportTarget by rememberSaveable { mutableStateOf(ReportTarget.CONTENT) }
+    // Entry whose author the user is about to block
+    var blockingEntryId by rememberSaveable { mutableStateOf<String?>(null) }
     val focusManager = LocalFocusManager.current
 
     // A copied course opens right away
@@ -131,7 +134,8 @@ fun LibraryScreen(
                     onReport = { entry, target ->
                         reportTarget = target
                         reportedEntryId = entry.id
-                    }
+                    },
+                    onBlockAuthor = { entry -> blockingEntryId = entry.id }
                 )
             }
             MainFloatingButtons(
@@ -159,6 +163,17 @@ fun LibraryScreen(
                 viewModel.report(entry, reportTarget, reason, comment)
             },
             onDismiss = { reportedEntryId = null }
+        )
+    }
+
+    (results.direct + results.related).firstOrNull { it.entry.id == blockingEntryId }?.entry?.let { entry ->
+        BlockAuthorDialog(
+            username = entry.author,
+            onConfirm = {
+                blockingEntryId = null
+                viewModel.blockAuthor(entry)
+            },
+            onDismiss = { blockingEntryId = null }
         )
     }
 
@@ -292,6 +307,12 @@ private fun LibraryFeedback(message: LibraryMessage?) {
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.error
         )
+
+        is LibraryMessage.Blocked -> Text(
+            text = stringResource(R.string.library_author_blocked, message.username),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.primary
+        )
     }
 }
 
@@ -301,7 +322,8 @@ private fun LibraryResults(
     results: LibrarySearchResults,
     onRelatedExpandedChange: (Boolean) -> Unit,
     onAdd: (LibraryEntry) -> Unit,
-    onReport: (LibraryEntry, ReportTarget) -> Unit
+    onReport: (LibraryEntry, ReportTarget) -> Unit,
+    onBlockAuthor: (LibraryEntry) -> Unit
 ) {
     when {
         !state.hasSearched -> EmptyState(message = stringResource(R.string.library_intro))
@@ -318,7 +340,13 @@ private fun LibraryResults(
                 contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 96.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                resultItems(results = results.direct, isCopying = state.isCopying, onAdd = onAdd, onReport = onReport)
+                resultItems(
+                    results = results.direct,
+                    isCopying = state.isCopying,
+                    onAdd = onAdd,
+                    onReport = onReport,
+                    onBlockAuthor = onBlockAuthor
+                )
                 if (results.related.isNotEmpty()) {
                     item(key = RELATED_HEADER_KEY) {
                         RelatedHeader(
@@ -333,7 +361,8 @@ private fun LibraryResults(
                             results = results.related,
                             isCopying = state.isCopying,
                             onAdd = onAdd,
-                            onReport = onReport
+                            onReport = onReport,
+                            onBlockAuthor = onBlockAuthor
                         )
                     }
                 }
@@ -348,7 +377,8 @@ private fun LazyListScope.resultItems(
     results: List<LibraryResult>,
     isCopying: Boolean,
     onAdd: (LibraryEntry) -> Unit,
-    onReport: (LibraryEntry, ReportTarget) -> Unit
+    onReport: (LibraryEntry, ReportTarget) -> Unit,
+    onBlockAuthor: (LibraryEntry) -> Unit
 ) {
     items(items = results, key = { it.entry.id }) { result ->
         LibraryResultCard(
@@ -356,7 +386,8 @@ private fun LazyListScope.resultItems(
             alreadyAdded = result.alreadyAdded,
             enabled = !isCopying,
             onAdd = { onAdd(result.entry) },
-            onReport = { target -> onReport(result.entry, target) }
+            onReport = { target -> onReport(result.entry, target) },
+            onBlockAuthor = { onBlockAuthor(result.entry) }
         )
     }
 }

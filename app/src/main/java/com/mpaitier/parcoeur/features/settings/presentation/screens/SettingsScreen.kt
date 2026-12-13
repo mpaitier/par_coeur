@@ -25,6 +25,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mpaitier.parcoeur.R
 import com.mpaitier.parcoeur.features.account.presentation.components.AccountTab
 import com.mpaitier.parcoeur.features.account.presentation.components.ProfileTab
+import com.mpaitier.parcoeur.features.moderation.presentation.components.PrivacyTab
 import com.mpaitier.parcoeur.features.settings.domain.entities.AppSettings
 import com.mpaitier.parcoeur.features.settings.domain.entities.ThemeMode
 import com.mpaitier.parcoeur.features.settings.presentation.components.AppearanceTab
@@ -42,6 +43,7 @@ private enum class SettingsTab(@StringRes val title: Int) {
     APPEARANCE(R.string.settings_appearance),
     NOTIFICATIONS(R.string.settings_notifications),
     PROFILE(R.string.settings_profile),
+    PRIVACY(R.string.settings_privacy),
     ACCOUNT(R.string.settings_account)
 }
 
@@ -50,6 +52,7 @@ fun SettingsScreen(
     onCoursesClick: () -> Unit,
     onCalendarClick: () -> Unit,
     onLibraryClick: () -> Unit,
+    onTermsClick: () -> Unit,
     floatingButtons: FloatingButtonsState,
     viewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.Factory)
 ) {
@@ -61,6 +64,7 @@ fun SettingsScreen(
         onCoursesClick = onCoursesClick,
         onCalendarClick = onCalendarClick,
         onLibraryClick = onLibraryClick,
+        onTermsClick = onTermsClick,
         floatingButtons = floatingButtons,
         onThemeModeChange = viewModel::setThemeMode,
         onNotificationsChange = { enabled ->
@@ -80,6 +84,7 @@ private fun SettingsContent(
     onCoursesClick: () -> Unit,
     onCalendarClick: () -> Unit,
     onLibraryClick: () -> Unit,
+    onTermsClick: () -> Unit,
     floatingButtons: FloatingButtonsState,
     onThemeModeChange: (ThemeMode) -> Unit,
     onNotificationsChange: (Boolean) -> Unit,
@@ -127,6 +132,8 @@ private fun SettingsContent(
                         )
 
                         SettingsTab.PROFILE -> ProfileTab(modifier = pageModifier)
+
+                        SettingsTab.PRIVACY -> PrivacyTab(onTermsClick = onTermsClick, modifier = pageModifier)
 
                         SettingsTab.ACCOUNT -> AccountTab(modifier = pageModifier)
                     }

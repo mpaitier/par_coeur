@@ -140,6 +140,14 @@ service cloud.firestore {
         && request.resource.data.reportedUserId != request.auth.uid;
     }
 
+    // Authors blocked by the user: their items are hidden from the library.
+    // Private like the deadlines.
+    match /blocks/{blockId} {
+      allow read, delete: if isOwner();
+      allow create: if createsOwnDocument();
+      allow update: if isOwner() && keepsOwner();
+    }
+
     // Profile (username, school, class year) and version of the terms of use
     // accepted (termsVersion, termsAcceptedAt)
     match /users/{userId} {

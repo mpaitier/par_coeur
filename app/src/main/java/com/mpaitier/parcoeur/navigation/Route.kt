@@ -36,6 +36,10 @@ sealed interface Route {
     @Serializable
     data object Settings : Route
 
+    // Terms of use already accepted, opened from the settings
+    @Serializable
+    data object Terms : Route
+
     @Serializable
     data class ChapterList(val courseId: String) : Route
 

@@ -327,6 +327,19 @@
     <string name="report_send">Signaler</string>
     <string name="report_sent">Signalement envoyé, merci.</string>
     <string name="report_failed">Le signalement n’a pas pu être envoyé.</string>
+    <string name="library_block_author">Bloquer l’auteur</string>
+    <string name="library_author_blocked">%1$s est bloqué, ses contenus n’apparaissent plus.</string>
+    <string name="block_title">Bloquer %1$s&#160;?</string>
+    <string name="block_message">Ses cours, chapitres, définitions et flashcards n’apparaîtront plus dans tes recherches. Il n’est pas prévenu, et tu peux le débloquer quand tu veux dans les paramètres, onglet Confidentialité.</string>
+    <string name="block_confirm">Bloquer</string>
+    <string name="settings_privacy">Confidentialité</string>
+    <string name="privacy_blocked_section">Auteurs bloqués</string>
+    <string name="privacy_blocked_empty">Aucun auteur bloqué. Dans la librairie, le menu d’un résultat permet de bloquer son auteur&#160;: ses contenus n’apparaissent plus dans tes recherches.</string>
+    <string name="privacy_blocked_info">Leurs contenus n’apparaissent pas dans tes recherches. Les copies déjà faites restent dans tes cours.</string>
+    <string name="privacy_unknown_author">Auteur sans nom d’utilisateur</string>
+    <string name="privacy_unblock">Débloquer</string>
+    <string name="privacy_documents_section">Documents</string>
+    <string name="privacy_policy">Politique de confidentialité</string>
 
     <!-- Profile -->
     <string name="profile_setup_title">Ton profil</string>

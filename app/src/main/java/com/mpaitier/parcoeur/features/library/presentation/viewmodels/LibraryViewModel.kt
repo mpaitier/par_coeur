@@ -29,6 +29,8 @@ import com.mpaitier.parcoeur.features.library.domain.usecases.ObserveAddedSource
 import com.mpaitier.parcoeur.features.library.domain.usecases.SearchLibraryUseCase
 import com.mpaitier.parcoeur.features.moderation.domain.entities.ReportReason
 import com.mpaitier.parcoeur.features.moderation.domain.entities.ReportTarget
+import com.mpaitier.parcoeur.features.moderation.domain.usecases.BlockAuthorUseCase
+import com.mpaitier.parcoeur.features.moderation.domain.usecases.GetBlockedUsersUseCase
 import com.mpaitier.parcoeur.features.moderation.domain.usecases.ReportLibraryEntryUseCase
 import com.mpaitier.parcoeur.features.year.domain.entities.StudyYear
 import com.mpaitier.parcoeur.features.year.domain.entities.YearPlace
@@ -56,6 +58,8 @@ sealed interface LibraryMessage {
     data object Reported : LibraryMessage
 
     data object ReportFailed : LibraryMessage
+
+    data class Blocked(val username: String) : LibraryMessage
 }
 
 data class LibraryUiState(
@@ -96,7 +100,9 @@ class LibraryViewModel(
     private val copyChapterUseCase: CopyChapterUseCase,
     private val copyDefinitionUseCase: CopyDefinitionUseCase,
     private val copyFlashcardUseCase: CopyFlashcardUseCase,
-    private val reportLibraryEntryUseCase: ReportLibraryEntryUseCase
+    private val reportLibraryEntryUseCase: ReportLibraryEntryUseCase,
+    getBlockedUsersUseCase: GetBlockedUsersUseCase,
+    private val blockAuthorUseCase: BlockAuthorUseCase
 ) : ViewModel() {
     private val _state = MutableStateFlow(LibraryUiState())
 
@@ -106,10 +112,17 @@ class LibraryViewModel(
 
     // What the screen lists: direct matches, then those found through their
     // course or chapter. Arranged again whenever the user copies or deletes
-    // something, so a copied item turns into "already added" right away.
+    // something, so a copied item turns into "already added" right away, and
+    // whenever an author is blocked, so their items disappear at once.
     val results: StateFlow<LibrarySearchResults> =
-        combine(_state, observeAddedSourcesUseCase()) { current, added ->
-            arrangeLibraryResultsUseCase(current.entries, current.searchedQuery, added, current.onlyNotAdded)
+        combine(_state, observeAddedSourcesUseCase(), getBlockedUsersUseCase()) { current, added, blocked ->
+            arrangeLibraryResultsUseCase(
+                entries = current.entries,
+                query = current.searchedQuery,
+                added = added,
+                onlyNotAdded = current.onlyNotAdded,
+                blockedUserIds = blocked.mapTo(HashSet()) { it.userId }
+            )
         }.stateInViewModel(viewModelScope, LibrarySearchResults())
 
     // Courses of the user, each with its chapters sorted by position
@@ -195,6 +208,14 @@ class LibraryViewModel(
         }
     }
 
+    fun blockAuthor(entry: LibraryEntry) {
+        viewModelScope.launch {
+            if (blockAuthorUseCase(entry.ownerId, entry.author)) {
+                _state.update { it.copy(message = LibraryMessage.Blocked(entry.author)) }
+            }
+        }
+    }
+
     // Called once the copied course is opened
     fun onCourseOpened() = _state.update { it.copy(copiedCourse = null) }
 
@@ -254,7 +275,9 @@ class LibraryViewModel(
                     ),
                     copyDefinitionUseCase = CopyDefinitionUseCase(library, addDefinition, copyImages),
                     copyFlashcardUseCase = CopyFlashcardUseCase(library, addFlashcard, copyImages),
-                    reportLibraryEntryUseCase = ReportLibraryEntryUseCase(AppContainer.reportRepository)
+                    reportLibraryEntryUseCase = ReportLibraryEntryUseCase(AppContainer.reportRepository),
+                    getBlockedUsersUseCase = GetBlockedUsersUseCase(AppContainer.blockRepository),
+                    blockAuthorUseCase = BlockAuthorUseCase(AppContainer.blockRepository)
                 )
             }
         }

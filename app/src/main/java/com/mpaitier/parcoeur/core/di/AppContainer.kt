@@ -72,9 +72,12 @@ import com.mpaitier.parcoeur.features.library.data.repositories.LibraryRepositor
 import com.mpaitier.parcoeur.features.library.data.sync.LibrarySync
 import com.mpaitier.parcoeur.features.library.domain.repositories.LibraryRepository
 import com.mpaitier.parcoeur.features.moderation.data.datasources.FirestoreTermsDataSource
+import com.mpaitier.parcoeur.features.moderation.data.models.BlockModel
 import com.mpaitier.parcoeur.features.moderation.data.models.ReportModel
+import com.mpaitier.parcoeur.features.moderation.data.repositories.BlockRepositoryImpl
 import com.mpaitier.parcoeur.features.moderation.data.repositories.ReportRepositoryImpl
 import com.mpaitier.parcoeur.features.moderation.data.repositories.TermsRepositoryImpl
+import com.mpaitier.parcoeur.features.moderation.domain.repositories.BlockRepository
 import com.mpaitier.parcoeur.features.moderation.domain.repositories.ReportRepository
 import com.mpaitier.parcoeur.features.moderation.domain.repositories.TermsRepository
 import com.mpaitier.parcoeur.features.settings.data.models.SettingsModel
@@ -126,6 +129,9 @@ object AppContainer {
 
     // Library items and users reported, reviewed from the Firebase console
     private const val REPORTS = "reports"
+
+    // Authors each user blocked, private like the deadlines
+    private const val BLOCKS = "blocks"
 
     // Offline, a Storage call gives up after this time instead of retrying for minutes
     private const val STORAGE_RETRY_MS = 15_000L
@@ -210,6 +216,10 @@ object AppContainer {
         ReportRepositoryImpl(firestoreStore(REPORTS, ReportModel.serializer()) { it.id })
     }
 
+    val blockRepository: BlockRepository by lazy {
+        BlockRepositoryImpl(firestoreStore(BLOCKS, BlockModel.serializer()) { it.id })
+    }
+
     val schoolRepository: SchoolRepository by lazy {
         SchoolRepositoryImpl(FirestoreSchoolDataSource(firestore.collection(SCHOOLS)))
     }
@@ -230,7 +240,8 @@ object AppContainer {
                     YEARS,
                     LIBRARY,
                     USERNAMES,
-                    REPORTS
+                    REPORTS,
+                    BLOCKS
                 ),
                 usersCollection = USERS
             ),

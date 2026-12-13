@@ -17,10 +17,16 @@ import com.mpaitier.parcoeur.features.moderation.domain.entities.ReportTarget
 import com.mpaitier.parcoeur.shared.components.AppDropdownMenu
 import com.mpaitier.parcoeur.shared.components.AppMenuItem
 
-// "More" button of a library result: report the item or the user who shared it.
-// The author actions need their user id, missing only on very old entries.
+// "More" button of a library result: report the item or the user who shared
+// it, or block that user. The author actions need their user id, missing only
+// on very old entries.
 @Composable
-fun LibraryEntryMenu(entry: LibraryEntry, onReport: (ReportTarget) -> Unit, modifier: Modifier = Modifier) {
+fun LibraryEntryMenu(
+    entry: LibraryEntry,
+    onReport: (ReportTarget) -> Unit,
+    onBlockAuthor: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     var expanded by remember { mutableStateOf(false) }
 
     Box(modifier = modifier) {
@@ -46,6 +52,15 @@ fun LibraryEntryMenu(entry: LibraryEntry, onReport: (ReportTarget) -> Unit, modi
                     onClick = {
                         expanded = false
                         onReport(ReportTarget.AUTHOR)
+                    }
+                )
+                AppMenuItem(
+                    text = stringResource(R.string.library_block_author),
+                    iconRes = R.drawable.ic_block,
+                    destructive = true,
+                    onClick = {
+                        expanded = false
+                        onBlockAuthor()
                     }
                 )
             }

@@ -28,7 +28,7 @@ import com.mpaitier.parcoeur.features.year.presentation.components.levelLabel
 import com.mpaitier.parcoeur.features.year.presentation.components.periodLabel
 
 // alreadyAdded replaces the add button by a disabled "already added" one.
-// The menu at the top right reports the item or its author.
+// The menu at the top right reports the item or its author, or blocks the author.
 @Composable
 fun LibraryResultCard(
     entry: LibraryEntry,
@@ -36,6 +36,7 @@ fun LibraryResultCard(
     enabled: Boolean,
     onAdd: () -> Unit,
     onReport: (ReportTarget) -> Unit,
+    onBlockAuthor: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card(modifier = modifier.fillMaxWidth()) {
@@ -55,7 +56,7 @@ fun LibraryResultCard(
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary
                 )
-                LibraryEntryMenu(entry = entry, onReport = onReport)
+                LibraryEntryMenu(entry = entry, onReport = onReport, onBlockAuthor = onBlockAuthor)
             }
             Text(text = entry.title, style = MaterialTheme.typography.titleMedium)
             placeLabel(entry)?.let { SecondaryText(text = it) }

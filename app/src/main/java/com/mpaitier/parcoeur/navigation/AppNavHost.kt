@@ -33,6 +33,7 @@ import com.mpaitier.parcoeur.features.flashcard.presentation.screens.FlashcardTr
 import com.mpaitier.parcoeur.features.learning.presentation.screens.ExerciseScreen
 import com.mpaitier.parcoeur.features.library.presentation.screens.LibraryScreen
 import com.mpaitier.parcoeur.features.moderation.presentation.screens.TermsAcceptanceScreen
+import com.mpaitier.parcoeur.features.moderation.presentation.screens.TermsScreen
 import com.mpaitier.parcoeur.features.settings.presentation.screens.SettingsScreen
 import com.mpaitier.parcoeur.features.year.domain.usecases.GetLastPlaceUseCase
 import com.mpaitier.parcoeur.features.year.presentation.screens.YearListScreen
@@ -170,8 +171,13 @@ private fun AppNavGraph(signedIn: Boolean, needsTermsAcceptance: Boolean?, needs
                 onCoursesClick = { navController.openCourses() },
                 onCalendarClick = { navController.openMainScreen(Route.Calendar) },
                 onLibraryClick = { navController.openMainScreen(Route.Library) },
+                onTermsClick = { navController.navigate(Route.Terms) },
                 floatingButtons = floatingButtons
             )
+        }
+
+        composable<Route.Terms> {
+            TermsScreen(onBack = { navController.navigateUp() })
         }
 
         composable<Route.ChapterList> { backStackEntry ->
