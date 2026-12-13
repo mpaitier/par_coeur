@@ -18,6 +18,9 @@ class FakeLibraryRepository(
     override suspend fun search(tokens: List<String>): Result<List<LibraryEntry>> =
         Result.success(entries.filter { entry -> tokens.all { it in entry.keywords } })
 
+    override suspend fun getAuthorEntries(ownerId: String): Result<List<LibraryEntry>> =
+        Result.success(entries.filter { it.ownerId == ownerId })
+
     override suspend fun getCourse(courseId: String): Result<PublicCourse> = find(courses, courseId)
 
     override suspend fun getChapter(chapterId: String): Result<PublicChapter> = find(chapters, chapterId)

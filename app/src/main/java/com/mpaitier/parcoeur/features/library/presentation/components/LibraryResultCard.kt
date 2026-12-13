@@ -12,7 +12,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,13 +27,15 @@ import com.mpaitier.parcoeur.features.year.presentation.components.levelLabel
 import com.mpaitier.parcoeur.features.year.presentation.components.periodLabel
 
 // alreadyAdded replaces the add button by a disabled "already added" one.
-// The menu at the top right reports the item or its author, or blocks the author.
+// The menu at the top right opens the page of the author, reports the item or
+// its author, or blocks the author.
 @Composable
 fun LibraryResultCard(
     entry: LibraryEntry,
     alreadyAdded: Boolean,
     enabled: Boolean,
     onAdd: () -> Unit,
+    onOpenAuthor: () -> Unit,
     onReport: (ReportTarget) -> Unit,
     onBlockAuthor: () -> Unit,
     modifier: Modifier = Modifier
@@ -56,7 +57,12 @@ fun LibraryResultCard(
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary
                 )
-                LibraryEntryMenu(entry = entry, onReport = onReport, onBlockAuthor = onBlockAuthor)
+                LibraryEntryMenu(
+                    entry = entry,
+                    onOpenAuthor = onOpenAuthor,
+                    onReport = onReport,
+                    onBlockAuthor = onBlockAuthor
+                )
             }
             Text(text = entry.title, style = MaterialTheme.typography.titleMedium)
             placeLabel(entry)?.let { SecondaryText(text = it) }
@@ -84,13 +90,13 @@ fun LibraryResultCard(
             }
             val studies = listOf(entry.school, entry.promo).filter { it.isNotBlank() }
             if (studies.isNotEmpty()) SecondaryText(text = studies.joinToString(" · "))
-            TextButton(
+            LibraryAddButton(
+                type = entry.type,
+                alreadyAdded = alreadyAdded,
+                enabled = enabled,
                 onClick = onAdd,
-                enabled = enabled && !alreadyAdded,
                 modifier = Modifier.align(Alignment.End)
-            ) {
-                Text(text = stringResource(if (alreadyAdded) addedLabel(entry.type) else addLabel(entry.type)))
-            }
+            )
         }
     }
 }
@@ -145,19 +151,4 @@ fun typeLabel(type: LibraryItemType): Int = when (type) {
     LibraryItemType.CHAPTER -> R.string.library_type_chapter
     LibraryItemType.DEFINITION -> R.string.library_type_definition
     LibraryItemType.FLASHCARD -> R.string.library_type_flashcard
-}
-
-@StringRes
-private fun addLabel(type: LibraryItemType): Int = when (type) {
-    LibraryItemType.COURSE -> R.string.library_add_course
-    LibraryItemType.CHAPTER -> R.string.library_add_chapter
-    LibraryItemType.DEFINITION, LibraryItemType.FLASHCARD -> R.string.library_add_definition
-}
-
-@StringRes
-private fun addedLabel(type: LibraryItemType): Int = when (type) {
-    LibraryItemType.COURSE -> R.string.library_added_course
-    LibraryItemType.CHAPTER -> R.string.library_added_chapter
-    LibraryItemType.DEFINITION -> R.string.library_added_definition
-    LibraryItemType.FLASHCARD -> R.string.library_added_flashcard
 }

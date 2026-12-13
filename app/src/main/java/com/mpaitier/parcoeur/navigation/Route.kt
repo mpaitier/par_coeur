@@ -33,6 +33,10 @@ sealed interface Route {
     @Serializable
     data object Library : Route
 
+    // What one user shares, reached from the library
+    @Serializable
+    data class Author(val ownerId: String) : Route
+
     @Serializable
     data object Settings : Route
 

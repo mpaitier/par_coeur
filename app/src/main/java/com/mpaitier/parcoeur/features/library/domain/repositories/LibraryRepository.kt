@@ -12,6 +12,9 @@ interface LibraryRepository {
     // those of the signed-in user
     suspend fun search(tokens: List<String>): Result<List<LibraryEntry>>
 
+    // Every entry shared by one user, to show their page
+    suspend fun getAuthorEntries(ownerId: String): Result<List<LibraryEntry>>
+
     suspend fun getCourse(courseId: String): Result<PublicCourse>
 
     suspend fun getChapter(chapterId: String): Result<PublicChapter>

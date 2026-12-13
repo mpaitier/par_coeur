@@ -51,9 +51,9 @@ import com.mpaitier.parcoeur.features.library.domain.entities.LibraryItemType
 import com.mpaitier.parcoeur.features.library.domain.entities.LibraryResult
 import com.mpaitier.parcoeur.features.library.domain.entities.LibrarySearchResults
 import com.mpaitier.parcoeur.features.library.presentation.components.CopyEntryDialog
+import com.mpaitier.parcoeur.features.library.presentation.components.LibraryFeedback
 import com.mpaitier.parcoeur.features.library.presentation.components.LibraryResultCard
 import com.mpaitier.parcoeur.features.library.presentation.components.typeLabel
-import com.mpaitier.parcoeur.features.library.presentation.viewmodels.LibraryMessage
 import com.mpaitier.parcoeur.features.library.presentation.viewmodels.LibraryUiState
 import com.mpaitier.parcoeur.features.library.presentation.viewmodels.LibraryViewModel
 import com.mpaitier.parcoeur.features.moderation.domain.entities.ReportTarget
@@ -74,6 +74,7 @@ fun LibraryScreen(
     onCalendarClick: () -> Unit,
     onSettingsClick: () -> Unit,
     onOpenCourse: (courseId: String, place: YearPlace) -> Unit,
+    onOpenAuthor: (ownerId: String) -> Unit,
     floatingButtons: FloatingButtonsState,
     viewModel: LibraryViewModel = viewModel(factory = LibraryViewModel.Factory)
 ) {
@@ -121,6 +122,7 @@ fun LibraryScreen(
                     onRelatedExpandedChange = viewModel::onRelatedExpandedChange,
                     // Every copy first asks where it goes
                     onAdd = { entry -> pendingEntryId = entry.id },
+                    onOpenAuthor = { entry -> onOpenAuthor(entry.ownerId) },
                     onReport = { entry, target ->
                         reportTarget = target
                         reportedEntryId = entry.id
@@ -227,52 +229,12 @@ private fun SearchBar(
 }
 
 @Composable
-private fun LibraryFeedback(message: LibraryMessage?) {
-    when (message) {
-        null -> Unit
-
-        is LibraryMessage.Copied -> Text(
-            text = if (message.targetName.isEmpty()) {
-                stringResource(R.string.library_copied_course)
-            } else {
-                stringResource(R.string.library_copied_into, message.targetName)
-            },
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.primary
-        )
-
-        LibraryMessage.CopyFailed -> Text(
-            text = stringResource(R.string.library_copy_failed),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.error
-        )
-
-        LibraryMessage.Reported -> Text(
-            text = stringResource(R.string.report_sent),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.primary
-        )
-
-        LibraryMessage.ReportFailed -> Text(
-            text = stringResource(R.string.report_failed),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.error
-        )
-
-        is LibraryMessage.Blocked -> Text(
-            text = stringResource(R.string.library_author_blocked, message.username),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.primary
-        )
-    }
-}
-
-@Composable
 private fun LibraryResults(
     state: LibraryUiState,
     results: LibrarySearchResults,
     onRelatedExpandedChange: (Boolean) -> Unit,
     onAdd: (LibraryEntry) -> Unit,
+    onOpenAuthor: (LibraryEntry) -> Unit,
     onReport: (LibraryEntry, ReportTarget) -> Unit,
     onBlockAuthor: (LibraryEntry) -> Unit
 ) {
@@ -295,6 +257,7 @@ private fun LibraryResults(
                     results = results.direct,
                     isCopying = state.isCopying,
                     onAdd = onAdd,
+                    onOpenAuthor = onOpenAuthor,
                     onReport = onReport,
                     onBlockAuthor = onBlockAuthor
                 )
@@ -312,6 +275,7 @@ private fun LibraryResults(
                             results = results.related,
                             isCopying = state.isCopying,
                             onAdd = onAdd,
+                            onOpenAuthor = onOpenAuthor,
                             onReport = onReport,
                             onBlockAuthor = onBlockAuthor
                         )
@@ -328,6 +292,7 @@ private fun LazyListScope.resultItems(
     results: List<LibraryResult>,
     isCopying: Boolean,
     onAdd: (LibraryEntry) -> Unit,
+    onOpenAuthor: (LibraryEntry) -> Unit,
     onReport: (LibraryEntry, ReportTarget) -> Unit,
     onBlockAuthor: (LibraryEntry) -> Unit
 ) {
@@ -337,6 +302,7 @@ private fun LazyListScope.resultItems(
             alreadyAdded = result.alreadyAdded,
             enabled = !isCopying,
             onAdd = { onAdd(result.entry) },
+            onOpenAuthor = { onOpenAuthor(result.entry) },
             onReport = { target -> onReport(result.entry, target) },
             onBlockAuthor = { onBlockAuthor(result.entry) }
         )

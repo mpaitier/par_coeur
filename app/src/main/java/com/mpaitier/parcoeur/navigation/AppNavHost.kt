@@ -31,10 +31,12 @@ import com.mpaitier.parcoeur.features.flashcard.presentation.screens.FlashcardDe
 import com.mpaitier.parcoeur.features.flashcard.presentation.screens.FlashcardEditorScreen
 import com.mpaitier.parcoeur.features.flashcard.presentation.screens.FlashcardTrainingScreen
 import com.mpaitier.parcoeur.features.learning.presentation.screens.ExerciseScreen
+import com.mpaitier.parcoeur.features.library.presentation.screens.AuthorScreen
 import com.mpaitier.parcoeur.features.library.presentation.screens.LibraryScreen
 import com.mpaitier.parcoeur.features.moderation.presentation.screens.TermsAcceptanceScreen
 import com.mpaitier.parcoeur.features.moderation.presentation.screens.TermsScreen
 import com.mpaitier.parcoeur.features.settings.presentation.screens.SettingsScreen
+import com.mpaitier.parcoeur.features.year.domain.entities.YearPlace
 import com.mpaitier.parcoeur.features.year.domain.usecases.GetLastPlaceUseCase
 import com.mpaitier.parcoeur.features.year.presentation.screens.YearListScreen
 import com.mpaitier.parcoeur.shared.components.rememberFloatingButtonsState
@@ -156,13 +158,16 @@ private fun AppNavGraph(signedIn: Boolean, needsTermsAcceptance: Boolean?, needs
                 onCoursesClick = { navController.openCourses() },
                 onCalendarClick = { navController.openMainScreen(Route.Calendar) },
                 onSettingsClick = { navController.openMainScreen(Route.Settings) },
-                // The copied course opens in its period, so going back shows it among its neighbours
-                onOpenCourse = { courseId, place ->
-                    navController.popBackStack<Route.YearList>(inclusive = false)
-                    navController.navigate(Route.CourseList(place.yearId, place.period))
-                    navController.navigate(Route.ChapterList(courseId))
-                },
+                onOpenCourse = { courseId, place -> navController.openCopiedCourse(courseId, place) },
+                onOpenAuthor = { ownerId -> navController.navigate(Route.Author(ownerId)) },
                 floatingButtons = floatingButtons
+            )
+        }
+
+        composable<Route.Author> {
+            AuthorScreen(
+                onBack = { navController.navigateUp() },
+                onOpenCourse = { courseId, place -> navController.openCopiedCourse(courseId, place) }
             )
         }
 
@@ -306,6 +311,13 @@ private fun NavController.openCourses() {
             launchSingleTop = true
         }
     }
+}
+
+// A course copied from the library opens in its period, so going back shows it among its neighbours
+private fun NavController.openCopiedCourse(courseId: String, place: YearPlace) {
+    popBackStack<Route.YearList>(inclusive = false)
+    navigate(Route.CourseList(place.yearId, place.period))
+    navigate(Route.ChapterList(courseId))
 }
 
 private fun NavController.hasCourseList(): Boolean = runCatching { getBackStackEntry<Route.CourseList>() }.isSuccess
