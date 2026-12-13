@@ -16,7 +16,7 @@ Par cœur est une application Android pour apprendre ses définitions de cours, 
 
 **Conditions d'utilisation.** La version des conditions d'utilisation acceptée et la date de cette acceptation.
 
-**Signalements et blocages.** Quand un utilisateur signale un contenu ou un auteur de la librairie, le signalement est enregistré avec son motif, son commentaire éventuel, le titre de l'élément et le nom d'utilisateur de son auteur. La liste des auteurs bloqués est aussi enregistrée, pour les masquer de la librairie.
+**Signalements et blocages.** Quand un utilisateur signale un contenu ou un auteur de la librairie, le signalement est enregistré avec son motif, son commentaire éventuel, le titre de l'élément et le nom d'utilisateur de son auteur. La liste des auteurs bloqués est aussi enregistrée, pour les masquer de la librairie, ainsi que la liste des utilisateurs suivis, pour retrouver leur page.
 
 **Sur le téléphone uniquement.** Le thème choisi, l'activation des rappels et des vibrations, l'ordre de tri des flashcards, les couleurs récemment utilisées et la place des boutons flottants restent dans le téléphone et ne sont envoyés nulle part. Les rappels d'échéances sont programmés par le téléphone lui-même : aucun serveur n'envoie de notification.
 
@@ -28,7 +28,7 @@ Par défaut, tout ce qui est créé dans l'app est privé : seul le titulaire du
 
 Un cours rendu public, avec ceux de ses chapitres, définitions et flashcards qui ne sont pas marqués privés, devient visible dans la librairie par tous les utilisateurs connectés de l'app. Ils voient alors le contenu partagé et ses images, les noms de profs indiqués, ainsi que le nom d'utilisateur, l'école et la promo du profil, et l'année d'étude où le cours est rangé. Ils ne voient jamais l'adresse e-mail, la progression ni les échéances.
 
-Les signalements ne sont lisibles que par leur auteur et par le développeur de l'app, qui les examine pour retirer les contenus contraires aux conditions d'utilisation. La personne signalée n'est pas prévenue de qui l'a signalée. La liste des auteurs bloqués n'est visible que par celui qui les a bloqués.
+Les signalements ne sont lisibles que par leur auteur et par le développeur de l'app, qui les examine pour retirer les contenus contraires aux conditions d'utilisation. La personne signalée n'est pas prévenue de qui l'a signalée. Les listes des auteurs bloqués et des utilisateurs suivis ne sont visibles que par leur titulaire : personne n'est prévenu d'être suivi ou bloqué.
 
 Ce qu'une personne partage est aussi regroupé sur sa page, que les autres utilisateurs ouvrent depuis la librairie ou en cherchant son nom d'utilisateur. Cette page ne montre rien de plus que la librairie.
 
@@ -42,7 +42,7 @@ Les données sont gardées tant que le compte existe. Se déconnecter ne les eff
 
 ## Supprimer ses données
 
-Chaque élément peut être supprimé depuis l'app à tout moment. Pour tout supprimer d'un coup, aller dans **Paramètres > Compte > Supprimer mon compte**, dans l'app ou sur le site. Après confirmation du mot de passe (ou une nouvelle connexion avec Google), l'app efface les images envoyées, les années, cours, chapitres, définitions, flashcards, échéances, la progression, les fiches de la librairie, les signalements envoyés, les auteurs bloqués, le nom d'utilisateur et le profil, puis le compte lui-même. Cette suppression est définitive.
+Chaque élément peut être supprimé depuis l'app à tout moment. Pour tout supprimer d'un coup, aller dans **Paramètres > Compte > Supprimer mon compte**, dans l'app ou sur le site. Après confirmation du mot de passe (ou une nouvelle connexion avec Google), l'app efface les images envoyées, les années, cours, chapitres, définitions, flashcards, échéances, la progression, les fiches de la librairie, les signalements envoyés, les auteurs bloqués, les utilisateurs suivis, le nom d'utilisateur et le profil, puis le compte lui-même. Cette suppression est définitive.
 
 Seuls restent le nom d'école ajouté à la liste commune, qui n'est rattaché à aucun compte, et les copies que d'autres utilisateurs ont faites d'éléments partagés.
 

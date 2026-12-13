@@ -11,6 +11,7 @@ Les changements notables de chaque version. Le format suit [Keep a Changelog](ht
 - Librairie : bloquer un auteur masque tous ses contenus dans les recherches. Les auteurs bloqués se retrouvent et se débloquent dans le nouvel onglet Confidentialité des paramètres, avec les conditions d'utilisation et la politique de confidentialité.
 - Page utilisateur, ouverte depuis le menu d'un résultat de la librairie : ses cours partagés, puis leurs chapitres, puis leurs définitions et flashcards en entier, en lecture seule. Chaque élément s'ajoute à ses propres cours depuis la page. Le menu de la page permet aussi de signaler ou de bloquer l'utilisateur.
 - Librairie : un filtre « Utilisateurs » cherche les noms d'utilisateur et ouvre la page de la personne choisie.
+- Suivre un utilisateur depuis sa page. Les personnes suivies s'affichent à l'ouverture de la librairie et dans le filtre « Utilisateurs » quand le champ est vide. Bloquer quelqu'un arrête de le suivre.
 - En ajoutant un élément de la librairie, on peut le renommer : nom du cours, titre du chapitre, terme de la définition ou question de la flashcard, prérempli avec l'original.
 
 ## [0.2.0-beta.3] - 2026-12-11
