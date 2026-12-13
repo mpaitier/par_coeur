@@ -9,6 +9,9 @@ Les changements notables de chaque version. Le format suit [Keep a Changelog](ht
 - Conditions d'utilisation à accepter avant d'utiliser l'app, à la création du compte et au prochain lancement pour les comptes existants. Elles se relisent dans les paramètres.
 - Librairie : le menu de chaque résultat permet de signaler le contenu ou son auteur, avec un motif et un commentaire.
 - Librairie : bloquer un auteur masque tous ses contenus dans les recherches. Les auteurs bloqués se retrouvent et se débloquent dans le nouvel onglet Confidentialité des paramètres, avec les conditions d'utilisation et la politique de confidentialité.
+- Page utilisateur, ouverte depuis le menu d'un résultat de la librairie : ses cours partagés, puis leurs chapitres, puis leurs définitions et flashcards en entier, en lecture seule. Chaque élément s'ajoute à ses propres cours depuis la page. Le menu de la page permet aussi de signaler ou de bloquer l'utilisateur.
+- Librairie : un filtre « Utilisateurs » cherche les noms d'utilisateur et ouvre la page de la personne choisie.
+- En ajoutant un élément de la librairie, on peut le renommer : nom du cours, titre du chapitre, terme de la définition ou question de la flashcard, prérempli avec l'original.
 
 ## [0.2.0-beta.3] - 2026-12-11
 
