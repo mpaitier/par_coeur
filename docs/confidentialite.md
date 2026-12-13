@@ -1,18 +1,24 @@
 # Politique de confidentialité
 
-Dernière mise à jour : 8 décembre 2026
+Dernière mise à jour : 13 décembre 2026
 
-Par cœur est une application Android pour apprendre ses définitions de cours, développée par Mathias Paitier. Cette page explique quelles données l'app enregistre, où elles vont, qui peut les voir et comment les supprimer.
+Par cœur est une application Android pour apprendre ses définitions de cours, développée par Mathias Paitier, avec une version web qui utilise le même compte et les mêmes données. Cette page explique quelles données l'app enregistre, où elles vont, qui peut les voir et comment les supprimer.
 
 ## Données enregistrées
 
 **Compte.** La connexion passe par Firebase Authentication, un service de Google. L'app y enregistre l'adresse e-mail et, pour une connexion par e-mail, le mot de passe sous une forme chiffrée que personne ne peut relire. Pour une connexion avec Google, Firebase Authentication reçoit aussi les informations de base du compte Google (nom et photo de profil) ; l'app ne les utilise pas.
 
-**Contenu.** Les cours, chapitres, définitions, profs, échéances et la progression d'apprentissage (niveau de chaque définition et dates des exercices) sont enregistrés dans Cloud Firestore, une base de données de Google, et rattachés au compte.
+**Contenu.** Les années d'étude, cours, chapitres, définitions, flashcards, profs, échéances et la progression d'apprentissage (niveau de chaque définition, résultats des flashcards et dates des exercices) sont enregistrés dans Cloud Firestore, une base de données de Google, et rattachés au compte.
 
-**Profil.** L'école et la promo, si elles sont renseignées. Les deux sont facultatives. Le nom de l'école est aussi ajouté à une liste commune d'écoles, proposée aux autres utilisateurs quand ils remplissent leur profil. Cette liste contient seulement des noms d'écoles, sans lien avec un compte.
+**Images.** Une image ajoutée depuis la galerie du téléphone est compressée puis enregistrée dans Firebase Storage, un service de stockage de Google, et rattachée au compte. Une image ajoutée par un lien n'est pas copiée : l'app garde seulement le lien.
 
-**Sur le téléphone uniquement.** Le thème choisi, l'activation des rappels, les couleurs récemment utilisées et la place des boutons flottants restent dans le téléphone et ne sont envoyés nulle part. Les rappels d'échéances sont programmés par le téléphone lui-même : aucun serveur n'envoie de notification.
+**Profil.** Le nom d'utilisateur, obligatoire, ainsi que l'école et la promo, facultatives. Le nom de l'école est aussi ajouté à une liste commune d'écoles, proposée aux autres utilisateurs quand ils remplissent leur profil. Cette liste contient seulement des noms d'écoles, sans lien avec un compte.
+
+**Conditions d'utilisation.** La version des conditions d'utilisation acceptée et la date de cette acceptation.
+
+**Signalements et blocages.** Quand un utilisateur signale un contenu ou un auteur de la librairie, le signalement est enregistré avec son motif, son commentaire éventuel, le titre de l'élément et le nom d'utilisateur de son auteur. La liste des auteurs bloqués est aussi enregistrée, pour les masquer de la librairie.
+
+**Sur le téléphone uniquement.** Le thème choisi, l'activation des rappels et des vibrations, l'ordre de tri des flashcards, les couleurs récemment utilisées et la place des boutons flottants restent dans le téléphone et ne sont envoyés nulle part. Les rappels d'échéances sont programmés par le téléphone lui-même : aucun serveur n'envoie de notification.
 
 L'app ne contient ni publicité, ni outil de mesure d'audience, ni outil de suivi. Elle ne collecte pas la position, les contacts ni les fichiers du téléphone.
 
@@ -20,7 +26,9 @@ L'app ne contient ni publicité, ni outil de mesure d'audience, ni outil de suiv
 
 Par défaut, tout ce qui est créé dans l'app est privé : seul le titulaire du compte peut le lire.
 
-Un cours rendu public, avec ceux de ses chapitres et définitions qui ne sont pas marqués privés, devient visible dans la librairie par tous les utilisateurs connectés de l'app. Ils voient alors le contenu partagé, les noms de profs indiqués, et l'école et la promo du profil. Ils ne voient jamais l'adresse e-mail, la progression ni les échéances.
+Un cours rendu public, avec ceux de ses chapitres, définitions et flashcards qui ne sont pas marqués privés, devient visible dans la librairie par tous les utilisateurs connectés de l'app. Ils voient alors le contenu partagé et ses images, les noms de profs indiqués, ainsi que le nom d'utilisateur, l'école et la promo du profil, et l'année d'étude où le cours est rangé. Ils ne voient jamais l'adresse e-mail, la progression ni les échéances.
+
+Les signalements ne sont lisibles que par leur auteur et par le développeur de l'app, qui les examine pour retirer les contenus contraires aux conditions d'utilisation. La personne signalée n'est pas prévenue de qui l'a signalée. La liste des auteurs bloqués n'est visible que par celui qui les a bloqués.
 
 Un autre utilisateur peut copier un élément partagé dans ses propres cours. Cette copie lui appartient et ne dépend plus de l'original : rendre le cours privé ou le supprimer ensuite ne retire pas les copies déjà faites.
 
@@ -32,7 +40,7 @@ Les données sont gardées tant que le compte existe. Se déconnecter ne les eff
 
 ## Supprimer ses données
 
-Chaque élément peut être supprimé depuis l'app à tout moment. Pour tout supprimer d'un coup, aller dans **Paramètres > Compte > Supprimer mon compte**. Après confirmation du mot de passe (ou une nouvelle connexion avec Google), l'app efface les cours, chapitres, définitions, échéances, la progression, les fiches de la librairie et le profil, puis le compte lui-même. Cette suppression est définitive.
+Chaque élément peut être supprimé depuis l'app à tout moment. Pour tout supprimer d'un coup, aller dans **Paramètres > Compte > Supprimer mon compte**, dans l'app ou sur le site. Après confirmation du mot de passe (ou une nouvelle connexion avec Google), l'app efface les images envoyées, les années, cours, chapitres, définitions, flashcards, échéances, la progression, les fiches de la librairie, les signalements envoyés, les auteurs bloqués, le nom d'utilisateur et le profil, puis le compte lui-même. Cette suppression est définitive.
 
 Seuls restent le nom d'école ajouté à la liste commune, qui n'est rattaché à aucun compte, et les copies que d'autres utilisateurs ont faites d'éléments partagés.
 

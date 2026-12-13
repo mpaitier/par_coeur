@@ -56,9 +56,12 @@ import com.mpaitier.parcoeur.features.library.presentation.components.CourseTarg
 import com.mpaitier.parcoeur.features.library.presentation.components.LibraryResultCard
 import com.mpaitier.parcoeur.features.library.presentation.components.entryPlaceLabel
 import com.mpaitier.parcoeur.features.library.presentation.components.typeLabel
-import com.mpaitier.parcoeur.features.library.presentation.viewmodels.CopyMessage
+import com.mpaitier.parcoeur.features.library.presentation.viewmodels.LibraryMessage
 import com.mpaitier.parcoeur.features.library.presentation.viewmodels.LibraryUiState
 import com.mpaitier.parcoeur.features.library.presentation.viewmodels.LibraryViewModel
+import com.mpaitier.parcoeur.features.moderation.domain.entities.ReportTarget
+import com.mpaitier.parcoeur.features.moderation.presentation.components.BlockAuthorDialog
+import com.mpaitier.parcoeur.features.moderation.presentation.components.ReportDialog
 import com.mpaitier.parcoeur.features.year.domain.entities.PeriodType
 import com.mpaitier.parcoeur.features.year.domain.entities.StudyLevel
 import com.mpaitier.parcoeur.features.year.domain.entities.YearPlace
@@ -88,6 +91,11 @@ fun LibraryScreen(
     val recentColors by viewModel.recentColors.collectAsStateWithLifecycle()
     // Entry waiting for the user to choose where its copy goes
     var pendingEntryId by rememberSaveable { mutableStateOf<String?>(null) }
+    // Entry being reported, and whether the item or its author is
+    var reportedEntryId by rememberSaveable { mutableStateOf<String?>(null) }
+    var reportTarget by rememberSaveable { mutableStateOf(ReportTarget.CONTENT) }
+    // Entry whose author the user is about to block
+    var blockingEntryId by rememberSaveable { mutableStateOf<String?>(null) }
     val focusManager = LocalFocusManager.current
 
     // A copied course opens right away
@@ -122,7 +130,12 @@ fun LibraryScreen(
                     results = results,
                     onRelatedExpandedChange = viewModel::onRelatedExpandedChange,
                     // Every copy first asks where it goes
-                    onAdd = { entry -> pendingEntryId = entry.id }
+                    onAdd = { entry -> pendingEntryId = entry.id },
+                    onReport = { entry, target ->
+                        reportTarget = target
+                        reportedEntryId = entry.id
+                    },
+                    onBlockAuthor = { entry -> blockingEntryId = entry.id }
                 )
             }
             MainFloatingButtons(
@@ -136,6 +149,32 @@ fun LibraryScreen(
                 )
             )
         }
+    }
+
+    (results.direct + results.related).firstOrNull { it.entry.id == reportedEntryId }?.entry?.let { entry ->
+        ReportDialog(
+            target = reportTarget,
+            subject = when (reportTarget) {
+                ReportTarget.CONTENT -> entry.title
+                ReportTarget.AUTHOR -> entry.author
+            },
+            onConfirm = { reason, comment ->
+                reportedEntryId = null
+                viewModel.report(entry, reportTarget, reason, comment)
+            },
+            onDismiss = { reportedEntryId = null }
+        )
+    }
+
+    (results.direct + results.related).firstOrNull { it.entry.id == blockingEntryId }?.entry?.let { entry ->
+        BlockAuthorDialog(
+            username = entry.author,
+            onConfirm = {
+                blockingEntryId = null
+                viewModel.blockAuthor(entry)
+            },
+            onDismiss = { blockingEntryId = null }
+        )
     }
 
     (results.direct + results.related).firstOrNull { it.entry.id == pendingEntryId }?.entry?.let { entry ->
@@ -232,16 +271,16 @@ private fun SearchBar(
         if (state.isSearching || state.isCopying) {
             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
         }
-        CopyFeedback(message = state.message)
+        LibraryFeedback(message = state.message)
     }
 }
 
 @Composable
-private fun CopyFeedback(message: CopyMessage?) {
+private fun LibraryFeedback(message: LibraryMessage?) {
     when (message) {
         null -> Unit
 
-        is CopyMessage.Copied -> Text(
+        is LibraryMessage.Copied -> Text(
             text = if (message.targetName.isEmpty()) {
                 stringResource(R.string.library_copied_course)
             } else {
@@ -251,10 +290,28 @@ private fun CopyFeedback(message: CopyMessage?) {
             color = MaterialTheme.colorScheme.primary
         )
 
-        CopyMessage.Failed -> Text(
+        LibraryMessage.CopyFailed -> Text(
             text = stringResource(R.string.library_copy_failed),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.error
+        )
+
+        LibraryMessage.Reported -> Text(
+            text = stringResource(R.string.report_sent),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.primary
+        )
+
+        LibraryMessage.ReportFailed -> Text(
+            text = stringResource(R.string.report_failed),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.error
+        )
+
+        is LibraryMessage.Blocked -> Text(
+            text = stringResource(R.string.library_author_blocked, message.username),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.primary
         )
     }
 }
@@ -264,7 +321,9 @@ private fun LibraryResults(
     state: LibraryUiState,
     results: LibrarySearchResults,
     onRelatedExpandedChange: (Boolean) -> Unit,
-    onAdd: (LibraryEntry) -> Unit
+    onAdd: (LibraryEntry) -> Unit,
+    onReport: (LibraryEntry, ReportTarget) -> Unit,
+    onBlockAuthor: (LibraryEntry) -> Unit
 ) {
     when {
         !state.hasSearched -> EmptyState(message = stringResource(R.string.library_intro))
@@ -281,7 +340,13 @@ private fun LibraryResults(
                 contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 96.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                resultItems(results = results.direct, isCopying = state.isCopying, onAdd = onAdd)
+                resultItems(
+                    results = results.direct,
+                    isCopying = state.isCopying,
+                    onAdd = onAdd,
+                    onReport = onReport,
+                    onBlockAuthor = onBlockAuthor
+                )
                 if (results.related.isNotEmpty()) {
                     item(key = RELATED_HEADER_KEY) {
                         RelatedHeader(
@@ -292,7 +357,13 @@ private fun LibraryResults(
                         )
                     }
                     if (relatedShown) {
-                        resultItems(results = results.related, isCopying = state.isCopying, onAdd = onAdd)
+                        resultItems(
+                            results = results.related,
+                            isCopying = state.isCopying,
+                            onAdd = onAdd,
+                            onReport = onReport,
+                            onBlockAuthor = onBlockAuthor
+                        )
                     }
                 }
             }
@@ -302,13 +373,21 @@ private fun LibraryResults(
 
 private const val RELATED_HEADER_KEY = "related-header"
 
-private fun LazyListScope.resultItems(results: List<LibraryResult>, isCopying: Boolean, onAdd: (LibraryEntry) -> Unit) {
+private fun LazyListScope.resultItems(
+    results: List<LibraryResult>,
+    isCopying: Boolean,
+    onAdd: (LibraryEntry) -> Unit,
+    onReport: (LibraryEntry, ReportTarget) -> Unit,
+    onBlockAuthor: (LibraryEntry) -> Unit
+) {
     items(items = results, key = { it.entry.id }) { result ->
         LibraryResultCard(
             entry = result.entry,
             alreadyAdded = result.alreadyAdded,
             enabled = !isCopying,
-            onAdd = { onAdd(result.entry) }
+            onAdd = { onAdd(result.entry) },
+            onReport = { target -> onReport(result.entry, target) },
+            onBlockAuthor = { onBlockAuthor(result.entry) }
         )
     }
 }

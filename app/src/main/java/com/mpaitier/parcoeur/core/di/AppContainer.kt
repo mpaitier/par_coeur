@@ -71,6 +71,15 @@ import com.mpaitier.parcoeur.features.library.data.models.LibraryEntryModel
 import com.mpaitier.parcoeur.features.library.data.repositories.LibraryRepositoryImpl
 import com.mpaitier.parcoeur.features.library.data.sync.LibrarySync
 import com.mpaitier.parcoeur.features.library.domain.repositories.LibraryRepository
+import com.mpaitier.parcoeur.features.moderation.data.datasources.FirestoreTermsDataSource
+import com.mpaitier.parcoeur.features.moderation.data.models.BlockModel
+import com.mpaitier.parcoeur.features.moderation.data.models.ReportModel
+import com.mpaitier.parcoeur.features.moderation.data.repositories.BlockRepositoryImpl
+import com.mpaitier.parcoeur.features.moderation.data.repositories.ReportRepositoryImpl
+import com.mpaitier.parcoeur.features.moderation.data.repositories.TermsRepositoryImpl
+import com.mpaitier.parcoeur.features.moderation.domain.repositories.BlockRepository
+import com.mpaitier.parcoeur.features.moderation.domain.repositories.ReportRepository
+import com.mpaitier.parcoeur.features.moderation.domain.repositories.TermsRepository
 import com.mpaitier.parcoeur.features.settings.data.models.SettingsModel
 import com.mpaitier.parcoeur.features.settings.data.repositories.SettingsRepositoryImpl
 import com.mpaitier.parcoeur.features.settings.domain.repositories.SettingsRepository
@@ -117,6 +126,12 @@ object AppContainer {
     // Reserved usernames, one document per username holding the id of its owner
     private const val USERNAMES = "usernames"
     private const val SCHOOLS = "schools"
+
+    // Library items and users reported, reviewed from the Firebase console
+    private const val REPORTS = "reports"
+
+    // Authors each user blocked, private like the deadlines
+    private const val BLOCKS = "blocks"
 
     // Offline, a Storage call gives up after this time instead of retrying for minutes
     private const val STORAGE_RETRY_MS = 15_000L
@@ -190,6 +205,21 @@ object AppContainer {
         )
     }
 
+    // Version of the terms of use accepted, a field of the profile document
+    val termsRepository: TermsRepository by lazy {
+        TermsRepositoryImpl(
+            FirestoreTermsDataSource(firestore = firestore, usersCollection = USERS, session = userSession)
+        )
+    }
+
+    val reportRepository: ReportRepository by lazy {
+        ReportRepositoryImpl(firestoreStore(REPORTS, ReportModel.serializer()) { it.id })
+    }
+
+    val blockRepository: BlockRepository by lazy {
+        BlockRepositoryImpl(firestoreStore(BLOCKS, BlockModel.serializer()) { it.id })
+    }
+
     val schoolRepository: SchoolRepository by lazy {
         SchoolRepositoryImpl(FirestoreSchoolDataSource(firestore.collection(SCHOOLS)))
     }
@@ -209,7 +239,9 @@ object AppContainer {
                     DEADLINES,
                     YEARS,
                     LIBRARY,
-                    USERNAMES
+                    USERNAMES,
+                    REPORTS,
+                    BLOCKS
                 ),
                 usersCollection = USERS
             ),

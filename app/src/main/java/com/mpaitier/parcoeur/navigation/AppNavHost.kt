@@ -32,6 +32,8 @@ import com.mpaitier.parcoeur.features.flashcard.presentation.screens.FlashcardEd
 import com.mpaitier.parcoeur.features.flashcard.presentation.screens.FlashcardTrainingScreen
 import com.mpaitier.parcoeur.features.learning.presentation.screens.ExerciseScreen
 import com.mpaitier.parcoeur.features.library.presentation.screens.LibraryScreen
+import com.mpaitier.parcoeur.features.moderation.presentation.screens.TermsAcceptanceScreen
+import com.mpaitier.parcoeur.features.moderation.presentation.screens.TermsScreen
 import com.mpaitier.parcoeur.features.settings.presentation.screens.SettingsScreen
 import com.mpaitier.parcoeur.features.year.domain.usecases.GetLastPlaceUseCase
 import com.mpaitier.parcoeur.features.year.presentation.screens.YearListScreen
@@ -44,19 +46,24 @@ import kotlinx.coroutines.delay
 fun AppNavHost(sessionViewModel: SessionViewModel = viewModel(factory = SessionViewModel.Factory)) {
     val session by sessionViewModel.session.collectAsStateWithLifecycle()
     val needsProfileSetup by sessionViewModel.needsProfileSetup.collectAsStateWithLifecycle()
+    val needsTermsAcceptance by sessionViewModel.needsTermsAcceptance.collectAsStateWithLifecycle()
 
     // Nothing to show during the few milliseconds it takes to restore the session
     if (session != SessionState.LOADING) {
-        AppNavGraph(signedIn = session == SessionState.SIGNED_IN, needsProfileSetup = needsProfileSetup)
+        AppNavGraph(
+            signedIn = session == SessionState.SIGNED_IN,
+            needsTermsAcceptance = needsTermsAcceptance,
+            needsProfileSetup = needsProfileSetup
+        )
     }
 }
 
 // Right after a sign in, how long to wait for the server to tell whether
-// the profile step comes first, before opening the courses anyway
+// the terms or the profile step come first, before opening the courses anyway
 private const val PROFILE_SETUP_WAIT_MILLIS = 3_000L
 
 @Composable
-private fun AppNavGraph(signedIn: Boolean, needsProfileSetup: Boolean?) {
+private fun AppNavGraph(signedIn: Boolean, needsTermsAcceptance: Boolean?, needsProfileSetup: Boolean?) {
     val navController = rememberNavController()
     // The menu and add buttons keep the place chosen by the user on every main screen
     val floatingButtons = rememberFloatingButtonsState(AppContainer.floatingButtonsStore)
@@ -69,17 +76,23 @@ private fun AppNavGraph(signedIn: Boolean, needsProfileSetup: Boolean?) {
         lastPlace?.let { navController.navigate(Route.CourseList(it.yearId, it.period)) }
     }
 
-    LaunchedEffect(signedIn, needsProfileSetup) {
+    LaunchedEffect(signedIn, needsTermsAcceptance, needsProfileSetup) {
         val destination = navController.currentDestination
         val onAuthScreen = destination != null &&
             (destination.hasRoute<Route.SignIn>() || destination.hasRoute<Route.SignUp>())
+        val onTermsAcceptance = destination?.hasRoute<Route.TermsAcceptance>() == true
         val onProfileSetup = destination?.hasRoute<Route.ProfileSetup>() == true
-        // Restarted as soon as the answer comes, which cancels the wait
-        if (signedIn && onAuthScreen && needsProfileSetup == null) delay(PROFILE_SETUP_WAIT_MILLIS)
+        val stepsUnknown = needsTermsAcceptance == null || needsProfileSetup == null
+        // Restarted as soon as an answer comes, which cancels the wait
+        if (signedIn && onAuthScreen && stepsUnknown) delay(PROFILE_SETUP_WAIT_MILLIS)
+        val stepDone = (onTermsAcceptance && needsTermsAcceptance == false) ||
+            (onProfileSetup && needsProfileSetup == false)
+        // The terms come first, then the profile step, then the app
         val target = when {
             !signedIn -> Route.SignIn.takeIf { !onAuthScreen }
+            needsTermsAcceptance == true -> Route.TermsAcceptance.takeIf { !onTermsAcceptance }
             needsProfileSetup == true -> Route.ProfileSetup.takeIf { !onProfileSetup }
-            onAuthScreen || (onProfileSetup && needsProfileSetup == false) -> Route.YearList
+            onAuthScreen || stepDone -> Route.YearList
             else -> null
         }
         // The back stack is cleared: going back must not cross the sign in
@@ -97,6 +110,10 @@ private fun AppNavGraph(signedIn: Boolean, needsProfileSetup: Boolean?) {
 
         composable<Route.SignUp> {
             SignUpScreen(onBack = { navController.navigateUp() })
+        }
+
+        composable<Route.TermsAcceptance> {
+            TermsAcceptanceScreen()
         }
 
         composable<Route.ProfileSetup> {
@@ -154,8 +171,13 @@ private fun AppNavGraph(signedIn: Boolean, needsProfileSetup: Boolean?) {
                 onCoursesClick = { navController.openCourses() },
                 onCalendarClick = { navController.openMainScreen(Route.Calendar) },
                 onLibraryClick = { navController.openMainScreen(Route.Library) },
+                onTermsClick = { navController.navigate(Route.Terms) },
                 floatingButtons = floatingButtons
             )
+        }
+
+        composable<Route.Terms> {
+            TermsScreen(onBack = { navController.navigateUp() })
         }
 
         composable<Route.ChapterList> { backStackEntry ->

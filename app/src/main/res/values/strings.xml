@@ -307,6 +307,40 @@
     <string name="visibility_publish_title">Partager ce cours&#160;?</string>
     <string name="visibility_publish_message">«&#160;%1$s&#160;» sera visible dans la librairie par les autres utilisateurs, avec ses chapitres, définitions et flashcards sauf ceux rendus privés. La progression et les échéances restent privées.</string>
 
+    <!-- Moderation -->
+    <string name="terms_title">Conditions d’utilisation</string>
+    <string name="terms_acceptance_intro">Pour utiliser Par cœur, il faut accepter ses conditions d’utilisation. Elles disent surtout ce qu’on peut partager dans la librairie et ce qui arrive aux contenus signalés.</string>
+    <string name="terms_accept">J’accepte</string>
+    <string name="report_content">Signaler ce contenu</string>
+    <string name="report_author">Signaler l’auteur</string>
+    <string name="report_author_title">Signaler cet auteur</string>
+    <string name="report_reason_question">Qu’est-ce qui ne va pas&#160;?</string>
+    <string name="report_reason_inappropriate">Contenu sexuel, violent ou choquant</string>
+    <string name="report_reason_harassment">Insultes, harcèlement ou propos haineux</string>
+    <string name="report_reason_personal_data">Informations personnelles sur quelqu’un</string>
+    <string name="report_reason_copyright">Contenu protégé (manuel, sujet d’examen…)</string>
+    <string name="report_reason_spam">Publicité ou spam</string>
+    <string name="report_reason_other">Autre chose</string>
+    <string name="report_comment">Précisions (facultatif)</string>
+    <string name="report_comment_required">Explique en quelques mots</string>
+    <string name="report_info">Le signalement est anonyme pour l’auteur. Il sera lu et le contenu retiré s’il ne respecte pas les conditions d’utilisation.</string>
+    <string name="report_send">Signaler</string>
+    <string name="report_sent">Signalement envoyé, merci.</string>
+    <string name="report_failed">Le signalement n’a pas pu être envoyé.</string>
+    <string name="library_block_author">Bloquer l’auteur</string>
+    <string name="library_author_blocked">%1$s est bloqué, ses contenus n’apparaissent plus.</string>
+    <string name="block_title">Bloquer %1$s&#160;?</string>
+    <string name="block_message">Ses cours, chapitres, définitions et flashcards n’apparaîtront plus dans tes recherches. Il n’est pas prévenu, et tu peux le débloquer quand tu veux dans les paramètres, onglet Confidentialité.</string>
+    <string name="block_confirm">Bloquer</string>
+    <string name="settings_privacy">Confidentialité</string>
+    <string name="privacy_blocked_section">Auteurs bloqués</string>
+    <string name="privacy_blocked_empty">Aucun auteur bloqué. Dans la librairie, le menu d’un résultat permet de bloquer son auteur&#160;: ses contenus n’apparaissent plus dans tes recherches.</string>
+    <string name="privacy_blocked_info">Leurs contenus n’apparaissent pas dans tes recherches. Les copies déjà faites restent dans tes cours.</string>
+    <string name="privacy_unknown_author">Auteur sans nom d’utilisateur</string>
+    <string name="privacy_unblock">Débloquer</string>
+    <string name="privacy_documents_section">Documents</string>
+    <string name="privacy_policy">Politique de confidentialité</string>
+
     <!-- Profile -->
     <string name="profile_setup_title">Ton profil</string>
     <string name="profile_setup_intro">Dernière étape&#160;: choisis ton nom d’utilisateur. Il s’affichera avec ce que tu partages dans la librairie, tout comme ton école et ta promo.</string>

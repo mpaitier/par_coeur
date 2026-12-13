@@ -23,16 +23,20 @@ import androidx.compose.ui.unit.dp
 import com.mpaitier.parcoeur.R
 import com.mpaitier.parcoeur.features.library.domain.entities.LibraryEntry
 import com.mpaitier.parcoeur.features.library.domain.entities.LibraryItemType
+import com.mpaitier.parcoeur.features.moderation.domain.entities.ReportTarget
 import com.mpaitier.parcoeur.features.year.presentation.components.levelLabel
 import com.mpaitier.parcoeur.features.year.presentation.components.periodLabel
 
-// alreadyAdded replaces the add button by a disabled "already added" one
+// alreadyAdded replaces the add button by a disabled "already added" one.
+// The menu at the top right reports the item or its author, or blocks the author.
 @Composable
 fun LibraryResultCard(
     entry: LibraryEntry,
     alreadyAdded: Boolean,
     enabled: Boolean,
     onAdd: () -> Unit,
+    onReport: (ReportTarget) -> Unit,
+    onBlockAuthor: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card(modifier = modifier.fillMaxWidth()) {
@@ -45,11 +49,15 @@ fun LibraryResultCard(
         ) {
             val type = stringResource(typeLabel(entry.type))
             val place = entryPlaceLabel(entry)
-            Text(
-                text = if (place == null) type else stringResource(R.string.library_type_place, type, place),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = if (place == null) type else stringResource(R.string.library_type_place, type, place),
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                LibraryEntryMenu(entry = entry, onReport = onReport, onBlockAuthor = onBlockAuthor)
+            }
             Text(text = entry.title, style = MaterialTheme.typography.titleMedium)
             placeLabel(entry)?.let { SecondaryText(text = it) }
             if (entry.detail.isNotEmpty()) {

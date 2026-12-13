@@ -27,6 +27,11 @@ import com.mpaitier.parcoeur.features.library.domain.usecases.CopyDefinitionUseC
 import com.mpaitier.parcoeur.features.library.domain.usecases.CopyFlashcardUseCase
 import com.mpaitier.parcoeur.features.library.domain.usecases.ObserveAddedSourcesUseCase
 import com.mpaitier.parcoeur.features.library.domain.usecases.SearchLibraryUseCase
+import com.mpaitier.parcoeur.features.moderation.domain.entities.ReportReason
+import com.mpaitier.parcoeur.features.moderation.domain.entities.ReportTarget
+import com.mpaitier.parcoeur.features.moderation.domain.usecases.BlockAuthorUseCase
+import com.mpaitier.parcoeur.features.moderation.domain.usecases.GetBlockedUsersUseCase
+import com.mpaitier.parcoeur.features.moderation.domain.usecases.ReportLibraryEntryUseCase
 import com.mpaitier.parcoeur.features.year.domain.entities.StudyYear
 import com.mpaitier.parcoeur.features.year.domain.entities.YearPlace
 import com.mpaitier.parcoeur.features.year.domain.usecases.AddYearUseCase
@@ -44,11 +49,17 @@ import kotlinx.coroutines.launch
 // A course of the user and its chapters, to choose where a copy goes
 data class CopyTarget(val course: Course, val chapters: List<Chapter>)
 
-// Result of the last copy, shown under the search field
-sealed interface CopyMessage {
-    data class Copied(val targetName: String) : CopyMessage
+// Result of the last copy or report, shown under the search field
+sealed interface LibraryMessage {
+    data class Copied(val targetName: String) : LibraryMessage
 
-    data object Failed : CopyMessage
+    data object CopyFailed : LibraryMessage
+
+    data object Reported : LibraryMessage
+
+    data object ReportFailed : LibraryMessage
+
+    data class Blocked(val username: String) : LibraryMessage
 }
 
 data class LibraryUiState(
@@ -67,7 +78,7 @@ data class LibraryUiState(
     val hasSearched: Boolean = false,
     val searchFailed: Boolean = false,
     val isCopying: Boolean = false,
-    val message: CopyMessage? = null,
+    val message: LibraryMessage? = null,
     // Set once a course was copied: the screen opens it, in its year and period
     val copiedCourse: CopiedCourse? = null
 )
@@ -88,7 +99,10 @@ class LibraryViewModel(
     private val copyCourseUseCase: CopyCourseUseCase,
     private val copyChapterUseCase: CopyChapterUseCase,
     private val copyDefinitionUseCase: CopyDefinitionUseCase,
-    private val copyFlashcardUseCase: CopyFlashcardUseCase
+    private val copyFlashcardUseCase: CopyFlashcardUseCase,
+    private val reportLibraryEntryUseCase: ReportLibraryEntryUseCase,
+    getBlockedUsersUseCase: GetBlockedUsersUseCase,
+    private val blockAuthorUseCase: BlockAuthorUseCase
 ) : ViewModel() {
     private val _state = MutableStateFlow(LibraryUiState())
 
@@ -98,10 +112,17 @@ class LibraryViewModel(
 
     // What the screen lists: direct matches, then those found through their
     // course or chapter. Arranged again whenever the user copies or deletes
-    // something, so a copied item turns into "already added" right away.
+    // something, so a copied item turns into "already added" right away, and
+    // whenever an author is blocked, so their items disappear at once.
     val results: StateFlow<LibrarySearchResults> =
-        combine(_state, observeAddedSourcesUseCase()) { current, added ->
-            arrangeLibraryResultsUseCase(current.entries, current.searchedQuery, added, current.onlyNotAdded)
+        combine(_state, observeAddedSourcesUseCase(), getBlockedUsersUseCase()) { current, added, blocked ->
+            arrangeLibraryResultsUseCase(
+                entries = current.entries,
+                query = current.searchedQuery,
+                added = added,
+                onlyNotAdded = current.onlyNotAdded,
+                blockedUserIds = blocked.mapTo(HashSet()) { it.userId }
+            )
         }.stateInViewModel(viewModelScope, LibrarySearchResults())
 
     // Courses of the user, each with its chapters sorted by position
@@ -179,6 +200,22 @@ class LibraryViewModel(
         copyFlashcardUseCase(entry.itemId, target.id)
     }
 
+    // Saved in the Firestore cache right away, sent once online
+    fun report(entry: LibraryEntry, target: ReportTarget, reason: ReportReason, comment: String) {
+        viewModelScope.launch {
+            val sent = reportLibraryEntryUseCase(entry, target, reason, comment)
+            _state.update { it.copy(message = if (sent) LibraryMessage.Reported else LibraryMessage.ReportFailed) }
+        }
+    }
+
+    fun blockAuthor(entry: LibraryEntry) {
+        viewModelScope.launch {
+            if (blockAuthorUseCase(entry.ownerId, entry.author)) {
+                _state.update { it.copy(message = LibraryMessage.Blocked(entry.author)) }
+            }
+        }
+    }
+
     // Called once the copied course is opened
     fun onCourseOpened() = _state.update { it.copy(copiedCourse = null) }
 
@@ -190,7 +227,7 @@ class LibraryViewModel(
             _state.update {
                 it.copy(
                     isCopying = false,
-                    message = if (result.isSuccess) CopyMessage.Copied(targetName) else CopyMessage.Failed
+                    message = if (result.isSuccess) LibraryMessage.Copied(targetName) else LibraryMessage.CopyFailed
                 )
             }
         }
@@ -237,7 +274,10 @@ class LibraryViewModel(
                         copyImages
                     ),
                     copyDefinitionUseCase = CopyDefinitionUseCase(library, addDefinition, copyImages),
-                    copyFlashcardUseCase = CopyFlashcardUseCase(library, addFlashcard, copyImages)
+                    copyFlashcardUseCase = CopyFlashcardUseCase(library, addFlashcard, copyImages),
+                    reportLibraryEntryUseCase = ReportLibraryEntryUseCase(AppContainer.reportRepository),
+                    getBlockedUsersUseCase = GetBlockedUsersUseCase(AppContainer.blockRepository),
+                    blockAuthorUseCase = BlockAuthorUseCase(AppContainer.blockRepository)
                 )
             }
         }

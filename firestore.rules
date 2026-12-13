@@ -121,7 +121,35 @@ service cloud.firestore {
         || getAfter(/databases/$(database)/documents/usernames/$(name)).data.ownerId == request.auth.uid;
     }
 
-    // Profile (username, school, class year)
+    // Reports sent from the library: created by the user who reports, never
+    // changed. Only that user reads them (the account deletion removes them);
+    // they are reviewed from the Firebase console, which ignores the rules.
+    match /reports/{reportId} {
+      allow read, delete: if isOwner();
+      allow create: if createsOwnDocument()
+        && request.resource.data.keys().hasOnly([
+          'id', 'target', 'reason', 'comment', 'reportedUserId', 'reportedUsername',
+          'itemType', 'itemId', 'title', 'createdAt', 'ownerId'
+        ])
+        && request.resource.data.target in ['CONTENT', 'AUTHOR']
+        && request.resource.data.reason in [
+          'INAPPROPRIATE', 'HARASSMENT', 'PERSONAL_DATA', 'COPYRIGHT', 'SPAM', 'OTHER'
+        ]
+        && request.resource.data.comment is string
+        && request.resource.data.comment.size() <= 500
+        && request.resource.data.reportedUserId != request.auth.uid;
+    }
+
+    // Authors blocked by the user: their items are hidden from the library.
+    // Private like the deadlines.
+    match /blocks/{blockId} {
+      allow read, delete: if isOwner();
+      allow create: if createsOwnDocument();
+      allow update: if isOwner() && keepsOwner();
+    }
+
+    // Profile (username, school, class year) and version of the terms of use
+    // accepted (termsVersion, termsAcceptedAt)
     match /users/{userId} {
       allow read, delete: if signedIn() && request.auth.uid == userId;
       allow create, update: if signedIn() && request.auth.uid == userId && keepsReservedUsername();
