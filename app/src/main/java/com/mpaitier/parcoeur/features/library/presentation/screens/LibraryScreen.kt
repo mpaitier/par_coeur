@@ -46,10 +46,12 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mpaitier.parcoeur.R
+import com.mpaitier.parcoeur.features.library.domain.entities.AuthorSummary
 import com.mpaitier.parcoeur.features.library.domain.entities.LibraryEntry
 import com.mpaitier.parcoeur.features.library.domain.entities.LibraryItemType
 import com.mpaitier.parcoeur.features.library.domain.entities.LibraryResult
 import com.mpaitier.parcoeur.features.library.domain.entities.LibrarySearchResults
+import com.mpaitier.parcoeur.features.library.presentation.components.AuthorResultCard
 import com.mpaitier.parcoeur.features.library.presentation.components.CopyEntryDialog
 import com.mpaitier.parcoeur.features.library.presentation.components.LibraryFeedback
 import com.mpaitier.parcoeur.features.library.presentation.components.LibraryResultCard
@@ -80,6 +82,7 @@ fun LibraryScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val results by viewModel.results.collectAsStateWithLifecycle()
+    val authors by viewModel.authors.collectAsStateWithLifecycle()
     // Entry waiting for the user to choose where its copy goes
     var pendingEntryId by rememberSaveable { mutableStateOf<String?>(null) }
     // Entry being reported, and whether the item or its author is
@@ -114,21 +117,26 @@ fun LibraryScreen(
                         viewModel.search()
                     },
                     onTypeChange = viewModel::onTypeChange,
+                    onSearchUsers = viewModel::onSearchUsers,
                     onOnlyNotAddedChange = viewModel::onOnlyNotAddedChange
                 )
-                LibraryResults(
-                    state = state,
-                    results = results,
-                    onRelatedExpandedChange = viewModel::onRelatedExpandedChange,
-                    // Every copy first asks where it goes
-                    onAdd = { entry -> pendingEntryId = entry.id },
-                    onOpenAuthor = { entry -> onOpenAuthor(entry.ownerId) },
-                    onReport = { entry, target ->
-                        reportTarget = target
-                        reportedEntryId = entry.id
-                    },
-                    onBlockAuthor = { entry -> blockingEntryId = entry.id }
-                )
+                if (state.searchUsers) {
+                    AuthorResults(state = state, authors = authors, onOpenAuthor = onOpenAuthor)
+                } else {
+                    LibraryResults(
+                        state = state,
+                        results = results,
+                        onRelatedExpandedChange = viewModel::onRelatedExpandedChange,
+                        // Every copy first asks where it goes
+                        onAdd = { entry -> pendingEntryId = entry.id },
+                        onOpenAuthor = { entry -> onOpenAuthor(entry.ownerId) },
+                        onReport = { entry, target ->
+                            reportTarget = target
+                            reportedEntryId = entry.id
+                        },
+                        onBlockAuthor = { entry -> blockingEntryId = entry.id }
+                    )
+                }
             }
             MainFloatingButtons(
                 state = floatingButtons,
@@ -188,6 +196,7 @@ private fun SearchBar(
     onQueryChange: (String) -> Unit,
     onSearch: () -> Unit,
     onTypeChange: (LibraryItemType) -> Unit,
+    onSearchUsers: () -> Unit,
     onOnlyNotAddedChange: (Boolean) -> Unit
 ) {
     Column(modifier = Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -195,7 +204,13 @@ private fun SearchBar(
             value = state.query,
             onValueChange = onQueryChange,
             modifier = Modifier.fillMaxWidth(),
-            placeholder = { Text(text = stringResource(R.string.library_search_hint)) },
+            placeholder = {
+                Text(
+                    text = stringResource(
+                        if (state.searchUsers) R.string.profile_username else R.string.library_search_hint
+                    )
+                )
+            },
             singleLine = true,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(onSearch = { onSearch() })
@@ -209,22 +224,55 @@ private fun SearchBar(
         ) {
             LibraryItemType.entries.forEach { type ->
                 FilterChip(
-                    selected = state.type == type,
+                    selected = !state.searchUsers && state.type == type,
                     onClick = { onTypeChange(type) },
                     label = { Text(text = stringResource(typeLabel(type))) }
                 )
             }
-            VerticalDivider(modifier = Modifier.padding(vertical = 8.dp))
             FilterChip(
-                selected = state.onlyNotAdded,
-                onClick = { onOnlyNotAddedChange(!state.onlyNotAdded) },
-                label = { Text(text = stringResource(R.string.library_only_not_added)) }
+                selected = state.searchUsers,
+                onClick = onSearchUsers,
+                label = { Text(text = stringResource(R.string.library_type_users)) }
             )
+            // Users are never "added": the filter only applies to items
+            if (!state.searchUsers) {
+                VerticalDivider(modifier = Modifier.padding(vertical = 8.dp))
+                FilterChip(
+                    selected = state.onlyNotAdded,
+                    onClick = { onOnlyNotAddedChange(!state.onlyNotAdded) },
+                    label = { Text(text = stringResource(R.string.library_only_not_added)) }
+                )
+            }
         }
         if (state.isSearching || state.isCopying) {
             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
         }
         LibraryFeedback(message = state.message)
+    }
+}
+
+@Composable
+private fun AuthorResults(
+    state: LibraryUiState,
+    authors: List<AuthorSummary>,
+    onOpenAuthor: (ownerId: String) -> Unit
+) {
+    when {
+        !state.hasSearched -> EmptyState(message = stringResource(R.string.library_users_intro))
+
+        state.searchFailed -> EmptyState(message = stringResource(R.string.library_search_failed))
+
+        authors.isEmpty() && !state.isSearching -> EmptyState(message = stringResource(R.string.library_no_user))
+
+        else -> LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 96.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            items(items = authors, key = { it.ownerId }) { author ->
+                AuthorResultCard(author = author, onClick = { onOpenAuthor(author.ownerId) })
+            }
+        }
     }
 }
 

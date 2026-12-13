@@ -7,11 +7,13 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.mpaitier.parcoeur.core.di.AppContainer
 import com.mpaitier.parcoeur.core.utils.stateInViewModel
+import com.mpaitier.parcoeur.features.library.domain.entities.AuthorSummary
 import com.mpaitier.parcoeur.features.library.domain.entities.LibraryEntry
 import com.mpaitier.parcoeur.features.library.domain.entities.LibraryItemType
 import com.mpaitier.parcoeur.features.library.domain.entities.LibrarySearchResults
 import com.mpaitier.parcoeur.features.library.domain.usecases.ArrangeLibraryResultsUseCase
 import com.mpaitier.parcoeur.features.library.domain.usecases.ObserveAddedSourcesUseCase
+import com.mpaitier.parcoeur.features.library.domain.usecases.SearchAuthorsUseCase
 import com.mpaitier.parcoeur.features.library.domain.usecases.SearchLibraryUseCase
 import com.mpaitier.parcoeur.features.moderation.domain.entities.ReportReason
 import com.mpaitier.parcoeur.features.moderation.domain.entities.ReportTarget
@@ -44,11 +46,14 @@ sealed interface LibraryMessage {
 data class LibraryUiState(
     val query: String = "",
     val type: LibraryItemType = LibraryItemType.COURSE,
+    // Searches usernames instead of items: the results open the page of a user
+    val searchUsers: Boolean = false,
     // Hides the items the user already copied
     val onlyNotAdded: Boolean = false,
     // Entries returned by the last search, before they are arranged, and the
     // query that found them (the field may have changed since)
     val entries: List<LibraryEntry> = emptyList(),
+    val foundAuthors: List<AuthorSummary> = emptyList(),
     val searchedQuery: String = "",
     // Opens the section of the items found through their course or chapter
     val relatedExpanded: Boolean = false,
@@ -69,10 +74,13 @@ class LibraryViewModel(
     observeAddedSourcesUseCase: ObserveAddedSourcesUseCase,
     private val arrangeLibraryResultsUseCase: ArrangeLibraryResultsUseCase,
     private val searchLibraryUseCase: SearchLibraryUseCase,
+    private val searchAuthorsUseCase: SearchAuthorsUseCase,
     private val reportLibraryEntryUseCase: ReportLibraryEntryUseCase,
     getBlockedUsersUseCase: GetBlockedUsersUseCase,
     private val blockAuthorUseCase: BlockAuthorUseCase
 ) : ViewModel() {
+    private val blockedUsers = getBlockedUsersUseCase()
+
     private val _state = MutableStateFlow(LibraryUiState())
 
     // Read directly by the search field: an update that goes through another
@@ -87,7 +95,7 @@ class LibraryViewModel(
     // something, so a copied item turns into "already added" right away, and
     // whenever an author is blocked, so their items disappear at once.
     val results: StateFlow<LibrarySearchResults> =
-        combine(_state, observeAddedSourcesUseCase(), getBlockedUsersUseCase()) { current, added, blocked ->
+        combine(_state, observeAddedSourcesUseCase(), blockedUsers) { current, added, blocked ->
             arrangeLibraryResultsUseCase(
                 entries = current.entries,
                 query = current.searchedQuery,
@@ -97,12 +105,23 @@ class LibraryViewModel(
             )
         }.stateInViewModel(viewModelScope, LibrarySearchResults())
 
+    // Users found by their username, without those the user blocked
+    val authors: StateFlow<List<AuthorSummary>> = combine(_state, blockedUsers) { current, blocked ->
+        val blockedIds = blocked.mapTo(HashSet()) { it.userId }
+        current.foundAuthors.filterNot { it.ownerId in blockedIds }
+    }.stateInViewModel(viewModelScope, emptyList())
+
     private var searchJob: Job? = null
 
     fun onQueryChange(query: String) = _state.update { it.copy(query = query) }
 
     fun onTypeChange(type: LibraryItemType) {
-        _state.update { it.copy(type = type) }
+        _state.update { it.copy(type = type, searchUsers = false) }
+        if (_state.value.hasSearched) search()
+    }
+
+    fun onSearchUsers() {
+        _state.update { it.copy(searchUsers = true) }
         if (_state.value.hasSearched) search()
     }
 
@@ -116,6 +135,18 @@ class LibraryViewModel(
         searchJob?.cancel()
         _state.update { it.copy(isSearching = true, searchFailed = false, message = null) }
         searchJob = viewModelScope.launch {
+            if (current.searchUsers) {
+                val result = searchAuthorsUseCase(current.query)
+                _state.update {
+                    it.copy(
+                        foundAuthors = result.getOrDefault(emptyList()),
+                        isSearching = false,
+                        hasSearched = true,
+                        searchFailed = result.isFailure
+                    )
+                }
+                return@launch
+            }
             val result = searchLibraryUseCase(current.query, current.type)
             _state.update {
                 it.copy(
@@ -188,6 +219,7 @@ class LibraryViewModel(
                     ),
                     arrangeLibraryResultsUseCase = ArrangeLibraryResultsUseCase(),
                     searchLibraryUseCase = SearchLibraryUseCase(AppContainer.libraryRepository),
+                    searchAuthorsUseCase = SearchAuthorsUseCase(AppContainer.libraryRepository),
                     reportLibraryEntryUseCase = ReportLibraryEntryUseCase(AppContainer.reportRepository),
                     getBlockedUsersUseCase = GetBlockedUsersUseCase(AppContainer.blockRepository),
                     blockAuthorUseCase = BlockAuthorUseCase(AppContainer.blockRepository)

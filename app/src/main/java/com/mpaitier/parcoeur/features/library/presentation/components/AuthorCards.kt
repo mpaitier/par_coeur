@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import com.mpaitier.parcoeur.R
 import com.mpaitier.parcoeur.features.image.presentation.components.ImageGallery
 import com.mpaitier.parcoeur.features.library.domain.entities.AuthorProfile
+import com.mpaitier.parcoeur.features.library.domain.entities.AuthorSummary
 import com.mpaitier.parcoeur.features.library.domain.entities.LibraryEntry
 import com.mpaitier.parcoeur.features.library.domain.entities.LibraryItemType
 import com.mpaitier.parcoeur.features.library.domain.entities.PublicChapter
@@ -53,6 +54,33 @@ fun AuthorHeader(profile: AuthorProfile, modifier: Modifier = Modifier) {
             .map { type -> pluralStringResource(countLabel(type), profile.count(type), profile.count(type)) }
         if (counts.isNotEmpty()) {
             Text(text = counts.joinToString(" · "), style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+}
+
+// A user found in the library search: opens their page
+@Composable
+fun AuthorResultCard(author: AuthorSummary, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Card(onClick = onClick, modifier = modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Icon(painter = painterResource(R.drawable.ic_person), contentDescription = null)
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(text = author.username, style = MaterialTheme.typography.titleMedium)
+                val studies = listOf(author.school, author.promo).filter { it.isNotBlank() }
+                if (studies.isNotEmpty()) {
+                    Text(
+                        text = studies.joinToString(" · "),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
         }
     }
 }
