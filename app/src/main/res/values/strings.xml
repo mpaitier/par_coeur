@@ -307,6 +307,11 @@
     <string name="visibility_publish_title">Partager ce cours&#160;?</string>
     <string name="visibility_publish_message">«&#160;%1$s&#160;» sera visible dans la librairie par les autres utilisateurs, avec ses chapitres, définitions et flashcards sauf ceux rendus privés. La progression et les échéances restent privées.</string>
 
+    <!-- Moderation -->
+    <string name="terms_title">Conditions d’utilisation</string>
+    <string name="terms_acceptance_intro">Pour utiliser Par cœur, il faut accepter ses conditions d’utilisation. Elles disent surtout ce qu’on peut partager dans la librairie et ce qui arrive aux contenus signalés.</string>
+    <string name="terms_accept">J’accepte</string>
+
     <!-- Profile -->
     <string name="profile_setup_title">Ton profil</string>
     <string name="profile_setup_intro">Dernière étape&#160;: choisis ton nom d’utilisateur. Il s’affichera avec ce que tu partages dans la librairie, tout comme ton école et ta promo.</string>

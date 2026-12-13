@@ -71,6 +71,9 @@ import com.mpaitier.parcoeur.features.library.data.models.LibraryEntryModel
 import com.mpaitier.parcoeur.features.library.data.repositories.LibraryRepositoryImpl
 import com.mpaitier.parcoeur.features.library.data.sync.LibrarySync
 import com.mpaitier.parcoeur.features.library.domain.repositories.LibraryRepository
+import com.mpaitier.parcoeur.features.moderation.data.datasources.FirestoreTermsDataSource
+import com.mpaitier.parcoeur.features.moderation.data.repositories.TermsRepositoryImpl
+import com.mpaitier.parcoeur.features.moderation.domain.repositories.TermsRepository
 import com.mpaitier.parcoeur.features.settings.data.models.SettingsModel
 import com.mpaitier.parcoeur.features.settings.data.repositories.SettingsRepositoryImpl
 import com.mpaitier.parcoeur.features.settings.domain.repositories.SettingsRepository
@@ -187,6 +190,13 @@ object AppContainer {
                 usernamesCollection = USERNAMES,
                 session = userSession
             )
+        )
+    }
+
+    // Version of the terms of use accepted, a field of the profile document
+    val termsRepository: TermsRepository by lazy {
+        TermsRepositoryImpl(
+            FirestoreTermsDataSource(firestore = firestore, usersCollection = USERS, session = userSession)
         )
     }
 

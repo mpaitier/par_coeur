@@ -11,6 +11,10 @@ sealed interface Route {
     @Serializable
     data object SignUp : Route
 
+    // Terms of use to accept, before the profile step and the app
+    @Serializable
+    data object TermsAcceptance : Route
+
     // Optional school and class year, right after an account is created
     @Serializable
     data object ProfileSetup : Route
