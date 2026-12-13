@@ -32,8 +32,6 @@ Les signalements ne sont lisibles que par leur auteur et par le développeur de 
 
 Ce qu'une personne partage est aussi regroupé sur sa page, que les autres utilisateurs ouvrent depuis la librairie ou en cherchant son nom d'utilisateur. Cette page ne montre rien de plus que la librairie.
 
-Ce qu'une personne partage est aussi regroupé sur sa page, que les autres utilisateurs ouvrent depuis la librairie ou en cherchant son nom d'utilisateur. Cette page ne montre rien de plus que la librairie.
-
 Un autre utilisateur peut copier un élément partagé dans ses propres cours. Cette copie lui appartient et ne dépend plus de l'original : rendre le cours privé ou le supprimer ensuite ne retire pas les copies déjà faites.
 
 Les données ne sont ni vendues, ni louées, ni transmises à des tiers, en dehors de Google qui les héberge pour le compte de l'app (Firebase).
