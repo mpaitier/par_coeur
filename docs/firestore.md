@@ -25,6 +25,7 @@ Depuis la beta, toutes les données d'un utilisateur sont dans Cloud Firestore. 
 | `users` | uid de l'utilisateur | profil : nom d'utilisateur, école, promo ; version des conditions d'utilisation acceptée (`termsVersion`, `termsAcceptedAt`) | jamais |
 | `reports` | id aléatoire | signalement d'un élément ou d'un auteur de la librairie : cible, motif, commentaire, auteur visé, élément, date | jamais |
 | `blocks` | id aléatoire | auteur bloqué : son uid, son nom d'utilisateur au moment du blocage, date | jamais |
+| `follows` | id aléatoire | utilisateur suivi : son uid, son dernier nom d'utilisateur vu, date | jamais |
 | `usernames` | nom d'utilisateur, casse comprise | `ownerId` de l'utilisateur qui l'a réservé | oui, pour tout utilisateur connecté |
 | `schools` | nom de l'école normalisé | nom de l'école tel qu'il a été saisi la première fois | oui, pour tout utilisateur connecté |
 
@@ -78,6 +79,8 @@ Les fiches sont tenues à jour par `LibrarySync`, qui tourne tant que l'app est 
 
 **Page utilisateur.** Le menu d'un résultat ouvre la page de son auteur. L'app lit toutes ses fiches `library` (`ownerId` égal à son uid, ce que les règles permettent à tout utilisateur connecté) : son nom d'utilisateur, son école et sa promo viennent de ces fiches, puisque `users` reste privé. La page liste ses cours partagés ; ouvrir un cours lit le cours public et ses chapitres, définitions et flashcards publics, comme pour une copie. Tout est en lecture seule, sans exercice ni entraînement.
 
+**Abonnements.** Le bouton « Suivre » de la page crée un document `follows` privé : la personne suivie n'en sait rien et il n'y a pas de compteur d'abonnés. Les personnes suivies s'affichent à l'ouverture de la librairie et dans le filtre « Utilisateurs » quand le champ est vide. Le nom gardé est mis à jour à chaque ouverture de leur page. Bloquer quelqu'un supprime son abonnement.
+
 **Recherche d'utilisateurs.** Le filtre « Utilisateurs » passe par les mêmes mots-clés : l'app garde les fiches dont le nom d'utilisateur contient tous les mots cherchés, puis les regroupe par auteur. Un utilisateur qui ne partage rien n'a pas de fiche, donc pas de page, et n'apparaît pas. Comme pour les autres recherches, au plus 100 fiches sont lues par requête.
 
 Copier un élément de la librairie lit les documents publics d'origine (le cours, puis ses chapitres et définitions dont `visibility` vaut `PUBLIC`) et crée des copies privées, avec de nouveaux identifiants, sans progression ni échéances. Un cours copié va dans l'année et la période choisies dans la fenêtre de copie, préremplie avec une année de l'utilisateur du même niveau (même appellation d'abord) et la période de la même saison ; une année peut être créée depuis cette fenêtre. Le nom du cours, le titre du chapitre, le terme ou la question peuvent être changés dans la fenêtre de copie ; laissés vides, ils reprennent ceux de l'original. Chaque copie garde l'identifiant de son original dans `sourceId` (vide pour un élément créé par l'utilisateur). La librairie s'en sert pour afficher « déjà ajouté » et placer ces résultats après les autres ; un cours copié en entier marque aussi ses chapitres et ses définitions. Les copies faites avant l'ajout de ce champ n'ont pas de `sourceId` et restent proposées.
@@ -111,7 +114,7 @@ Les règles sont dans [`firestore.rules`](../firestore.rules), à la racine du d
 | Collection | Lecture | Création | Modification | Suppression |
 |---|---|---|---|---|
 | `courses`, `chapters`, `definitions` | propriétaire, ou tout utilisateur connecté si `PUBLIC` | avec son propre `ownerId` | propriétaire, sans changer `ownerId` | propriétaire |
-| `progress`, `deadlines`, `years`, `blocks` | propriétaire | avec son propre `ownerId` | propriétaire, sans changer `ownerId` | propriétaire |
+| `progress`, `deadlines`, `years`, `blocks`, `follows` | propriétaire | avec son propre `ownerId` | propriétaire, sans changer `ownerId` | propriétaire |
 | `reports` | propriétaire | avec son propre `ownerId`, champs et motifs connus, commentaire de 500 caractères au plus, jamais contre soi-même | jamais | propriétaire |
 | `library` | tout utilisateur connecté | avec son propre `ownerId` | propriétaire, sans changer `ownerId` | propriétaire |
 | `schools` | tout utilisateur connecté | tout utilisateur connecté, un seul champ `name` de 1 à 100 caractères | jamais | jamais |
@@ -125,7 +128,7 @@ Un document sans champ `visibility` est traité comme privé. Les requêtes de l
 La suppression d'un compte se fait en trois étapes, chacune bloquant la suivante si elle échoue :
 
 1. reconnexion (mot de passe ou Google), exigée par Firebase pour une opération sensible ;
-2. suppression de tous les documents de l'utilisateur dans `courses`, `chapters`, `definitions`, `progress`, `deadlines`, `years`, `library`, `usernames` (le nom redevient libre), `reports` et `blocks`, puis de son profil dans `users`, par lots de 450 (Firestore limite un batch à 500 écritures) ;
+2. suppression de tous les documents de l'utilisateur dans `courses`, `chapters`, `definitions`, `progress`, `deadlines`, `years`, `library`, `usernames` (le nom redevient libre), `reports`, `blocks` et `follows`, puis de son profil dans `users`, par lots de 450 (Firestore limite un batch à 500 écritures) ;
 3. suppression du compte Firebase Authentication.
 
 Les documents à supprimer sont lus depuis le serveur et non depuis le cache : hors ligne, la suppression échoue tout de suite au lieu d'effacer seulement ce que le téléphone connaît. Le nom d'école ajouté à `schools` reste, puisqu'il n'est rattaché à aucun compte.

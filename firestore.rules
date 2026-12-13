@@ -148,6 +148,14 @@ service cloud.firestore {
       allow update: if isOwner() && keepsOwner();
     }
 
+    // Users followed by the user, to find their page again. Private: nobody is
+    // told who follows them.
+    match /follows/{followId} {
+      allow read, delete: if isOwner();
+      allow create: if createsOwnDocument();
+      allow update: if isOwner() && keepsOwner();
+    }
+
     // Profile (username, school, class year) and version of the terms of use
     // accepted (termsVersion, termsAcceptedAt)
     match /users/{userId} {

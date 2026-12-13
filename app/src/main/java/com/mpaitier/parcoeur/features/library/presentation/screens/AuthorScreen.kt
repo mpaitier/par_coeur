@@ -78,6 +78,7 @@ fun AuthorScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val added by viewModel.added.collectAsStateWithLifecycle()
     val isBlocked by viewModel.isBlocked.collectAsStateWithLifecycle()
+    val isFollowed by viewModel.isFollowed.collectAsStateWithLifecycle()
     // Item waiting for the user to choose where its copy goes
     var copying by remember { mutableStateOf<LibraryEntry?>(null) }
     var dialog by rememberSaveable { mutableStateOf(AuthorDialog.NONE) }
@@ -121,7 +122,9 @@ fun AuthorScreen(
             AuthorContent(
                 state = state,
                 isBlocked = isBlocked,
+                isFollowed = isFollowed,
                 added = added,
+                onFollowChange = viewModel::toggleFollow,
                 onRetry = viewModel::load,
                 onUnblock = viewModel::unblock,
                 onOpenCourse = viewModel::openCourse,
@@ -171,7 +174,9 @@ fun AuthorScreen(
 private fun AuthorContent(
     state: AuthorUiState,
     isBlocked: Boolean,
+    isFollowed: Boolean,
     added: AddedSources,
+    onFollowChange: () -> Unit,
     onRetry: () -> Unit,
     onUnblock: () -> Unit,
     onOpenCourse: (LibraryEntry) -> Unit,
@@ -191,6 +196,8 @@ private fun AuthorContent(
 
         openedCourse == null -> ProfileLevel(
             profile = profile,
+            isFollowed = isFollowed,
+            onFollowChange = onFollowChange,
             added = added,
             enabled = !state.isCopying,
             onOpenCourse = onOpenCourse,
@@ -224,6 +231,8 @@ private fun AuthorContent(
 @Composable
 private fun ProfileLevel(
     profile: AuthorProfile,
+    isFollowed: Boolean,
+    onFollowChange: () -> Unit,
     added: AddedSources,
     enabled: Boolean,
     onOpenCourse: (LibraryEntry) -> Unit,
@@ -234,7 +243,14 @@ private fun ProfileLevel(
         contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        item(key = "header") { AuthorHeader(profile = profile, modifier = Modifier.padding(bottom = 8.dp)) }
+        item(key = "header") {
+            AuthorHeader(
+                profile = profile,
+                isFollowed = isFollowed,
+                onFollowChange = onFollowChange,
+                modifier = Modifier.padding(bottom = 8.dp)
+            )
+        }
         if (profile.isEmpty) {
             item(key = "empty") {
                 Text(
