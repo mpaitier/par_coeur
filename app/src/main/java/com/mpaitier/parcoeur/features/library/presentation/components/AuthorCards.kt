@@ -7,7 +7,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -30,9 +32,14 @@ import com.mpaitier.parcoeur.features.library.domain.entities.PublicDefinition
 import com.mpaitier.parcoeur.features.library.domain.entities.PublicFlashcard
 import com.mpaitier.parcoeur.shared.components.markdown.MarkdownText
 
-// Username, school and promo of a user, and how much they share
+// Username, school and promo of a user, how much they share, and the button to follow them
 @Composable
-fun AuthorHeader(profile: AuthorProfile, modifier: Modifier = Modifier) {
+fun AuthorHeader(
+    profile: AuthorProfile,
+    isFollowed: Boolean,
+    onFollowChange: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Icon(painter = painterResource(R.drawable.ic_person), contentDescription = null)
@@ -54,6 +61,20 @@ fun AuthorHeader(profile: AuthorProfile, modifier: Modifier = Modifier) {
             .map { type -> pluralStringResource(countLabel(type), profile.count(type), profile.count(type)) }
         if (counts.isNotEmpty()) {
             Text(text = counts.joinToString(" · "), style = MaterialTheme.typography.bodyMedium)
+        }
+        if (isFollowed) {
+            FilledTonalButton(onClick = onFollowChange, modifier = Modifier.padding(top = 4.dp)) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_check),
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+                Text(text = stringResource(R.string.author_following), modifier = Modifier.padding(start = 8.dp))
+            }
+        } else {
+            Button(onClick = onFollowChange, modifier = Modifier.padding(top = 4.dp)) {
+                Text(text = stringResource(R.string.author_follow))
+            }
         }
     }
 }

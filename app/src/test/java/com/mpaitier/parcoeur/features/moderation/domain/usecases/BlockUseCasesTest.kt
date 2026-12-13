@@ -1,10 +1,13 @@
 package com.mpaitier.parcoeur.features.moderation.domain.usecases
 
 import com.mpaitier.parcoeur.core.storage.InMemoryListStore
+import com.mpaitier.parcoeur.features.library.data.repositories.FollowRepositoryImpl
 import com.mpaitier.parcoeur.features.library.domain.entities.AddedSources
 import com.mpaitier.parcoeur.features.library.domain.entities.LibraryEntry
 import com.mpaitier.parcoeur.features.library.domain.entities.LibraryItemType
 import com.mpaitier.parcoeur.features.library.domain.usecases.ArrangeLibraryResultsUseCase
+import com.mpaitier.parcoeur.features.library.domain.usecases.FollowUserUseCase
+import com.mpaitier.parcoeur.features.library.domain.usecases.GetFollowedUsersUseCase
 import com.mpaitier.parcoeur.features.library.domain.usecases.libraryKeywords
 import com.mpaitier.parcoeur.features.moderation.data.repositories.BlockRepositoryImpl
 import kotlinx.coroutines.flow.first
@@ -16,7 +19,8 @@ import org.junit.Test
 
 class BlockUseCasesTest {
     private val repository = BlockRepositoryImpl(InMemoryListStore())
-    private val block = BlockAuthorUseCase(repository, clock = { 42L })
+    private val follows = FollowRepositoryImpl(InMemoryListStore())
+    private val block = BlockAuthorUseCase(repository, follows, clock = { 42L })
     private val blockedUsers = GetBlockedUsersUseCase(repository)
 
     @Test
@@ -28,6 +32,15 @@ class BlockUseCasesTest {
         assertEquals("user-frakas", blocked.userId)
         assertEquals("Frakas", blocked.username)
         assertEquals(42L, blocked.blockedAt)
+    }
+
+    @Test
+    fun `blocking a followed author stops following them`() = runTest {
+        FollowUserUseCase(follows)("user-frakas", "Frakas")
+
+        block("user-frakas", "Frakas")
+
+        assertTrue(GetFollowedUsersUseCase(follows)().first().isEmpty())
     }
 
     @Test

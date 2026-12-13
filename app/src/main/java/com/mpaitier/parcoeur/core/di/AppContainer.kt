@@ -67,9 +67,12 @@ import com.mpaitier.parcoeur.features.image.domain.usecases.ObserveUploadedImage
 import com.mpaitier.parcoeur.features.image.domain.usecases.PrepareImagesUseCase
 import com.mpaitier.parcoeur.features.image.domain.usecases.ReleaseImagesUseCase
 import com.mpaitier.parcoeur.features.library.data.datasources.LibraryDataSource
+import com.mpaitier.parcoeur.features.library.data.models.FollowModel
 import com.mpaitier.parcoeur.features.library.data.models.LibraryEntryModel
+import com.mpaitier.parcoeur.features.library.data.repositories.FollowRepositoryImpl
 import com.mpaitier.parcoeur.features.library.data.repositories.LibraryRepositoryImpl
 import com.mpaitier.parcoeur.features.library.data.sync.LibrarySync
+import com.mpaitier.parcoeur.features.library.domain.repositories.FollowRepository
 import com.mpaitier.parcoeur.features.library.domain.repositories.LibraryRepository
 import com.mpaitier.parcoeur.features.moderation.data.datasources.FirestoreTermsDataSource
 import com.mpaitier.parcoeur.features.moderation.data.models.BlockModel
@@ -132,6 +135,9 @@ object AppContainer {
 
     // Authors each user blocked, private like the deadlines
     private const val BLOCKS = "blocks"
+
+    // Users each user follows, private like the blocks
+    private const val FOLLOWS = "follows"
 
     // Offline, a Storage call gives up after this time instead of retrying for minutes
     private const val STORAGE_RETRY_MS = 15_000L
@@ -220,6 +226,10 @@ object AppContainer {
         BlockRepositoryImpl(firestoreStore(BLOCKS, BlockModel.serializer()) { it.id })
     }
 
+    val followRepository: FollowRepository by lazy {
+        FollowRepositoryImpl(firestoreStore(FOLLOWS, FollowModel.serializer()) { it.id })
+    }
+
     val schoolRepository: SchoolRepository by lazy {
         SchoolRepositoryImpl(FirestoreSchoolDataSource(firestore.collection(SCHOOLS)))
     }
@@ -241,7 +251,8 @@ object AppContainer {
                     LIBRARY,
                     USERNAMES,
                     REPORTS,
-                    BLOCKS
+                    BLOCKS,
+                    FOLLOWS
                 ),
                 usersCollection = USERS
             ),

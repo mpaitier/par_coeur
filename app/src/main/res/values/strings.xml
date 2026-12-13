@@ -304,7 +304,10 @@
     <string name="library_copy_name_flashcard">Question</string>
     <string name="library_open_author">Voir le profil</string>
     <string name="library_type_users">Utilisateurs</string>
-    <string name="library_users_intro">Tape le nom d’utilisateur de quelqu’un, ou son début, pour ouvrir sa page et voir tout ce qu’il partage.</string>
+    <string name="library_users_intro">Tape le nom d’utilisateur de quelqu’un, ou son début, pour ouvrir sa page et voir tout ce qu’il partage. Les personnes que tu suis s’afficheront ici.</string>
+    <string name="library_following_section">Abonnements</string>
+    <string name="author_follow">Suivre</string>
+    <string name="author_following">Suivi</string>
     <string name="library_no_user">Aucun utilisateur ne partage sous ce nom</string>
     <string name="author_flashcard_question">Question</string>
     <string name="author_flashcard_answer">Réponse</string>

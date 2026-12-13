@@ -18,9 +18,13 @@ import com.mpaitier.parcoeur.features.library.domain.entities.PublicChapter
 import com.mpaitier.parcoeur.features.library.domain.entities.PublicCourse
 import com.mpaitier.parcoeur.features.library.domain.entities.PublicDefinition
 import com.mpaitier.parcoeur.features.library.domain.entities.PublicFlashcard
+import com.mpaitier.parcoeur.features.library.domain.usecases.FollowUserUseCase
 import com.mpaitier.parcoeur.features.library.domain.usecases.GetAuthorProfileUseCase
+import com.mpaitier.parcoeur.features.library.domain.usecases.GetFollowedUsersUseCase
 import com.mpaitier.parcoeur.features.library.domain.usecases.GetSharedCourseUseCase
 import com.mpaitier.parcoeur.features.library.domain.usecases.ObserveAddedSourcesUseCase
+import com.mpaitier.parcoeur.features.library.domain.usecases.UnfollowUserUseCase
+import com.mpaitier.parcoeur.features.library.domain.usecases.UpdateFollowedUsernameUseCase
 import com.mpaitier.parcoeur.features.moderation.domain.entities.ReportReason
 import com.mpaitier.parcoeur.features.moderation.domain.entities.ReportTarget
 import com.mpaitier.parcoeur.features.moderation.domain.usecases.BlockAuthorUseCase
@@ -66,7 +70,11 @@ class AuthorViewModel(
     getBlockedUsersUseCase: GetBlockedUsersUseCase,
     private val blockAuthorUseCase: BlockAuthorUseCase,
     private val unblockAuthorUseCase: UnblockAuthorUseCase,
-    private val reportLibraryEntryUseCase: ReportLibraryEntryUseCase
+    private val reportLibraryEntryUseCase: ReportLibraryEntryUseCase,
+    getFollowedUsersUseCase: GetFollowedUsersUseCase,
+    private val followUserUseCase: FollowUserUseCase,
+    private val unfollowUserUseCase: UnfollowUserUseCase,
+    private val updateFollowedUsernameUseCase: UpdateFollowedUsernameUseCase
 ) : ViewModel() {
     private val ownerId = savedStateHandle.toRoute<Route.Author>().ownerId
 
@@ -83,6 +91,10 @@ class AuthorViewModel(
         .map { users -> users.any { it.userId == ownerId } }
         .stateInViewModel(viewModelScope, false)
 
+    val isFollowed: StateFlow<Boolean> = getFollowedUsersUseCase()
+        .map { users -> users.any { it.userId == ownerId } }
+        .stateInViewModel(viewModelScope, false)
+
     private var courseJob: Job? = null
 
     init {
@@ -94,6 +106,15 @@ class AuthorViewModel(
         viewModelScope.launch {
             val result = getAuthorProfileUseCase(ownerId)
             _state.update { it.copy(isLoading = false, loadFailed = result.isFailure, profile = result.getOrNull()) }
+            // The list of followed users shows the username seen last
+            result.getOrNull()?.let { profile -> updateFollowedUsernameUseCase(ownerId, profile.username) }
+        }
+    }
+
+    fun toggleFollow() {
+        val username = _state.value.profile?.username.orEmpty()
+        viewModelScope.launch {
+            if (isFollowed.value) unfollowUserUseCase(ownerId) else followUserUseCase(ownerId, username)
         }
     }
 
@@ -200,9 +221,16 @@ class AuthorViewModel(
                         AppContainer.flashcardRepository
                     ),
                     getBlockedUsersUseCase = GetBlockedUsersUseCase(AppContainer.blockRepository),
-                    blockAuthorUseCase = BlockAuthorUseCase(AppContainer.blockRepository),
+                    blockAuthorUseCase = BlockAuthorUseCase(
+                        AppContainer.blockRepository,
+                        AppContainer.followRepository
+                    ),
                     unblockAuthorUseCase = UnblockAuthorUseCase(AppContainer.blockRepository),
-                    reportLibraryEntryUseCase = ReportLibraryEntryUseCase(AppContainer.reportRepository)
+                    reportLibraryEntryUseCase = ReportLibraryEntryUseCase(AppContainer.reportRepository),
+                    getFollowedUsersUseCase = GetFollowedUsersUseCase(AppContainer.followRepository),
+                    followUserUseCase = FollowUserUseCase(AppContainer.followRepository),
+                    unfollowUserUseCase = UnfollowUserUseCase(AppContainer.followRepository),
+                    updateFollowedUsernameUseCase = UpdateFollowedUsernameUseCase(AppContainer.followRepository)
                 )
             }
         }

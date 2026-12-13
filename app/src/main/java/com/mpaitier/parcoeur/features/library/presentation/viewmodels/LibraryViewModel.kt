@@ -8,10 +8,12 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.mpaitier.parcoeur.core.di.AppContainer
 import com.mpaitier.parcoeur.core.utils.stateInViewModel
 import com.mpaitier.parcoeur.features.library.domain.entities.AuthorSummary
+import com.mpaitier.parcoeur.features.library.domain.entities.FollowedUser
 import com.mpaitier.parcoeur.features.library.domain.entities.LibraryEntry
 import com.mpaitier.parcoeur.features.library.domain.entities.LibraryItemType
 import com.mpaitier.parcoeur.features.library.domain.entities.LibrarySearchResults
 import com.mpaitier.parcoeur.features.library.domain.usecases.ArrangeLibraryResultsUseCase
+import com.mpaitier.parcoeur.features.library.domain.usecases.GetFollowedUsersUseCase
 import com.mpaitier.parcoeur.features.library.domain.usecases.ObserveAddedSourcesUseCase
 import com.mpaitier.parcoeur.features.library.domain.usecases.SearchAuthorsUseCase
 import com.mpaitier.parcoeur.features.library.domain.usecases.SearchLibraryUseCase
@@ -77,7 +79,8 @@ class LibraryViewModel(
     private val searchAuthorsUseCase: SearchAuthorsUseCase,
     private val reportLibraryEntryUseCase: ReportLibraryEntryUseCase,
     getBlockedUsersUseCase: GetBlockedUsersUseCase,
-    private val blockAuthorUseCase: BlockAuthorUseCase
+    private val blockAuthorUseCase: BlockAuthorUseCase,
+    getFollowedUsersUseCase: GetFollowedUsersUseCase
 ) : ViewModel() {
     private val blockedUsers = getBlockedUsersUseCase()
 
@@ -110,6 +113,10 @@ class LibraryViewModel(
         val blockedIds = blocked.mapTo(HashSet()) { it.userId }
         current.foundAuthors.filterNot { it.ownerId in blockedIds }
     }.stateInViewModel(viewModelScope, emptyList())
+
+    // Shown before a search, and in the users filter while the field is empty
+    val followedUsers: StateFlow<List<FollowedUser>> =
+        getFollowedUsersUseCase().stateInViewModel(viewModelScope, emptyList())
 
     private var searchJob: Job? = null
 
@@ -222,7 +229,11 @@ class LibraryViewModel(
                     searchAuthorsUseCase = SearchAuthorsUseCase(AppContainer.libraryRepository),
                     reportLibraryEntryUseCase = ReportLibraryEntryUseCase(AppContainer.reportRepository),
                     getBlockedUsersUseCase = GetBlockedUsersUseCase(AppContainer.blockRepository),
-                    blockAuthorUseCase = BlockAuthorUseCase(AppContainer.blockRepository)
+                    blockAuthorUseCase = BlockAuthorUseCase(
+                        AppContainer.blockRepository,
+                        AppContainer.followRepository
+                    ),
+                    getFollowedUsersUseCase = GetFollowedUsersUseCase(AppContainer.followRepository)
                 )
             }
         }

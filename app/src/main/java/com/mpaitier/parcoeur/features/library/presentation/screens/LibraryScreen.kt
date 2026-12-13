@@ -47,6 +47,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mpaitier.parcoeur.R
 import com.mpaitier.parcoeur.features.library.domain.entities.AuthorSummary
+import com.mpaitier.parcoeur.features.library.domain.entities.FollowedUser
 import com.mpaitier.parcoeur.features.library.domain.entities.LibraryEntry
 import com.mpaitier.parcoeur.features.library.domain.entities.LibraryItemType
 import com.mpaitier.parcoeur.features.library.domain.entities.LibraryResult
@@ -83,6 +84,7 @@ fun LibraryScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val results by viewModel.results.collectAsStateWithLifecycle()
     val authors by viewModel.authors.collectAsStateWithLifecycle()
+    val followedUsers by viewModel.followedUsers.collectAsStateWithLifecycle()
     // Entry waiting for the user to choose where its copy goes
     var pendingEntryId by rememberSaveable { mutableStateOf<String?>(null) }
     // Entry being reported, and whether the item or its author is
@@ -121,11 +123,18 @@ fun LibraryScreen(
                     onOnlyNotAddedChange = viewModel::onOnlyNotAddedChange
                 )
                 if (state.searchUsers) {
-                    AuthorResults(state = state, authors = authors, onOpenAuthor = onOpenAuthor)
+                    AuthorResults(
+                        state = state,
+                        authors = authors,
+                        followedUsers = followedUsers,
+                        onOpenAuthor = onOpenAuthor
+                    )
                 } else {
                     LibraryResults(
                         state = state,
                         results = results,
+                        followedUsers = followedUsers,
+                        onOpenUser = onOpenAuthor,
                         onRelatedExpandedChange = viewModel::onRelatedExpandedChange,
                         // Every copy first asks where it goes
                         onAdd = { entry -> pendingEntryId = entry.id },
@@ -255,10 +264,16 @@ private fun SearchBar(
 private fun AuthorResults(
     state: LibraryUiState,
     authors: List<AuthorSummary>,
+    followedUsers: List<FollowedUser>,
     onOpenAuthor: (ownerId: String) -> Unit
 ) {
     when {
-        !state.hasSearched -> EmptyState(message = stringResource(R.string.library_users_intro))
+        // An empty field lists the followed users
+        !state.hasSearched || state.query.isBlank() -> if (followedUsers.isEmpty()) {
+            EmptyState(message = stringResource(R.string.library_users_intro))
+        } else {
+            FollowedUsers(users = followedUsers, onOpen = onOpenAuthor)
+        }
 
         state.searchFailed -> EmptyState(message = stringResource(R.string.library_search_failed))
 
@@ -276,10 +291,39 @@ private fun AuthorResults(
     }
 }
 
+// The users followed, to open their page again
+@Composable
+private fun FollowedUsers(users: List<FollowedUser>, onOpen: (ownerId: String) -> Unit) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 96.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        item(key = FOLLOWED_HEADER_KEY) {
+            Text(
+                text = stringResource(R.string.library_following_section),
+                modifier = Modifier.padding(vertical = 4.dp),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
+        items(items = users, key = { it.userId }) { user ->
+            AuthorResultCard(
+                author = AuthorSummary(ownerId = user.userId, username = user.username, school = "", promo = ""),
+                onClick = { onOpen(user.userId) }
+            )
+        }
+    }
+}
+
+private const val FOLLOWED_HEADER_KEY = "followed-header"
+
 @Composable
 private fun LibraryResults(
     state: LibraryUiState,
     results: LibrarySearchResults,
+    followedUsers: List<FollowedUser>,
+    onOpenUser: (ownerId: String) -> Unit,
     onRelatedExpandedChange: (Boolean) -> Unit,
     onAdd: (LibraryEntry) -> Unit,
     onOpenAuthor: (LibraryEntry) -> Unit,
@@ -287,7 +331,12 @@ private fun LibraryResults(
     onBlockAuthor: (LibraryEntry) -> Unit
 ) {
     when {
-        !state.hasSearched -> EmptyState(message = stringResource(R.string.library_intro))
+        // Before the first search, the followed users take the place of the explanation
+        !state.hasSearched -> if (followedUsers.isEmpty()) {
+            EmptyState(message = stringResource(R.string.library_intro))
+        } else {
+            FollowedUsers(users = followedUsers, onOpen = onOpenUser)
+        }
 
         state.searchFailed -> EmptyState(message = stringResource(R.string.library_search_failed))
 
