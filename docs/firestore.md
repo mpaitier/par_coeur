@@ -22,7 +22,9 @@ Depuis la beta, toutes les données d'un utilisateur sont dans Cloud Firestore. 
 | `years` | id de l'année | niveau (`FIRST` à `FIFTH`), appellation (`DEGREE` pour L1…M2, `YEAR` pour 1re…5e année), couleur, découpage (`SEMESTER` ou `TRIMESTER`), date de création | jamais |
 | `deadlines` | id de l'échéance | `courseId`, intitulé, date, chapitres à réviser, jours de rappel | jamais |
 | `library` | `<type>-<id de l'élément>` | fiche de recherche d'un élément partagé | oui, pour tout utilisateur connecté |
-| `users` | uid de l'utilisateur | profil : nom d'utilisateur, école, promo | jamais |
+| `users` | uid de l'utilisateur | profil : nom d'utilisateur, école, promo ; version des conditions d'utilisation acceptée (`termsVersion`, `termsAcceptedAt`) | jamais |
+| `reports` | id aléatoire | signalement d'un élément ou d'un auteur de la librairie : cible, motif, commentaire, auteur visé, élément, date | jamais |
+| `blocks` | id aléatoire | auteur bloqué : son uid, son nom d'utilisateur au moment du blocage, date | jamais |
 | `usernames` | nom d'utilisateur, casse comprise | `ownerId` de l'utilisateur qui l'a réservé | oui, pour tout utilisateur connecté |
 | `schools` | nom de l'école normalisé | nom de l'école tel qu'il a été saisi la première fois | oui, pour tout utilisateur connecté |
 
@@ -84,6 +86,16 @@ Firestore n'a pas de contrainte d'unicité. Un nom est donc réservé par un doc
 
 Les règles vérifient que le nom écrit dans un profil est bien réservé par le même utilisateur, au plus tard dans la même transaction (`getAfter`).
 
+## Conditions d'utilisation et modération
+
+La librairie montre du contenu écrit par d'autres utilisateurs. Google Play impose dans ce cas des conditions d'utilisation acceptées avant toute publication, un moyen de signaler un contenu ou un utilisateur, et un moyen de bloquer un utilisateur.
+
+**Conditions d'utilisation.** Le texte est dans `app/src/main/res/raw/terms_of_use.md`, sa version dans `TermsOfUse.VERSION`. La version acceptée est écrite dans `users/{uid}` (`termsVersion`), en fusion avec le profil. Tant qu'elle est inférieure à `TermsOfUse.VERSION`, la navigation affiche l'écran d'acceptation avant l'étape du profil et le reste de l'app. Il n'y a que deux sorties : accepter ou se déconnecter. Pour publier un nouveau texte, on modifie le fichier et on augmente la version : chacun l'accepte à son prochain lancement. Le texte se relit dans Paramètres > Confidentialité.
+
+**Signalements.** Le menu d'un résultat de la librairie permet de signaler le contenu ou son auteur, avec un motif et un commentaire facultatif (obligatoire pour « Autre chose », 500 caractères au plus). Chaque signalement est un document de `reports`. Il garde ce que l'utilisateur a vu (titre, nom d'utilisateur, type et id de l'élément) et l'uid de l'auteur visé, lu dans le champ `ownerId` de la fiche `library`. Les règles ne laissent lire un signalement qu'à celui qui l'a écrit : ils se consultent dans la console Firebase, qui n'est pas soumise aux règles. Pour retirer un contenu, on le supprime ou on passe sa `visibility` à `PRIVATE` depuis la console, avec la fiche `library` correspondante.
+
+**Blocages.** Bloquer un auteur crée un document `blocks` privé. Les résultats de la librairie dont l'`ownerId` est bloqué sont écartés sur le téléphone (`ArrangeLibraryResultsUseCase`). L'auteur n'en sait rien. La liste des auteurs bloqués, avec un bouton pour les débloquer, est dans Paramètres > Confidentialité.
+
 ## Écoles suggérées
 
 Quand un utilisateur enregistre son profil, son école est ajoutée à `schools` si elle n'y est pas encore. L'identifiant du document ignore la casse, les accents et la ponctuation : « ISEN Nantes » et « isen-nantes » sont la même école, et la première orthographe saisie est gardée. Le champ École du profil propose ensuite ces noms à tous les utilisateurs.
@@ -95,7 +107,8 @@ Les règles sont dans [`firestore.rules`](../firestore.rules), à la racine du d
 | Collection | Lecture | Création | Modification | Suppression |
 |---|---|---|---|---|
 | `courses`, `chapters`, `definitions` | propriétaire, ou tout utilisateur connecté si `PUBLIC` | avec son propre `ownerId` | propriétaire, sans changer `ownerId` | propriétaire |
-| `progress`, `deadlines`, `years` | propriétaire | avec son propre `ownerId` | propriétaire, sans changer `ownerId` | propriétaire |
+| `progress`, `deadlines`, `years`, `blocks` | propriétaire | avec son propre `ownerId` | propriétaire, sans changer `ownerId` | propriétaire |
+| `reports` | propriétaire | avec son propre `ownerId`, champs et motifs connus, commentaire de 500 caractères au plus, jamais contre soi-même | jamais | propriétaire |
 | `library` | tout utilisateur connecté | avec son propre `ownerId` | propriétaire, sans changer `ownerId` | propriétaire |
 | `schools` | tout utilisateur connecté | tout utilisateur connecté, un seul champ `name` de 1 à 100 caractères | jamais | jamais |
 | `usernames` | tout utilisateur connecté | avec son propre `ownerId`, seul champ, nom de 3 à 20 caractères autorisés | jamais | propriétaire |
@@ -108,7 +121,7 @@ Un document sans champ `visibility` est traité comme privé. Les requêtes de l
 La suppression d'un compte se fait en trois étapes, chacune bloquant la suivante si elle échoue :
 
 1. reconnexion (mot de passe ou Google), exigée par Firebase pour une opération sensible ;
-2. suppression de tous les documents de l'utilisateur dans `courses`, `chapters`, `definitions`, `progress`, `deadlines`, `years`, `library` et `usernames` (le nom redevient libre), puis de son profil dans `users`, par lots de 450 (Firestore limite un batch à 500 écritures) ;
+2. suppression de tous les documents de l'utilisateur dans `courses`, `chapters`, `definitions`, `progress`, `deadlines`, `years`, `library`, `usernames` (le nom redevient libre), `reports` et `blocks`, puis de son profil dans `users`, par lots de 450 (Firestore limite un batch à 500 écritures) ;
 3. suppression du compte Firebase Authentication.
 
 Les documents à supprimer sont lus depuis le serveur et non depuis le cache : hors ligne, la suppression échoue tout de suite au lieu d'effacer seulement ce que le téléphone connaît. Le nom d'école ajouté à `schools` reste, puisqu'il n'est rattaché à aucun compte.

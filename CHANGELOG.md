@@ -4,6 +4,12 @@ Les changements notables de chaque version. Le format suit [Keep a Changelog](ht
 
 ## [Non publié]
 
+### Ajouté
+
+- Conditions d'utilisation à accepter avant d'utiliser l'app, à la création du compte et au prochain lancement pour les comptes existants. Elles se relisent dans les paramètres.
+- Librairie : le menu de chaque résultat permet de signaler le contenu ou son auteur, avec un motif et un commentaire.
+- Librairie : bloquer un auteur masque tous ses contenus dans les recherches. Les auteurs bloqués se retrouvent et se débloquent dans le nouvel onglet Confidentialité des paramètres, avec les conditions d'utilisation et la politique de confidentialité.
+
 ## [0.2.0-beta.3] - 2026-12-11
 
 Flashcards, réponses en Markdown et images.
