@@ -48,7 +48,7 @@ Seuls restent le nom d'école ajouté à la liste commune, qui n'est rattaché �
 
 ## Droits
 
-Conformément au RGPD, chacun peut accéder à ses données, les corriger ou les supprimer. L'accès, la correction et la suppression se font directement dans l'app. Pour toute autre demande, ou une question sur cette politique, il est possible d'ouvrir une issue sur le [dépôt GitHub du projet](https://github.com/mpaitier/par_coeur/issues).
+Conformément au RGPD, chacun peut accéder à ses données, les corriger ou les supprimer. L'accès, la correction et la suppression se font directement dans l'app. Pour toute autre demande, ou une question sur cette politique, écrire à [mpaiter.apps@gmail.com](mailto:mpaiter.apps@gmail.com).
 
 ## Modifications
 
