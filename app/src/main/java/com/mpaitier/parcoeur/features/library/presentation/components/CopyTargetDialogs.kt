@@ -9,6 +9,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -20,25 +21,39 @@ import com.mpaitier.parcoeur.features.chapter.domain.entities.Chapter
 import com.mpaitier.parcoeur.features.course.domain.entities.Course
 import com.mpaitier.parcoeur.features.library.presentation.viewmodels.CopyTarget
 
-// Chooses the course where a chapter is copied
+// Chooses the course where a chapter is copied. The name field above the
+// list renames the copy.
 @Composable
-fun CourseTargetDialog(targets: List<CopyTarget>, onPick: (Course) -> Unit, onDismiss: () -> Unit) {
+fun CourseTargetDialog(
+    targets: List<CopyTarget>,
+    nameField: CopyNameField,
+    onPick: (Course) -> Unit,
+    onDismiss: () -> Unit
+) {
     TargetDialog(
         title = stringResource(R.string.library_pick_course),
         emptyMessage = stringResource(R.string.library_no_course).takeIf { targets.isEmpty() },
+        nameField = nameField,
         onDismiss = onDismiss
     ) {
         targets.forEach { target -> TargetRow(text = target.course.name, onClick = { onPick(target.course) }) }
     }
 }
 
-// Chooses the chapter where a definition is copied, grouped by course
+// Chooses the chapter where a definition or a flashcard is copied, grouped by
+// course. The name field above the list renames the copy.
 @Composable
-fun ChapterTargetDialog(targets: List<CopyTarget>, onPick: (Chapter) -> Unit, onDismiss: () -> Unit) {
+fun ChapterTargetDialog(
+    targets: List<CopyTarget>,
+    nameField: CopyNameField,
+    onPick: (Chapter) -> Unit,
+    onDismiss: () -> Unit
+) {
     val withChapters = targets.filter { it.chapters.isNotEmpty() }
     TargetDialog(
         title = stringResource(R.string.library_pick_chapter),
         emptyMessage = stringResource(R.string.library_no_chapter).takeIf { withChapters.isEmpty() },
+        nameField = nameField,
         onDismiss = onDismiss
     ) {
         withChapters.forEachIndexed { index, target ->
@@ -54,14 +69,32 @@ fun ChapterTargetDialog(targets: List<CopyTarget>, onPick: (Chapter) -> Unit, on
     }
 }
 
+// Label, value and change of the field that renames the copy
+data class CopyNameField(val label: String, val value: String, val onValueChange: (String) -> Unit)
+
 // emptyMessage replaces the list when there is nothing to choose
 @Composable
-private fun TargetDialog(title: String, emptyMessage: String?, onDismiss: () -> Unit, content: @Composable () -> Unit) {
+private fun TargetDialog(
+    title: String,
+    emptyMessage: String?,
+    nameField: CopyNameField,
+    onDismiss: () -> Unit,
+    content: @Composable () -> Unit
+) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(text = title) },
         text = {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                OutlinedTextField(
+                    value = nameField.value,
+                    onValueChange = nameField.onValueChange,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 12.dp),
+                    label = { Text(text = nameField.label) },
+                    maxLines = 3
+                )
                 if (emptyMessage != null) {
                     Text(
                         text = emptyMessage,

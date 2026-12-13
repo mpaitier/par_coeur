@@ -298,6 +298,42 @@
     <string name="library_copied_course">Cours ajouté</string>
     <string name="library_copied_into">Ajouté à «&#160;%1$s&#160;»</string>
     <string name="library_copy_failed">La copie a échoué. Vérifier la connexion puis réessayer.</string>
+    <string name="library_copy_name_course">Nom du cours</string>
+    <string name="library_copy_name_chapter">Titre du chapitre</string>
+    <string name="library_copy_name_definition">Terme</string>
+    <string name="library_copy_name_flashcard">Question</string>
+    <string name="library_open_author">Voir le profil</string>
+    <string name="library_type_users">Utilisateurs</string>
+    <string name="library_users_intro">Tape le nom d’utilisateur de quelqu’un, ou son début, pour ouvrir sa page et voir tout ce qu’il partage.</string>
+    <string name="library_no_user">Aucun utilisateur ne partage sous ce nom</string>
+    <string name="author_flashcard_question">Question</string>
+    <string name="author_flashcard_answer">Réponse</string>
+    <string name="author_chapter_empty">Rien de partagé dans ce chapitre</string>
+    <string name="author_nothing_shared">Cet utilisateur ne partage rien pour le moment.</string>
+    <string name="author_course_unavailable">Ce cours n’est plus partagé.</string>
+    <string name="author_load_failed">La page n’a pas pu être chargée. Vérifie ta connexion et réessaie.</string>
+    <string name="author_retry">Réessayer</string>
+    <string name="author_blocked">Tu as bloqué %1$s. Ses contenus restent masqués tant que tu ne le débloques pas.</string>
+    <plurals name="author_count_course">
+        <item quantity="one">%1$d cours</item>
+        <item quantity="many">%1$d cours</item>
+        <item quantity="other">%1$d cours</item>
+    </plurals>
+    <plurals name="author_count_chapter">
+        <item quantity="one">%1$d chapitre</item>
+        <item quantity="many">%1$d chapitres</item>
+        <item quantity="other">%1$d chapitres</item>
+    </plurals>
+    <plurals name="author_count_definition">
+        <item quantity="one">%1$d définition</item>
+        <item quantity="many">%1$d définitions</item>
+        <item quantity="other">%1$d définitions</item>
+    </plurals>
+    <plurals name="author_count_flashcard">
+        <item quantity="one">%1$d flashcard</item>
+        <item quantity="many">%1$d flashcards</item>
+        <item quantity="other">%1$d flashcards</item>
+    </plurals>
 
     <!-- Visibility -->
     <string name="visibility_shared">Dans la librairie</string>

@@ -40,6 +40,16 @@ class LibraryDataSource(
             document.decode(LibraryEntryModel.serializer())?.let { OwnedEntry(document.getString(OWNER_ID_FIELD), it) }
         }
 
+    // Every entry of one user: the rules let any signed-in user read the library
+    suspend fun entriesOf(ownerId: String): List<OwnedEntry> = firestore.collection(libraryCollection)
+        .whereEqualTo(OWNER_ID_FIELD, ownerId)
+        .get()
+        .await()
+        .documents
+        .mapNotNull { document ->
+            document.decode(LibraryEntryModel.serializer())?.let { OwnedEntry(document.getString(OWNER_ID_FIELD), it) }
+        }
+
     suspend fun course(courseId: String): CourseModel? =
         firestore.collection(coursesCollection).document(courseId).get().await().decode(CourseModel.serializer())
 

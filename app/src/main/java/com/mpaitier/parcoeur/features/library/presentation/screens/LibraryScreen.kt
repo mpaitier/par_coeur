@@ -32,7 +32,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -47,26 +46,22 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mpaitier.parcoeur.R
+import com.mpaitier.parcoeur.features.library.domain.entities.AuthorSummary
 import com.mpaitier.parcoeur.features.library.domain.entities.LibraryEntry
 import com.mpaitier.parcoeur.features.library.domain.entities.LibraryItemType
 import com.mpaitier.parcoeur.features.library.domain.entities.LibraryResult
 import com.mpaitier.parcoeur.features.library.domain.entities.LibrarySearchResults
-import com.mpaitier.parcoeur.features.library.presentation.components.ChapterTargetDialog
-import com.mpaitier.parcoeur.features.library.presentation.components.CourseTargetDialog
+import com.mpaitier.parcoeur.features.library.presentation.components.AuthorResultCard
+import com.mpaitier.parcoeur.features.library.presentation.components.CopyEntryDialog
+import com.mpaitier.parcoeur.features.library.presentation.components.LibraryFeedback
 import com.mpaitier.parcoeur.features.library.presentation.components.LibraryResultCard
-import com.mpaitier.parcoeur.features.library.presentation.components.entryPlaceLabel
 import com.mpaitier.parcoeur.features.library.presentation.components.typeLabel
-import com.mpaitier.parcoeur.features.library.presentation.viewmodels.LibraryMessage
 import com.mpaitier.parcoeur.features.library.presentation.viewmodels.LibraryUiState
 import com.mpaitier.parcoeur.features.library.presentation.viewmodels.LibraryViewModel
 import com.mpaitier.parcoeur.features.moderation.domain.entities.ReportTarget
 import com.mpaitier.parcoeur.features.moderation.presentation.components.BlockAuthorDialog
 import com.mpaitier.parcoeur.features.moderation.presentation.components.ReportDialog
-import com.mpaitier.parcoeur.features.year.domain.entities.PeriodType
-import com.mpaitier.parcoeur.features.year.domain.entities.StudyLevel
 import com.mpaitier.parcoeur.features.year.domain.entities.YearPlace
-import com.mpaitier.parcoeur.features.year.presentation.components.YearDraft
-import com.mpaitier.parcoeur.features.year.presentation.components.YearPlaceDialog
 import com.mpaitier.parcoeur.shared.components.EmptyState
 import com.mpaitier.parcoeur.shared.components.FloatingButtonsState
 import com.mpaitier.parcoeur.shared.components.MainDestination
@@ -81,14 +76,13 @@ fun LibraryScreen(
     onCalendarClick: () -> Unit,
     onSettingsClick: () -> Unit,
     onOpenCourse: (courseId: String, place: YearPlace) -> Unit,
+    onOpenAuthor: (ownerId: String) -> Unit,
     floatingButtons: FloatingButtonsState,
     viewModel: LibraryViewModel = viewModel(factory = LibraryViewModel.Factory)
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val results by viewModel.results.collectAsStateWithLifecycle()
-    val copyTargets by viewModel.copyTargets.collectAsStateWithLifecycle()
-    val years by viewModel.years.collectAsStateWithLifecycle()
-    val recentColors by viewModel.recentColors.collectAsStateWithLifecycle()
+    val authors by viewModel.authors.collectAsStateWithLifecycle()
     // Entry waiting for the user to choose where its copy goes
     var pendingEntryId by rememberSaveable { mutableStateOf<String?>(null) }
     // Entry being reported, and whether the item or its author is
@@ -123,20 +117,26 @@ fun LibraryScreen(
                         viewModel.search()
                     },
                     onTypeChange = viewModel::onTypeChange,
+                    onSearchUsers = viewModel::onSearchUsers,
                     onOnlyNotAddedChange = viewModel::onOnlyNotAddedChange
                 )
-                LibraryResults(
-                    state = state,
-                    results = results,
-                    onRelatedExpandedChange = viewModel::onRelatedExpandedChange,
-                    // Every copy first asks where it goes
-                    onAdd = { entry -> pendingEntryId = entry.id },
-                    onReport = { entry, target ->
-                        reportTarget = target
-                        reportedEntryId = entry.id
-                    },
-                    onBlockAuthor = { entry -> blockingEntryId = entry.id }
-                )
+                if (state.searchUsers) {
+                    AuthorResults(state = state, authors = authors, onOpenAuthor = onOpenAuthor)
+                } else {
+                    LibraryResults(
+                        state = state,
+                        results = results,
+                        onRelatedExpandedChange = viewModel::onRelatedExpandedChange,
+                        // Every copy first asks where it goes
+                        onAdd = { entry -> pendingEntryId = entry.id },
+                        onOpenAuthor = { entry -> onOpenAuthor(entry.ownerId) },
+                        onReport = { entry, target ->
+                            reportTarget = target
+                            reportedEntryId = entry.id
+                        },
+                        onBlockAuthor = { entry -> blockingEntryId = entry.id }
+                    )
+                }
             }
             MainFloatingButtons(
                 state = floatingButtons,
@@ -178,54 +178,15 @@ fun LibraryScreen(
     }
 
     (results.direct + results.related).firstOrNull { it.entry.id == pendingEntryId }?.entry?.let { entry ->
-        when (entry.type) {
-            LibraryItemType.COURSE -> YearPlaceDialog(
-                title = stringResource(R.string.library_add_course),
-                confirmLabel = stringResource(R.string.library_add_confirm),
-                years = years,
-                initialPlace = remember(entry.id) { viewModel.suggestedPlace(entry) },
-                recentColors = recentColors,
-                onCreateYear = viewModel::addYear,
-                onConfirm = { place ->
-                    pendingEntryId = null
-                    viewModel.copyCourse(entry, place)
-                },
-                onDismiss = { pendingEntryId = null },
-                suggestion = YearDraft(
-                    level = entry.level ?: StudyLevel.FIRST,
-                    naming = entry.naming,
-                    periodType = entry.periodType ?: PeriodType.SEMESTER
-                ),
-                message = authorPlaceMessage(entry)
-            )
-
-            LibraryItemType.CHAPTER -> CourseTargetDialog(
-                targets = copyTargets,
-                onPick = { course ->
-                    pendingEntryId = null
-                    viewModel.copyChapter(entry, course)
-                },
-                onDismiss = { pendingEntryId = null }
-            )
-
-            LibraryItemType.DEFINITION -> ChapterTargetDialog(
-                targets = copyTargets,
-                onPick = { chapter ->
-                    pendingEntryId = null
-                    viewModel.copyDefinition(entry, chapter)
-                },
-                onDismiss = { pendingEntryId = null }
-            )
-
-            LibraryItemType.FLASHCARD -> ChapterTargetDialog(
-                targets = copyTargets,
-                onPick = { chapter ->
-                    pendingEntryId = null
-                    viewModel.copyFlashcard(entry, chapter)
-                },
-                onDismiss = { pendingEntryId = null }
-            )
-        }
+        CopyEntryDialog(
+            entry = entry,
+            copier = viewModel.copier,
+            onConfirm = { destination, name ->
+                pendingEntryId = null
+                viewModel.copy(entry, destination, name)
+            },
+            onDismiss = { pendingEntryId = null }
+        )
     }
 }
 
@@ -235,6 +196,7 @@ private fun SearchBar(
     onQueryChange: (String) -> Unit,
     onSearch: () -> Unit,
     onTypeChange: (LibraryItemType) -> Unit,
+    onSearchUsers: () -> Unit,
     onOnlyNotAddedChange: (Boolean) -> Unit
 ) {
     Column(modifier = Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -242,7 +204,13 @@ private fun SearchBar(
             value = state.query,
             onValueChange = onQueryChange,
             modifier = Modifier.fillMaxWidth(),
-            placeholder = { Text(text = stringResource(R.string.library_search_hint)) },
+            placeholder = {
+                Text(
+                    text = stringResource(
+                        if (state.searchUsers) R.string.profile_username else R.string.library_search_hint
+                    )
+                )
+            },
             singleLine = true,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(onSearch = { onSearch() })
@@ -256,17 +224,25 @@ private fun SearchBar(
         ) {
             LibraryItemType.entries.forEach { type ->
                 FilterChip(
-                    selected = state.type == type,
+                    selected = !state.searchUsers && state.type == type,
                     onClick = { onTypeChange(type) },
                     label = { Text(text = stringResource(typeLabel(type))) }
                 )
             }
-            VerticalDivider(modifier = Modifier.padding(vertical = 8.dp))
             FilterChip(
-                selected = state.onlyNotAdded,
-                onClick = { onOnlyNotAddedChange(!state.onlyNotAdded) },
-                label = { Text(text = stringResource(R.string.library_only_not_added)) }
+                selected = state.searchUsers,
+                onClick = onSearchUsers,
+                label = { Text(text = stringResource(R.string.library_type_users)) }
             )
+            // Users are never "added": the filter only applies to items
+            if (!state.searchUsers) {
+                VerticalDivider(modifier = Modifier.padding(vertical = 8.dp))
+                FilterChip(
+                    selected = state.onlyNotAdded,
+                    onClick = { onOnlyNotAddedChange(!state.onlyNotAdded) },
+                    label = { Text(text = stringResource(R.string.library_only_not_added)) }
+                )
+            }
         }
         if (state.isSearching || state.isCopying) {
             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
@@ -276,43 +252,27 @@ private fun SearchBar(
 }
 
 @Composable
-private fun LibraryFeedback(message: LibraryMessage?) {
-    when (message) {
-        null -> Unit
+private fun AuthorResults(
+    state: LibraryUiState,
+    authors: List<AuthorSummary>,
+    onOpenAuthor: (ownerId: String) -> Unit
+) {
+    when {
+        !state.hasSearched -> EmptyState(message = stringResource(R.string.library_users_intro))
 
-        is LibraryMessage.Copied -> Text(
-            text = if (message.targetName.isEmpty()) {
-                stringResource(R.string.library_copied_course)
-            } else {
-                stringResource(R.string.library_copied_into, message.targetName)
-            },
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.primary
-        )
+        state.searchFailed -> EmptyState(message = stringResource(R.string.library_search_failed))
 
-        LibraryMessage.CopyFailed -> Text(
-            text = stringResource(R.string.library_copy_failed),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.error
-        )
+        authors.isEmpty() && !state.isSearching -> EmptyState(message = stringResource(R.string.library_no_user))
 
-        LibraryMessage.Reported -> Text(
-            text = stringResource(R.string.report_sent),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.primary
-        )
-
-        LibraryMessage.ReportFailed -> Text(
-            text = stringResource(R.string.report_failed),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.error
-        )
-
-        is LibraryMessage.Blocked -> Text(
-            text = stringResource(R.string.library_author_blocked, message.username),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.primary
-        )
+        else -> LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 96.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            items(items = authors, key = { it.ownerId }) { author ->
+                AuthorResultCard(author = author, onClick = { onOpenAuthor(author.ownerId) })
+            }
+        }
     }
 }
 
@@ -322,6 +282,7 @@ private fun LibraryResults(
     results: LibrarySearchResults,
     onRelatedExpandedChange: (Boolean) -> Unit,
     onAdd: (LibraryEntry) -> Unit,
+    onOpenAuthor: (LibraryEntry) -> Unit,
     onReport: (LibraryEntry, ReportTarget) -> Unit,
     onBlockAuthor: (LibraryEntry) -> Unit
 ) {
@@ -344,6 +305,7 @@ private fun LibraryResults(
                     results = results.direct,
                     isCopying = state.isCopying,
                     onAdd = onAdd,
+                    onOpenAuthor = onOpenAuthor,
                     onReport = onReport,
                     onBlockAuthor = onBlockAuthor
                 )
@@ -361,6 +323,7 @@ private fun LibraryResults(
                             results = results.related,
                             isCopying = state.isCopying,
                             onAdd = onAdd,
+                            onOpenAuthor = onOpenAuthor,
                             onReport = onReport,
                             onBlockAuthor = onBlockAuthor
                         )
@@ -377,6 +340,7 @@ private fun LazyListScope.resultItems(
     results: List<LibraryResult>,
     isCopying: Boolean,
     onAdd: (LibraryEntry) -> Unit,
+    onOpenAuthor: (LibraryEntry) -> Unit,
     onReport: (LibraryEntry, ReportTarget) -> Unit,
     onBlockAuthor: (LibraryEntry) -> Unit
 ) {
@@ -386,6 +350,7 @@ private fun LazyListScope.resultItems(
             alreadyAdded = result.alreadyAdded,
             enabled = !isCopying,
             onAdd = { onAdd(result.entry) },
+            onOpenAuthor = { onOpenAuthor(result.entry) },
             onReport = { target -> onReport(result.entry, target) },
             onBlockAuthor = { onBlockAuthor(result.entry) }
         )
@@ -425,11 +390,4 @@ private fun RelatedHeader(type: LibraryItemType, count: Int, expanded: Boolean, 
 private fun relatedLabel(type: LibraryItemType): Int = when (type) {
     LibraryItemType.COURSE, LibraryItemType.CHAPTER -> R.string.library_related_courses
     LibraryItemType.DEFINITION, LibraryItemType.FLASHCARD -> R.string.library_related_chapters
-}
-
-// "Rangé en L1 · S1 par son auteur", or just the title when the author gave it no year
-@Composable
-private fun authorPlaceMessage(entry: LibraryEntry): String {
-    val place = entryPlaceLabel(entry) ?: return entry.title
-    return stringResource(R.string.library_author_place, entry.title, place)
 }

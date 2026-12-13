@@ -7,6 +7,7 @@ import com.mpaitier.parcoeur.features.definition.data.models.DefinitionTextModel
 import com.mpaitier.parcoeur.features.flashcard.data.models.FlashcardTextModel
 import com.mpaitier.parcoeur.features.image.data.mappers.toImageEntities
 import com.mpaitier.parcoeur.features.library.data.datasources.LibraryDataSource
+import com.mpaitier.parcoeur.features.library.data.datasources.OwnedEntry
 import com.mpaitier.parcoeur.features.library.data.mappers.toEntity
 import com.mpaitier.parcoeur.features.library.domain.entities.LibraryEntry
 import com.mpaitier.parcoeur.features.library.domain.entities.PublicChapter
@@ -26,8 +27,12 @@ class LibraryRepositoryImpl(private val dataSource: LibraryDataSource, private v
         val userId = session.currentUserId()
         dataSource.search(mainToken)
             .filter { it.ownerId != userId }
-            .mapNotNull { owned -> owned.entry.toEntity()?.copy(ownerId = owned.ownerId.orEmpty()) }
+            .mapNotNull { it.toEntity() }
             .filter { entry -> tokens.all { it in entry.keywords } }
+    }
+
+    override suspend fun getAuthorEntries(ownerId: String): Result<List<LibraryEntry>> = result {
+        dataSource.entriesOf(ownerId).mapNotNull { it.toEntity() }
     }
 
     override suspend fun getCourse(courseId: String): Result<PublicCourse> = result {
@@ -79,6 +84,8 @@ class LibraryRepositoryImpl(private val dataSource: LibraryDataSource, private v
         }.toPublic()
     }
 }
+
+private fun OwnedEntry.toEntity(): LibraryEntry? = entry.toEntity()?.copy(ownerId = ownerId.orEmpty())
 
 private fun DefinitionTextModel.toPublic() =
     PublicDefinition(id = id, term = term, content = content, images = images.toImageEntities())
