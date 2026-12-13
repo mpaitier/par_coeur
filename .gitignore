@@ -16,3 +16,7 @@ key.properties
 
 # Firebase (à partir de la beta)
 google-services.json
+
+# Cloud Functions
+functions/node_modules/
+functions/lib/
