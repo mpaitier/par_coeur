@@ -298,6 +298,10 @@
     <string name="library_copied_course">Cours ajouté</string>
     <string name="library_copied_into">Ajouté à «&#160;%1$s&#160;»</string>
     <string name="library_copy_failed">La copie a échoué. Vérifier la connexion puis réessayer.</string>
+    <string name="library_copy_name_course">Nom du cours</string>
+    <string name="library_copy_name_chapter">Titre du chapitre</string>
+    <string name="library_copy_name_definition">Terme</string>
+    <string name="library_copy_name_flashcard">Question</string>
 
     <!-- Visibility -->
     <string name="visibility_shared">Dans la librairie</string>

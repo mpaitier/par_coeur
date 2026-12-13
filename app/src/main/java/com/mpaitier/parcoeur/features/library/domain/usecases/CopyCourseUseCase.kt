@@ -15,7 +15,8 @@ import kotlin.coroutines.cancellation.CancellationException
 // courses of the user. The copy is private, independent of the original,
 // and starts with no progress. Every copied item keeps the id of its original
 // (sourceId), so the library shows it as already added. The copy goes into the
-// year and period chosen by the user. Returns the id of the new course.
+// year and period chosen by the user, under the name they typed (the original
+// one when blank). Returns the id of the new course.
 class CopyCourseUseCase(
     private val libraryRepository: LibraryRepository,
     private val courseRepository: CourseRepository,
@@ -24,14 +25,18 @@ class CopyCourseUseCase(
     private val flashcardRepository: FlashcardRepository,
     private val copyImages: CopyImagesUseCase
 ) {
-    suspend operator fun invoke(courseId: String, place: YearPlace = YearPlace.UNPLACED): Result<String> {
+    suspend operator fun invoke(
+        courseId: String,
+        place: YearPlace = YearPlace.UNPLACED,
+        name: String? = null
+    ): Result<String> {
         val source = libraryRepository.getCourse(courseId).getOrElse { return Result.failure(it) }
         return try {
             val newCourseId = UUID.randomUUID().toString()
             courseRepository.addCourse(
                 Course(
                     id = newCourseId,
-                    name = source.name,
+                    name = copyName(name, source.name),
                     color = source.color,
                     numberedChapters = source.numberedChapters,
                     chapterSortOrder = source.chapterSortOrder,

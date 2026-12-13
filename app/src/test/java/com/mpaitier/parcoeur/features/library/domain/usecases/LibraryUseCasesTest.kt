@@ -268,6 +268,34 @@ class LibraryUseCasesTest {
     }
 
     @Test
+    fun `a copy takes the name typed by the user, or the original one when left blank`() = runTest {
+        val copyCourse = CopyCourseUseCase(
+            library,
+            courseRepository,
+            chapterRepository,
+            definitionRepository,
+            flashcardRepository,
+            copyImages
+        )
+        val renamedId = copyCourse("shared-course", name = "  Bio L1  ").getOrThrow()
+        val keptId = copyCourse("shared-course", name = "   ").getOrThrow()
+        assertEquals("Bio L1", courseRepository.getCourseById(renamedId).first()?.name)
+        assertEquals("Biologie", courseRepository.getCourseById(keptId).first()?.name)
+
+        courseRepository.addCourse(Course(id = "mine", name = "Révisions"))
+        val copyChapter = CopyChapterUseCase(library, addChapter, addDefinition, addFlashcard, copyImages)
+        val chapterId = copyChapter("shared-chapter", "mine", title = "Mitose et méiose").getOrThrow()
+        assertEquals("Mitose et méiose", chapterRepository.getChapter(chapterId).first()?.title)
+
+        val copyDefinition = CopyDefinitionUseCase(library, addDefinition, copyImages)
+        val copyFlashcard = CopyFlashcardUseCase(library, addFlashcard, copyImages)
+        copyDefinition("shared-definition", chapterId, term = "Méiose (bio)")
+        copyFlashcard("shared-flashcard", chapterId, question = "ATP ?")
+        assertTrue("Méiose (bio)" in definitionRepository.getDefinitions(chapterId).first().map { it.term })
+        assertTrue("ATP ?" in flashcardRepository.getFlashcards(chapterId).first().map { it.question })
+    }
+
+    @Test
     fun `copying an item that is not shared fails without writing anything`() = runTest {
         val result =
             CopyCourseUseCase(

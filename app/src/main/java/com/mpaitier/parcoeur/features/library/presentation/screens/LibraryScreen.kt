@@ -32,7 +32,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -51,10 +50,8 @@ import com.mpaitier.parcoeur.features.library.domain.entities.LibraryEntry
 import com.mpaitier.parcoeur.features.library.domain.entities.LibraryItemType
 import com.mpaitier.parcoeur.features.library.domain.entities.LibraryResult
 import com.mpaitier.parcoeur.features.library.domain.entities.LibrarySearchResults
-import com.mpaitier.parcoeur.features.library.presentation.components.ChapterTargetDialog
-import com.mpaitier.parcoeur.features.library.presentation.components.CourseTargetDialog
+import com.mpaitier.parcoeur.features.library.presentation.components.CopyEntryDialog
 import com.mpaitier.parcoeur.features.library.presentation.components.LibraryResultCard
-import com.mpaitier.parcoeur.features.library.presentation.components.entryPlaceLabel
 import com.mpaitier.parcoeur.features.library.presentation.components.typeLabel
 import com.mpaitier.parcoeur.features.library.presentation.viewmodels.LibraryMessage
 import com.mpaitier.parcoeur.features.library.presentation.viewmodels.LibraryUiState
@@ -62,11 +59,7 @@ import com.mpaitier.parcoeur.features.library.presentation.viewmodels.LibraryVie
 import com.mpaitier.parcoeur.features.moderation.domain.entities.ReportTarget
 import com.mpaitier.parcoeur.features.moderation.presentation.components.BlockAuthorDialog
 import com.mpaitier.parcoeur.features.moderation.presentation.components.ReportDialog
-import com.mpaitier.parcoeur.features.year.domain.entities.PeriodType
-import com.mpaitier.parcoeur.features.year.domain.entities.StudyLevel
 import com.mpaitier.parcoeur.features.year.domain.entities.YearPlace
-import com.mpaitier.parcoeur.features.year.presentation.components.YearDraft
-import com.mpaitier.parcoeur.features.year.presentation.components.YearPlaceDialog
 import com.mpaitier.parcoeur.shared.components.EmptyState
 import com.mpaitier.parcoeur.shared.components.FloatingButtonsState
 import com.mpaitier.parcoeur.shared.components.MainDestination
@@ -86,9 +79,6 @@ fun LibraryScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val results by viewModel.results.collectAsStateWithLifecycle()
-    val copyTargets by viewModel.copyTargets.collectAsStateWithLifecycle()
-    val years by viewModel.years.collectAsStateWithLifecycle()
-    val recentColors by viewModel.recentColors.collectAsStateWithLifecycle()
     // Entry waiting for the user to choose where its copy goes
     var pendingEntryId by rememberSaveable { mutableStateOf<String?>(null) }
     // Entry being reported, and whether the item or its author is
@@ -178,54 +168,15 @@ fun LibraryScreen(
     }
 
     (results.direct + results.related).firstOrNull { it.entry.id == pendingEntryId }?.entry?.let { entry ->
-        when (entry.type) {
-            LibraryItemType.COURSE -> YearPlaceDialog(
-                title = stringResource(R.string.library_add_course),
-                confirmLabel = stringResource(R.string.library_add_confirm),
-                years = years,
-                initialPlace = remember(entry.id) { viewModel.suggestedPlace(entry) },
-                recentColors = recentColors,
-                onCreateYear = viewModel::addYear,
-                onConfirm = { place ->
-                    pendingEntryId = null
-                    viewModel.copyCourse(entry, place)
-                },
-                onDismiss = { pendingEntryId = null },
-                suggestion = YearDraft(
-                    level = entry.level ?: StudyLevel.FIRST,
-                    naming = entry.naming,
-                    periodType = entry.periodType ?: PeriodType.SEMESTER
-                ),
-                message = authorPlaceMessage(entry)
-            )
-
-            LibraryItemType.CHAPTER -> CourseTargetDialog(
-                targets = copyTargets,
-                onPick = { course ->
-                    pendingEntryId = null
-                    viewModel.copyChapter(entry, course)
-                },
-                onDismiss = { pendingEntryId = null }
-            )
-
-            LibraryItemType.DEFINITION -> ChapterTargetDialog(
-                targets = copyTargets,
-                onPick = { chapter ->
-                    pendingEntryId = null
-                    viewModel.copyDefinition(entry, chapter)
-                },
-                onDismiss = { pendingEntryId = null }
-            )
-
-            LibraryItemType.FLASHCARD -> ChapterTargetDialog(
-                targets = copyTargets,
-                onPick = { chapter ->
-                    pendingEntryId = null
-                    viewModel.copyFlashcard(entry, chapter)
-                },
-                onDismiss = { pendingEntryId = null }
-            )
-        }
+        CopyEntryDialog(
+            entry = entry,
+            copier = viewModel.copier,
+            onConfirm = { destination, name ->
+                pendingEntryId = null
+                viewModel.copy(entry, destination, name)
+            },
+            onDismiss = { pendingEntryId = null }
+        )
     }
 }
 
@@ -425,11 +376,4 @@ private fun RelatedHeader(type: LibraryItemType, count: Int, expanded: Boolean, 
 private fun relatedLabel(type: LibraryItemType): Int = when (type) {
     LibraryItemType.COURSE, LibraryItemType.CHAPTER -> R.string.library_related_courses
     LibraryItemType.DEFINITION, LibraryItemType.FLASHCARD -> R.string.library_related_chapters
-}
-
-// "Rangé en L1 · S1 par son auteur", or just the title when the author gave it no year
-@Composable
-private fun authorPlaceMessage(entry: LibraryEntry): String {
-    val place = entryPlaceLabel(entry) ?: return entry.title
-    return stringResource(R.string.library_author_place, entry.title, place)
 }

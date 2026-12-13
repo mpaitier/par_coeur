@@ -16,6 +16,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -41,6 +42,7 @@ private val FieldShape = RoundedCornerShape(12.dp)
 // course or to copy one from the library. A year can be created on the way:
 // onCreateYear saves it and gives it back, and it gets selected.
 // suggestion fills the year dialog, with the year of the original course for a copy.
+// nameLabel adds a name field above the year, to rename a course while copying it.
 @Composable
 fun YearPlaceDialog(
     title: String,
@@ -52,7 +54,10 @@ fun YearPlaceDialog(
     onConfirm: (YearPlace) -> Unit,
     onDismiss: () -> Unit,
     suggestion: YearDraft = YearDraft(),
-    message: String? = null
+    message: String? = null,
+    nameLabel: String? = null,
+    name: String = "",
+    onNameChange: (String) -> Unit = {}
 ) {
     var place by remember { mutableStateOf(initialPlace) }
     var creatingYear by remember { mutableStateOf(false) }
@@ -70,6 +75,15 @@ fun YearPlaceDialog(
                         text = message,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                if (nameLabel != null) {
+                    OutlinedTextField(
+                        value = name,
+                        onValueChange = onNameChange,
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text(text = nameLabel) },
+                        singleLine = true
                     )
                 }
                 YearField(
