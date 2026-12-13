@@ -48,8 +48,11 @@ android {
     }
 
     buildTypes {
+        // R8 shrinks and obfuscates the release build. The rules of the
+        // libraries come with them; proguard-rules.pro holds those of the app.
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
