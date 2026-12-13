@@ -311,6 +311,22 @@
     <string name="terms_title">Conditions d’utilisation</string>
     <string name="terms_acceptance_intro">Pour utiliser Par cœur, il faut accepter ses conditions d’utilisation. Elles disent surtout ce qu’on peut partager dans la librairie et ce qui arrive aux contenus signalés.</string>
     <string name="terms_accept">J’accepte</string>
+    <string name="report_content">Signaler ce contenu</string>
+    <string name="report_author">Signaler l’auteur</string>
+    <string name="report_author_title">Signaler cet auteur</string>
+    <string name="report_reason_question">Qu’est-ce qui ne va pas&#160;?</string>
+    <string name="report_reason_inappropriate">Contenu sexuel, violent ou choquant</string>
+    <string name="report_reason_harassment">Insultes, harcèlement ou propos haineux</string>
+    <string name="report_reason_personal_data">Informations personnelles sur quelqu’un</string>
+    <string name="report_reason_copyright">Contenu protégé (manuel, sujet d’examen…)</string>
+    <string name="report_reason_spam">Publicité ou spam</string>
+    <string name="report_reason_other">Autre chose</string>
+    <string name="report_comment">Précisions (facultatif)</string>
+    <string name="report_comment_required">Explique en quelques mots</string>
+    <string name="report_info">Le signalement est anonyme pour l’auteur. Il sera lu et le contenu retiré s’il ne respecte pas les conditions d’utilisation.</string>
+    <string name="report_send">Signaler</string>
+    <string name="report_sent">Signalement envoyé, merci.</string>
+    <string name="report_failed">Le signalement n’a pas pu être envoyé.</string>
 
     <!-- Profile -->
     <string name="profile_setup_title">Ton profil</string>

@@ -26,7 +26,7 @@ class LibraryRepositoryImpl(private val dataSource: LibraryDataSource, private v
         val userId = session.currentUserId()
         dataSource.search(mainToken)
             .filter { it.ownerId != userId }
-            .mapNotNull { it.entry.toEntity() }
+            .mapNotNull { owned -> owned.entry.toEntity()?.copy(ownerId = owned.ownerId.orEmpty()) }
             .filter { entry -> tokens.all { it in entry.keywords } }
     }
 
