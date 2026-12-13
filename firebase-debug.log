@@ -1,0 +1,58 @@
+[debug] [2026-12-13T17:33:57.074Z] ----------------------------------------------------------------------
+[debug] [2026-12-13T17:33:57.089Z] Command:       C:\Users\mpait\AppData\Local\fnm_multishells\23644_1797179526321\node.exe C:\Users\mpait\AppData\Roaming\npm\node_modules\firebase-tools\lib\bin\firebase.js functions:secrets:set bAE2O3CUDoYztYoOrfly
+[debug] [2026-12-13T17:33:57.092Z] CLI Version:   15.31.0
+[debug] [2026-12-13T17:33:57.092Z] Platform:      win32
+[debug] [2026-12-13T17:33:57.093Z] Node Version:  v22.24.0
+[debug] [2026-12-13T17:33:57.094Z] Detected Agent: unknown
+[debug] [2026-12-13T17:33:57.095Z] Time:          Sun Dec 13 2026 18:33:57 GMT+0100 (heure normale d’Europe centrale)
+[debug] [2026-12-13T17:33:57.096Z] ----------------------------------------------------------------------
+[debug] 
+[debug] [2026-12-13T17:33:58.523Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-12-13T17:33:58.523Z] > authorizing via signed-in user (mpaitier44@gmail.com)
+[debug] [2026-12-13T17:33:58.534Z] Checked if tokens are valid: true, expires at: 1797184992935
+[debug] [2026-12-13T17:33:58.534Z] Checked if tokens are valid: true, expires at: 1797184992935
+[debug] [2026-12-13T17:33:58.535Z] >>> [apiv2][query] GET https://serviceusage.googleapis.com/v1/projects/par-coeur-83/services/secretmanager.googleapis.com [none]
+[debug] [2026-12-13T17:33:58.535Z] >>> [apiv2][(partial)header] GET https://serviceusage.googleapis.com/v1/projects/par-coeur-83/services/secretmanager.googleapis.com  x-goog-user-project=par-coeur-83
+[debug] [2026-12-13T17:33:59.548Z] <<< [apiv2][status] GET https://serviceusage.googleapis.com/v1/projects/par-coeur-83/services/secretmanager.googleapis.com 200
+[debug] [2026-12-13T17:33:59.549Z] <<< [apiv2][body] GET https://serviceusage.googleapis.com/v1/projects/par-coeur-83/services/secretmanager.googleapis.com [omitted]
+[debug] [2026-12-13T17:33:59.549Z] Checked if tokens are valid: true, expires at: 1797184992935
+[debug] [2026-12-13T17:33:59.550Z] Checked if tokens are valid: true, expires at: 1797184992935
+[debug] [2026-12-13T17:33:59.550Z] >>> [apiv2][query] POST https://serviceusage.googleapis.com/v1/projects/par-coeur-83/services/secretmanager.googleapis.com:enable [none]
+[debug] [2026-12-13T17:33:59.550Z] >>> [apiv2][(partial)header] POST https://serviceusage.googleapis.com/v1/projects/par-coeur-83/services/secretmanager.googleapis.com:enable  x-goog-user-project=par-coeur-83
+[debug] [2026-12-13T17:34:00.924Z] <<< [apiv2][status] POST https://serviceusage.googleapis.com/v1/projects/par-coeur-83/services/secretmanager.googleapis.com:enable 200
+[debug] [2026-12-13T17:34:00.925Z] <<< [apiv2][body] POST https://serviceusage.googleapis.com/v1/projects/par-coeur-83/services/secretmanager.googleapis.com:enable [omitted]
+[debug] [2026-12-13T17:34:10.982Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-12-13T17:34:10.983Z] > authorizing via signed-in user (mpaitier44@gmail.com)
+[debug] [2026-12-13T17:34:10.983Z] [iam] checking project par-coeur-83 for permissions ["firebase.projects.get","secretmanager.secrets.create","secretmanager.secrets.get","secretmanager.secrets.update","secretmanager.versions.add"]
+[debug] [2026-12-13T17:34:10.984Z] Checked if tokens are valid: true, expires at: 1797184992935
+[debug] [2026-12-13T17:34:10.985Z] Checked if tokens are valid: true, expires at: 1797184992935
+[debug] [2026-12-13T17:34:10.986Z] >>> [apiv2][query] POST https://cloudresourcemanager.googleapis.com/v1/projects/par-coeur-83:testIamPermissions [none]
+[debug] [2026-12-13T17:34:10.986Z] >>> [apiv2][(partial)header] POST https://cloudresourcemanager.googleapis.com/v1/projects/par-coeur-83:testIamPermissions  x-goog-user-project=par-coeur-83
+[debug] [2026-12-13T17:34:10.986Z] >>> [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/par-coeur-83:testIamPermissions {"permissions":["firebase.projects.get","secretmanager.secrets.create","secretmanager.secrets.get","secretmanager.secrets.update","secretmanager.versions.add"]}
+[debug] [2026-12-13T17:34:11.880Z] <<< [apiv2][status] POST https://cloudresourcemanager.googleapis.com/v1/projects/par-coeur-83:testIamPermissions 200
+[debug] [2026-12-13T17:34:11.881Z] <<< [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/par-coeur-83:testIamPermissions {"permissions":["firebase.projects.get","secretmanager.secrets.create","secretmanager.secrets.get","secretmanager.secrets.update","secretmanager.versions.add"]}
+[debug] [2026-12-13T17:34:11.887Z] Checked if tokens are valid: true, expires at: 1797184992935
+[debug] [2026-12-13T17:34:11.887Z] Checked if tokens are valid: true, expires at: 1797184992935
+[debug] [2026-12-13T17:34:11.888Z] >>> [apiv2][query] GET https://serviceusage.googleapis.com/v1/projects/par-coeur-83/services/cloudresourcemanager.googleapis.com [none]
+[debug] [2026-12-13T17:34:11.888Z] >>> [apiv2][(partial)header] GET https://serviceusage.googleapis.com/v1/projects/par-coeur-83/services/cloudresourcemanager.googleapis.com  x-goog-user-project=par-coeur-83
+[debug] [2026-12-13T17:34:12.792Z] <<< [apiv2][status] GET https://serviceusage.googleapis.com/v1/projects/par-coeur-83/services/cloudresourcemanager.googleapis.com 200
+[debug] [2026-12-13T17:34:12.792Z] <<< [apiv2][body] GET https://serviceusage.googleapis.com/v1/projects/par-coeur-83/services/cloudresourcemanager.googleapis.com [omitted]
+[debug] [2026-12-13T17:34:12.802Z] Checked if tokens are valid: true, expires at: 1797184992935
+[debug] [2026-12-13T17:34:12.803Z] Checked if tokens are valid: true, expires at: 1797184992935
+[debug] [2026-12-13T17:34:12.804Z] >>> [apiv2][query] GET https://cloudresourcemanager.googleapis.com/v1/projects/par-coeur-83 [none]
+[debug] [2026-12-13T17:34:13.010Z] <<< [apiv2][status] GET https://cloudresourcemanager.googleapis.com/v1/projects/par-coeur-83 200
+[debug] [2026-12-13T17:34:13.011Z] <<< [apiv2][body] GET https://cloudresourcemanager.googleapis.com/v1/projects/par-coeur-83 {"projectNumber":"759906042250","projectId":"par-coeur-83","lifecycleState":"ACTIVE","name":"par-coeur","labels":{"firebase":"enabled","firebase-core":"disabled"},"createTime":"2026-12-07T09:19:21.319Z"}
+[warn] !  By convention, secret key must be in UPPER_SNAKE_CASE. 
+[debug] [2026-12-13T17:35:39.629Z] ExitPromptError: User force closed the prompt with SIGINT
+    at Interface.sigint (C:\Users\mpait\AppData\Roaming\npm\node_modules\firebase-tools\node_modules\@inquirer\core\dist\commonjs\lib\create-prompt.js:101:37)
+    at Interface.emit (node:events:519:28)
+    at [_ttyWrite] [as _ttyWrite] (node:internal/readline/interface:1144:18)
+    at ReadStream.onkeypress (node:internal/readline/interface:271:20)
+    at ReadStream.emit (node:events:531:35)
+    at emitKeys (node:internal/readline/utils:370:14)
+    at emitKeys.next (<anonymous>)
+    at ReadStream.onData (node:internal/readline/emitKeypressEvents:64:36)
+    at ReadStream.emit (node:events:519:28)
+    at addChunk (node:internal/streams/readable:561:12)
+[error] 
+[error] Error: An unexpected error has occurred.

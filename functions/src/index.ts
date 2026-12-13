@@ -13,7 +13,7 @@ import { createTransport } from "nodemailer";
 import { buildReportEmail, type ReportData } from "./reportEmail.js";
 
 // Sends the e-mails and receives them
-const MODERATION_EMAIL = "mpaiter.apps@gmail.com";
+const MODERATION_EMAIL = "mpaitier.apps@gmail.com";
 
 // Must be the location of the Firestore database, or the closest functions
 // region to it (eur3 and europe-west1 give europe-west1)
