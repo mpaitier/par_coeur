@@ -199,7 +199,12 @@
     <string name="games_to_level">Au niveau&#160;: %1$s</string>
     <string name="games_matching">Définitions concernées&#160;: %1$d</string>
     <string name="games_one_random">Une définition au hasard</string>
-    <string name="games_all_random">Toutes, dans le désordre</string>
+    <string name="games_all">Toutes</string>
+    <string name="games_order">Ordre</string>
+    <string name="games_order_random">Aléatoire</string>
+    <string name="games_order_creation">Ordre de création</string>
+    <string name="games_order_alphabetical">Ordre alphabétique</string>
+    <string name="games_start">Lancer</string>
     <string name="games_more">D’autres exercices</string>
     <string name="games_more_soon">D’autres exercices arrivent bientôt.</string>
     <string name="games_flashcards_title">Flashcards</string>

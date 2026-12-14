@@ -42,6 +42,7 @@ import com.mpaitier.parcoeur.features.flashcard.domain.entities.FlashcardSortOrd
 import com.mpaitier.parcoeur.features.flashcard.presentation.components.FlashcardGridCard
 import com.mpaitier.parcoeur.features.flashcard.presentation.components.FlashcardSortMenu
 import com.mpaitier.parcoeur.features.learning.domain.entities.ExerciseFilter
+import com.mpaitier.parcoeur.features.learning.domain.entities.ExerciseSeries
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningLevel
 import com.mpaitier.parcoeur.features.learning.presentation.components.FlashcardGameActions
 import com.mpaitier.parcoeur.features.learning.presentation.components.GamesDialog
@@ -87,14 +88,14 @@ fun DefinitionListScreen(
         floatingButtons = floatingButtons,
         onSelectFlashcardSort = viewModel::selectFlashcardSort,
         countDefinitions = viewModel::countDefinitions,
-        onStartGame = { filter, all ->
-            val ids = viewModel.pickDefinitions(filter, all)
+        onStartGame = { filter, series ->
+            val ids = viewModel.pickDefinitions(filter, series)
             if (ids.isNotEmpty()) onStartExercises(ids)
         },
         flashcardGame = FlashcardGameActions(
             count = viewModel::countFlashcards,
-            onStart = { filter, all ->
-                val ids = viewModel.pickFlashcards(filter, all)
+            onStart = { filter, series ->
+                val ids = viewModel.pickFlashcards(filter, series)
                 if (ids.isNotEmpty()) onStartFlashcards(ids)
             }
         )
@@ -134,7 +135,7 @@ private fun DefinitionListContent(
     floatingButtons: FloatingButtonsState,
     onSelectFlashcardSort: (FlashcardSortOrder) -> Unit,
     countDefinitions: (ExerciseFilter) -> Int,
-    onStartGame: (filter: ExerciseFilter, all: Boolean) -> Unit,
+    onStartGame: (filter: ExerciseFilter, series: ExerciseSeries) -> Unit,
     flashcardGame: FlashcardGameActions
 ) {
     val tabs = ChapterTab.entries
@@ -220,15 +221,15 @@ private fun DefinitionListContent(
     if (showGames) {
         GamesDialog(
             count = countDefinitions,
-            onStart = { filter, all ->
+            onStart = { filter, series ->
                 showGames = false
-                onStartGame(filter, all)
+                onStartGame(filter, series)
             },
             flashcards = FlashcardGameActions(
                 count = flashcardGame.count,
-                onStart = { filter, all ->
+                onStart = { filter, series ->
                     showGames = false
-                    flashcardGame.onStart(filter, all)
+                    flashcardGame.onStart(filter, series)
                 }
             ),
             onDismiss = { showGames = false }
