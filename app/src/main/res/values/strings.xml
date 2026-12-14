@@ -376,6 +376,116 @@
         <item quantity="other">%1$d images dépassent la limite et restent en lien vers leur ancienne adresse.</item>
     </plurals>
 
+    <!-- Import and export of lists -->
+    <string name="import_title">Importer une liste</string>
+    <string name="import_menu">Importer une liste</string>
+    <string name="import_input_info">Une ligne par élément&#160;: le terme, un séparateur (tabulation, point-virgule, deux-points ou virgule), puis la définition. Une définition sur plusieurs lignes se met entre guillemets. Les fichiers CSV et les exports texte de Quizlet et d’Anki sont acceptés.</string>
+    <string name="import_pick_file">Ouvrir un fichier (CSV, texte)</string>
+    <string name="import_text_label">Liste à importer</string>
+    <string name="import_text_placeholder">Mitose&#160;: division en deux cellules filles\nMéiose&#160;: deux divisions successives</string>
+    <string name="import_preview">Aperçu</string>
+    <string name="import_error_file">Le fichier n’a pas pu être lu. Choisis un fichier texte ou CSV de moins de 5&#160;Mo.</string>
+    <string name="import_error_nothing">Ce texte ne contient aucune ligne à importer.</string>
+    <string name="import_kind_title">Importer comme</string>
+    <string name="import_separator_title">Séparateur</string>
+    <string name="import_separator_auto">Auto</string>
+    <string name="import_separator_auto_found">Auto&#160;: %1$s</string>
+    <string name="import_separator_tab">Tabulation</string>
+    <string name="import_separator_semicolon">Point-virgule&#160;;</string>
+    <string name="import_separator_colon">Deux-points&#160;:</string>
+    <string name="import_separator_comma">Virgule ,</string>
+    <string name="import_separator_custom">Personnalisé</string>
+    <string name="import_custom_term_label">Terme / définition</string>
+    <string name="import_custom_row_label">Entre éléments</string>
+    <string name="import_custom_row_placeholder">Retour à la ligne</string>
+    <string name="import_custom_info">Les séparateurs sont pris tels quels, sur plusieurs caractères si besoin (par exemple «&#160;---&#160;» et «&#160;;&#160;» comme dans l’export Quizlet). Seul le premier séparateur terme / définition d’un élément compte. Sans séparateur entre éléments, un retour à la ligne sépare les éléments.</string>
+    <string name="import_join_lines">Rattacher les lignes sans séparateur à la définition du dessus (exports Quizlet)</string>
+    <plurals name="import_duplicates_title">
+        <item quantity="one">%1$d doublon</item>
+        <item quantity="many">%1$d doublons</item>
+        <item quantity="other">%1$d doublons</item>
+    </plurals>
+    <string name="import_policy_skip">Ignorer</string>
+    <string name="import_policy_replace">Remplacer</string>
+    <string name="import_policy_keep_both">Garder les deux</string>
+    <string name="import_policy_skip_info">Un terme déjà dans le chapitre, ou plus haut dans la liste, n’est pas importé.</string>
+    <string name="import_policy_replace_info">Le terme déjà dans le chapitre prend la nouvelle définition et garde sa progression et ses images. Si un terme revient plusieurs fois dans la liste, sa dernière définition est gardée.</string>
+    <string name="import_policy_keep_both_info">Tout est importé, même les termes déjà présents.</string>
+    <string name="import_check_all">Tout cocher</string>
+    <string name="import_uncheck_all">Tout décocher</string>
+    <string name="import_line">Ligne %1$d</string>
+    <string name="import_duplicate_skipped">Doublon, ignoré</string>
+    <string name="import_duplicate_replaced">Doublon, sa définition remplace l’autre</string>
+    <string name="import_duplicate_kept">Doublon, ajouté quand même</string>
+    <plurals name="import_skipped_title">
+        <item quantity="one">%1$d ligne ignorée</item>
+        <item quantity="many">%1$d lignes ignorées</item>
+        <item quantity="other">%1$d lignes ignorées</item>
+    </plurals>
+    <string name="import_skipped_info">Corrige-les dans le texte ou change de séparateur pour les importer.</string>
+    <string name="import_skip_no_separator">pas de séparateur</string>
+    <string name="import_skip_empty_term">terme vide</string>
+    <string name="import_skip_empty_content">définition vide</string>
+    <plurals name="import_summary_added">
+        <item quantity="one">%1$d à ajouter</item>
+        <item quantity="many">%1$d à ajouter</item>
+        <item quantity="other">%1$d à ajouter</item>
+    </plurals>
+    <plurals name="import_summary_replaced">
+        <item quantity="one">%1$d à remplacer</item>
+        <item quantity="many">%1$d à remplacer</item>
+        <item quantity="other">%1$d à remplacer</item>
+    </plurals>
+    <plurals name="import_summary_ignored">
+        <item quantity="one">%1$d ignoré</item>
+        <item quantity="many">%1$d ignorés</item>
+        <item quantity="other">%1$d ignorés</item>
+    </plurals>
+    <plurals name="import_confirm_definitions">
+        <item quantity="one">Importer %1$d définition</item>
+        <item quantity="many">Importer %1$d définitions</item>
+        <item quantity="other">Importer %1$d définitions</item>
+    </plurals>
+    <plurals name="import_confirm_flashcards">
+        <item quantity="one">Importer %1$d flashcard</item>
+        <item quantity="many">Importer %1$d flashcards</item>
+        <item quantity="other">Importer %1$d flashcards</item>
+    </plurals>
+    <string name="import_done_title">Import terminé</string>
+    <plurals name="import_done_definitions">
+        <item quantity="one">%1$d définition ajoutée</item>
+        <item quantity="many">%1$d définitions ajoutées</item>
+        <item quantity="other">%1$d définitions ajoutées</item>
+    </plurals>
+    <plurals name="import_done_flashcards">
+        <item quantity="one">%1$d flashcard ajoutée</item>
+        <item quantity="many">%1$d flashcards ajoutées</item>
+        <item quantity="other">%1$d flashcards ajoutées</item>
+    </plurals>
+    <plurals name="import_done_replaced">
+        <item quantity="one">%1$d élément remplacé, avec sa progression</item>
+        <item quantity="many">%1$d éléments remplacés, avec leur progression</item>
+        <item quantity="other">%1$d éléments remplacés, avec leur progression</item>
+    </plurals>
+    <string name="import_back_to_chapter">Retour au chapitre</string>
+    <string name="import_another">Importer une autre liste</string>
+    <string name="export_chapter_menu">Exporter le chapitre</string>
+    <string name="export_course_menu">Exporter le cours</string>
+    <string name="export_chapter_title">Exporter le chapitre</string>
+    <string name="export_course_title">Exporter le cours</string>
+    <string name="export_format_csv">CSV</string>
+    <string name="export_format_text">Tabulations</string>
+    <string name="export_format_csv_info">Colonnes séparées par des points-virgules, pour Excel, LibreOffice ou Google Sheets.</string>
+    <string name="export_format_text_info">Terme et définition séparés par une tabulation&#160;: le format qu’importent Quizlet et Anki.</string>
+    <string name="export_chapter_info">Les images et la progression ne sont pas exportées. «&#160;Texte&#160;» envoie la liste elle-même, que le partage permet aussi de copier.</string>
+    <string name="export_course_info">Un ZIP avec un fichier par chapitre. Les images et la progression ne sont pas exportées.</string>
+    <string name="export_as_text">Texte</string>
+    <string name="export_as_file">Fichier</string>
+    <string name="export_share_title">Envoyer l’export</string>
+    <string name="export_error_no_definitions">Aucune définition à exporter.</string>
+    <string name="export_error_no_flashcards">Aucune flashcard à exporter.</string>
+    <string name="export_error_file">L’export n’a pas pu être préparé sur le téléphone.</string>
+
     <!-- Visibility -->
     <string name="visibility_shared">Dans la librairie</string>
     <string name="visibility_private">Privé</string>

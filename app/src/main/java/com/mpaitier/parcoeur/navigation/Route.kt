@@ -56,6 +56,10 @@ sealed interface Route {
     @Serializable
     data class DefinitionCreation(val chapterId: String) : Route
 
+    // A list of definitions or flashcards pasted or read from a file, added to the chapter
+    @Serializable
+    data class TermImport(val chapterId: String, val flashcards: Boolean = false) : Route
+
     // startEditing opens the definition directly in edit mode
     @Serializable
     data class DefinitionDetail(val definitionId: String, val startEditing: Boolean = false) : Route

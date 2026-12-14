@@ -61,6 +61,10 @@ import com.mpaitier.parcoeur.features.learning.domain.entities.LearningProgress
 import com.mpaitier.parcoeur.features.learning.presentation.components.FlashcardGameActions
 import com.mpaitier.parcoeur.features.learning.presentation.components.GameChapter
 import com.mpaitier.parcoeur.features.learning.presentation.components.GamesDialog
+import com.mpaitier.parcoeur.features.transfer.domain.entities.TransferKind
+import com.mpaitier.parcoeur.features.transfer.presentation.components.TermExportDialog
+import com.mpaitier.parcoeur.features.transfer.presentation.components.TransferButtons
+import com.mpaitier.parcoeur.features.transfer.presentation.viewmodels.ExportTarget
 import com.mpaitier.parcoeur.shared.components.ConfirmDeleteDialog
 import com.mpaitier.parcoeur.shared.components.EmptyState
 import com.mpaitier.parcoeur.shared.components.FloatingButtonKey
@@ -86,12 +90,14 @@ fun ChapterListScreen(
     viewModel: ChapterListViewModel = viewModel(factory = ChapterListViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    var exporting by rememberSaveable { mutableStateOf(false) }
 
     ChapterListContent(
         uiState = uiState,
         onBack = onBack,
         onChapterClick = onChapterClick,
         onDeadlinesClick = onDeadlinesClick,
+        onExport = { exporting = true },
         floatingButtons = floatingButtons,
         games = GamesActions(
             count = viewModel::countDefinitions,
@@ -120,6 +126,15 @@ fun ChapterListScreen(
             onSetChapterTeachers = viewModel::setChapterTeachers
         )
     )
+
+    val courseId = uiState.course?.id
+    if (exporting && courseId != null) {
+        TermExportDialog(
+            target = ExportTarget.Course(courseId),
+            initialKind = TransferKind.DEFINITIONS,
+            onDismiss = { exporting = false }
+        )
+    }
 }
 
 // The exercises of the course (see GamesDialog)
@@ -148,6 +163,7 @@ private fun ChapterListContent(
     onBack: () -> Unit,
     onChapterClick: (id: String) -> Unit,
     onDeadlinesClick: () -> Unit,
+    onExport: () -> Unit,
     floatingButtons: FloatingButtonsState,
     games: GamesActions,
     onSortOrderChange: (ChapterSortOrder) -> Unit,
@@ -212,6 +228,10 @@ private fun ChapterListContent(
                             contentDescription = stringResource(R.string.deadline_list_open)
                         )
                     }
+                    TransferButtons(
+                        exportDescription = stringResource(R.string.export_course_menu),
+                        onExport = onExport
+                    )
                 }
             )
         }
@@ -471,6 +491,7 @@ private fun ChapterListPreview() {
             onBack = {},
             onChapterClick = {},
             onDeadlinesClick = {},
+            onExport = {},
             floatingButtons = remember { FloatingButtonsState(emptyMap()) },
             games = GamesActions(
                 count = { 0 },

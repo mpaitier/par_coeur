@@ -36,6 +36,7 @@ import com.mpaitier.parcoeur.features.library.presentation.screens.LibraryScreen
 import com.mpaitier.parcoeur.features.moderation.presentation.screens.TermsAcceptanceScreen
 import com.mpaitier.parcoeur.features.moderation.presentation.screens.TermsScreen
 import com.mpaitier.parcoeur.features.settings.presentation.screens.SettingsScreen
+import com.mpaitier.parcoeur.features.transfer.presentation.screens.TermImportScreen
 import com.mpaitier.parcoeur.features.year.domain.entities.YearPlace
 import com.mpaitier.parcoeur.features.year.domain.usecases.GetLastPlaceUseCase
 import com.mpaitier.parcoeur.features.year.presentation.screens.YearListScreen
@@ -219,6 +220,7 @@ private fun AppNavGraph(signedIn: Boolean, needsTermsAcceptance: Boolean?, needs
                     onShowDefinition = { definitionId -> navController.navigate(Route.DefinitionDetail(definitionId)) },
                     onAddFlashcard = { navController.navigate(Route.FlashcardEditor(chapterId)) },
                     onShowFlashcard = { flashcardId -> navController.navigate(Route.FlashcardDetail(flashcardId)) },
+                    onImport = { flashcards -> navController.navigate(Route.TermImport(chapterId, flashcards)) },
                     floatingButtons = floatingButtons,
                     onStartExercises = { definitionIds ->
                         navController.navigate(Route.Exercise.series(definitionIds))
@@ -227,6 +229,13 @@ private fun AppNavGraph(signedIn: Boolean, needsTermsAcceptance: Boolean?, needs
                         navController.navigate(Route.FlashcardTraining.series(flashcardIds))
                     }
                 )
+            }
+        }
+
+        composable<Route.TermImport> { backStackEntry ->
+            val chapterId = backStackEntry.toRoute<Route.TermImport>().chapterId
+            CourseThemed(CourseColorSource.Chapter(chapterId)) {
+                TermImportScreen(onBack = { navController.navigateUp() })
             }
         }
 

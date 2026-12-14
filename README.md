@@ -80,6 +80,10 @@ Les paramètres tiennent en trois onglets. Préférences regroupe l'apparence (t
 
 La sauvegarde exporte tout le compte en ZIP ou en JSON, pour en garder une copie hors de Firebase, et réimporte un de ces fichiers à côté des données existantes. Le format est décrit dans [docs/sauvegarde.md](docs/sauvegarde.md).
 
+### Import et export de listes
+
+Un chapitre se remplit d'un coup en collant une liste « terme : définition », une par ligne, ou en ouvrant un fichier CSV ou un export de Quizlet ou d'Anki. Un aperçu montre les éléments trouvés, les lignes ignorées et les termes déjà présents, à ignorer, remplacer ou garder en double. Un chapitre ou un cours s'exporte dans le même format, en CSV ou avec des tabulations. Le détail est dans [docs/import-export.md](docs/import-export.md).
+
 ## Stack
 
 | Domaine | Choix |
@@ -126,7 +130,8 @@ Le fichier s'ouvre et se modifie dans VS Code avec l'extension [Draw.io Integrat
 |---|---|---|
 | Alpha (`0.1.0-alpha.N`) | Cours, chapitres, définitions, niveaux, échéances et calendrier, données en mémoire | Terminée |
 | Beta (`0.2.0-beta.N`) | Comptes, Firestore hors ligne, profs, partage et librairie, années d'étude, flashcards, Markdown et images | Terminée (`0.2.0-beta.3`) |
-| Beta (`0.3.0-beta.N`) | Modération de la librairie, pages utilisateur et abonnements, sauvegarde du compte, préparation du Play Store | En cours (`0.3.0-beta.1` publiée) |
+| Beta (`0.3.0-beta.N`) | Modération de la librairie, pages utilisateur et abonnements, sauvegarde du compte, préparation du Play Store | Terminée (`0.3.0-beta.1`) |
+| Beta (`0.4.0-beta.N`) | Import et export de listes (CSV, Quizlet, Anki) | En cours (`0.4.0-beta.1`) |
 | 1.0.0 | Retours des testeurs | À venir |
 
 ## Documentation
@@ -138,6 +143,7 @@ Le fichier s'ouvre et se modifie dans VS Code avec l'extension [Draw.io Integrat
 - [Journal des modifications](CHANGELOG.md) : ce qui change d'une version à l'autre
 - [Visuels du README](docs/screenshots/raw/README.md) : captures à fournir et génération des images
 - [Sauvegarde](docs/sauvegarde.md) : contenu du ZIP et du JSON, et ce que fait un import
+- [Import et export de listes](docs/import-export.md) : formats lus et écrits, aperçu et doublons
 - [Politique de confidentialité](docs/confidentialite.md) : données enregistrées, partage et suppression du compte
 - [Tester la beta](docs/beta-testeurs.md) : installation, points à tester et signalement des bugs
 

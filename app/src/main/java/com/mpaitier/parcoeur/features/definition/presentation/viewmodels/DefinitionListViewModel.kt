@@ -49,7 +49,8 @@ class DefinitionListViewModel(
     private val pickExerciseDefinitionsUseCase: PickExerciseDefinitionsUseCase,
     private val pickFlashcardsUseCase: PickFlashcardsUseCase
 ) : ViewModel() {
-    private val chapterId = savedStateHandle.toRoute<Route.DefinitionList>().chapterId
+    // Read by the screen for the export of the chapter
+    val chapterId = savedStateHandle.toRoute<Route.DefinitionList>().chapterId
 
     val uiState: StateFlow<DefinitionListUiState> = combine(
         getChapterUseCase(chapterId),
