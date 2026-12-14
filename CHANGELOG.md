@@ -4,6 +4,19 @@ Les changements notables de chaque version. Le format suit [Keep a Changelog](ht
 
 ## [Non publié]
 
+## [0.4.0-beta.2] - 2026-12-14
+
+Ordre des séries d'exercices.
+
+### Modifié
+
+- Exercice : choisir « Une au hasard » ou « Toutes » ne lance plus la série tout de suite. On choisit d'abord, puis on appuie sur « Lancer ».
+- Pour une série de toutes les définitions ou de toutes les flashcards, on choisit l'ordre : aléatoire, ordre de création (les plus anciennes d'abord) ou ordre alphabétique.
+
+### Ajouté
+
+- La date de création des définitions est enregistrée. Celles créées avant cette version passent en premier dans l'ordre de création, par ordre alphabétique entre elles.
+
 ## [0.4.0-beta.1] - 2026-12-14
 
 Import et export de listes de définitions et de flashcards.
@@ -130,7 +143,8 @@ Première version, sans compte : les données sont enregistrées dans le télép
 - Menu principal (cours, calendrier, paramètres).
 - CI GitHub Actions (ktlint, lint, tests) et release signée sur chaque tag.
 
-[Non publié]: https://github.com/mpaitier/par_coeur/compare/v0.4.0-beta.1...main
+[Non publié]: https://github.com/mpaitier/par_coeur/compare/v0.4.0-beta.2...main
+[0.4.0-beta.2]: https://github.com/mpaitier/par_coeur/compare/v0.4.0-beta.1...v0.4.0-beta.2
 [0.4.0-beta.1]: https://github.com/mpaitier/par_coeur/compare/v0.3.0-beta.1...v0.4.0-beta.1
 [0.3.0-beta.1]: https://github.com/mpaitier/par_coeur/compare/v0.2.0-beta.3...v0.3.0-beta.1
 [0.2.0-beta.3]: https://github.com/mpaitier/par_coeur/compare/v0.2.0-beta.2...v0.2.0-beta.3
