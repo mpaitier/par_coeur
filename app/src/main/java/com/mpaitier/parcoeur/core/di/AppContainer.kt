@@ -28,6 +28,11 @@ import com.mpaitier.parcoeur.features.account.domain.repositories.UserDataReposi
 import com.mpaitier.parcoeur.features.auth.data.datasources.FirebaseAuthDataSource
 import com.mpaitier.parcoeur.features.auth.data.repositories.AuthRepositoryImpl
 import com.mpaitier.parcoeur.features.auth.domain.repositories.AuthRepository
+import com.mpaitier.parcoeur.features.backup.data.repositories.BackupRepositoryImpl
+import com.mpaitier.parcoeur.features.backup.domain.repositories.BackupRepository
+import com.mpaitier.parcoeur.features.backup.domain.usecases.BuildBackupUseCase
+import com.mpaitier.parcoeur.features.backup.domain.usecases.ExportBackupUseCase
+import com.mpaitier.parcoeur.features.backup.domain.usecases.ImportBackupUseCase
 import com.mpaitier.parcoeur.features.chapter.data.datasources.ChapterLocalDataSource
 import com.mpaitier.parcoeur.features.chapter.data.models.ChapterModel
 import com.mpaitier.parcoeur.features.chapter.data.repositories.ChapterRepositoryImpl
@@ -364,10 +369,10 @@ object AppContainer {
         )
     }
 
+    private val deadlineStore by lazy { firestoreStore(DEADLINES, DeadlineModel.serializer()) { it.id } }
+
     val deadlineRepository: DeadlineRepository by lazy {
-        DeadlineRepositoryImpl(
-            DeadlineLocalDataSource(firestoreStore(DEADLINES, DeadlineModel.serializer()) { it.id })
-        )
+        DeadlineRepositoryImpl(DeadlineLocalDataSource(deadlineStore))
     }
 
     private val yearStore by lazy { firestoreStore(YEARS, YearModel.serializer()) { it.id } }
@@ -425,6 +430,37 @@ object AppContainer {
         PrepareImagesUseCase(imageRepository, observeUploadedImageCountUseCase())
 
     fun releaseImagesUseCase(): ReleaseImagesUseCase = ReleaseImagesUseCase(imageRepository)
+
+    val backupRepository: BackupRepository by lazy { BackupRepositoryImpl(appContext) }
+
+    fun exportBackupUseCase(): ExportBackupUseCase = ExportBackupUseCase(
+        build = BuildBackupUseCase(
+            dataLoaded = combine(
+                listOf(courseStore, chapterStore, definitionStore, flashcardStore, yearStore, deadlineStore).map {
+                    it.loaded
+                }
+            ) { flags -> flags.all { it } },
+            years = yearRepository,
+            courses = courseRepository,
+            chapters = chapterRepository,
+            definitions = definitionRepository,
+            flashcards = flashcardRepository,
+            deadlines = deadlineRepository,
+            profile = profileRepository
+        ),
+        repository = backupRepository
+    )
+
+    fun importBackupUseCase(): ImportBackupUseCase = ImportBackupUseCase(
+        years = yearRepository,
+        courses = courseRepository,
+        chapters = chapterRepository,
+        definitions = definitionRepository,
+        flashcards = flashcardRepository,
+        deadlines = deadlineRepository,
+        images = imageRepository,
+        observeUploadedImageCount = observeUploadedImageCountUseCase()
+    )
 
     fun deleteChapterUseCase(): DeleteChapterUseCase = DeleteChapterUseCase(
         chapterRepository = chapterRepository,

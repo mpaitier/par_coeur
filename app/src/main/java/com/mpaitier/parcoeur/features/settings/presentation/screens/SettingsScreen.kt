@@ -25,6 +25,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mpaitier.parcoeur.R
 import com.mpaitier.parcoeur.features.account.presentation.components.AccountTab
 import com.mpaitier.parcoeur.features.account.presentation.components.ProfileTab
+import com.mpaitier.parcoeur.features.backup.presentation.components.BackupSection
 import com.mpaitier.parcoeur.features.feedback.presentation.components.HelpTab
 import com.mpaitier.parcoeur.features.moderation.presentation.components.PrivacyTab
 import com.mpaitier.parcoeur.features.settings.domain.entities.AppSettings
@@ -139,6 +140,8 @@ private fun SettingsContent(
                         SettingsTab.ACCOUNT -> SettingsGroup(modifier = pageModifier) {
                             SettingsPartTitle(title = stringResource(R.string.settings_profile), first = true)
                             ProfileTab()
+                            SettingsPartTitle(title = stringResource(R.string.settings_backup))
+                            BackupSection()
                             SettingsPartTitle(title = stringResource(R.string.settings_account))
                             AccountTab()
                         }
