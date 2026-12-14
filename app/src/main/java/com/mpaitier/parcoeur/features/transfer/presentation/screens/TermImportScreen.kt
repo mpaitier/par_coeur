@@ -89,6 +89,9 @@ fun TermImportScreen(
             onPreview = viewModel::showPreview,
             onEditText = viewModel::editText,
             onSeparatorChange = viewModel::setSeparator,
+            onUseCustom = viewModel::useCustomSeparators,
+            onCustomTermChange = viewModel::setCustomTerm,
+            onCustomRowChange = viewModel::setCustomRow,
             onJoinLooseLinesChange = viewModel::setJoinLooseLines,
             onKindChange = viewModel::setKind,
             onPolicyChange = viewModel::setPolicy,
@@ -107,6 +110,9 @@ private data class TermImportActions(
     val onPreview: () -> Unit,
     val onEditText: () -> Unit,
     val onSeparatorChange: (TermSeparator?) -> Unit,
+    val onUseCustom: () -> Unit,
+    val onCustomTermChange: (String) -> Unit,
+    val onCustomRowChange: (String) -> Unit,
     val onJoinLooseLinesChange: (Boolean) -> Unit,
     val onKindChange: (TransferKind) -> Unit,
     val onPolicyChange: (DuplicatePolicy) -> Unit,
@@ -116,7 +122,7 @@ private data class TermImportActions(
     val onRestart: () -> Unit
 ) {
     companion object {
-        val NONE = TermImportActions({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
+        val NONE = TermImportActions({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
     }
 }
 
@@ -297,12 +303,12 @@ private fun PreviewOptions(uiState: TermImportUiState, actions: TermImportAction
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             FilterChip(
-                selected = uiState.separator == null,
+                selected = !uiState.custom && uiState.separator == null,
                 onClick = { actions.onSeparatorChange(null) },
                 label = {
                     val found = uiState.usedSeparator
                     Text(
-                        text = if (uiState.separator == null && found != null) {
+                        text = if (!uiState.custom && uiState.separator == null && found != null) {
                             stringResource(R.string.import_separator_auto_found, separatorLabel(found))
                         } else {
                             stringResource(R.string.import_separator_auto)
@@ -312,12 +318,18 @@ private fun PreviewOptions(uiState: TermImportUiState, actions: TermImportAction
             )
             TermSeparator.entries.forEach { separator ->
                 FilterChip(
-                    selected = uiState.separator == separator,
+                    selected = !uiState.custom && uiState.separator == separator,
                     onClick = { actions.onSeparatorChange(separator) },
                     label = { Text(text = separatorLabel(separator)) }
                 )
             }
+            FilterChip(
+                selected = uiState.custom,
+                onClick = actions.onUseCustom,
+                label = { Text(text = stringResource(R.string.import_separator_custom)) }
+            )
         }
+        if (uiState.custom) CustomSeparatorFields(uiState = uiState, actions = actions)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -366,6 +378,40 @@ private fun PreviewOptions(uiState: TermImportUiState, actions: TermImportAction
         }
         HorizontalDivider(modifier = Modifier.padding(top = 8.dp))
     }
+}
+
+// The separators typed by the user: between the term and the definition, and between two elements
+@Composable
+private fun CustomSeparatorFields(uiState: TermImportUiState, actions: TermImportActions) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        OutlinedTextField(
+            value = uiState.customTerm,
+            onValueChange = actions.onCustomTermChange,
+            modifier = Modifier.weight(1f),
+            label = { Text(text = stringResource(R.string.import_custom_term_label)) },
+            singleLine = true,
+            textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace)
+        )
+        OutlinedTextField(
+            value = uiState.customRow,
+            onValueChange = actions.onCustomRowChange,
+            modifier = Modifier.weight(1f),
+            label = { Text(text = stringResource(R.string.import_custom_row_label)) },
+            placeholder = { Text(text = stringResource(R.string.import_custom_row_placeholder)) },
+            singleLine = true,
+            textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace)
+        )
+    }
+    Text(
+        text = stringResource(R.string.import_custom_info),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
 }
 
 @Composable

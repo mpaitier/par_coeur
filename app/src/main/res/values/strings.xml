@@ -394,6 +394,11 @@
     <string name="import_separator_semicolon">Point-virgule&#160;;</string>
     <string name="import_separator_colon">Deux-points&#160;:</string>
     <string name="import_separator_comma">Virgule ,</string>
+    <string name="import_separator_custom">Personnalisé</string>
+    <string name="import_custom_term_label">Terme / définition</string>
+    <string name="import_custom_row_label">Entre éléments</string>
+    <string name="import_custom_row_placeholder">Retour à la ligne</string>
+    <string name="import_custom_info">Les séparateurs sont pris tels quels, sur plusieurs caractères si besoin (par exemple «&#160;---&#160;» et «&#160;;&#160;» comme dans l’export Quizlet). Seul le premier séparateur terme / définition d’un élément compte. Sans séparateur entre éléments, un retour à la ligne sépare les éléments.</string>
     <string name="import_join_lines">Rattacher les lignes sans séparateur à la définition du dessus (exports Quizlet)</string>
     <plurals name="import_duplicates_title">
         <item quantity="one">%1$d doublon</item>

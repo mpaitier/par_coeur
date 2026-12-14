@@ -12,6 +12,10 @@ enum class TermSeparator(val char: Char) {
     COMMA(',')
 }
 
+// Separators typed by the user, of any length, like the custom ones of the
+// export of Quizlet. An empty row separator means a line break.
+data class CustomSeparators(val term: String, val row: String = "")
+
 // What a list fills in a chapter: definitions (term, text) or flashcards (question, answer)
 enum class TransferKind {
     DEFINITIONS,
@@ -38,8 +42,8 @@ enum class SkipReason {
 data class SkippedLine(val line: Int, val text: String, val reason: SkipReason)
 
 // separator is the one used to read the text: chosen by the user, named by
-// an Anki header or found in the text
-data class ParsedTermList(val separator: TermSeparator, val terms: List<ParsedTerm>, val skipped: List<SkippedLine>)
+// an Anki header or found in the text; null with custom separators
+data class ParsedTermList(val separator: TermSeparator?, val terms: List<ParsedTerm>, val skipped: List<SkippedLine>)
 
 // A definition or a flashcard already in the chapter
 data class ExistingTerm(val id: String, val term: String, val content: String)

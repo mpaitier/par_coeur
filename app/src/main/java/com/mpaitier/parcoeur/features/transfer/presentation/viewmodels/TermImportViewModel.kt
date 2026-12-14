@@ -17,6 +17,7 @@ import com.mpaitier.parcoeur.features.definition.domain.usecases.UpdateDefinitio
 import com.mpaitier.parcoeur.features.flashcard.domain.usecases.AddFlashcardUseCase
 import com.mpaitier.parcoeur.features.flashcard.domain.usecases.GetFlashcardsUseCase
 import com.mpaitier.parcoeur.features.flashcard.domain.usecases.UpdateFlashcardUseCase
+import com.mpaitier.parcoeur.features.transfer.domain.entities.CustomSeparators
 import com.mpaitier.parcoeur.features.transfer.domain.entities.DuplicatePolicy
 import com.mpaitier.parcoeur.features.transfer.domain.entities.ExistingTerm
 import com.mpaitier.parcoeur.features.transfer.domain.entities.ParsedTerm
@@ -62,6 +63,10 @@ private data class ImportForm(
     val text: String = "",
     // null: found in the text
     val separator: TermSeparator? = null,
+    // Separators typed by the user, used instead of separator when custom is true
+    val custom: Boolean = false,
+    val customTerm: String = "",
+    val customRow: String = "",
     val joinLooseLines: Boolean = false,
     val kind: TransferKind = TransferKind.DEFINITIONS,
     val policy: DuplicatePolicy = DuplicatePolicy.SKIP,
@@ -85,6 +90,9 @@ data class TermImportUiState(
     val separator: TermSeparator? = null,
     // The separator really used: the chosen one or the one found
     val usedSeparator: TermSeparator? = null,
+    val custom: Boolean = false,
+    val customTerm: String = "",
+    val customRow: String = "",
     val joinLooseLines: Boolean = false,
     val kind: TransferKind = TransferKind.DEFINITIONS,
     val policy: DuplicatePolicy = DuplicatePolicy.SKIP,
@@ -136,6 +144,9 @@ class TermImportViewModel(
             text = current.text,
             separator = current.separator,
             usedSeparator = current.parsed?.separator,
+            custom = current.custom,
+            customTerm = current.customTerm,
+            customRow = current.customRow,
             joinLooseLines = current.joinLooseLines,
             kind = current.kind,
             policy = current.policy,
@@ -174,7 +185,7 @@ class TermImportViewModel(
     fun showPreview() {
         val current = form.value
         viewModelScope.launch {
-            val parsed = parse(current.text, current.separator, current.joinLooseLines)
+            val parsed = parse(current)
             if (parsed.terms.isEmpty() && parsed.skipped.isEmpty()) {
                 form.update { it.copy(error = ImportError.NOTHING_FOUND) }
             } else {
@@ -186,7 +197,14 @@ class TermImportViewModel(
     // Back to the text, to correct it
     fun editText() = form.update { it.copy(step = ImportStep.INPUT, parsed = null, excluded = emptySet()) }
 
-    fun setSeparator(separator: TermSeparator?) = reparse { it.copy(separator = separator) }
+    fun setSeparator(separator: TermSeparator?) = reparse { it.copy(separator = separator, custom = false) }
+
+    // The last option of the separators: the user types them
+    fun useCustomSeparators() = reparse { it.copy(custom = true) }
+
+    fun setCustomTerm(separator: String) = reparse { it.copy(customTerm = separator) }
+
+    fun setCustomRow(separator: String) = reparse { it.copy(customRow = separator) }
 
     fun setJoinLooseLines(join: Boolean) = reparse { it.copy(joinLooseLines = join) }
 
@@ -215,8 +233,18 @@ class TermImportViewModel(
         }
     }
 
-    // A new list in the same chapter
-    fun restart() = form.update { ImportForm(kind = it.kind, policy = it.policy) }
+    // A new list in the same chapter, with the same choices
+    fun restart() = form.update {
+        ImportForm(
+            separator = it.separator,
+            custom = it.custom,
+            customTerm = it.customTerm,
+            customRow = it.customRow,
+            joinLooseLines = it.joinLooseLines,
+            kind = it.kind,
+            policy = it.policy
+        )
+    }
 
     // The options of the preview read the text again; the checked entries are reset
     private fun reparse(change: (ImportForm) -> ImportForm) {
@@ -224,13 +252,15 @@ class TermImportViewModel(
         form.value = current
         if (current.step != ImportStep.PREVIEW) return
         viewModelScope.launch {
-            val parsed = parse(current.text, current.separator, current.joinLooseLines)
+            val parsed = parse(current)
             form.update { it.copy(parsed = parsed, excluded = emptySet()) }
         }
     }
 
-    private suspend fun parse(text: String, separator: TermSeparator?, join: Boolean): ParsedTermList =
-        withContext(Dispatchers.Default) { parseTermList(text, separator, join) }
+    private suspend fun parse(input: ImportForm): ParsedTermList = withContext(Dispatchers.Default) {
+        val custom = if (input.custom) CustomSeparators(term = input.customTerm, row = input.customRow) else null
+        parseTermList(input.text, input.separator, input.joinLooseLines, custom)
+    }
 
     companion object {
         val Factory: ViewModelProvider.Factory = viewModelFactory {

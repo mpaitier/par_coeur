@@ -1,5 +1,6 @@
 package com.mpaitier.parcoeur.features.transfer.domain.usecases
 
+import com.mpaitier.parcoeur.features.transfer.domain.entities.CustomSeparators
 import com.mpaitier.parcoeur.features.transfer.domain.entities.ExportFormat
 import com.mpaitier.parcoeur.features.transfer.domain.entities.ParsedTerm
 import com.mpaitier.parcoeur.features.transfer.domain.entities.SkipReason
@@ -12,8 +13,12 @@ import org.junit.Test
 class ParseTermListUseCaseTest {
     private val parse = ParseTermListUseCase()
 
-    private fun entries(text: String, separator: TermSeparator? = null, join: Boolean = false): List<TermEntry> =
-        parse(text, separator, join).terms.map { it.entry }
+    private fun entries(
+        text: String,
+        separator: TermSeparator? = null,
+        join: Boolean = false,
+        custom: CustomSeparators? = null
+    ): List<TermEntry> = parse(text, separator, join, custom).terms.map { it.entry }
 
     @Test
     fun `one term per line, cut at the first separator only`() {
@@ -129,6 +134,34 @@ class ParseTermListUseCaseTest {
     @Test
     fun `a term starting with a hash is not a header`() {
         assertEquals(listOf(TermEntry("#Mitose", "division")), entries("#Mitose: division"))
+    }
+
+    @Test
+    fun `custom separators cut the elements first, then at the first term separator`() {
+        val text = "Os coxal ?---Ilion\nIschion\nPubis;Fémur ?---Os long --- et solide;" +
+            "\nTibia ?---Os de la jambe;Sans séparateur;"
+        val result = parse(text, custom = CustomSeparators(term = "---", row = ";"))
+
+        assertEquals(null, result.separator)
+        assertEquals(
+            listOf(
+                ParsedTerm(1, TermEntry("Os coxal ?", "Ilion\nIschion\nPubis")),
+                ParsedTerm(3, TermEntry("Fémur ?", "Os long --- et solide")),
+                ParsedTerm(4, TermEntry("Tibia ?", "Os de la jambe"))
+            ),
+            result.terms
+        )
+        assertEquals(listOf(SkippedLine(4, "Sans séparateur", SkipReason.NO_SEPARATOR)), result.skipped)
+    }
+
+    @Test
+    fun `without a row separator, custom separators cut at line breaks`() {
+        val custom = CustomSeparators(term = " = ")
+
+        assertEquals(
+            listOf(TermEntry("ADN", "molécule"), TermEntry("ARN", "copie\nsuite")),
+            entries("ADN = molécule\nARN = copie\nsuite", custom = custom, join = true)
+        )
     }
 
     @Test

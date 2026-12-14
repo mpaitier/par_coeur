@@ -1,5 +1,6 @@
 package com.mpaitier.parcoeur.features.transfer.domain.usecases
 
+import com.mpaitier.parcoeur.features.transfer.domain.entities.CustomSeparators
 import com.mpaitier.parcoeur.features.transfer.domain.entities.ParsedTerm
 import com.mpaitier.parcoeur.features.transfer.domain.entities.ParsedTermList
 import com.mpaitier.parcoeur.features.transfer.domain.entities.SkipReason
@@ -25,13 +26,18 @@ private const val QUOTE = '"'
 // - joinLooseLines: a line without separator continues the definition above
 //   it, as in the exports of Quizlet where long definitions are cut. Otherwise
 //   it is skipped, like a line without term or without definition.
+// - custom: separators typed by the user, used as they are. The elements are
+//   cut at each row separator (a line break when empty), then at the first
+//   term separator; quotes and headers are not read.
 class ParseTermListUseCase {
     operator fun invoke(
         text: String,
         separator: TermSeparator? = null,
-        joinLooseLines: Boolean = false
+        joinLooseLines: Boolean = false,
+        custom: CustomSeparators? = null
     ): ParsedTermList {
         val normalized = text.removePrefix(BYTE_ORDER_MARK.toString()).replace("\r\n", "\n").replace('\r', '\n')
+        if (custom != null) return parseCustom(normalized, custom, joinLooseLines)
         val header = readHeader(normalized)
         val chosen = separator ?: header.separator ?: detectSeparator(header.body)
         val records = splitRecords(header.body, chosen.char, firstLine = header.lineCount + 1)
@@ -73,6 +79,48 @@ class ParseTermListUseCase {
             }
         }
         return ParsedTermList(separator = chosen, terms = terms, skipped = skipped)
+    }
+
+    private fun parseCustom(text: String, custom: CustomSeparators, joinLooseLines: Boolean): ParsedTermList {
+        val rowSeparator = custom.row.ifEmpty { "\n" }
+        val terms = mutableListOf<ParsedTerm>()
+        val skipped = mutableListOf<SkippedLine>()
+        var canJoin = false
+        var line = 1
+        var start = 0
+        while (start <= text.length) {
+            val found = text.indexOf(rowSeparator, start)
+            val end = if (found < 0) text.length else found
+            val row = text.substring(start, end)
+            // Line of the first character of the element, after the line breaks that open it
+            val rowLine = line + row.takeWhile { it.isWhitespace() }.count { it == '\n' }
+            line += row.count { it == '\n' } + rowSeparator.count { it == '\n' }
+            start = end + rowSeparator.length
+
+            if (row.isBlank()) continue
+            val raw = row.trim()
+            val index = if (custom.term.isEmpty()) -1 else row.indexOf(custom.term)
+            if (index < 0) {
+                val last = terms.lastOrNull()
+                if (joinLooseLines && canJoin && last != null) {
+                    val content = last.entry.content + "\n" + raw
+                    terms[terms.lastIndex] = last.copy(entry = last.entry.copy(content = content))
+                } else {
+                    skipped.add(SkippedLine(rowLine, raw, SkipReason.NO_SEPARATOR))
+                    canJoin = false
+                }
+                continue
+            }
+            val term = row.substring(0, index).trim()
+            val content = row.substring(index + custom.term.length).trim()
+            canJoin = term.isNotEmpty() && content.isNotEmpty()
+            when {
+                term.isEmpty() -> skipped.add(SkippedLine(rowLine, raw, SkipReason.EMPTY_TERM))
+                content.isEmpty() -> skipped.add(SkippedLine(rowLine, raw, SkipReason.EMPTY_CONTENT))
+                else -> terms.add(ParsedTerm(rowLine, TermEntry(term, content)))
+            }
+        }
+        return ParsedTermList(separator = null, terms = terms, skipped = skipped)
     }
 
     // What the first lines of an Anki export tell, and the text after them
