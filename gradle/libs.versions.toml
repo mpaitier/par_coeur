@@ -14,7 +14,7 @@ googleServices = "4.6.0"
 firebaseBom = "35.3.0"
 credentials = "1.6.0"
 googleid = "1.2.1"
-coil = "3.3.0"
+coil = "3.7.0"
 
 [libraries]
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
