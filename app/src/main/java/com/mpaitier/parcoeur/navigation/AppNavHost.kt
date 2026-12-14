@@ -1,6 +1,7 @@
 package com.mpaitier.parcoeur.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -40,6 +41,8 @@ import com.mpaitier.parcoeur.features.transfer.presentation.screens.TermImportSc
 import com.mpaitier.parcoeur.features.year.domain.entities.YearPlace
 import com.mpaitier.parcoeur.features.year.domain.usecases.GetLastPlaceUseCase
 import com.mpaitier.parcoeur.features.year.presentation.screens.YearListScreen
+import com.mpaitier.parcoeur.shared.components.LocalMainMenu
+import com.mpaitier.parcoeur.shared.components.MainMenuActions
 import com.mpaitier.parcoeur.shared.components.rememberFloatingButtonsState
 import kotlinx.coroutines.delay
 
@@ -106,189 +109,206 @@ private fun AppNavGraph(signedIn: Boolean, needsTermsAcceptance: Boolean?, needs
         }
     }
 
-    NavHost(navController = navController, startDestination = startDestination) {
-        composable<Route.SignIn> {
-            SignInScreen(onSignUpClick = { navController.navigate(Route.SignUp) })
-        }
+    // The main menu on the screens that are none of its destinations
+    val mainMenu = remember(navController, floatingButtons) {
+        MainMenuActions(
+            floatingButtons = floatingButtons,
+            onCoursesClick = { navController.openCourses() },
+            onCalendarClick = { navController.openMainScreen(Route.Calendar) },
+            onLibraryClick = { navController.openMainScreen(Route.Library) },
+            onSettingsClick = { navController.openMainScreen(Route.Settings) }
+        )
+    }
 
-        composable<Route.SignUp> {
-            SignUpScreen(onBack = { navController.navigateUp() })
-        }
+    CompositionLocalProvider(LocalMainMenu provides mainMenu) {
+        NavHost(navController = navController, startDestination = startDestination) {
+            composable<Route.SignIn> {
+                SignInScreen(onSignUpClick = { navController.navigate(Route.SignUp) })
+            }
 
-        composable<Route.TermsAcceptance> {
-            TermsAcceptanceScreen()
-        }
+            composable<Route.SignUp> {
+                SignUpScreen(onBack = { navController.navigateUp() })
+            }
 
-        composable<Route.ProfileSetup> {
-            ProfileSetupScreen()
-        }
+            composable<Route.TermsAcceptance> {
+                TermsAcceptanceScreen()
+            }
 
-        composable<Route.YearList> {
-            YearListScreen(
-                onOpenPlace = { place -> navController.navigate(Route.CourseList(place.yearId, place.period)) },
-                onCalendarClick = { navController.openMainScreen(Route.Calendar) },
-                onLibraryClick = { navController.openMainScreen(Route.Library) },
-                onSettingsClick = { navController.openMainScreen(Route.Settings) },
-                floatingButtons = floatingButtons
-            )
-        }
+            composable<Route.ProfileSetup> {
+                ProfileSetupScreen()
+            }
 
-        composable<Route.CourseList> {
-            CourseListScreen(
-                onBack = { navController.popBackStack() },
-                onCourseClick = { courseId -> navController.navigate(Route.ChapterList(courseId)) },
-                onCalendarClick = { navController.openMainScreen(Route.Calendar) },
-                onLibraryClick = { navController.openMainScreen(Route.Library) },
-                onSettingsClick = { navController.openMainScreen(Route.Settings) },
-                floatingButtons = floatingButtons
-            )
-        }
-
-        // Main screens reached from the menu: going back always leads to the courses (or the years)
-        composable<Route.Calendar> {
-            CalendarScreen(
-                onCoursesClick = { navController.openCourses() },
-                onLibraryClick = { navController.openMainScreen(Route.Library) },
-                onSettingsClick = { navController.openMainScreen(Route.Settings) },
-                floatingButtons = floatingButtons
-            )
-        }
-
-        composable<Route.Library> {
-            LibraryScreen(
-                onCoursesClick = { navController.openCourses() },
-                onCalendarClick = { navController.openMainScreen(Route.Calendar) },
-                onSettingsClick = { navController.openMainScreen(Route.Settings) },
-                onOpenCourse = { courseId, place -> navController.openCopiedCourse(courseId, place) },
-                onOpenAuthor = { ownerId -> navController.navigate(Route.Author(ownerId)) },
-                floatingButtons = floatingButtons
-            )
-        }
-
-        composable<Route.Author> {
-            AuthorScreen(
-                onBack = { navController.navigateUp() },
-                onOpenCourse = { courseId, place -> navController.openCopiedCourse(courseId, place) }
-            )
-        }
-
-        composable<Route.Settings> {
-            SettingsScreen(
-                onCoursesClick = { navController.openCourses() },
-                onCalendarClick = { navController.openMainScreen(Route.Calendar) },
-                onLibraryClick = { navController.openMainScreen(Route.Library) },
-                onTermsClick = { navController.navigate(Route.Terms) },
-                floatingButtons = floatingButtons
-            )
-        }
-
-        composable<Route.Terms> {
-            TermsScreen(onBack = { navController.navigateUp() })
-        }
-
-        composable<Route.ChapterList> { backStackEntry ->
-            val courseId = backStackEntry.toRoute<Route.ChapterList>().courseId
-            CourseThemed(CourseColorSource.Course(courseId)) {
-                ChapterListScreen(
-                    onBack = { navController.navigateUp() },
-                    onChapterClick = { chapterId -> navController.navigate(Route.DefinitionList(chapterId)) },
-                    onDeadlinesClick = { navController.navigate(Route.DeadlineList(courseId)) },
-                    floatingButtons = floatingButtons,
-                    onStartExercises = { definitionIds ->
-                        navController.navigate(Route.Exercise.series(definitionIds))
-                    },
-                    onStartFlashcards = { flashcardIds ->
-                        navController.navigate(Route.FlashcardTraining.series(flashcardIds))
-                    }
+            composable<Route.YearList> {
+                YearListScreen(
+                    onOpenPlace = { place -> navController.navigate(Route.CourseList(place.yearId, place.period)) },
+                    onCalendarClick = { navController.openMainScreen(Route.Calendar) },
+                    onLibraryClick = { navController.openMainScreen(Route.Library) },
+                    onSettingsClick = { navController.openMainScreen(Route.Settings) },
+                    floatingButtons = floatingButtons
                 )
             }
-        }
 
-        composable<Route.DeadlineList> { backStackEntry ->
-            val courseId = backStackEntry.toRoute<Route.DeadlineList>().courseId
-            CourseThemed(CourseColorSource.Course(courseId)) {
-                DeadlineListScreen(onBack = { navController.navigateUp() }, floatingButtons = floatingButtons)
-            }
-        }
-
-        composable<Route.DefinitionList> { backStackEntry ->
-            val chapterId = backStackEntry.toRoute<Route.DefinitionList>().chapterId
-            CourseThemed(CourseColorSource.Chapter(chapterId)) {
-                DefinitionListScreen(
-                    onBack = { navController.navigateUp() },
-                    onAddDefinition = { navController.navigate(Route.DefinitionCreation(chapterId)) },
-                    onShowDefinition = { definitionId -> navController.navigate(Route.DefinitionDetail(definitionId)) },
-                    onAddFlashcard = { navController.navigate(Route.FlashcardEditor(chapterId)) },
-                    onShowFlashcard = { flashcardId -> navController.navigate(Route.FlashcardDetail(flashcardId)) },
-                    onImport = { flashcards -> navController.navigate(Route.TermImport(chapterId, flashcards)) },
-                    floatingButtons = floatingButtons,
-                    onStartExercises = { definitionIds ->
-                        navController.navigate(Route.Exercise.series(definitionIds))
-                    },
-                    onStartFlashcards = { flashcardIds ->
-                        navController.navigate(Route.FlashcardTraining.series(flashcardIds))
-                    }
+            composable<Route.CourseList> {
+                CourseListScreen(
+                    onBack = { navController.popBackStack() },
+                    onCourseClick = { courseId -> navController.navigate(Route.ChapterList(courseId)) },
+                    onCalendarClick = { navController.openMainScreen(Route.Calendar) },
+                    onLibraryClick = { navController.openMainScreen(Route.Library) },
+                    onSettingsClick = { navController.openMainScreen(Route.Settings) },
+                    floatingButtons = floatingButtons
                 )
             }
-        }
 
-        composable<Route.TermImport> { backStackEntry ->
-            val chapterId = backStackEntry.toRoute<Route.TermImport>().chapterId
-            CourseThemed(CourseColorSource.Chapter(chapterId)) {
-                TermImportScreen(onBack = { navController.navigateUp() })
-            }
-        }
-
-        composable<Route.DefinitionCreation> { backStackEntry ->
-            val chapterId = backStackEntry.toRoute<Route.DefinitionCreation>().chapterId
-            CourseThemed(CourseColorSource.Chapter(chapterId)) {
-                DefinitionCreationScreen(onBack = { navController.navigateUp() })
-            }
-        }
-
-        composable<Route.DefinitionDetail> { backStackEntry ->
-            val route = backStackEntry.toRoute<Route.DefinitionDetail>()
-            val definitionId = route.definitionId
-            CourseThemed(CourseColorSource.Definition(definitionId)) {
-                DefinitionDetailScreen(
-                    startEditing = route.startEditing,
-                    onBack = { navController.navigateUp() },
-                    onExercise = { navController.navigate(Route.Exercise(definitionId)) }
+            // Main screens reached from the menu: going back always leads to the courses (or the years)
+            composable<Route.Calendar> {
+                CalendarScreen(
+                    onCoursesClick = { navController.openCourses() },
+                    onLibraryClick = { navController.openMainScreen(Route.Library) },
+                    onSettingsClick = { navController.openMainScreen(Route.Settings) },
+                    floatingButtons = floatingButtons
                 )
             }
-        }
 
-        composable<Route.FlashcardEditor> { backStackEntry ->
-            val chapterId = backStackEntry.toRoute<Route.FlashcardEditor>().chapterId
-            CourseThemed(CourseColorSource.Chapter(chapterId)) {
-                FlashcardEditorScreen(onBack = { navController.navigateUp() })
-            }
-        }
-
-        composable<Route.FlashcardDetail> { backStackEntry ->
-            val flashcardId = backStackEntry.toRoute<Route.FlashcardDetail>().flashcardId
-            CourseThemed(CourseColorSource.Flashcard(flashcardId)) {
-                FlashcardDetailScreen(
-                    onBack = { navController.navigateUp() },
-                    onEdit = { chapterId ->
-                        navController.navigate(Route.FlashcardEditor(chapterId = chapterId, flashcardId = flashcardId))
-                    },
-                    onTrain = { navController.navigate(Route.FlashcardTraining(flashcardId)) }
+            composable<Route.Library> {
+                LibraryScreen(
+                    onCoursesClick = { navController.openCourses() },
+                    onCalendarClick = { navController.openMainScreen(Route.Calendar) },
+                    onSettingsClick = { navController.openMainScreen(Route.Settings) },
+                    onOpenCourse = { courseId, place -> navController.openCopiedCourse(courseId, place) },
+                    onOpenAuthor = { ownerId -> navController.navigate(Route.Author(ownerId)) },
+                    floatingButtons = floatingButtons
                 )
             }
-        }
 
-        composable<Route.FlashcardTraining> { backStackEntry ->
-            val flashcardId = backStackEntry.toRoute<Route.FlashcardTraining>().flashcardId
-            CourseThemed(CourseColorSource.Flashcard(flashcardId)) {
-                FlashcardTrainingScreen(onBack = { navController.navigateUp() })
+            composable<Route.Author> {
+                AuthorScreen(
+                    onBack = { navController.navigateUp() },
+                    onOpenCourse = { courseId, place -> navController.openCopiedCourse(courseId, place) }
+                )
             }
-        }
 
-        composable<Route.Exercise> { backStackEntry ->
-            val definitionId = backStackEntry.toRoute<Route.Exercise>().definitionId
-            CourseThemed(CourseColorSource.Definition(definitionId)) {
-                ExerciseScreen(onBack = { navController.navigateUp() })
+            composable<Route.Settings> {
+                SettingsScreen(
+                    onCoursesClick = { navController.openCourses() },
+                    onCalendarClick = { navController.openMainScreen(Route.Calendar) },
+                    onLibraryClick = { navController.openMainScreen(Route.Library) },
+                    onTermsClick = { navController.navigate(Route.Terms) },
+                    floatingButtons = floatingButtons
+                )
+            }
+
+            composable<Route.Terms> {
+                TermsScreen(onBack = { navController.navigateUp() })
+            }
+
+            composable<Route.ChapterList> { backStackEntry ->
+                val courseId = backStackEntry.toRoute<Route.ChapterList>().courseId
+                CourseThemed(CourseColorSource.Course(courseId)) {
+                    ChapterListScreen(
+                        onBack = { navController.navigateUp() },
+                        onChapterClick = { chapterId -> navController.navigate(Route.DefinitionList(chapterId)) },
+                        onDeadlinesClick = { navController.navigate(Route.DeadlineList(courseId)) },
+                        floatingButtons = floatingButtons,
+                        onStartExercises = { definitionIds ->
+                            navController.navigate(Route.Exercise.series(definitionIds))
+                        },
+                        onStartFlashcards = { flashcardIds ->
+                            navController.navigate(Route.FlashcardTraining.series(flashcardIds))
+                        }
+                    )
+                }
+            }
+
+            composable<Route.DeadlineList> { backStackEntry ->
+                val courseId = backStackEntry.toRoute<Route.DeadlineList>().courseId
+                CourseThemed(CourseColorSource.Course(courseId)) {
+                    DeadlineListScreen(onBack = { navController.navigateUp() }, floatingButtons = floatingButtons)
+                }
+            }
+
+            composable<Route.DefinitionList> { backStackEntry ->
+                val chapterId = backStackEntry.toRoute<Route.DefinitionList>().chapterId
+                CourseThemed(CourseColorSource.Chapter(chapterId)) {
+                    DefinitionListScreen(
+                        onBack = { navController.navigateUp() },
+                        onAddDefinition = { navController.navigate(Route.DefinitionCreation(chapterId)) },
+                        onShowDefinition = { definitionId ->
+                            navController.navigate(Route.DefinitionDetail(definitionId))
+                        },
+                        onAddFlashcard = { navController.navigate(Route.FlashcardEditor(chapterId)) },
+                        onShowFlashcard = { flashcardId -> navController.navigate(Route.FlashcardDetail(flashcardId)) },
+                        onImport = { flashcards -> navController.navigate(Route.TermImport(chapterId, flashcards)) },
+                        floatingButtons = floatingButtons,
+                        onStartExercises = { definitionIds ->
+                            navController.navigate(Route.Exercise.series(definitionIds))
+                        },
+                        onStartFlashcards = { flashcardIds ->
+                            navController.navigate(Route.FlashcardTraining.series(flashcardIds))
+                        }
+                    )
+                }
+            }
+
+            composable<Route.TermImport> { backStackEntry ->
+                val chapterId = backStackEntry.toRoute<Route.TermImport>().chapterId
+                CourseThemed(CourseColorSource.Chapter(chapterId)) {
+                    TermImportScreen(onBack = { navController.navigateUp() })
+                }
+            }
+
+            composable<Route.DefinitionCreation> { backStackEntry ->
+                val chapterId = backStackEntry.toRoute<Route.DefinitionCreation>().chapterId
+                CourseThemed(CourseColorSource.Chapter(chapterId)) {
+                    DefinitionCreationScreen(onBack = { navController.navigateUp() })
+                }
+            }
+
+            composable<Route.DefinitionDetail> { backStackEntry ->
+                val route = backStackEntry.toRoute<Route.DefinitionDetail>()
+                val definitionId = route.definitionId
+                CourseThemed(CourseColorSource.Definition(definitionId)) {
+                    DefinitionDetailScreen(
+                        startEditing = route.startEditing,
+                        onBack = { navController.navigateUp() },
+                        onExercise = { navController.navigate(Route.Exercise(definitionId)) }
+                    )
+                }
+            }
+
+            composable<Route.FlashcardEditor> { backStackEntry ->
+                val chapterId = backStackEntry.toRoute<Route.FlashcardEditor>().chapterId
+                CourseThemed(CourseColorSource.Chapter(chapterId)) {
+                    FlashcardEditorScreen(onBack = { navController.navigateUp() })
+                }
+            }
+
+            composable<Route.FlashcardDetail> { backStackEntry ->
+                val flashcardId = backStackEntry.toRoute<Route.FlashcardDetail>().flashcardId
+                CourseThemed(CourseColorSource.Flashcard(flashcardId)) {
+                    FlashcardDetailScreen(
+                        onBack = { navController.navigateUp() },
+                        onEdit = { chapterId ->
+                            navController.navigate(
+                                Route.FlashcardEditor(chapterId = chapterId, flashcardId = flashcardId)
+                            )
+                        },
+                        onTrain = { navController.navigate(Route.FlashcardTraining(flashcardId)) }
+                    )
+                }
+            }
+
+            composable<Route.FlashcardTraining> { backStackEntry ->
+                val flashcardId = backStackEntry.toRoute<Route.FlashcardTraining>().flashcardId
+                CourseThemed(CourseColorSource.Flashcard(flashcardId)) {
+                    FlashcardTrainingScreen(onBack = { navController.navigateUp() })
+                }
+            }
+
+            composable<Route.Exercise> { backStackEntry ->
+                val definitionId = backStackEntry.toRoute<Route.Exercise>().definitionId
+                CourseThemed(CourseColorSource.Definition(definitionId)) {
+                    ExerciseScreen(onBack = { navController.navigateUp() })
+                }
             }
         }
     }

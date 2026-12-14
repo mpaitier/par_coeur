@@ -75,6 +75,7 @@ import com.mpaitier.parcoeur.shared.components.FloatingButtonsState
 import com.mpaitier.parcoeur.shared.components.InlineCreationCard
 import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
 import com.mpaitier.parcoeur.shared.components.TextInputDialog
+import com.mpaitier.parcoeur.shared.components.mainMenuItemsFromHere
 import java.time.LocalDate
 
 private const val NEW_CHAPTER_KEY = "new-chapter"
@@ -330,7 +331,8 @@ private fun ChapterListContent(
                         onClick = { showGames = true }
                     )
                 ),
-                modifier = Modifier.padding(padding)
+                modifier = Modifier.padding(padding),
+                menuItems = mainMenuItemsFromHere()
             )
         }
     }

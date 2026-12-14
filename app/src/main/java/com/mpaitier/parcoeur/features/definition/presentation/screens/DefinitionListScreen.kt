@@ -57,6 +57,7 @@ import com.mpaitier.parcoeur.shared.components.FloatingButtonSpec
 import com.mpaitier.parcoeur.shared.components.FloatingButtons
 import com.mpaitier.parcoeur.shared.components.FloatingButtonsState
 import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
+import com.mpaitier.parcoeur.shared.components.mainMenuItemsFromHere
 import kotlinx.coroutines.launch
 
 // Screen of a chapter: its definitions, and its flashcards in the next tab
@@ -213,7 +214,8 @@ private fun DefinitionListContent(
                         onClick = { showGames = true }
                     )
                 ),
-                modifier = Modifier.padding(padding)
+                modifier = Modifier.padding(padding),
+                menuItems = mainMenuItemsFromHere()
             )
         }
     }

@@ -56,6 +56,8 @@ import com.mpaitier.parcoeur.features.image.presentation.components.ImageEditorS
 import com.mpaitier.parcoeur.features.image.presentation.components.ImageInputListSaver
 import com.mpaitier.parcoeur.features.image.presentation.components.imageErrorMessage
 import com.mpaitier.parcoeur.features.image.presentation.components.toImageInputs
+import com.mpaitier.parcoeur.shared.components.FloatingButtonsClearance
+import com.mpaitier.parcoeur.shared.components.MainMenuFloatingButton
 import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
 import com.mpaitier.parcoeur.shared.components.markdown.MarkdownTextField
 
@@ -249,7 +251,7 @@ private fun FlashcardEditorContent(
                 .fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
-                .padding(16.dp),
+                .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = FloatingButtonsClearance),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             lastAdded?.let {
@@ -320,6 +322,7 @@ private fun FlashcardEditorContent(
                 }
             }
         }
+        MainMenuFloatingButton(modifier = Modifier.padding(padding))
     }
 }
 

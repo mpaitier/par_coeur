@@ -6,12 +6,13 @@ Les changements notables de chaque version. Le format suit [Keep a Changelog](ht
 
 ## [0.4.0-beta.2] - 2026-12-14
 
-Ordre des séries d'exercices.
+Ordre des séries d'exercices et menu sur tous les écrans.
 
 ### Modifié
 
 - Exercice : choisir « Une au hasard » ou « Toutes » ne lance plus la série tout de suite. On choisit d'abord, puis on appuie sur « Lancer », à côté d'« Annuler ».
 - Pour une série de toutes les définitions ou de toutes les flashcards, on choisit l'ordre : aléatoire, ordre de création (les plus anciennes d'abord) ou ordre alphabétique.
+- Le bouton du menu est sur tous les écrans, plus seulement sur les cours, le calendrier, la librairie et les paramètres. Depuis un chapitre, une définition, une flashcard ou un exercice, on rejoint directement la librairie ou un autre écran principal ; le retour ramène ensuite aux cours.
 
 ### Ajouté
 

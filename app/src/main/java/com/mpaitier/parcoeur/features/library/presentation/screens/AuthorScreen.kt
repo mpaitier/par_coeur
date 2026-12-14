@@ -62,6 +62,8 @@ import com.mpaitier.parcoeur.features.year.domain.entities.YearPlace
 import com.mpaitier.parcoeur.shared.components.AppDropdownMenu
 import com.mpaitier.parcoeur.shared.components.AppMenuItem
 import com.mpaitier.parcoeur.shared.components.EmptyState
+import com.mpaitier.parcoeur.shared.components.FloatingButtonsClearance
+import com.mpaitier.parcoeur.shared.components.MainMenuFloatingButton
 import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
 
 private enum class AuthorDialog { NONE, REPORT, BLOCK }
@@ -132,6 +134,7 @@ fun AuthorScreen(
                 onAdd = { entry -> copying = entry }
             )
         }
+        MainMenuFloatingButton(modifier = Modifier.padding(padding))
     }
 
     copying?.let { entry ->
@@ -240,7 +243,7 @@ private fun ProfileLevel(
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 32.dp),
+        contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = FloatingButtonsClearance),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         item(key = "header") {
@@ -284,7 +287,7 @@ private fun CourseLevel(
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 32.dp),
+        contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = FloatingButtonsClearance),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         item(key = "header") {
@@ -324,7 +327,7 @@ private fun ChapterLevel(
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 32.dp),
+        contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = FloatingButtonsClearance),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         item(key = "header") {
