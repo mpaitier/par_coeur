@@ -4,6 +4,17 @@ Les changements notables de chaque version. Le format suit [Keep a Changelog](ht
 
 ## [Non publié]
 
+## [0.4.0-beta.1] - 2026-12-14
+
+Import et export de listes de définitions et de flashcards.
+
+### Ajouté
+
+- Import d'une liste dans un chapitre, depuis le menu du chapitre : texte collé ou fichier (CSV, texte, exports de Quizlet et d'Anki), une ligne par élément avec une tabulation, un point-virgule, deux-points ou une virgule entre le terme et la définition. Le séparateur est trouvé tout seul ou choisi à la main, et une définition sur plusieurs lignes se met entre guillemets.
+- Aperçu avant l'import : définitions ou flashcards, une case par élément, les lignes ignorées avec leur numéro et la raison. Les lignes sans séparateur peuvent compléter la définition du dessus, pour les exports de Quizlet.
+- Les termes déjà présents dans le chapitre ou deux fois dans la liste sont signalés. On choisit de les ignorer, de remplacer la définition existante (la progression et les images sont gardées) ou de garder les deux.
+- Export d'un chapitre en CSV (Excel, LibreOffice) ou en texte avec tabulations (Quizlet, Anki), en fichier ou en texte à copier depuis le partage. Un cours s'exporte en ZIP avec un fichier par chapitre. Un fichier exporté se réimporte à l'identique.
+
 ## [0.3.0-beta.1] - 2026-12-14
 
 Préparation du Play Store : modération de la librairie, pages utilisateur et abonnements, paramètres regroupés et sauvegarde du compte.
@@ -119,7 +130,8 @@ Première version, sans compte : les données sont enregistrées dans le télép
 - Menu principal (cours, calendrier, paramètres).
 - CI GitHub Actions (ktlint, lint, tests) et release signée sur chaque tag.
 
-[Non publié]: https://github.com/mpaitier/par_coeur/compare/v0.3.0-beta.1...main
+[Non publié]: https://github.com/mpaitier/par_coeur/compare/v0.4.0-beta.1...main
+[0.4.0-beta.1]: https://github.com/mpaitier/par_coeur/compare/v0.3.0-beta.1...v0.4.0-beta.1
 [0.3.0-beta.1]: https://github.com/mpaitier/par_coeur/compare/v0.2.0-beta.3...v0.3.0-beta.1
 [0.2.0-beta.3]: https://github.com/mpaitier/par_coeur/compare/v0.2.0-beta.2...v0.2.0-beta.3
 [0.2.0-beta.2]: https://github.com/mpaitier/par_coeur/compare/v0.2.0-beta.1...v0.2.0-beta.2

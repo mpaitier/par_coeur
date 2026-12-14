@@ -21,6 +21,7 @@ Le plus utile est de s'en servir pour de vrai, avec ses propres cours. Si vous v
 - [ ] Créer un cours, lui choisir une couleur, ajouter des profs
 - [ ] Créer deux ou trois chapitres, essayer la numérotation automatique et les différents tris
 - [ ] Ajouter une dizaine de définitions, dont plusieurs à la suite
+- [ ] Importer une liste dans un chapitre (texte collé, CSV ou export de Quizlet ou d'Anki), puis exporter le chapitre et réimporter le fichier
 - [ ] Faire monter une définition jusqu'à la feuille blanche
 - [ ] Lancer un exercice depuis un cours, avec une plage de niveaux, puis une série complète jusqu'au récapitulatif
 - [ ] Créer des flashcards dans un chapitre, les trier, puis s'entraîner dessus en glissant les cartes pour se noter

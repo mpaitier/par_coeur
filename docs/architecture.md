@@ -50,6 +50,7 @@ Une feature ne contient que les couches dont elle a besoin : `calendar` n'a que 
 | `color` | couleurs récentes du sélecteur |
 | `library` | fiches de recherche, recherche et copie des éléments partagés |
 | `backup` | export du compte en JSON ou en ZIP, import d'une sauvegarde |
+| `transfer` | import d'une liste dans un chapitre, export d'un chapitre ou d'un cours en CSV ou en texte |
 
 ## Règle de dépendance
 
