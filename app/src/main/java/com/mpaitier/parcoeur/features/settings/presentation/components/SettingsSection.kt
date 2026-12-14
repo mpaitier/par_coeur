@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -54,13 +55,37 @@ fun SettingsInfo(text: String, modifier: Modifier = Modifier) {
     }
 }
 
-// Scrollable content of one tab, with room at the bottom for the floating buttons
+// Sections of one part of a tab (Appearance, Profile...), with side margins
 @Composable
 fun SettingsTabContent(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = 16.dp, end = 16.dp, bottom = 96.dp),
+            .padding(horizontal = 16.dp),
         content = content
+    )
+}
+
+// Scrollable content of one tab, which groups several parts, with room at the
+// bottom for the floating buttons
+@Composable
+fun SettingsGroup(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(bottom = 96.dp),
+        content = content
+    )
+}
+
+// Title of one part of a tab. Every part but the first is separated from the
+// previous one by a line across the whole screen.
+@Composable
+fun SettingsPartTitle(title: String, first: Boolean = false) {
+    if (!first) HorizontalDivider(modifier = Modifier.padding(top = 32.dp))
+    Text(
+        text = title,
+        modifier = Modifier.padding(start = 24.dp, top = if (first) 16.dp else 24.dp, end = 24.dp),
+        style = MaterialTheme.typography.headlineSmall
     )
 }

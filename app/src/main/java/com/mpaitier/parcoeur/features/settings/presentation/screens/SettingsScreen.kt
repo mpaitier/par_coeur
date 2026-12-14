@@ -31,6 +31,8 @@ import com.mpaitier.parcoeur.features.settings.domain.entities.AppSettings
 import com.mpaitier.parcoeur.features.settings.domain.entities.ThemeMode
 import com.mpaitier.parcoeur.features.settings.presentation.components.AppearanceTab
 import com.mpaitier.parcoeur.features.settings.presentation.components.NotificationsTab
+import com.mpaitier.parcoeur.features.settings.presentation.components.SettingsGroup
+import com.mpaitier.parcoeur.features.settings.presentation.components.SettingsPartTitle
 import com.mpaitier.parcoeur.features.settings.presentation.viewmodels.SettingsViewModel
 import com.mpaitier.parcoeur.shared.components.FloatingButtonsState
 import com.mpaitier.parcoeur.shared.components.MainDestination
@@ -40,12 +42,15 @@ import com.mpaitier.parcoeur.shared.components.mainMenuItems
 import com.mpaitier.parcoeur.shared.components.rememberNotificationPermissionRequest
 import kotlinx.coroutines.launch
 
+// Three tabs, each grouping parts that keep their own title
 private enum class SettingsTab(@StringRes val title: Int) {
-    APPEARANCE(R.string.settings_appearance),
-    NOTIFICATIONS(R.string.settings_notifications),
-    PROFILE(R.string.settings_profile),
-    PRIVACY(R.string.settings_privacy),
+    // Appearance, notifications and vibrations
+    PREFERENCES(R.string.settings_preferences),
+
+    // Profile, account
     ACCOUNT(R.string.settings_account),
+
+    // Help and feedback, privacy
     HELP(R.string.settings_help)
 }
 
@@ -78,7 +83,7 @@ fun SettingsScreen(
     )
 }
 
-// One tab per subject; the tabs can be chosen above or swiped
+// The tabs can be chosen above or swiped
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SettingsContent(
@@ -119,27 +124,31 @@ private fun SettingsContent(
                         .fillMaxSize()
                         .verticalScroll(rememberScrollState())
                     when (tabs[page]) {
-                        SettingsTab.APPEARANCE -> AppearanceTab(
-                            themeMode = settings.themeMode,
-                            onThemeModeChange = onThemeModeChange,
-                            modifier = pageModifier
-                        )
+                        SettingsTab.PREFERENCES -> SettingsGroup(modifier = pageModifier) {
+                            SettingsPartTitle(title = stringResource(R.string.settings_appearance), first = true)
+                            AppearanceTab(themeMode = settings.themeMode, onThemeModeChange = onThemeModeChange)
+                            SettingsPartTitle(title = stringResource(R.string.settings_notifications))
+                            NotificationsTab(
+                                notificationsEnabled = settings.notificationsEnabled,
+                                onNotificationsChange = onNotificationsChange,
+                                vibrationsEnabled = settings.vibrationsEnabled,
+                                onVibrationsChange = onVibrationsChange
+                            )
+                        }
 
-                        SettingsTab.NOTIFICATIONS -> NotificationsTab(
-                            notificationsEnabled = settings.notificationsEnabled,
-                            onNotificationsChange = onNotificationsChange,
-                            vibrationsEnabled = settings.vibrationsEnabled,
-                            onVibrationsChange = onVibrationsChange,
-                            modifier = pageModifier
-                        )
+                        SettingsTab.ACCOUNT -> SettingsGroup(modifier = pageModifier) {
+                            SettingsPartTitle(title = stringResource(R.string.settings_profile), first = true)
+                            ProfileTab()
+                            SettingsPartTitle(title = stringResource(R.string.settings_account))
+                            AccountTab()
+                        }
 
-                        SettingsTab.PROFILE -> ProfileTab(modifier = pageModifier)
-
-                        SettingsTab.PRIVACY -> PrivacyTab(onTermsClick = onTermsClick, modifier = pageModifier)
-
-                        SettingsTab.ACCOUNT -> AccountTab(modifier = pageModifier)
-
-                        SettingsTab.HELP -> HelpTab(modifier = pageModifier)
+                        SettingsTab.HELP -> SettingsGroup(modifier = pageModifier) {
+                            SettingsPartTitle(title = stringResource(R.string.settings_help), first = true)
+                            HelpTab()
+                            SettingsPartTitle(title = stringResource(R.string.settings_privacy))
+                            PrivacyTab(onTermsClick = onTermsClick)
+                        }
                     }
                 }
             }

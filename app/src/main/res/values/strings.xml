@@ -26,6 +26,7 @@
 
     <!-- Settings -->
     <string name="settings_title">Paramètres</string>
+    <string name="settings_preferences">Préférences</string>
     <string name="settings_appearance">Apparence</string>
     <string name="settings_theme_system">Comme le téléphone</string>
     <string name="settings_theme_light">Clair</string>
@@ -369,7 +370,7 @@
     <string name="library_block_author">Bloquer l’auteur</string>
     <string name="library_author_blocked">%1$s est bloqué, ses contenus n’apparaissent plus.</string>
     <string name="block_title">Bloquer %1$s&#160;?</string>
-    <string name="block_message">Ses cours, chapitres, définitions et flashcards n’apparaîtront plus dans tes recherches. Il n’est pas prévenu, et tu peux le débloquer quand tu veux dans les paramètres, onglet Confidentialité.</string>
+    <string name="block_message">Ses cours, chapitres, définitions et flashcards n’apparaîtront plus dans tes recherches. Il n’est pas prévenu, et tu peux le débloquer quand tu veux dans les paramètres, onglet Aide, partie Confidentialité.</string>
     <string name="block_confirm">Bloquer</string>
     <string name="settings_privacy">Confidentialité</string>
     <string name="privacy_blocked_section">Auteurs bloqués</string>
