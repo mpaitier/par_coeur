@@ -10,7 +10,7 @@ Ordre des séries d'exercices.
 
 ### Modifié
 
-- Exercice : choisir « Une au hasard » ou « Toutes » ne lance plus la série tout de suite. On choisit d'abord, puis on appuie sur « Lancer ».
+- Exercice : choisir « Une au hasard » ou « Toutes » ne lance plus la série tout de suite. On choisit d'abord, puis on appuie sur « Lancer », à côté d'« Annuler ».
 - Pour une série de toutes les définitions ou de toutes les flashcards, on choisit l'ordre : aléatoire, ordre de création (les plus anciennes d'abord) ou ordre alphabétique.
 
 ### Ajouté

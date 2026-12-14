@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -89,8 +90,8 @@ data class FlashcardGameActions(
 // there is nothing to choose and chapters stays empty.
 // count gives how many definitions a filter keeps; onStart receives the
 // filter and the series chosen. On each tab, the user picks one item at random
-// or all of them, then their order, and only the start button launches the
-// series.
+// or all of them, then their order, and only the start button, next to the
+// cancel button, launches the series.
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun GamesDialog(
@@ -114,12 +115,26 @@ fun GamesDialog(
     var clozeOrder by rememberSaveable { mutableStateOf(ExerciseOrder.RANDOM) }
     var flashcardAll by rememberSaveable { mutableStateOf(true) }
     var flashcardOrder by rememberSaveable { mutableStateOf(ExerciseOrder.RANDOM) }
+    val clozeChoice = SeriesChoice(
+        all = clozeAll,
+        order = clozeOrder,
+        onAllChange = { clozeAll = it },
+        onOrderChange = { clozeOrder = it }
+    )
+    val flashcardChoice = SeriesChoice(
+        all = flashcardAll,
+        order = flashcardOrder,
+        onAllChange = { flashcardAll = it },
+        onOrderChange = { flashcardOrder = it }
+    )
     val chapterIds = chapters.takeIf { it.isNotEmpty() }?.map { it.id }?.filterNot { it in excluded }?.toSet()
     val filter = ExerciseFilter(from = Levels[from], to = Levels[to], chapterIds = chapterIds)
     val flashcardFilter = FlashcardFilter(
         statuses = FlashcardStatus.entries.filterNot { it.name in excludedStatuses }.toSet(),
         chapterIds = chapterIds
     )
+    val clozeMatching = count(filter)
+    val flashcardMatching = flashcards.count(flashcardFilter)
 
     Dialog(onDismissRequest = onDismiss) {
         Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
@@ -192,33 +207,21 @@ fun GamesDialog(
                     when (tab) {
                         GamesTab.CLOZE -> ClozeGame(
                             filter = filter,
-                            matching = count(filter),
+                            matching = clozeMatching,
                             onRangeChange = { start, end ->
                                 from = start
                                 to = end
                             },
-                            choice = SeriesChoice(
-                                all = clozeAll,
-                                order = clozeOrder,
-                                onAllChange = { clozeAll = it },
-                                onOrderChange = { clozeOrder = it }
-                            ),
-                            onStart = { series -> onStart(filter, series) }
+                            choice = clozeChoice
                         )
 
                         GamesTab.FLASHCARDS -> FlashcardGame(
                             filter = flashcardFilter,
-                            matching = flashcards.count(flashcardFilter),
+                            matching = flashcardMatching,
                             onStatusToggle = { status ->
                                 if (!excludedStatuses.remove(status.name)) excludedStatuses.add(status.name)
                             },
-                            choice = SeriesChoice(
-                                all = flashcardAll,
-                                order = flashcardOrder,
-                                onAllChange = { flashcardAll = it },
-                                onOrderChange = { flashcardOrder = it }
-                            ),
-                            onStart = { series -> flashcards.onStart(flashcardFilter, series) }
+                            choice = flashcardChoice
                         )
 
                         GamesTab.MORE -> Text(
@@ -228,13 +231,28 @@ fun GamesDialog(
                         )
                     }
                 }
-                TextButton(
-                    onClick = onDismiss,
+                // The start button of the open tab, none on the tab of the exercises to come
+                Row(
                     modifier = Modifier
                         .align(Alignment.End)
-                        .padding(horizontal = 16.dp)
+                        .padding(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(text = stringResource(R.string.action_cancel))
+                    TextButton(onClick = onDismiss) {
+                        Text(text = stringResource(R.string.action_cancel))
+                    }
+                    when (tab) {
+                        GamesTab.CLOZE -> StartButton(enabled = clozeMatching > 0) {
+                            onStart(filter, clozeChoice.series)
+                        }
+
+                        GamesTab.FLASHCARDS -> StartButton(enabled = flashcardMatching > 0) {
+                            flashcards.onStart(flashcardFilter, flashcardChoice.series)
+                        }
+
+                        GamesTab.MORE -> Unit
+                    }
                 }
             }
         }
@@ -260,8 +278,7 @@ private fun ClozeGame(
     filter: ExerciseFilter,
     matching: Int,
     onRangeChange: (from: Int, to: Int) -> Unit,
-    choice: SeriesChoice,
-    onStart: (ExerciseSeries) -> Unit
+    choice: SeriesChoice
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
@@ -283,12 +300,7 @@ private fun ClozeGame(
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.primary
         )
-        SeriesPicker(
-            oneLabel = stringResource(R.string.games_one_random),
-            choice = choice,
-            enabled = matching > 0,
-            onStart = onStart
-        )
+        SeriesPicker(oneLabel = stringResource(R.string.games_one_random), choice = choice)
     }
 }
 
@@ -300,8 +312,7 @@ private fun FlashcardGame(
     filter: FlashcardFilter,
     matching: Int,
     onStatusToggle: (FlashcardStatus) -> Unit,
-    choice: SeriesChoice,
-    onStart: (ExerciseSeries) -> Unit
+    choice: SeriesChoice
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
@@ -338,12 +349,7 @@ private fun FlashcardGame(
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.primary
         )
-        SeriesPicker(
-            oneLabel = stringResource(R.string.games_flashcards_one),
-            choice = choice,
-            enabled = matching > 0,
-            onStart = onStart
-        )
+        SeriesPicker(oneLabel = stringResource(R.string.games_flashcards_one), choice = choice)
     }
 }
 
@@ -488,10 +494,10 @@ private class SeriesChoice(
 }
 
 // One item at random or all of them, then, for all of them, their order. The
-// series starts only with the button at the bottom.
+// series starts only with the start button of the dialog.
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun SeriesPicker(oneLabel: String, choice: SeriesChoice, enabled: Boolean, onStart: (ExerciseSeries) -> Unit) {
+private fun SeriesPicker(oneLabel: String, choice: SeriesChoice) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         ChoiceChip(
             label = oneLabel,
@@ -519,8 +525,16 @@ private fun SeriesPicker(oneLabel: String, choice: SeriesChoice, enabled: Boolea
             }
         }
     }
-    Button(onClick = { onStart(choice.series) }, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
-        Icon(painter = painterResource(R.drawable.ic_play_arrow), contentDescription = null)
+}
+
+@Composable
+private fun StartButton(enabled: Boolean, onClick: () -> Unit) {
+    Button(onClick = onClick, enabled = enabled) {
+        Icon(
+            painter = painterResource(R.drawable.ic_play_arrow),
+            contentDescription = null,
+            modifier = Modifier.size(18.dp)
+        )
         Box(modifier = Modifier.width(8.dp))
         Text(text = stringResource(R.string.games_start))
     }
