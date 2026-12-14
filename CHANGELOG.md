@@ -4,6 +4,17 @@ Les changements notables de chaque version. Le format suit [Keep a Changelog](ht
 
 ## [Non publié]
 
+### Ajouté
+
+- Sauvegarde du compte dans les paramètres, onglet Compte. L'export est préparé sur le téléphone puis envoyé où l'on veut (mail, Drive, Fichiers…). En ZIP, il range un dossier par année et semestre, un par cours, et pour chaque chapitre un fichier de définitions et un de flashcards, avec les échéances et les images envoyées. En JSON, c'est un seul fichier plus léger.
+- Import d'une sauvegarde ZIP ou JSON : son contenu s'ajoute à ce qui existe déjà, progression comprise, sans rien remplacer. Les cours importés ne sont pas publiés. Les images d'un ZIP sont envoyées à nouveau tant que la limite le permet.
+- Un bouton (i) à côté des images explique comment héberger une image ailleurs (Postimages, ImgBB) et coller son lien direct.
+
+### Modifié
+
+- Chaque compte peut envoyer jusqu'à 50 images depuis le téléphone, au lieu de 30.
+- Les paramètres passent de sept onglets à trois : Préférences (apparence, notifications), Compte (profil, sauvegarde, compte) et Aide (aide, confidentialité). Chaque partie garde son titre, séparée de la suivante par un trait.
+
 ## [0.3.0-beta.1] - 2026-12-13
 
 Préparation du Play Store : modération de la librairie, pages utilisateur et abonnements.

@@ -71,7 +71,9 @@ Un cours, un chapitre ou une définition peut être rendu public. Un élément n
 
 La connexion se fait par e-mail et mot de passe ou avec Google, et un compte Google peut aussi se voir ajouter un mot de passe. Les données sont dans Firestore avec un cache local : l'app fonctionne hors ligne et rattrape ses écritures au retour du réseau. La progression est propre à chaque utilisateur, donc un cours copié depuis la librairie repart de zéro.
 
-Les paramètres sont rangés en onglets : apparence (thème clair, sombre ou celui du téléphone), notifications, profil (nom d'utilisateur unique, école et promo, affichés avec les cours partagés) et compte (vérification de l'adresse, changement de mot de passe, déconnexion, suppression du compte avec toutes ses données).
+Les paramètres tiennent en trois onglets. Préférences regroupe l'apparence (thème clair, sombre ou celui du téléphone) et les notifications. Compte regroupe le profil (nom d'utilisateur unique, école et promo, affichés avec les cours partagés), la sauvegarde et le compte (vérification de l'adresse, changement de mot de passe, déconnexion, suppression du compte avec toutes ses données). Aide regroupe les retours sur l'app et la confidentialité.
+
+La sauvegarde exporte tout le compte en ZIP ou en JSON, pour en garder une copie hors de Firebase, et réimporte un de ces fichiers à côté des données existantes. Le format est décrit dans [docs/sauvegarde.md](docs/sauvegarde.md).
 
 ## Stack
 
@@ -130,6 +132,7 @@ Le fichier s'ouvre et se modifie dans VS Code avec l'extension [Draw.io Integrat
 - [Contribuer](CONTRIBUTING.md) : branches, commits, vérifications et releases
 - [Journal des modifications](CHANGELOG.md) : ce qui change d'une version à l'autre
 - [Visuels du README](docs/screenshots/raw/README.md) : captures à fournir et génération des images
+- [Sauvegarde](docs/sauvegarde.md) : contenu du ZIP et du JSON, et ce que fait un import
 - [Politique de confidentialité](docs/confidentialite.md) : données enregistrées, partage et suppression du compte
 - [Tester la beta](docs/beta-testeurs.md) : installation, points à tester et signalement des bugs
 
