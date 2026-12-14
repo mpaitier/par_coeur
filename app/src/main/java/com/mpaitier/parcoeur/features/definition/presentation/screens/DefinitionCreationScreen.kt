@@ -44,6 +44,8 @@ import com.mpaitier.parcoeur.features.image.presentation.components.imageErrorMe
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningLevel
 import com.mpaitier.parcoeur.features.learning.presentation.components.LevelTimeline
 import com.mpaitier.parcoeur.features.learning.presentation.components.lastPracticeLabel
+import com.mpaitier.parcoeur.shared.components.FloatingButtonsClearance
+import com.mpaitier.parcoeur.shared.components.MainMenuFloatingButton
 import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
 
 private const val PREVIEW_ALPHA = 0.5f
@@ -158,7 +160,7 @@ private fun DefinitionCreationContent(
                 .fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
-                .padding(16.dp),
+                .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = FloatingButtonsClearance),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             lastAdded?.let {
@@ -194,6 +196,7 @@ private fun DefinitionCreationContent(
                 )
             }
         }
+        MainMenuFloatingButton(modifier = Modifier.padding(padding))
     }
 }
 

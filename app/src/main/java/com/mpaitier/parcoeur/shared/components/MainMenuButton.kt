@@ -14,6 +14,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -141,10 +142,11 @@ private class MenuEntryShape(private val iconFirst: Boolean) : Shape {
 }
 
 // The destinations of the main menu, in the same order on every screen.
-// Choosing the current screen only closes the menu.
+// Choosing the current screen only closes the menu; current is null on the
+// screens that are none of the destinations.
 @Composable
 fun mainMenuItems(
-    current: MainDestination,
+    current: MainDestination?,
     onCoursesClick: () -> Unit,
     onCalendarClick: () -> Unit,
     onLibraryClick: () -> Unit,
@@ -175,3 +177,47 @@ fun mainMenuItems(
         onClick = onSettingsClick
     )
 )
+
+// What the main menu does, given once by the navigation to the screens that
+// are none of its destinations (chapters, definitions, exercises…), so the
+// menu button is on every screen. Null in the previews: no menu there.
+class MainMenuActions(
+    val floatingButtons: FloatingButtonsState,
+    val onCoursesClick: () -> Unit,
+    val onCalendarClick: () -> Unit,
+    val onLibraryClick: () -> Unit,
+    val onSettingsClick: () -> Unit
+)
+
+val LocalMainMenu = staticCompositionLocalOf<MainMenuActions?> { null }
+
+// The main menu seen from a screen that is none of its destinations: no entry
+// is marked as current. Null when no menu is given (previews).
+@Composable
+fun mainMenuItemsFromHere(): List<MainMenuItem>? {
+    val actions = LocalMainMenu.current ?: return null
+    return mainMenuItems(
+        current = null,
+        onCoursesClick = actions.onCoursesClick,
+        onCalendarClick = actions.onCalendarClick,
+        onLibraryClick = actions.onLibraryClick,
+        onSettingsClick = actions.onSettingsClick
+    )
+}
+
+// The menu button alone, for the screens without other floating buttons.
+// modifier gives the padding of the screen, so it stays clear of its bars.
+@Composable
+fun MainMenuFloatingButton(modifier: Modifier = Modifier) {
+    val actions = LocalMainMenu.current ?: return
+    FloatingButtons(
+        state = actions.floatingButtons,
+        buttons = emptyList(),
+        modifier = modifier,
+        menuItems = mainMenuItemsFromHere()
+    )
+}
+
+// Room left under the content of a screen, so its end can scroll above the
+// floating buttons
+val FloatingButtonsClearance = 88.dp

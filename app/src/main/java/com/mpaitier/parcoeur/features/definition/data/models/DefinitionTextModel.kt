@@ -17,5 +17,7 @@ data class DefinitionTextModel(
     // Id of the library item it was copied from, empty otherwise
     val sourceId: String = "",
     // Images shown with the content, empty for the definitions created before
-    val images: List<ImageModel> = emptyList()
+    val images: List<ImageModel> = emptyList(),
+    // Creation time in epoch milliseconds, 0 for the definitions created before
+    val createdAt: Long = 0L
 )

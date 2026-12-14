@@ -57,6 +57,7 @@ import com.mpaitier.parcoeur.features.deadline.domain.entities.Deadline
 import com.mpaitier.parcoeur.features.deadline.presentation.components.NextDeadlineBanner
 import com.mpaitier.parcoeur.features.flashcard.domain.entities.FlashcardFilter
 import com.mpaitier.parcoeur.features.learning.domain.entities.ExerciseFilter
+import com.mpaitier.parcoeur.features.learning.domain.entities.ExerciseSeries
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningProgress
 import com.mpaitier.parcoeur.features.learning.presentation.components.FlashcardGameActions
 import com.mpaitier.parcoeur.features.learning.presentation.components.GameChapter
@@ -74,6 +75,7 @@ import com.mpaitier.parcoeur.shared.components.FloatingButtonsState
 import com.mpaitier.parcoeur.shared.components.InlineCreationCard
 import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
 import com.mpaitier.parcoeur.shared.components.TextInputDialog
+import com.mpaitier.parcoeur.shared.components.mainMenuItemsFromHere
 import java.time.LocalDate
 
 private const val NEW_CHAPTER_KEY = "new-chapter"
@@ -101,13 +103,13 @@ fun ChapterListScreen(
         floatingButtons = floatingButtons,
         games = GamesActions(
             count = viewModel::countDefinitions,
-            onStart = { filter, all ->
-                val ids = viewModel.pickDefinitions(filter, all)
+            onStart = { filter, series ->
+                val ids = viewModel.pickDefinitions(filter, series)
                 if (ids.isNotEmpty()) onStartExercises(ids)
             },
             countFlashcards = viewModel::countFlashcards,
-            onStartFlashcards = { filter, all ->
-                val ids = viewModel.pickFlashcards(filter, all)
+            onStartFlashcards = { filter, series ->
+                val ids = viewModel.pickFlashcards(filter, series)
                 if (ids.isNotEmpty()) onStartFlashcards(ids)
             }
         ),
@@ -140,9 +142,9 @@ fun ChapterListScreen(
 // The exercises of the course (see GamesDialog)
 private data class GamesActions(
     val count: (ExerciseFilter) -> Int,
-    val onStart: (filter: ExerciseFilter, all: Boolean) -> Unit,
+    val onStart: (filter: ExerciseFilter, series: ExerciseSeries) -> Unit,
     val countFlashcards: (FlashcardFilter) -> Int,
-    val onStartFlashcards: (filter: FlashcardFilter, all: Boolean) -> Unit
+    val onStartFlashcards: (filter: FlashcardFilter, series: ExerciseSeries) -> Unit
 )
 
 // What the screen can do with the teachers of the course and of its chapters
@@ -329,7 +331,8 @@ private fun ChapterListContent(
                         onClick = { showGames = true }
                     )
                 ),
-                modifier = Modifier.padding(padding)
+                modifier = Modifier.padding(padding),
+                menuItems = mainMenuItemsFromHere()
             )
         }
     }
@@ -365,15 +368,15 @@ private fun ChapterListContent(
     if (showGames) {
         GamesDialog(
             count = games.count,
-            onStart = { filter, all ->
+            onStart = { filter, series ->
                 showGames = false
-                games.onStart(filter, all)
+                games.onStart(filter, series)
             },
             flashcards = FlashcardGameActions(
                 count = games.countFlashcards,
-                onStart = { filter, all ->
+                onStart = { filter, series ->
                     showGames = false
-                    games.onStartFlashcards(filter, all)
+                    games.onStartFlashcards(filter, series)
                 }
             ),
             onDismiss = { showGames = false },

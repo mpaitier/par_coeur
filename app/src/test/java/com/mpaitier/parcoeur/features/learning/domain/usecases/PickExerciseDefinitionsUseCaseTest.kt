@@ -2,6 +2,8 @@ package com.mpaitier.parcoeur.features.learning.domain.usecases
 
 import com.mpaitier.parcoeur.features.definition.domain.entities.Definition
 import com.mpaitier.parcoeur.features.learning.domain.entities.ExerciseFilter
+import com.mpaitier.parcoeur.features.learning.domain.entities.ExerciseOrder
+import com.mpaitier.parcoeur.features.learning.domain.entities.ExerciseSeries
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningLevel
 import kotlin.random.Random
 import org.junit.Assert.assertEquals
@@ -56,5 +58,51 @@ class PickExerciseDefinitionsUseCaseTest {
         assertEquals(listOf("b"), pick.all(twoChapters, everyLevel.copy(chapterIds = setOf("c2"))))
         assertEquals(0, pick.count(twoChapters, everyLevel.copy(chapterIds = emptySet())))
         assertEquals(2, pick.count(twoChapters, everyLevel))
+    }
+
+    private val everyLevel = ExerciseFilter(LearningLevel.NOT_STARTED, LearningLevel.LEVEL_4)
+
+    private fun created(id: String, term: String, createdAt: Long) = Definition(
+        id = id,
+        chapterId = "c",
+        term = term,
+        content = "…",
+        level = LearningLevel.NOT_STARTED,
+        createdAt = createdAt
+    )
+
+    private val dated = listOf(
+        created("noyau", "Noyau", createdAt = 20L),
+        created("atome", "atome", createdAt = 30L),
+        created("electron", "Électron", createdAt = 10L),
+        created("old-b", "Boson", createdAt = 0L),
+        created("old-a", "Anion", createdAt = 0L)
+    )
+
+    @Test
+    fun `all of them in creation order, the oldest first`() {
+        assertEquals(
+            listOf("old-a", "old-b", "electron", "noyau", "atome"),
+            pick.all(dated, everyLevel, ExerciseOrder.CREATION)
+        )
+    }
+
+    @Test
+    fun `all of them in alphabetical order, accents and case ignored`() {
+        assertEquals(
+            listOf("old-a", "atome", "old-b", "electron", "noyau"),
+            pick.all(dated, everyLevel, ExerciseOrder.ALPHABETICAL)
+        )
+    }
+
+    @Test
+    fun `the series picks one or all of them`() {
+        assertEquals(1, pick.pick(dated, everyLevel, ExerciseSeries.One).size)
+        assertEquals(
+            pick.all(dated, everyLevel, ExerciseOrder.ALPHABETICAL),
+            pick.pick(dated, everyLevel, ExerciseSeries.All(ExerciseOrder.ALPHABETICAL))
+        )
+        val shuffled = pick.pick(dated, everyLevel, ExerciseSeries.All(ExerciseOrder.RANDOM))
+        assertEquals(dated.map { it.id }.toSet(), shuffled.toSet())
     }
 }

@@ -60,6 +60,7 @@ import com.mpaitier.parcoeur.features.transfer.presentation.viewmodels.ImportRow
 import com.mpaitier.parcoeur.features.transfer.presentation.viewmodels.ImportStep
 import com.mpaitier.parcoeur.features.transfer.presentation.viewmodels.TermImportUiState
 import com.mpaitier.parcoeur.features.transfer.presentation.viewmodels.TermImportViewModel
+import com.mpaitier.parcoeur.shared.components.MainMenuFloatingButton
 import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
 
 // Files the picker offers: CSV and text, which some apps give as bytes
@@ -167,6 +168,7 @@ private fun TermImportContent(uiState: TermImportUiState, actions: TermImportAct
                 modifier = Modifier.padding(padding)
             )
         }
+        MainMenuFloatingButton(modifier = Modifier.padding(padding))
     }
 }
 

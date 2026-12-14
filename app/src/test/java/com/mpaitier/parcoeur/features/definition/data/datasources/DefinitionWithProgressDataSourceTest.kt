@@ -76,4 +76,13 @@ class DefinitionWithProgressDataSourceTest {
 
         assertEquals(listOf("d2"), dataSource.observeDefinitions("c2").first().map { it.id })
     }
+
+    @Test
+    fun `the creation time is kept with the text`() = runTest {
+        dataSource.insert(newDefinition().copy(createdAt = 42L))
+        dataSource.updateText("d1", term = "Mitose", content = "Division en deux", images = null)
+
+        assertEquals(42L, texts.items.value.single().createdAt)
+        assertEquals(42L, dataSource.observeDefinition("d1").first()?.createdAt)
+    }
 }

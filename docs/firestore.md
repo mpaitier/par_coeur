@@ -17,7 +17,7 @@ Depuis la beta, toutes les données d'un utilisateur sont dans Cloud Firestore. 
 |---|---|---|---|
 | `courses` | id du cours | nom, couleur, numérotation, ordre de tri, profs, `isPublic`, `visibility`, `sourceId`, `yearId`, `period` | si `visibility` vaut `PUBLIC` |
 | `chapters` | id du chapitre | `courseId`, titre, position, date de création, `teacherIds`, `isPublic`, `visibility`, `sourceId` | si `visibility` vaut `PUBLIC` |
-| `definitions` | id de la définition | `chapterId`, terme, texte, `isPublic`, `visibility`, `sourceId` | si `visibility` vaut `PUBLIC` |
+| `definitions` | id de la définition | `chapterId`, terme, texte, `isPublic`, `visibility`, `sourceId`, `createdAt` (ms, 0 avant la 0.4.0-beta.2) | si `visibility` vaut `PUBLIC` |
 | `progress` | id de la définition | niveau, dates des exercices | jamais |
 | `years` | id de l'année | niveau (`FIRST` à `FIFTH`), appellation (`DEGREE` pour L1…M2, `YEAR` pour 1re…5e année), couleur, découpage (`SEMESTER` ou `TRIMESTER`), date de création | jamais |
 | `deadlines` | id de l'échéance | `courseId`, intitulé, date, chapitres à réviser, jours de rappel | jamais |

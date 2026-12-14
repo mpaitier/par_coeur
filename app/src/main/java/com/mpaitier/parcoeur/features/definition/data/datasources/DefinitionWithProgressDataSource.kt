@@ -83,7 +83,8 @@ private fun DefinitionTextModel.withProgress(progress: ProgressModel?) = Definit
     isPublic = isPublic,
     visibility = visibility,
     sourceId = sourceId,
-    images = images
+    images = images,
+    createdAt = createdAt
 )
 
 private fun DefinitionModel.toText() = DefinitionTextModel(
@@ -94,5 +95,6 @@ private fun DefinitionModel.toText() = DefinitionTextModel(
     isPublic = isPublic,
     visibility = visibility,
     sourceId = sourceId,
-    images = images
+    images = images,
+    createdAt = createdAt
 )

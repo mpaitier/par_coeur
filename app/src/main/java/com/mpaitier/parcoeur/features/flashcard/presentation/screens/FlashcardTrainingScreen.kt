@@ -76,6 +76,8 @@ import com.mpaitier.parcoeur.features.flashcard.presentation.viewmodels.Flashcar
 import com.mpaitier.parcoeur.features.image.domain.entities.ElementImage
 import com.mpaitier.parcoeur.features.image.presentation.components.ImageGallery
 import com.mpaitier.parcoeur.shared.components.EmptyState
+import com.mpaitier.parcoeur.shared.components.FloatingButtonsClearance
+import com.mpaitier.parcoeur.shared.components.MainMenuFloatingButton
 import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
 import com.mpaitier.parcoeur.shared.components.TwoFieldsDialog
 import com.mpaitier.parcoeur.shared.components.markdown.MarkdownText
@@ -189,7 +191,7 @@ private fun FlashcardTrainingContent(
                     modifier = Modifier
                         .fillMaxSize()
                         .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 24.dp, vertical = 16.dp),
+                        .padding(start = 24.dp, top = 16.dp, end = 24.dp, bottom = FloatingButtonsClearance),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     if (uiState.total > 1) {
@@ -233,6 +235,7 @@ private fun FlashcardTrainingContent(
                 }
             }
         }
+        MainMenuFloatingButton(modifier = Modifier.padding(padding))
     }
 
     if (isEditing && flashcard != null) {
@@ -548,7 +551,7 @@ private fun TrainingRecap(outcomes: List<FlashcardOutcome>, onRetryMissed: () ->
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding),
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = FloatingButtonsClearance),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             item(key = "score") {
@@ -597,6 +600,7 @@ private fun TrainingRecap(outcomes: List<FlashcardOutcome>, onRetryMissed: () ->
                 }
             }
         }
+        MainMenuFloatingButton(modifier = Modifier.padding(padding))
     }
 }
 

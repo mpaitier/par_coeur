@@ -30,7 +30,8 @@ fun DefinitionModel.toEntity(): Definition = Definition(
     isPublic = isPublic,
     isShared = visibility == VISIBILITY_PUBLIC,
     sourceId = sourceId,
-    images = images.toImageEntities()
+    images = images.toImageEntities(),
+    createdAt = createdAt
 )
 
 fun Definition.toModel(): DefinitionModel = DefinitionModel(
@@ -43,5 +44,6 @@ fun Definition.toModel(): DefinitionModel = DefinitionModel(
     isPublic = isPublic,
     visibility = visibilityOf(isShared),
     sourceId = sourceId,
-    images = images.toImageModels()
+    images = images.toImageModels(),
+    createdAt = createdAt
 )

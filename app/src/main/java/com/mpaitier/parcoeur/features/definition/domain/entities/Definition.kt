@@ -6,7 +6,8 @@ import com.mpaitier.parcoeur.features.learning.domain.entities.LearningLevel
 // isPublic is the choice made on the definition (public unless made private);
 // isShared tells whether it is really in the library: its chapter is shared too.
 // practiceDates holds the time (epoch milliseconds) of every exercise done on the definition.
-// images are shown with the content, in this order.
+// images are shown with the content, in this order. createdAt is the creation time
+// in epoch milliseconds, 0 for the definitions created before it was recorded.
 data class Definition(
     val id: String,
     val chapterId: String,
@@ -18,7 +19,8 @@ data class Definition(
     val isShared: Boolean = false,
     // Id of the library item it was copied from; empty when the user created it
     val sourceId: String = "",
-    val images: List<ElementImage> = emptyList()
+    val images: List<ElementImage> = emptyList(),
+    val createdAt: Long = 0L
 ) {
     val lastPracticedAt: Long? get() = practiceDates.maxOrNull()
 }

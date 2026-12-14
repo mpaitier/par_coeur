@@ -13,7 +13,16 @@ import java.util.UUID
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-class DefinitionRepositoryImpl(private val dataSource: DefinitionDataSource) : DefinitionRepository {
+// clock gives the current time in epoch milliseconds; tests replace it to control creation dates
+class DefinitionRepositoryImpl(
+    private val dataSource: DefinitionDataSource,
+    private val clock: () -> Long = System::currentTimeMillis
+) : DefinitionRepository {
+    // Last creation time given. An import adds many definitions within the same
+    // millisecond: each one gets a later time, so the creation order is the order
+    // of the list.
+    private var lastCreatedAt = 0L
+
     override fun getAllDefinitions(): Flow<List<Definition>> =
         dataSource.observeAllDefinitions().map { models -> models.map { it.toEntity() } }
 
@@ -31,6 +40,7 @@ class DefinitionRepositoryImpl(private val dataSource: DefinitionDataSource) : D
         images: List<ElementImage>
     ): String {
         val id = UUID.randomUUID().toString()
+        val createdAt = nextCreationTime()
         val definition = Definition(
             id = id,
             chapterId = chapterId,
@@ -39,7 +49,8 @@ class DefinitionRepositoryImpl(private val dataSource: DefinitionDataSource) : D
             level = LearningLevel.NOT_STARTED,
             isShared = isShared,
             sourceId = sourceId,
-            images = images
+            images = images,
+            createdAt = createdAt
         )
         dataSource.insert(definition.toModel())
         return id
@@ -63,5 +74,10 @@ class DefinitionRepositoryImpl(private val dataSource: DefinitionDataSource) : D
 
     override suspend fun deleteDefinition(id: String) {
         dataSource.delete(id)
+    }
+
+    private fun nextCreationTime(): Long = synchronized(this) {
+        lastCreatedAt = maxOf(clock(), lastCreatedAt + 1)
+        lastCreatedAt
     }
 }

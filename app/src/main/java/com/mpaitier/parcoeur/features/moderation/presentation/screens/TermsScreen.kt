@@ -11,6 +11,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.mpaitier.parcoeur.R
 import com.mpaitier.parcoeur.features.moderation.presentation.components.TermsText
+import com.mpaitier.parcoeur.shared.components.FloatingButtonsClearance
+import com.mpaitier.parcoeur.shared.components.MainMenuFloatingButton
 import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
 
 // The terms of use already accepted, opened from the settings
@@ -24,7 +26,8 @@ fun TermsScreen(onBack: () -> Unit) {
                 .fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 16.dp)
+                .padding(start = 24.dp, top = 16.dp, end = 24.dp, bottom = FloatingButtonsClearance)
         )
+        MainMenuFloatingButton(modifier = Modifier.padding(padding))
     }
 }

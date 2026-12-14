@@ -36,6 +36,7 @@ import com.mpaitier.parcoeur.features.flashcard.domain.entities.FlashcardFilter
 import com.mpaitier.parcoeur.features.flashcard.domain.usecases.GetCourseFlashcardsUseCase
 import com.mpaitier.parcoeur.features.flashcard.domain.usecases.PickFlashcardsUseCase
 import com.mpaitier.parcoeur.features.learning.domain.entities.ExerciseFilter
+import com.mpaitier.parcoeur.features.learning.domain.entities.ExerciseSeries
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningProgress
 import com.mpaitier.parcoeur.features.learning.domain.entities.ReviewStats
 import com.mpaitier.parcoeur.features.learning.domain.usecases.GetCourseDefinitionsUseCase
@@ -219,21 +220,15 @@ class ChapterListViewModel(
     fun countDefinitions(filter: ExerciseFilter): Int =
         pickExerciseDefinitionsUseCase.count(courseDefinitions.value, filter)
 
-    // Ids of the definitions to practice, in order: one at random or all of them shuffled
-    fun pickDefinitions(filter: ExerciseFilter, all: Boolean): List<String> = if (all) {
-        pickExerciseDefinitionsUseCase.all(courseDefinitions.value, filter)
-    } else {
-        pickExerciseDefinitionsUseCase.one(courseDefinitions.value, filter)
-    }
+    // Ids of the definitions to practice, in order: one at random or all of them in the chosen order
+    fun pickDefinitions(filter: ExerciseFilter, series: ExerciseSeries): List<String> =
+        pickExerciseDefinitionsUseCase.pick(courseDefinitions.value, filter, series)
 
     fun countFlashcards(filter: FlashcardFilter): Int = pickFlashcardsUseCase.count(courseFlashcards.value, filter)
 
-    // Ids of the flashcards to answer, in order: one at random or all of them shuffled
-    fun pickFlashcards(filter: FlashcardFilter, all: Boolean): List<String> = if (all) {
-        pickFlashcardsUseCase.all(courseFlashcards.value, filter)
-    } else {
-        pickFlashcardsUseCase.one(courseFlashcards.value, filter)
-    }
+    // Ids of the flashcards to answer, in order: one at random or all of them in the chosen order
+    fun pickFlashcards(filter: FlashcardFilter, series: ExerciseSeries): List<String> =
+        pickFlashcardsUseCase.pick(courseFlashcards.value, filter, series)
 
     fun setChapterVisibility(chapterId: String, isPublic: Boolean) {
         viewModelScope.launch { setChapterVisibilityUseCase(chapterId, isPublic) }

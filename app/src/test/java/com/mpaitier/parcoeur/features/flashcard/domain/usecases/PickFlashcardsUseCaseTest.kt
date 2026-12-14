@@ -5,6 +5,8 @@ import com.mpaitier.parcoeur.features.flashcard.domain.entities.FlashcardFilter
 import com.mpaitier.parcoeur.features.flashcard.domain.entities.FlashcardResult
 import com.mpaitier.parcoeur.features.flashcard.domain.entities.FlashcardReview
 import com.mpaitier.parcoeur.features.flashcard.domain.entities.FlashcardStatus
+import com.mpaitier.parcoeur.features.learning.domain.entities.ExerciseOrder
+import com.mpaitier.parcoeur.features.learning.domain.entities.ExerciseSeries
 import kotlin.random.Random
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -62,5 +64,21 @@ class PickFlashcardsUseCaseTest {
         assertFalse(check("Mitochondrie", "mitochondrie"))
         assertFalse(check("Mitochondrie", "Mitochondries"))
         assertFalse(check("Mitochondrie", ""))
+    }
+
+    private val dated = listOf(
+        Flashcard(id = "2", chapterId = "a", question = "Quel organite ?", answer = "…", createdAt = 20L),
+        Flashcard(id = "3", chapterId = "a", question = "à quoi sert l’ATP ?", answer = "…", createdAt = 30L),
+        Flashcard(id = "1", chapterId = "a", question = "Combien de chromosomes ?", answer = "…", createdAt = 10L)
+    )
+
+    @Test
+    fun `all of them in creation or alphabetical order`() {
+        val every = FlashcardFilter()
+
+        assertEquals(listOf("1", "2", "3"), pick.all(dated, every, ExerciseOrder.CREATION))
+        assertEquals(listOf("3", "1", "2"), pick.all(dated, every, ExerciseOrder.ALPHABETICAL))
+        assertEquals(listOf("1", "2", "3"), pick.pick(dated, every, ExerciseSeries.All(ExerciseOrder.CREATION)))
+        assertEquals(1, pick.pick(dated, every, ExerciseSeries.One).size)
     }
 }

@@ -42,6 +42,8 @@ import com.mpaitier.parcoeur.features.image.presentation.components.ImageGallery
 import com.mpaitier.parcoeur.features.learning.presentation.components.lastPracticeLabel
 import com.mpaitier.parcoeur.shared.components.ConfirmDeleteDialog
 import com.mpaitier.parcoeur.shared.components.EmptyState
+import com.mpaitier.parcoeur.shared.components.FloatingButtonsClearance
+import com.mpaitier.parcoeur.shared.components.MainMenuFloatingButton
 import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
 import com.mpaitier.parcoeur.shared.components.VisibilityLabel
 
@@ -130,7 +132,7 @@ private fun FlashcardDetailContent(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding)
-                    .padding(16.dp),
+                    .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = FloatingButtonsClearance),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 VisibilityLabel(isShared = flashcard.isShared, isPublic = flashcard.isPublic)
@@ -184,6 +186,7 @@ private fun FlashcardDetailContent(
                 }
             }
         }
+        MainMenuFloatingButton(modifier = Modifier.padding(padding))
     }
 
     if (showDeleteDialog && flashcard != null) {

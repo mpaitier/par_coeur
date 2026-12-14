@@ -35,6 +35,7 @@ import com.mpaitier.parcoeur.shared.components.FloatingButtonSpec
 import com.mpaitier.parcoeur.shared.components.FloatingButtons
 import com.mpaitier.parcoeur.shared.components.FloatingButtonsState
 import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
+import com.mpaitier.parcoeur.shared.components.mainMenuItemsFromHere
 import com.mpaitier.parcoeur.shared.components.rememberNotificationPermissionRequest
 import java.time.LocalDate
 
@@ -120,7 +121,8 @@ private fun DeadlineListContent(
                         onClick = { showAddDialog = true }
                     )
                 ),
-                modifier = Modifier.padding(padding)
+                modifier = Modifier.padding(padding),
+                menuItems = mainMenuItemsFromHere()
             )
         }
     }
