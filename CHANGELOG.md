@@ -10,7 +10,7 @@ Import et export de listes de définitions et de flashcards.
 
 ### Ajouté
 
-- Import d'une liste dans un chapitre, depuis le menu du chapitre : texte collé ou fichier (CSV, texte, exports de Quizlet et d'Anki), une ligne par élément avec une tabulation, un point-virgule, deux-points ou une virgule entre le terme et la définition. Le séparateur est trouvé tout seul ou choisi à la main, et une définition sur plusieurs lignes se met entre guillemets.
+- Import d'une liste dans un chapitre, depuis un bouton de la barre du chapitre : texte collé ou fichier (CSV, texte, exports de Quizlet et d'Anki), une ligne par élément avec une tabulation, un point-virgule, deux-points ou une virgule entre le terme et la définition. Le séparateur est trouvé tout seul ou choisi à la main, et une définition sur plusieurs lignes se met entre guillemets. En dernier choix, des séparateurs personnalisés entre le terme et la définition et entre les éléments, comme ceux de l'export de Quizlet.
 - Aperçu avant l'import : définitions ou flashcards, une case par élément, les lignes ignorées avec leur numéro et la raison. Les lignes sans séparateur peuvent compléter la définition du dessus, pour les exports de Quizlet.
 - Les termes déjà présents dans le chapitre ou deux fois dans la liste sont signalés. On choisit de les ignorer, de remplacer la définition existante (la progression et les images sont gardées) ou de garder les deux.
 - Export d'un chapitre en CSV (Excel, LibreOffice) ou en texte avec tabulations (Quizlet, Anki), en fichier ou en texte à copier depuis le partage. Un cours s'exporte en ZIP avec un fichier par chapitre. Un fichier exporté se réimporte à l'identique.

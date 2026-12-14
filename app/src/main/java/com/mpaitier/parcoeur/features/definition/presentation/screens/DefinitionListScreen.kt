@@ -48,7 +48,7 @@ import com.mpaitier.parcoeur.features.learning.presentation.components.GamesDial
 import com.mpaitier.parcoeur.features.learning.presentation.components.LearningProgress
 import com.mpaitier.parcoeur.features.transfer.domain.entities.TransferKind
 import com.mpaitier.parcoeur.features.transfer.presentation.components.TermExportDialog
-import com.mpaitier.parcoeur.features.transfer.presentation.components.TransferMenu
+import com.mpaitier.parcoeur.features.transfer.presentation.components.TransferButtons
 import com.mpaitier.parcoeur.features.transfer.presentation.viewmodels.ExportTarget
 import com.mpaitier.parcoeur.shared.components.EmptyState
 import com.mpaitier.parcoeur.shared.components.FloatingButtonKey
@@ -153,8 +153,8 @@ private fun DefinitionListContent(
                         FlashcardSortMenu(sort = uiState.flashcardSort, onSelect = onSelectFlashcardSort)
                     }
                     val onFlashcards = tabs[pagerState.currentPage] == ChapterTab.FLASHCARDS
-                    TransferMenu(
-                        exportLabel = stringResource(R.string.export_chapter_menu),
+                    TransferButtons(
+                        exportDescription = stringResource(R.string.export_chapter_menu),
                         onExport = {
                             transfer.onExport(if (onFlashcards) TransferKind.FLASHCARDS else TransferKind.DEFINITIONS)
                         },

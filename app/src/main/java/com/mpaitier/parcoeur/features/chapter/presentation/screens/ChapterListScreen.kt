@@ -63,7 +63,7 @@ import com.mpaitier.parcoeur.features.learning.presentation.components.GameChapt
 import com.mpaitier.parcoeur.features.learning.presentation.components.GamesDialog
 import com.mpaitier.parcoeur.features.transfer.domain.entities.TransferKind
 import com.mpaitier.parcoeur.features.transfer.presentation.components.TermExportDialog
-import com.mpaitier.parcoeur.features.transfer.presentation.components.TransferMenu
+import com.mpaitier.parcoeur.features.transfer.presentation.components.TransferButtons
 import com.mpaitier.parcoeur.features.transfer.presentation.viewmodels.ExportTarget
 import com.mpaitier.parcoeur.shared.components.ConfirmDeleteDialog
 import com.mpaitier.parcoeur.shared.components.EmptyState
@@ -228,7 +228,10 @@ private fun ChapterListContent(
                             contentDescription = stringResource(R.string.deadline_list_open)
                         )
                     }
-                    TransferMenu(exportLabel = stringResource(R.string.export_course_menu), onExport = onExport)
+                    TransferButtons(
+                        exportDescription = stringResource(R.string.export_course_menu),
+                        onExport = onExport
+                    )
                 }
             )
         }

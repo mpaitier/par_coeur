@@ -4,7 +4,7 @@ Pour remplir un chapitre sans saisir les définitions une par une, et pour en so
 
 ## Importer dans un chapitre
 
-Dans un chapitre, le menu ⋮ propose « Importer une liste ». On colle le texte ou on ouvre un fichier (CSV, texte, export de Quizlet ou d'Anki, 5 Mo au plus), puis un aperçu montre ce qui sera importé avant de valider.
+Dans un chapitre, le bouton à flèche entrante de la barre du haut ouvre « Importer une liste ». On colle le texte ou on ouvre un fichier (CSV, texte, export de Quizlet ou d'Anki, 5 Mo au plus), puis un aperçu montre ce qui sera importé avant de valider.
 
 ### Format lu
 
@@ -18,6 +18,7 @@ Méiose ; deux divisions successives
 - Séparateurs : tabulation, point-virgule, deux-points ou virgule. En automatique, l'app prend le premier présent sur au moins la moitié des lignes, dans cet ordre, sinon le plus fréquent. On peut le forcer dans l'aperçu.
 - Seul le premier séparateur d'une ligne compte : la définition peut en contenir d'autres. Avec des tabulations, les colonnes après la deuxième sont laissées de côté (les tags d'Anki par exemple).
 - Une définition sur plusieurs lignes, ou qui commence par un séparateur, se met entre guillemets comme dans un CSV, et `""` donne un guillemet. Les guillemets ne comptent qu'autour d'un champ entier : `Terme : "Citation" et suite` garde ses guillemets.
+- Séparateurs personnalisés, en dernier choix dans l'aperçu : un séparateur entre le terme et la définition et un autre entre les éléments (retour à la ligne s'il est vide), de n'importe quelle longueur. C'est ce que propose l'export de Quizlet (par exemple `---` et `;`). Le texte est d'abord coupé à chaque séparateur d'éléments, puis au premier séparateur terme / définition ; les guillemets et les en-têtes d'Anki ne sont pas lus. Un élément qui contient le séparateur d'éléments est coupé en deux : mieux vaut en choisir un qui n'apparaît jamais dans le cours.
 - Les exports de Quizlet coupent les définitions longues sans guillemets. La case « Rattacher les lignes sans séparateur » ajoute ces lignes à la définition du dessus, une ligne vide devenant un paragraphe.
 - Les en-têtes d'Anki (`#separator:tab`, `#html:true`, `#tags column:3`, `#deck column:2`…) sont lus puis retirés : le séparateur annoncé est pris, les colonnes nommées sont ignorées, et avec `#html:true` le HTML devient du texte (`<br>` en retour à la ligne, gras et italique en Markdown, entités décodées).
 - Retours à la ligne Windows, BOM, UTF-16 (« Texte Unicode » d'Excel) et Windows-1252 (anciens CSV d'Excel) sont reconnus.
@@ -36,7 +37,7 @@ Les éléments ajoutés le sont comme à la main : publics, donc dans la librair
 
 ## Exporter
 
-Le menu ⋮ d'un chapitre propose « Exporter le chapitre », celui d'un cours « Exporter le cours ». On choisit les définitions ou les flashcards, puis le format :
+Le bouton à flèche sortante de la barre du haut exporte le chapitre, ou le cours depuis la liste de ses chapitres. On choisit les définitions ou les flashcards, puis le format :
 
 | Format | Contenu | Pour |
 |---|---|---|
@@ -55,7 +56,7 @@ Les fichiers sont écrits dans le cache de l'app (`exports/`, seul le dernier es
 
 | Classe | Rôle |
 |---|---|
-| `ParseTermListUseCase` | lit le texte : séparateur, guillemets, en-têtes d'Anki, HTML, lignes ignorées |
+| `ParseTermListUseCase` | lit le texte : séparateur (ou séparateurs personnalisés), guillemets, en-têtes d'Anki, HTML, lignes ignorées |
 | `PlanTermImportUseCase` | trouve les doublons et décide ce qui est ajouté, remplacé ou ignoré |
 | `ImportTermsUseCase` | applique le plan avec les use cases d'ajout et de modification |
 | `FormatTermListUseCase` | écrit une liste au format lu par l'import |
