@@ -137,15 +137,19 @@ fun ImageEditorSection(
             }
         }
 
-        Text(
-            text = when {
-                isFull -> stringResource(R.string.image_max_reached, ImageLimits.MAX_PER_ELEMENT)
-                quotaReached -> stringResource(R.string.image_quota_reached, ImageLimits.MAX_UPLOADS_PER_USER)
-                else -> stringResource(R.string.image_hint, uploads, ImageLimits.MAX_UPLOADS_PER_USER)
-            },
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = when {
+                    isFull -> stringResource(R.string.image_max_reached, ImageLimits.MAX_PER_ELEMENT)
+                    quotaReached -> stringResource(R.string.image_quota_reached, ImageLimits.MAX_UPLOADS_PER_USER)
+                    else -> stringResource(R.string.image_hint, uploads, ImageLimits.MAX_UPLOADS_PER_USER)
+                },
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            ImageHostingInfoButton()
+        }
     }
 
     if (showLinkDialog) {

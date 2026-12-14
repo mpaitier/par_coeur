@@ -518,6 +518,12 @@
     <string name="image_quota_reached">Limite de %1$d images importées atteinte. Tu peux toujours ajouter une image par lien, ou retirer une image importée.</string>
     <string name="image_max_reached">%1$d images au maximum par élément.</string>
     <string name="image_link_title">Image depuis un lien</string>
+    <string name="image_hosting_title">Héberger une image et coller son lien</string>
+    <string name="image_hosting_intro">Les images importées depuis le téléphone sont limitées à %1$d par compte. Une image ajoutée par un lien ne compte pas&#160;: envoie-la sur un hébergeur gratuit, puis colle son lien direct ici.</string>
+    <string name="image_hosting_postimages">Postimages (postimages.org)&#160;: sans compte. Envoie l’image, puis copie le «&#160;lien direct&#160;».</string>
+    <string name="image_hosting_imgbb">ImgBB (imgbb.com)&#160;: sans compte non plus. Après l’envoi, choisis les liens directs dans la liste des codes et copie le lien.</string>
+    <string name="image_hosting_direct_link">Le lien doit mener à l’image elle-même (il finit souvent par .jpg ou .png), pas à la page qui l’affiche. Une image hébergée ainsi est visible par toute personne qui a son lien.</string>
+    <string name="image_hosting_ok">Compris</string>
     <string name="image_link_label">Adresse de l’image</string>
     <string name="image_link_invalid">L’adresse doit commencer par https:// ou http://</string>
     <string name="image_link_loading">Chargement de l’image…</string>

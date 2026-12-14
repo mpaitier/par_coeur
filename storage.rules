@@ -4,7 +4,7 @@ rules_version = '2';
 // Every signed-in user can read them, to copy a shared definition or
 // flashcard from the library. Only the owner adds or deletes files in their
 // folder, and only JPEG or PNG images under 2 MB (the app sends ~300 kB).
-// The limit of 30 images per user is checked by the app.
+// The limit of 50 images per user is checked by the app.
 service firebase.storage {
   match /b/{bucket}/o {
     match /images/{userId}/{fileId} {
