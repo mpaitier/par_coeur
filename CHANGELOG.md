@@ -18,6 +18,7 @@ Préparation du Play Store : modération de la librairie, pages utilisateur et a
 - Suivre un utilisateur depuis sa page. Les personnes suivies s'affichent à l'ouverture de la librairie et dans le filtre « Utilisateurs » quand le champ est vide. Bloquer quelqu'un arrête de le suivre.
 - En ajoutant un élément de la librairie, on peut le renommer : nom du cours, titre du chapitre, terme de la définition ou question de la flashcard, prérempli avec l'original.
 - Chaque signalement envoie un e-mail au développeur, pour qu'aucun ne reste sans réponse.
+- Nouvel onglet Aide dans les paramètres : signaler un bug ou proposer une idée, avec la version de l'app et du téléphone jointes, et l'adresse du compte seulement si on accepte d'être recontacté. Chaque retour arrive aussi par e-mail. L'onglet affiche la version de l'app et l'adresse de contact.
 
 ### Modifié
 
