@@ -1,6 +1,9 @@
 // Builds the e-mail sent for each new report. No Firebase here, so it is
 // tested with node:test.
 
+import { consoleLink } from "./consoleLink.js";
+import type { OutgoingEmail } from "./resend.js";
+
 // The fields written by the app (ReportModel.kt), all optional: a document
 // that does not match still gives a readable e-mail
 export interface ReportData {
@@ -14,11 +17,6 @@ export interface ReportData {
   title?: string;
   createdAt?: number;
   ownerId?: string;
-}
-
-export interface ReportEmail {
-  subject: string;
-  text: string;
 }
 
 const REASONS: Record<string, string> = {
@@ -45,12 +43,7 @@ const COLLECTIONS: Record<string, string> = {
   FLASHCARD: "flashcards",
 };
 
-function consoleLink(projectId: string, collection: string, documentId: string): string {
-  const path = encodeURIComponent(`/${collection}/${documentId}`);
-  return `https://console.firebase.google.com/project/${projectId}/firestore/databases/-default-/data/${path}`;
-}
-
-export function buildReportEmail(reportId: string, report: ReportData, projectId: string): ReportEmail {
+export function buildReportEmail(reportId: string, report: ReportData, projectId: string): OutgoingEmail {
   const isAuthor = report.target === "AUTHOR";
   const reason = REASONS[report.reason ?? ""] ?? report.reason ?? "inconnu";
   const itemType = ITEM_TYPES[report.itemType ?? ""] ?? report.itemType ?? "élément";
