@@ -17,7 +17,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -84,7 +84,10 @@ import kotlin.math.roundToInt
 import kotlin.random.Random
 import kotlinx.coroutines.launch
 
-private val CARD_HEIGHT = 260.dp
+// The card grows with its longer side, question or answer, between these
+// heights; past the maximum, its text scrolls
+private val CARD_MIN_HEIGHT = 260.dp
+private const val CARD_MAX_SHARE = 0.7f
 private val TRAINING_IMAGE_HEIGHT = 96.dp
 private val CARD_CORNER = 16.dp
 private const val EXIT_DURATION_MS = 350
@@ -305,10 +308,12 @@ private fun TrainingCard(
         currentOnCardGone()
     }
 
+    val maxHeight = with(density) { (areaHeight * CARD_MAX_SHARE).toDp() }.coerceAtLeast(CARD_MIN_HEIGHT)
+    // As tall as the card, which carries the glow
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(CARD_HEIGHT)
+            .heightIn(max = maxHeight)
             // Read before the offset: the drag is measured where the card started, not where it is
             .swipeToJudge(
                 enabled = canSwipe,
@@ -354,10 +359,13 @@ private fun TrainingCard(
     ) {
         FlipCard(
             flipped = uiState.isChecked,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = CARD_MIN_HEIGHT),
             shape = MaterialTheme.shapes.large,
             axisAngle = flipTilt,
             direction = flipDirection,
+            fitContent = true,
             front = {
                 CardText(
                     label = stringResource(R.string.flashcard_question),
@@ -433,7 +441,7 @@ private fun CardText(
 ) {
     Column(
         modifier = Modifier
-            .fillMaxSize()
+            .fillMaxWidth()
             .padding(20.dp)
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp)

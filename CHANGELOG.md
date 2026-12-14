@@ -28,6 +28,7 @@ Préparation du Play Store : modération de la librairie, pages utilisateur et a
 - La version publiée est réduite et obfusquée par R8 : l'app est plus légère. La table de correspondance est jointe à chaque release.
 - La politique de confidentialité et les conditions d'utilisation donnent une adresse e-mail de contact.
 - Chaque compte peut envoyer jusqu'à 50 images depuis le téléphone, au lieu de 30.
+- Pendant l'entraînement aux flashcards, la carte grandit avec la plus longue de ses deux faces, question ou réponse. Au-delà de 70 % de l'écran, son texte défile.
 - Les paramètres sont regroupés en trois onglets : Préférences (apparence, notifications), Compte (profil, sauvegarde, compte) et Aide (aide, confidentialité). Chaque partie garde son titre et est séparée de la suivante par un trait.
 
 ## [0.2.0-beta.3] - 2026-12-11
