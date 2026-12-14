@@ -3,12 +3,14 @@ package com.mpaitier.parcoeur.core.di
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.SharedPreferences
+import android.os.Build
 import androidx.core.content.edit
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreSettings
 import com.google.firebase.firestore.PersistentCacheSettings
 import com.google.firebase.storage.FirebaseStorage
+import com.mpaitier.parcoeur.BuildConfig
 import com.mpaitier.parcoeur.core.firebase.FirestoreListStore
 import com.mpaitier.parcoeur.core.session.FirebaseUserSession
 import com.mpaitier.parcoeur.core.session.UserSession
@@ -49,6 +51,10 @@ import com.mpaitier.parcoeur.features.definition.data.models.DefinitionTextModel
 import com.mpaitier.parcoeur.features.definition.data.models.ProgressModel
 import com.mpaitier.parcoeur.features.definition.data.repositories.DefinitionRepositoryImpl
 import com.mpaitier.parcoeur.features.definition.domain.repositories.DefinitionRepository
+import com.mpaitier.parcoeur.features.feedback.data.models.FeedbackModel
+import com.mpaitier.parcoeur.features.feedback.data.repositories.FeedbackRepositoryImpl
+import com.mpaitier.parcoeur.features.feedback.domain.entities.DeviceInfo
+import com.mpaitier.parcoeur.features.feedback.domain.repositories.FeedbackRepository
 import com.mpaitier.parcoeur.features.flashcard.data.datasources.FlashcardWithProgressDataSource
 import com.mpaitier.parcoeur.features.flashcard.data.models.FlashcardProgressModel
 import com.mpaitier.parcoeur.features.flashcard.data.models.FlashcardSortModel
@@ -138,6 +144,9 @@ object AppContainer {
 
     // Users each user follows, private like the blocks
     private const val FOLLOWS = "follows"
+
+    // Bug reports and ideas sent from the settings, read in the console
+    private const val FEEDBACK = "feedback"
 
     // Offline, a Storage call gives up after this time instead of retrying for minutes
     private const val STORAGE_RETRY_MS = 15_000L
@@ -230,6 +239,19 @@ object AppContainer {
         FollowRepositoryImpl(firestoreStore(FOLLOWS, FollowModel.serializer()) { it.id })
     }
 
+    val feedbackRepository: FeedbackRepository by lazy {
+        FeedbackRepositoryImpl(firestoreStore(FEEDBACK, FeedbackModel.serializer()) { it.id })
+    }
+
+    // Sent with each feedback, to understand a bug
+    val deviceInfo: DeviceInfo by lazy {
+        DeviceInfo(
+            appVersion = BuildConfig.VERSION_NAME,
+            androidVersion = "${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})",
+            device = "${Build.MANUFACTURER} ${Build.MODEL}"
+        )
+    }
+
     val schoolRepository: SchoolRepository by lazy {
         SchoolRepositoryImpl(FirestoreSchoolDataSource(firestore.collection(SCHOOLS)))
     }
@@ -252,7 +274,8 @@ object AppContainer {
                     USERNAMES,
                     REPORTS,
                     BLOCKS,
-                    FOLLOWS
+                    FOLLOWS,
+                    FEEDBACK
                 ),
                 usersCollection = USERS
             ),

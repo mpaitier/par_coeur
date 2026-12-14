@@ -379,6 +379,20 @@
     <string name="privacy_unblock">Débloquer</string>
     <string name="privacy_documents_section">Documents</string>
     <string name="privacy_policy">Politique de confidentialité</string>
+    <string name="settings_help">Aide</string>
+    <string name="help_feedback_section">Faire un retour</string>
+    <string name="help_type_bug">Signaler un bug</string>
+    <string name="help_type_idea">Proposer une idée</string>
+    <string name="help_message_bug">Qu’est-ce qui ne marche pas&#160;?</string>
+    <string name="help_message_idea">Ton idée</string>
+    <string name="help_allow_contact">J’accepte d’être recontacté à %1$s</string>
+    <string name="help_device_info">La version de l’app, celle d’Android et le modèle du téléphone sont joints au message, pour aider à reproduire un bug.</string>
+    <string name="help_send">Envoyer</string>
+    <string name="help_sent">Merci, ton retour est bien parti.</string>
+    <string name="help_failed">Le retour n’a pas pu être envoyé.</string>
+    <string name="help_about_section">À propos</string>
+    <string name="help_version">Par cœur %1$s</string>
+    <string name="help_write_to">Écrire à %1$s</string>
 
     <!-- Profile -->
     <string name="profile_setup_title">Ton profil</string>

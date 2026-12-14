@@ -72,6 +72,8 @@ android {
 
     buildFeatures {
         compose = true
+        // BuildConfig.VERSION_NAME goes with the feedback sent from the settings
+        buildConfig = true
     }
 
     // Zéro avertissement : un warning de lint fait échouer le build.
