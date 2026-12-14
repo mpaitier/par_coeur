@@ -26,6 +26,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mpaitier.parcoeur.R
 import com.mpaitier.parcoeur.features.feedback.domain.entities.FeedbackType
 import com.mpaitier.parcoeur.features.feedback.domain.entities.MAX_FEEDBACK_LENGTH
+import com.mpaitier.parcoeur.features.feedback.domain.entities.MAX_FEEDBACK_SUBJECT_LENGTH
 import com.mpaitier.parcoeur.features.feedback.presentation.viewmodels.FeedbackUiState
 import com.mpaitier.parcoeur.features.feedback.presentation.viewmodels.FeedbackViewModel
 import com.mpaitier.parcoeur.features.settings.presentation.components.SettingsInfo
@@ -51,6 +52,7 @@ fun HelpTab(
                 state = state,
                 email = email,
                 onTypeChange = viewModel::onTypeChange,
+                onSubjectChange = viewModel::onSubjectChange,
                 onMessageChange = viewModel::onMessageChange,
                 onAllowContactChange = viewModel::onAllowContactChange,
                 onSend = viewModel::send
@@ -78,6 +80,7 @@ private fun FeedbackForm(
     state: FeedbackUiState,
     email: String?,
     onTypeChange: (FeedbackType) -> Unit,
+    onSubjectChange: (String) -> Unit,
     onMessageChange: (String) -> Unit,
     onAllowContactChange: (Boolean) -> Unit,
     onSend: () -> Unit
@@ -95,6 +98,14 @@ private fun FeedbackForm(
                 label = { Text(text = stringResource(R.string.help_type_idea)) }
             )
         }
+        OutlinedTextField(
+            value = state.subject,
+            onValueChange = onSubjectChange,
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(text = stringResource(R.string.help_subject)) },
+            supportingText = { Text(text = "${state.subject.length} / $MAX_FEEDBACK_SUBJECT_LENGTH") },
+            singleLine = true
+        )
         OutlinedTextField(
             value = state.message,
             onValueChange = onMessageChange,
@@ -131,7 +142,11 @@ private fun FeedbackForm(
             }
         }
         SettingsInfo(text = stringResource(R.string.help_device_info))
-        Button(onClick = onSend, enabled = state.message.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
+        Button(
+            onClick = onSend,
+            enabled = state.subject.isNotBlank() && state.message.isNotBlank(),
+            modifier = Modifier.fillMaxWidth()
+        ) {
             Text(text = stringResource(R.string.help_send))
         }
         if (state.sent) {

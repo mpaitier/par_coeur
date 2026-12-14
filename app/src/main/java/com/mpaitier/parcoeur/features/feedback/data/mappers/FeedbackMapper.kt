@@ -6,6 +6,7 @@ import com.mpaitier.parcoeur.features.feedback.domain.entities.Feedback
 fun Feedback.toModel(): FeedbackModel = FeedbackModel(
     id = id,
     type = type.name,
+    subject = subject,
     message = message,
     contactEmail = contactEmail,
     appVersion = device.appVersion,

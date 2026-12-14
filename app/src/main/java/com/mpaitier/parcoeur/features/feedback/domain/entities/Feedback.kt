@@ -1,6 +1,7 @@
 package com.mpaitier.parcoeur.features.feedback.domain.entities
 
-// Longest message kept with a feedback
+// Longest subject and message kept with a feedback
+const val MAX_FEEDBACK_SUBJECT_LENGTH = 100
 const val MAX_FEEDBACK_LENGTH = 2000
 
 enum class FeedbackType {
@@ -16,6 +17,7 @@ data class DeviceInfo(val appVersion: String, val androidVersion: String, val de
 data class Feedback(
     val id: String,
     val type: FeedbackType,
+    val subject: String,
     val message: String,
     val contactEmail: String,
     val device: DeviceInfo,

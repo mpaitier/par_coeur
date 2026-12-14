@@ -163,10 +163,13 @@ service cloud.firestore {
       allow read, delete: if isOwner();
       allow create: if createsOwnDocument()
         && request.resource.data.keys().hasOnly([
-          'id', 'type', 'message', 'contactEmail', 'appVersion', 'androidVersion',
+          'id', 'type', 'subject', 'message', 'contactEmail', 'appVersion', 'androidVersion',
           'device', 'createdAt', 'ownerId'
         ])
         && request.resource.data.type in ['BUG', 'IDEA']
+        && request.resource.data.subject is string
+        && request.resource.data.subject.size() > 0
+        && request.resource.data.subject.size() <= 100
         && request.resource.data.message is string
         && request.resource.data.message.size() > 0
         && request.resource.data.message.size() <= 2000

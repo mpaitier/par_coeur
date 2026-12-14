@@ -26,7 +26,7 @@ Depuis la beta, toutes les données d'un utilisateur sont dans Cloud Firestore. 
 | `reports` | id aléatoire | signalement d'un élément ou d'un auteur de la librairie : cible, motif, commentaire, auteur visé, élément, date | jamais |
 | `blocks` | id aléatoire | auteur bloqué : son uid, son nom d'utilisateur au moment du blocage, date | jamais |
 | `follows` | id aléatoire | utilisateur suivi : son uid, son dernier nom d'utilisateur vu, date | jamais |
-| `feedback` | id aléatoire | retour envoyé depuis les paramètres : type (bug ou idée), message, adresse si l'utilisateur accepte d'être recontacté, versions de l'app et d'Android, modèle du téléphone, date | jamais |
+| `feedback` | id aléatoire | retour envoyé depuis les paramètres : type (bug ou idée), objet, message, adresse si l'utilisateur accepte d'être recontacté, versions de l'app et d'Android, modèle du téléphone, date | jamais |
 | `usernames` | nom d'utilisateur, casse comprise | `ownerId` de l'utilisateur qui l'a réservé | oui, pour tout utilisateur connecté |
 | `schools` | nom de l'école normalisé | nom de l'école tel qu'il a été saisi la première fois | oui, pour tout utilisateur connecté |
 
@@ -106,7 +106,7 @@ La librairie montre du contenu écrit par d'autres utilisateurs. Google Play imp
 
 ## Retours sur l'app
 
-L'onglet Aide des paramètres permet de signaler un bug ou de proposer une idée. Chaque retour est un document de `feedback`, avec la version de l'app (`BuildConfig.VERSION_NAME`), celle d'Android et le modèle du téléphone, ajoutées seules. L'adresse du compte n'est jointe que si l'utilisateur coche « J'accepte d'être recontacté ». Comme pour les signalements, seul l'auteur peut lire ses retours, et la Cloud Function `notifyFeedback` envoie un e-mail à mpaitier.apps@gmail.com par Resend. Quand l'adresse est jointe, répondre à l'e-mail écrit directement à l'utilisateur.
+L'onglet Aide des paramètres permet de signaler un bug ou de proposer une idée. Chaque retour est un document de `feedback`, avec la version de l'app (`BuildConfig.VERSION_NAME`), celle d'Android et le modèle du téléphone, ajoutées seules. L'adresse du compte n'est jointe que si l'utilisateur coche « J'accepte d'être recontacté ». Comme pour les signalements, seul l'auteur peut lire ses retours, et la Cloud Function `notifyFeedback` envoie un e-mail à mpaitier.apps@gmail.com par Resend, avec l'objet du retour dans celui de l'e-mail. Quand l'adresse est jointe, répondre à l'e-mail écrit directement à l'utilisateur.
 
 ## Écoles suggérées
 
@@ -120,7 +120,7 @@ Les règles sont dans [`firestore.rules`](../firestore.rules), à la racine du d
 |---|---|---|---|---|
 | `courses`, `chapters`, `definitions` | propriétaire, ou tout utilisateur connecté si `PUBLIC` | avec son propre `ownerId` | propriétaire, sans changer `ownerId` | propriétaire |
 | `progress`, `deadlines`, `years`, `blocks`, `follows` | propriétaire | avec son propre `ownerId` | propriétaire, sans changer `ownerId` | propriétaire |
-| `feedback` | propriétaire | avec son propre `ownerId`, champs connus, type `BUG` ou `IDEA`, message de 1 à 2000 caractères | jamais | propriétaire |
+| `feedback` | propriétaire | avec son propre `ownerId`, champs connus, type `BUG` ou `IDEA`, objet de 1 à 100 caractères, message de 1 à 2000 caractères | jamais | propriétaire |
 | `reports` | propriétaire | avec son propre `ownerId`, champs et motifs connus, commentaire de 500 caractères au plus, jamais contre soi-même | jamais | propriétaire |
 | `library` | tout utilisateur connecté | avec son propre `ownerId` | propriétaire, sans changer `ownerId` | propriétaire |
 | `schools` | tout utilisateur connecté | tout utilisateur connecté, un seul champ `name` de 1 à 100 caractères | jamais | jamais |

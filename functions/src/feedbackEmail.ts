@@ -7,6 +7,7 @@ import type { OutgoingEmail } from "./resend.js";
 // The fields written by the app (FeedbackModel.kt)
 export interface FeedbackData {
   type?: string;
+  subject?: string;
   message?: string;
   contactEmail?: string;
   appVersion?: string;
@@ -16,14 +17,10 @@ export interface FeedbackData {
   ownerId?: string;
 }
 
-const SUBJECT_LENGTH = 60;
-
 export function buildFeedbackEmail(feedbackId: string, feedback: FeedbackData, projectId: string): OutgoingEmail {
   const isBug = feedback.type === "BUG";
+  const subject = feedback.subject?.trim() ?? "";
   const message = feedback.message?.trim() ?? "";
-  // The first line of the message, cut, so the inbox lists them apart
-  const firstLine = message.split("\n")[0] ?? "";
-  const summary = firstLine.length > SUBJECT_LENGTH ? `${firstLine.slice(0, SUBJECT_LENGTH)}…` : firstLine;
   const contact = feedback.contactEmail?.trim() ?? "";
   const date = feedback.createdAt ? new Date(feedback.createdAt).toISOString() : "inconnue";
   const lines = [
@@ -41,7 +38,7 @@ export function buildFeedbackEmail(feedbackId: string, feedback: FeedbackData, p
     `Dans la console : ${consoleLink(projectId, "feedback", feedbackId)}`,
   ];
   return {
-    subject: `[Par cœur] ${isBug ? "Bug" : "Idée"} : ${summary || "sans titre"}`,
+    subject: `[Par cœur] ${isBug ? "Bug" : "Idée"} : ${subject || "sans objet"}`,
     text: lines.join("\n"),
     ...(contact ? { replyTo: contact } : {}),
   };

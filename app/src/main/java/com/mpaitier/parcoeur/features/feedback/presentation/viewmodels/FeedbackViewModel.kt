@@ -10,6 +10,7 @@ import com.mpaitier.parcoeur.core.utils.stateInViewModel
 import com.mpaitier.parcoeur.features.auth.domain.usecases.ObserveCurrentUserUseCase
 import com.mpaitier.parcoeur.features.feedback.domain.entities.FeedbackType
 import com.mpaitier.parcoeur.features.feedback.domain.entities.MAX_FEEDBACK_LENGTH
+import com.mpaitier.parcoeur.features.feedback.domain.entities.MAX_FEEDBACK_SUBJECT_LENGTH
 import com.mpaitier.parcoeur.features.feedback.domain.usecases.SendFeedbackUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -20,6 +21,7 @@ import kotlinx.coroutines.launch
 
 data class FeedbackUiState(
     val type: FeedbackType = FeedbackType.BUG,
+    val subject: String = "",
     val message: String = "",
     // The address of the account goes with the feedback only when this is checked
     val allowContact: Boolean = false,
@@ -42,6 +44,10 @@ class FeedbackViewModel(
 
     fun onTypeChange(type: FeedbackType) = _state.update { it.copy(type = type) }
 
+    fun onSubjectChange(subject: String) = _state.update {
+        it.copy(subject = subject.take(MAX_FEEDBACK_SUBJECT_LENGTH), sent = false, failed = false)
+    }
+
     fun onMessageChange(message: String) = _state.update {
         it.copy(message = message.take(MAX_FEEDBACK_LENGTH), sent = false, failed = false)
     }
@@ -53,7 +59,7 @@ class FeedbackViewModel(
         val current = _state.value
         val contact = email.value.takeIf { current.allowContact }
         viewModelScope.launch {
-            val sent = sendFeedbackUseCase(current.type, current.message, contact)
+            val sent = sendFeedbackUseCase(current.type, current.subject, current.message, contact)
             _state.update {
                 if (sent) FeedbackUiState(type = it.type, sent = true) else it.copy(failed = true)
             }

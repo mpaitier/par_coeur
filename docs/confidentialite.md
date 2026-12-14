@@ -18,7 +18,7 @@ Par cœur est une application Android pour apprendre ses définitions de cours, 
 
 **Signalements et blocages.** Quand un utilisateur signale un contenu ou un auteur de la librairie, le signalement est enregistré avec son motif, son commentaire éventuel, le titre de l'élément et le nom d'utilisateur de son auteur. La liste des auteurs bloqués est aussi enregistrée, pour les masquer de la librairie, ainsi que la liste des utilisateurs suivis, pour retrouver leur page.
 
-**Retours sur l'app.** Un bug signalé ou une idée envoyée depuis les paramètres est enregistré avec son message, la version de l'app, celle d'Android et le modèle du téléphone. L'adresse e-mail du compte n'y est ajoutée que si l'utilisateur accepte d'être recontacté. Ces retours ne sont lus que par le développeur de l'app.
+**Retours sur l'app.** Un bug signalé ou une idée envoyée depuis les paramètres est enregistré avec son objet, son message, la version de l'app, celle d'Android et le modèle du téléphone. L'adresse e-mail du compte n'y est ajoutée que si l'utilisateur accepte d'être recontacté. Ces retours ne sont lus que par le développeur de l'app.
 
 **Sur le téléphone uniquement.** Le thème choisi, l'activation des rappels et des vibrations, l'ordre de tri des flashcards, les couleurs récemment utilisées et la place des boutons flottants restent dans le téléphone et ne sont envoyés nulle part. Les rappels d'échéances sont programmés par le téléphone lui-même : aucun serveur n'envoie de notification.
 
