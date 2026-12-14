@@ -107,3 +107,30 @@ jobs:
 
       - name: APK release
         run: ./gradlew assembleRelease
+
+  functions:
+    name: Cloud Functions
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    defaults:
+      run:
+        working-directory: functions
+
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v7
+
+      # Même version de Node que celle des fonctions déployées (engines)
+      - name: Installer Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: functions/package-lock.json
+
+      - name: Dépendances
+        run: npm ci
+
+      - name: Compilation et tests
+        run: npm test

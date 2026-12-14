@@ -25,6 +25,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mpaitier.parcoeur.R
 import com.mpaitier.parcoeur.features.account.presentation.components.AccountTab
 import com.mpaitier.parcoeur.features.account.presentation.components.ProfileTab
+import com.mpaitier.parcoeur.features.feedback.presentation.components.HelpTab
 import com.mpaitier.parcoeur.features.moderation.presentation.components.PrivacyTab
 import com.mpaitier.parcoeur.features.settings.domain.entities.AppSettings
 import com.mpaitier.parcoeur.features.settings.domain.entities.ThemeMode
@@ -44,7 +45,8 @@ private enum class SettingsTab(@StringRes val title: Int) {
     NOTIFICATIONS(R.string.settings_notifications),
     PROFILE(R.string.settings_profile),
     PRIVACY(R.string.settings_privacy),
-    ACCOUNT(R.string.settings_account)
+    ACCOUNT(R.string.settings_account),
+    HELP(R.string.settings_help)
 }
 
 @Composable
@@ -136,6 +138,8 @@ private fun SettingsContent(
                         SettingsTab.PRIVACY -> PrivacyTab(onTermsClick = onTermsClick, modifier = pageModifier)
 
                         SettingsTab.ACCOUNT -> AccountTab(modifier = pageModifier)
+
+                        SettingsTab.HELP -> HelpTab(modifier = pageModifier)
                     }
                 }
             }

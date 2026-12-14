@@ -156,6 +156,27 @@ service cloud.firestore {
       allow update: if isOwner() && keepsOwner();
     }
 
+    // Bug reports and ideas sent from the settings: created by their author,
+    // never changed, read and deleted by them only (the account deletion
+    // removes them). Reviewed from the console and sent by e-mail.
+    match /feedback/{feedbackId} {
+      allow read, delete: if isOwner();
+      allow create: if createsOwnDocument()
+        && request.resource.data.keys().hasOnly([
+          'id', 'type', 'subject', 'message', 'contactEmail', 'appVersion', 'androidVersion',
+          'device', 'createdAt', 'ownerId'
+        ])
+        && request.resource.data.type in ['BUG', 'IDEA']
+        && request.resource.data.subject is string
+        && request.resource.data.subject.size() > 0
+        && request.resource.data.subject.size() <= 100
+        && request.resource.data.message is string
+        && request.resource.data.message.size() > 0
+        && request.resource.data.message.size() <= 2000
+        && request.resource.data.contactEmail is string
+        && request.resource.data.contactEmail.size() <= 320;
+    }
+
     // Profile (username, school, class year) and version of the terms of use
     // accepted (termsVersion, termsAcceptedAt)
     match /users/{userId} {

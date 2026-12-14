@@ -31,9 +31,9 @@ android {
         minSdk = 26
         targetSdk = 37
         // versionCode : +1 à chaque release publiée.
-        // versionName : doit correspondre au tag (v0.2.0-beta.3), vérifié par release.yml.
-        versionCode = 4
-        versionName = "0.2.0-beta.3"
+        // versionName : doit correspondre au tag (v0.3.0-beta.1), vérifié par release.yml.
+        versionCode = 5
+        versionName = "0.3.0-beta.1"
     }
 
     signingConfigs {
@@ -48,8 +48,11 @@ android {
     }
 
     buildTypes {
+        // R8 shrinks and obfuscates the release build. The rules of the
+        // libraries come with them; proguard-rules.pro holds those of the app.
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -69,6 +72,8 @@ android {
 
     buildFeatures {
         compose = true
+        // BuildConfig.VERSION_NAME goes with the feedback sent from the settings
+        buildConfig = true
     }
 
     // Zéro avertissement : un warning de lint fait échouer le build.

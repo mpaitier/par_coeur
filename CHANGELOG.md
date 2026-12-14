@@ -4,6 +4,10 @@ Les changements notables de chaque version. Le format suit [Keep a Changelog](ht
 
 ## [Non publié]
 
+## [0.3.0-beta.1] - 2026-12-13
+
+Préparation du Play Store : modération de la librairie, pages utilisateur et abonnements.
+
 ### Ajouté
 
 - Conditions d'utilisation à accepter avant d'utiliser l'app, à la création du compte et au prochain lancement pour les comptes existants. Elles se relisent dans les paramètres.
@@ -13,6 +17,13 @@ Les changements notables de chaque version. Le format suit [Keep a Changelog](ht
 - Librairie : un filtre « Utilisateurs » cherche les noms d'utilisateur et ouvre la page de la personne choisie.
 - Suivre un utilisateur depuis sa page. Les personnes suivies s'affichent à l'ouverture de la librairie et dans le filtre « Utilisateurs » quand le champ est vide. Bloquer quelqu'un arrête de le suivre.
 - En ajoutant un élément de la librairie, on peut le renommer : nom du cours, titre du chapitre, terme de la définition ou question de la flashcard, prérempli avec l'original.
+- Chaque signalement envoie un e-mail au développeur, pour qu'aucun ne reste sans réponse.
+- Nouvel onglet Aide dans les paramètres : signaler un bug ou proposer une idée, avec un objet et un message, la version de l'app et du téléphone jointes, et l'adresse du compte seulement si on accepte d'être recontacté. Chaque retour arrive aussi par e-mail. L'onglet affiche la version de l'app et l'adresse de contact.
+
+### Modifié
+
+- La version publiée est réduite et obfusquée par R8 : l'app est plus légère. La table de correspondance est jointe à chaque release.
+- La politique de confidentialité et les conditions d'utilisation donnent une adresse e-mail de contact.
 
 ## [0.2.0-beta.3] - 2026-12-11
 
@@ -102,7 +113,8 @@ Première version, sans compte : les données sont enregistrées dans le télép
 - Menu principal (cours, calendrier, paramètres).
 - CI GitHub Actions (ktlint, lint, tests) et release signée sur chaque tag.
 
-[Non publié]: https://github.com/mpaitier/par_coeur/compare/v0.2.0-beta.3...main
+[Non publié]: https://github.com/mpaitier/par_coeur/compare/v0.3.0-beta.1...main
+[0.3.0-beta.1]: https://github.com/mpaitier/par_coeur/compare/v0.2.0-beta.3...v0.3.0-beta.1
 [0.2.0-beta.3]: https://github.com/mpaitier/par_coeur/compare/v0.2.0-beta.2...v0.2.0-beta.3
 [0.2.0-beta.2]: https://github.com/mpaitier/par_coeur/compare/v0.2.0-beta.1...v0.2.0-beta.2
 [0.2.0-beta.1]: https://github.com/mpaitier/par_coeur/compare/v0.1.0-alpha.1...v0.2.0-beta.1

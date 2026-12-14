@@ -103,6 +103,9 @@ jobs:
           mkdir -p dist
           cp app/build/outputs/bundle/release/app-release.aab "dist/par-coeur-${{ steps.version.outputs.name }}.aab"
           cp app/build/outputs/apk/release/app-release.apk "dist/par-coeur-${{ steps.version.outputs.name }}.apk"
+          # Table de correspondance R8, à envoyer à la Play Console avec l'AAB
+          # pour lire les rapports de plantage
+          cp app/build/outputs/mapping/release/mapping.txt "dist/par-coeur-${{ steps.version.outputs.name }}-mapping.txt"
 
       # Un tag avec un tiret (v0.1.0-alpha.1) donne une préversion.
       - name: Créer la release GitHub
