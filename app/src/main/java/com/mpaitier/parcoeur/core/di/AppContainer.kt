@@ -97,6 +97,8 @@ import com.mpaitier.parcoeur.features.moderation.domain.repositories.TermsReposi
 import com.mpaitier.parcoeur.features.settings.data.models.SettingsModel
 import com.mpaitier.parcoeur.features.settings.data.repositories.SettingsRepositoryImpl
 import com.mpaitier.parcoeur.features.settings.domain.repositories.SettingsRepository
+import com.mpaitier.parcoeur.features.transfer.data.repositories.TransferRepositoryImpl
+import com.mpaitier.parcoeur.features.transfer.domain.repositories.TransferRepository
 import com.mpaitier.parcoeur.features.year.data.models.YearModel
 import com.mpaitier.parcoeur.features.year.data.repositories.LastPlaceRepositoryImpl
 import com.mpaitier.parcoeur.features.year.data.repositories.YearRepositoryImpl
@@ -432,6 +434,9 @@ object AppContainer {
     fun releaseImagesUseCase(): ReleaseImagesUseCase = ReleaseImagesUseCase(imageRepository)
 
     val backupRepository: BackupRepository by lazy { BackupRepositoryImpl(appContext) }
+
+    // Lists imported into a chapter and exported from a chapter or a course
+    val transferRepository: TransferRepository by lazy { TransferRepositoryImpl(appContext) }
 
     fun exportBackupUseCase(): ExportBackupUseCase = ExportBackupUseCase(
         build = BuildBackupUseCase(

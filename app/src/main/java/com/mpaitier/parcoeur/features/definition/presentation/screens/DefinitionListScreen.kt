@@ -46,6 +46,10 @@ import com.mpaitier.parcoeur.features.learning.domain.entities.LearningLevel
 import com.mpaitier.parcoeur.features.learning.presentation.components.FlashcardGameActions
 import com.mpaitier.parcoeur.features.learning.presentation.components.GamesDialog
 import com.mpaitier.parcoeur.features.learning.presentation.components.LearningProgress
+import com.mpaitier.parcoeur.features.transfer.domain.entities.TransferKind
+import com.mpaitier.parcoeur.features.transfer.presentation.components.TermExportDialog
+import com.mpaitier.parcoeur.features.transfer.presentation.components.TransferMenu
+import com.mpaitier.parcoeur.features.transfer.presentation.viewmodels.ExportTarget
 import com.mpaitier.parcoeur.shared.components.EmptyState
 import com.mpaitier.parcoeur.shared.components.FloatingButtonKey
 import com.mpaitier.parcoeur.shared.components.FloatingButtonSpec
@@ -62,12 +66,15 @@ fun DefinitionListScreen(
     onAddDefinition: () -> Unit,
     onShowFlashcard: (flashcardId: String) -> Unit,
     onAddFlashcard: () -> Unit,
+    onImport: (flashcards: Boolean) -> Unit,
     floatingButtons: FloatingButtonsState,
     onStartExercises: (definitionIds: List<String>) -> Unit,
     onStartFlashcards: (flashcardIds: List<String>) -> Unit,
     viewModel: DefinitionListViewModel = viewModel(factory = DefinitionListViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    // Kind preselected in the export dialog, null while it is closed
+    var exportKind by rememberSaveable { mutableStateOf<TransferKind?>(null) }
 
     DefinitionListContent(
         uiState = uiState,
@@ -76,6 +83,7 @@ fun DefinitionListScreen(
         onAddDefinition = onAddDefinition,
         onShowFlashcard = onShowFlashcard,
         onAddFlashcard = onAddFlashcard,
+        transfer = ChapterTransferActions(onImport = onImport, onExport = { exportKind = it }),
         floatingButtons = floatingButtons,
         onSelectFlashcardSort = viewModel::selectFlashcardSort,
         countDefinitions = viewModel::countDefinitions,
@@ -91,7 +99,21 @@ fun DefinitionListScreen(
             }
         )
     )
+
+    exportKind?.let { kind ->
+        TermExportDialog(
+            target = ExportTarget.Chapter(viewModel.chapterId),
+            initialKind = kind,
+            onDismiss = { exportKind = null }
+        )
+    }
 }
+
+// Import of a list into the chapter and export of the chapter, for the tab shown
+private data class ChapterTransferActions(
+    val onImport: (flashcards: Boolean) -> Unit,
+    val onExport: (TransferKind) -> Unit
+)
 
 // Ways to learn the chapter, one tab each, swiped from one to the other
 private enum class ChapterTab(@StringRes val title: Int) {
@@ -108,6 +130,7 @@ private fun DefinitionListContent(
     onAddDefinition: () -> Unit,
     onShowFlashcard: (id: String) -> Unit,
     onAddFlashcard: () -> Unit,
+    transfer: ChapterTransferActions,
     floatingButtons: FloatingButtonsState,
     onSelectFlashcardSort: (FlashcardSortOrder) -> Unit,
     countDefinitions: (ExerciseFilter) -> Int,
@@ -129,6 +152,14 @@ private fun DefinitionListContent(
                     if (tabs[pagerState.currentPage] == ChapterTab.FLASHCARDS && uiState.flashcards.size > 1) {
                         FlashcardSortMenu(sort = uiState.flashcardSort, onSelect = onSelectFlashcardSort)
                     }
+                    val onFlashcards = tabs[pagerState.currentPage] == ChapterTab.FLASHCARDS
+                    TransferMenu(
+                        exportLabel = stringResource(R.string.export_chapter_menu),
+                        onExport = {
+                            transfer.onExport(if (onFlashcards) TransferKind.FLASHCARDS else TransferKind.DEFINITIONS)
+                        },
+                        onImport = { transfer.onImport(onFlashcards) }
+                    )
                 }
             )
         }
@@ -284,6 +315,7 @@ private fun DefinitionListPreview() {
             onAddDefinition = {},
             onShowFlashcard = {},
             onAddFlashcard = {},
+            transfer = ChapterTransferActions(onImport = {}, onExport = {}),
             floatingButtons = remember { FloatingButtonsState(emptyMap()) },
             onSelectFlashcardSort = {},
             countDefinitions = { 0 },
