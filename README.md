@@ -23,7 +23,7 @@ L'APK signé de chaque version est publié sur la page [Releases](https://github
   </tr>
   <tr>
     <td><img src="docs/screenshots/04_markdown.png" alt="Définition écrite en Markdown, puis son aperçu avec une image"></td>
-    <td><img src="docs/screenshots/05_mini_jeux.png" alt="Mini-jeux : choix des chapitres et des niveaux"></td>
+    <td><img src="docs/screenshots/05_exercice.png" alt="Exercice : choix des chapitres, puis des niveaux pour les textes à trous"></td>
     <td><img src="docs/screenshots/06_cours.png" alt="Choix de la couleur d'un cours et liste de ses chapitres"></td>
   </tr>
   <tr>
@@ -60,9 +60,9 @@ Dans un chapitre, chaque définition montre sa progression sur une frise de coul
 
 Une définition, comme la question d'une flashcard, peut avoir jusqu'à 5 images : un lien vers une image en ligne, ou une photo de la galerie, compressée puis envoyée sur Firebase Storage. Les photos sont limitées à 50 par compte, les liens ne comptent pas. Les images restent visibles pendant les exercices et s'ouvrent en plein écran avec un zoom.
 
-### Mini-jeux
+### Exercice
 
-Depuis un cours ou un chapitre, le bouton des mini-jeux lance une révision sur les chapitres choisis. Deux curseurs gardent seulement une plage de niveaux, par exemple les définitions pas encore commencées ou celles qui bloquent au niveau 2. On tire ensuite une définition au hasard ou toute la sélection dans le désordre, avec un récapitulatif des réussites à la fin de la série.
+Depuis un cours ou un chapitre, le bouton Exercice lance une révision sur les chapitres choisis, en textes à trous ou en flashcards. Pour les textes à trous, deux curseurs gardent seulement une plage de niveaux, par exemple les définitions pas encore commencées ou celles qui bloquent au niveau 2. Pour les flashcards, on garde les cartes selon leur dernier résultat. On tire ensuite un élément au hasard ou toute la sélection dans le désordre, avec un récapitulatif des réussites à la fin de la série.
 
 ### Échéances et calendrier
 
@@ -133,7 +133,7 @@ Le fichier s'ouvre et se modifie dans VS Code avec l'extension [Draw.io Integrat
 
 - [Architecture](docs/architecture.md) : organisation du code et règles de dépendance
 - [Données dans Firestore](docs/firestore.md) : collections, visibilité, librairie et règles de sécurité
-- [Apprentissage](docs/apprentissage.md) : niveaux, choix des mots cachés, correction et mini-jeux
+- [Apprentissage](docs/apprentissage.md) : niveaux, choix des mots cachés, correction et exercices
 - [Contribuer](CONTRIBUTING.md) : branches, commits, vérifications et releases
 - [Journal des modifications](CHANGELOG.md) : ce qui change d'une version à l'autre
 - [Visuels du README](docs/screenshots/raw/README.md) : captures à fournir et génération des images

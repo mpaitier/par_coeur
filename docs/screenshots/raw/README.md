@@ -13,7 +13,7 @@ Les noms attendus sont fixés dans `tool/store_screenshots/screens.json`, avec l
 |---|---|
 | `01_niveaux.png` | Définitions d'un chapitre, à des niveaux variés |
 | `02_texte_a_trous.png` | Exercice de niveau 1, mots à placer |
-| `03_mini_jeux.png` | Fenêtre des mini-jeux ouverte depuis un cours |
+| `03_exercice.png` | Fenêtre Exercice ouverte depuis un cours, onglet Textes à trous |
 | `04_couleur.png` | Choix de la couleur d'un cours |
 | `05_chapitres.png` | Chapitres d'un cours, avec les profs |
 | `06_calendrier.png` | Calendrier avec plusieurs échéances |

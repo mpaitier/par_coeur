@@ -1,6 +1,6 @@
 # Apprentissage
 
-Par cœur fait apprendre une définition en plusieurs passages sur le même texte, avec de moins en moins d'aide. Cette page explique les niveaux, la façon dont les exercices sont construits et corrigés, et le fonctionnement des mini-jeux. Le code se trouve dans `features/learning`.
+Par cœur fait apprendre une définition en plusieurs passages sur le même texte, avec de moins en moins d'aide. Cette page explique les niveaux, la façon dont les exercices sont construits et corrigés, et le fonctionnement de la fenêtre Exercice. Le code se trouve dans `features/learning`.
 
 ## Les étapes
 
@@ -72,9 +72,9 @@ Au niveau 1, les quatre mots (*volontaire, impuretés, concentration, charge*) s
 
 Une recopie exacte valide l'exercice tout de suite. Sinon, l'app affiche les différences et laisse l'utilisateur juger : une virgule oubliée ne remet pas en cause ce qu'il a appris, un mot clé faux si. Il choisit « Je valide » ou « À revoir ».
 
-## Mini-jeux
+## Exercice
 
-Le bouton des mini-jeux (la pièce de puzzle) est présent sur l'écran d'un cours et sur celui d'un chapitre. Les textes à trous sont pour l'instant le seul jeu ; un onglet annonce les suivants.
+Le bouton Exercice (la pièce de puzzle) est présent sur l'écran d'un cours et sur celui d'un chapitre. La fenêtre fait d'abord choisir les chapitres, puis propose deux onglets : textes à trous et flashcards. Un troisième onglet annonce les exercices suivants. Cette page décrit les textes à trous.
 
 Le filtre (`ExerciseFilter`) garde les définitions :
 

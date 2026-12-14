@@ -44,7 +44,7 @@ Une feature ne contient que les couches dont elle a besoin : `calendar` n'a que 
 | `course` | cours d'une période, couleur, profs, tri des chapitres, visibilité, déplacement |
 | `chapter` | chapitres d'un cours, numérotation, profs du chapitre |
 | `definition` | définitions, texte et progression |
-| `learning` | niveaux, construction et correction des exercices, mini-jeux |
+| `learning` | niveaux, construction et correction des exercices, fenêtre Exercice |
 | `deadline` | échéances, chapitres à réviser, rappels |
 | `calendar` | calendrier des échéances de tous les cours |
 | `color` | couleurs récentes du sélecteur |
