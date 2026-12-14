@@ -121,7 +121,7 @@ Le fichier s'ouvre et se modifie dans VS Code avec l'extension [Draw.io Integrat
 |---|---|---|
 | Alpha (`0.1.0-alpha.N`) | Cours, chapitres, définitions, niveaux, échéances et calendrier, données en mémoire | Terminée |
 | Beta (`0.2.0-beta.N`) | Comptes, Firestore hors ligne, profs, partage et librairie, années d'étude, flashcards, Markdown et images | Terminée (`0.2.0-beta.3`) |
-| Beta (`0.3.0-beta.N`) | Modération de la librairie, pages utilisateur et abonnements, préparation du Play Store | En cours (`0.3.0-beta.1` publiée) |
+| Beta (`0.3.0-beta.N`) | Modération de la librairie, pages utilisateur et abonnements, sauvegarde du compte, préparation du Play Store | En cours (`0.3.0-beta.1` publiée) |
 | 1.0.0 | Retours des testeurs | À venir |
 
 ## Documentation

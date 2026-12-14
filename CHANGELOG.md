@@ -4,37 +4,31 @@ Les changements notables de chaque version. Le format suit [Keep a Changelog](ht
 
 ## [Non publié]
 
-### Ajouté
+## [0.3.0-beta.1] - 2026-12-14
 
-- Sauvegarde du compte dans les paramètres, onglet Compte. L'export est préparé sur le téléphone puis envoyé où l'on veut (mail, Drive, Fichiers…). En ZIP, il range un dossier par année et semestre, un par cours, et pour chaque chapitre un fichier de définitions et un de flashcards, avec les échéances et les images envoyées. En JSON, c'est un seul fichier plus léger.
-- Import d'une sauvegarde ZIP ou JSON : son contenu s'ajoute à ce qui existe déjà, progression comprise, sans rien remplacer. Les cours importés ne sont pas publiés. Les images d'un ZIP sont envoyées à nouveau tant que la limite le permet.
-- Un bouton (i) à côté des images explique comment héberger une image ailleurs (Postimages, ImgBB) et coller son lien direct.
-
-### Modifié
-
-- Chaque compte peut envoyer jusqu'à 50 images depuis le téléphone, au lieu de 30.
-- Les paramètres passent de sept onglets à trois : Préférences (apparence, notifications), Compte (profil, sauvegarde, compte) et Aide (aide, confidentialité). Chaque partie garde son titre, séparée de la suivante par un trait.
-
-## [0.3.0-beta.1] - 2026-12-13
-
-Préparation du Play Store : modération de la librairie, pages utilisateur et abonnements.
+Préparation du Play Store : modération de la librairie, pages utilisateur et abonnements, paramètres regroupés et sauvegarde du compte.
 
 ### Ajouté
 
 - Conditions d'utilisation à accepter avant d'utiliser l'app, à la création du compte et au prochain lancement pour les comptes existants. Elles se relisent dans les paramètres.
 - Librairie : le menu de chaque résultat permet de signaler le contenu ou son auteur, avec un motif et un commentaire.
-- Librairie : bloquer un auteur masque tous ses contenus dans les recherches. Les auteurs bloqués se retrouvent et se débloquent dans le nouvel onglet Confidentialité des paramètres, avec les conditions d'utilisation et la politique de confidentialité.
+- Librairie : bloquer un auteur masque tous ses contenus dans les recherches. Les auteurs bloqués se retrouvent et se débloquent dans les paramètres, partie Confidentialité, avec les conditions d'utilisation et la politique de confidentialité.
 - Page utilisateur, ouverte depuis le menu d'un résultat de la librairie : ses cours partagés, puis leurs chapitres, puis leurs définitions et flashcards en entier, en lecture seule. Chaque élément s'ajoute à ses propres cours depuis la page. Le menu de la page permet aussi de signaler ou de bloquer l'utilisateur.
 - Librairie : un filtre « Utilisateurs » cherche les noms d'utilisateur et ouvre la page de la personne choisie.
 - Suivre un utilisateur depuis sa page. Les personnes suivies s'affichent à l'ouverture de la librairie et dans le filtre « Utilisateurs » quand le champ est vide. Bloquer quelqu'un arrête de le suivre.
 - En ajoutant un élément de la librairie, on peut le renommer : nom du cours, titre du chapitre, terme de la définition ou question de la flashcard, prérempli avec l'original.
 - Chaque signalement envoie un e-mail au développeur, pour qu'aucun ne reste sans réponse.
-- Nouvel onglet Aide dans les paramètres : signaler un bug ou proposer une idée, avec un objet et un message, la version de l'app et du téléphone jointes, et l'adresse du compte seulement si on accepte d'être recontacté. Chaque retour arrive aussi par e-mail. L'onglet affiche la version de l'app et l'adresse de contact.
+- Partie Aide dans les paramètres : signaler un bug ou proposer une idée, avec un objet et un message, la version de l'app et du téléphone jointes, et l'adresse du compte seulement si on accepte d'être recontacté. Chaque retour arrive aussi par e-mail. Elle affiche la version de l'app et l'adresse de contact.
+- Sauvegarde du compte dans les paramètres, partie Sauvegarde. L'export est préparé sur le téléphone puis envoyé où l'on veut (mail, Drive, Fichiers…). En ZIP, il range un dossier par année et semestre, un par cours, et pour chaque chapitre un fichier de définitions et un de flashcards, avec les échéances et les images envoyées. En JSON, c'est un seul fichier plus léger.
+- Import d'une sauvegarde ZIP ou JSON : son contenu s'ajoute à ce qui existe déjà, progression comprise, sans rien remplacer. Les cours importés ne sont pas publiés. Les images d'un ZIP sont envoyées à nouveau tant que la limite le permet.
+- Un bouton (i) à côté des images explique comment héberger une image ailleurs (Postimages, ImgBB) et coller son lien direct.
 
 ### Modifié
 
 - La version publiée est réduite et obfusquée par R8 : l'app est plus légère. La table de correspondance est jointe à chaque release.
 - La politique de confidentialité et les conditions d'utilisation donnent une adresse e-mail de contact.
+- Chaque compte peut envoyer jusqu'à 50 images depuis le téléphone, au lieu de 30.
+- Les paramètres sont regroupés en trois onglets : Préférences (apparence, notifications), Compte (profil, sauvegarde, compte) et Aide (aide, confidentialité). Chaque partie garde son titre et est séparée de la suivante par un trait.
 
 ## [0.2.0-beta.3] - 2026-12-11
 
