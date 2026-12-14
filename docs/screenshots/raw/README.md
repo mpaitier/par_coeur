@@ -18,6 +18,12 @@ Les noms attendus sont fixés dans `tool/store_screenshots/screens.json`, avec l
 | `05_chapitres.png` | Chapitres d'un cours, avec les profs |
 | `06_calendrier.png` | Calendrier avec plusieurs échéances |
 | `07_librairie.png` | Recherche dans la librairie |
+| `08_flashcards_liste.png` | Flashcards d'un chapitre, quelques-unes déjà révisées |
+| `09_flashcard_reponse.png` | Entraînement aux flashcards, réponse longue retournée après vérification |
+| `10_markdown_apercu.png` | Éditeur d'une définition, onglet Aperçu, avec une image |
+| `11_markdown_brut.png` | Même définition, onglet Écrire, avec la barre d'outils |
+| `12_annees.png` | Écran d'accueil avec plusieurs années, en semestres et en trimestres |
+| `13_profil.png` | Page d'un autre utilisateur, avec le bouton Suivre |
 
 Quelques conseils pour un rendu propre :
 

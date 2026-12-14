@@ -19,12 +19,17 @@ L'APK signé de chaque version est publié sur la page [Releases](https://github
   <tr>
     <td><img src="docs/screenshots/01_niveaux.png" alt="Liste des définitions d'un chapitre avec leur niveau"></td>
     <td><img src="docs/screenshots/02_texte_a_trous.png" alt="Exercice de niveau 1 : mots à placer dans les trous"></td>
-    <td><img src="docs/screenshots/03_mini_jeux.png" alt="Mini-jeux : choix des chapitres et des niveaux"></td>
+    <td><img src="docs/screenshots/03_flashcards.png" alt="Réponse d'une flashcard pendant l'entraînement et liste des flashcards d'un cours"></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/04_cours.png" alt="Choix de la couleur d'un cours et liste de ses chapitres"></td>
-    <td><img src="docs/screenshots/05_calendrier.png" alt="Calendrier des échéances"></td>
-    <td><img src="docs/screenshots/06_librairie.png" alt="Recherche dans la librairie partagée"></td>
+    <td><img src="docs/screenshots/04_markdown.png" alt="Définition écrite en Markdown, puis son aperçu avec une image"></td>
+    <td><img src="docs/screenshots/05_mini_jeux.png" alt="Mini-jeux : choix des chapitres et des niveaux"></td>
+    <td><img src="docs/screenshots/06_cours.png" alt="Choix de la couleur d'un cours et liste de ses chapitres"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/07_annees.png" alt="Années d'étude avec leurs semestres et trimestres"></td>
+    <td><img src="docs/screenshots/08_calendrier.png" alt="Calendrier des échéances"></td>
+    <td><img src="docs/screenshots/09_librairie.png" alt="Recherche dans la librairie partagée et page d'un autre utilisateur"></td>
   </tr>
 </table>
 

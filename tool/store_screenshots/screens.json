@@ -10,7 +10,7 @@
     "title": "Par cœur",
     "subtitle": "Apprendre ses définitions de cours, niveau par niveau",
     "logo": "app/src/main/res/drawable-nodpi/logo_par_coeur.webp",
-    "screens": ["02_texte_a_trous.png", "01_niveaux.png", "07_librairie.png"]
+    "screens": ["02_texte_a_trous.png", "01_niveaux.png", "09_flashcard_reponse.png"]
   },
   "screens": [
     {
@@ -28,32 +28,53 @@
       "subtitle": "Le niveau monte à chaque exercice réussi"
     },
     {
-      "file": "03_mini_jeux.png",
+      "file": "03_flashcards.png",
+      "layout": "duo",
+      "raw": ["09_flashcard_reponse.png", "08_flashcards_liste.png"],
+      "title": "Des flashcards",
+      "subtitle": "Écrire sa réponse, la comparer, puis glisser la carte selon ce qu'on savait"
+    },
+    {
+      "file": "04_markdown.png",
+      "layout": "duo",
+      "raw": ["11_markdown_brut.png", "10_markdown_apercu.png"],
+      "title": "Du gras, des listes, des images",
+      "subtitle": "Les définitions s'écrivent en Markdown, avec un aperçu"
+    },
+    {
+      "file": "05_mini_jeux.png",
       "layout": "tilted",
       "raw": "03_mini_jeux.png",
       "title": "Réviser à son rythme",
       "subtitle": "Une définition au hasard ou toute une série, filtrée par niveau"
     },
     {
-      "file": "04_cours.png",
+      "file": "06_cours.png",
       "layout": "duo",
       "raw": ["04_couleur.png", "05_chapitres.png"],
       "title": "Chaque cours a sa couleur",
       "subtitle": "Avec ses chapitres numérotés et ses profs"
     },
     {
-      "file": "05_calendrier.png",
+      "file": "07_annees.png",
+      "layout": "top",
+      "raw": "12_annees.png",
+      "title": "Rangé par année",
+      "subtitle": "Semestres ou trimestres, au choix pour chaque année"
+    },
+    {
+      "file": "08_calendrier.png",
       "layout": "bottom",
       "raw": "06_calendrier.png",
       "title": "Les partiels dans le calendrier",
       "subtitle": "Et un rappel quelques jours avant"
     },
     {
-      "file": "06_librairie.png",
-      "layout": "top",
-      "raw": "07_librairie.png",
+      "file": "09_librairie.png",
+      "layout": "duo",
+      "raw": ["07_librairie.png", "13_profil.png"],
       "title": "Une librairie partagée",
-      "subtitle": "Chercher les cours des autres étudiants et les copier dans les siens"
+      "subtitle": "Chercher les cours des autres étudiants, suivre leurs auteurs et copier ce qui sert"
     }
   ]
 }
