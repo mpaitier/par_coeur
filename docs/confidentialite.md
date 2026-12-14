@@ -1,6 +1,6 @@
 # Politique de confidentialité
 
-Dernière mise à jour : 13 décembre 2026
+Dernière mise à jour : 14 décembre 2026
 
 Par cœur est une application Android pour apprendre ses définitions de cours, développée par Mathias Paitier, avec une version web qui utilise le même compte et les mêmes données. Cette page explique quelles données l'app enregistre, où elles vont, qui peut les voir et comment les supprimer.
 
@@ -42,6 +42,10 @@ Les données ne sont ni vendues, ni louées, ni transmises à des tiers, en deho
 
 Les données sont gardées tant que le compte existe. Se déconnecter ne les efface pas : elles reviennent à la connexion suivante, sur ce téléphone ou un autre.
 
+## Récupérer ses données
+
+Dans **Paramètres > Compte > Sauvegarde**, l'app prépare sur le téléphone une copie de tout ce qui a été créé : années, cours, chapitres, définitions, flashcards, échéances, progression, profil et, dans le ZIP, les images envoyées. Le fichier n'est envoyé nulle part par l'app : c'est l'utilisateur qui choisit où le partager. Une sauvegarde peut ensuite être réimportée, sur ce compte ou un autre.
+
 ## Supprimer ses données
 
 Chaque élément peut être supprimé depuis l'app à tout moment. Pour tout supprimer d'un coup, aller dans **Paramètres > Compte > Supprimer mon compte**, dans l'app ou sur le site. Après confirmation du mot de passe (ou une nouvelle connexion avec Google), l'app efface les images envoyées, les années, cours, chapitres, définitions, flashcards, échéances, la progression, les fiches de la librairie, les signalements envoyés, les auteurs bloqués, les utilisateurs suivis, les retours envoyés, le nom d'utilisateur et le profil, puis le compte lui-même. Cette suppression est définitive.
@@ -50,7 +54,7 @@ Seuls restent le nom d'école ajouté à la liste commune, qui n'est rattaché �
 
 ## Droits
 
-Conformément au RGPD, chacun peut accéder à ses données, les corriger ou les supprimer. L'accès, la correction et la suppression se font directement dans l'app. Pour toute autre demande, ou une question sur cette politique, écrire à [mpaitier.apps@gmail.com](mailto:mpaitier.apps@gmail.com).
+Conformément au RGPD, chacun peut accéder à ses données, les corriger ou les supprimer. L'accès, la correction, la suppression et la récupération des données (sauvegarde) se font directement dans l'app. Pour toute autre demande, ou une question sur cette politique, écrire à [mpaitier.apps@gmail.com](mailto:mpaitier.apps@gmail.com).
 
 ## Modifications
 

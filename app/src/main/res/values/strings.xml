@@ -26,6 +26,7 @@
 
     <!-- Settings -->
     <string name="settings_title">Paramètres</string>
+    <string name="settings_preferences">Préférences</string>
     <string name="settings_appearance">Apparence</string>
     <string name="settings_theme_system">Comme le téléphone</string>
     <string name="settings_theme_light">Clair</string>
@@ -338,6 +339,43 @@
         <item quantity="other">%1$d flashcards</item>
     </plurals>
 
+    <!-- Backup -->
+    <string name="settings_backup">Sauvegarde</string>
+    <string name="backup_export_title">Exporter</string>
+    <string name="backup_export_info">Une copie de tout ce qui a été créé sur ce compte, préparée sur le téléphone. Tu choisis ensuite où l’envoyer : mail, Drive, Fichiers…</string>
+    <string name="backup_export_zip">Exporter en ZIP</string>
+    <string name="backup_export_zip_info">Un dossier par année et semestre, puis par cours, avec un fichier de définitions et un de flashcards par chapitre, et les images envoyées. Contient aussi le JSON pour réimporter.</string>
+    <string name="backup_export_json">Exporter en JSON</string>
+    <string name="backup_export_json_info">Un seul fichier, plus léger, qui se réimporte. Les images envoyées n’y sont qu’en lien.</string>
+    <string name="backup_exporting">Préparation de la sauvegarde…</string>
+    <string name="backup_exported">Sauvegarde prête. Si le partage ne s’est pas ouvert, relance l’export.</string>
+    <string name="backup_share_title">Envoyer la sauvegarde</string>
+    <string name="backup_unplaced_folder">Sans année</string>
+    <string name="backup_import_title">Importer</string>
+    <string name="backup_import_info">Ajoute le contenu d’une sauvegarde (ZIP ou JSON) au compte, avec la progression. Rien n’est remplacé ni supprimé, et les cours importés ne sont pas publiés dans la librairie.</string>
+    <string name="backup_import_pick">Choisir un fichier</string>
+    <string name="backup_reading">Lecture du fichier…</string>
+    <string name="backup_importing">Import en cours, garde l’app ouverte…</string>
+    <string name="backup_import_confirm_title">Importer cette sauvegarde ?</string>
+    <string name="backup_import_confirm_content">Ces éléments seront ajoutés à ceux déjà présents :</string>
+    <string name="backup_import_confirm_images">Les images du ZIP sont envoyées à nouveau tant que la limite d’images n’est pas atteinte. Les autres restent en lien vers leur ancienne adresse.</string>
+    <string name="backup_import_confirm">Importer</string>
+    <string name="backup_imported">Import terminé :</string>
+    <string name="backup_error_not_a_backup">Ce fichier n’est pas une sauvegarde de Par cœur, ou il est abîmé.</string>
+    <string name="backup_error_newer_version">Cette sauvegarde vient d’une version plus récente de l’app. Mets l’app à jour puis réessaie.</string>
+    <string name="backup_error_file">Le fichier n’a pas pu être lu ou écrit sur le téléphone.</string>
+    <string name="backup_error_network">Une image n’a pas pu être téléchargée. Vérifie ta connexion, ou exporte en JSON.</string>
+    <plurals name="backup_count_deadline">
+        <item quantity="one">%1$d échéance</item>
+        <item quantity="many">%1$d échéances</item>
+        <item quantity="other">%1$d échéances</item>
+    </plurals>
+    <plurals name="backup_linked_images">
+        <item quantity="one">%1$d image dépasse la limite et reste en lien vers son ancienne adresse.</item>
+        <item quantity="many">%1$d images dépassent la limite et restent en lien vers leur ancienne adresse.</item>
+        <item quantity="other">%1$d images dépassent la limite et restent en lien vers leur ancienne adresse.</item>
+    </plurals>
+
     <!-- Visibility -->
     <string name="visibility_shared">Dans la librairie</string>
     <string name="visibility_private">Privé</string>
@@ -369,7 +407,7 @@
     <string name="library_block_author">Bloquer l’auteur</string>
     <string name="library_author_blocked">%1$s est bloqué, ses contenus n’apparaissent plus.</string>
     <string name="block_title">Bloquer %1$s&#160;?</string>
-    <string name="block_message">Ses cours, chapitres, définitions et flashcards n’apparaîtront plus dans tes recherches. Il n’est pas prévenu, et tu peux le débloquer quand tu veux dans les paramètres, onglet Confidentialité.</string>
+    <string name="block_message">Ses cours, chapitres, définitions et flashcards n’apparaîtront plus dans tes recherches. Il n’est pas prévenu, et tu peux le débloquer quand tu veux dans les paramètres, onglet Aide, partie Confidentialité.</string>
     <string name="block_confirm">Bloquer</string>
     <string name="settings_privacy">Confidentialité</string>
     <string name="privacy_blocked_section">Auteurs bloqués</string>
@@ -518,6 +556,12 @@
     <string name="image_quota_reached">Limite de %1$d images importées atteinte. Tu peux toujours ajouter une image par lien, ou retirer une image importée.</string>
     <string name="image_max_reached">%1$d images au maximum par élément.</string>
     <string name="image_link_title">Image depuis un lien</string>
+    <string name="image_hosting_title">Héberger une image et coller son lien</string>
+    <string name="image_hosting_intro">Les images importées depuis le téléphone sont limitées à %1$d par compte. Une image ajoutée par un lien ne compte pas&#160;: envoie-la sur un hébergeur gratuit, puis colle son lien direct ici.</string>
+    <string name="image_hosting_postimages">Postimages (postimages.org)&#160;: sans compte. Envoie l’image, puis copie le «&#160;lien direct&#160;».</string>
+    <string name="image_hosting_imgbb">ImgBB (imgbb.com)&#160;: sans compte non plus. Après l’envoi, choisis les liens directs dans la liste des codes et copie le lien.</string>
+    <string name="image_hosting_direct_link">Le lien doit mener à l’image elle-même (il finit souvent par .jpg ou .png), pas à la page qui l’affiche. Une image hébergée ainsi est visible par toute personne qui a son lien.</string>
+    <string name="image_hosting_ok">Compris</string>
     <string name="image_link_label">Adresse de l’image</string>
     <string name="image_link_invalid">L’adresse doit commencer par https:// ou http://</string>
     <string name="image_link_loading">Chargement de l’image…</string>

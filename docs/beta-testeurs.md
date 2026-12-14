@@ -36,7 +36,7 @@ Le plus utile est de s'en servir pour de vrai, avec ses propres cours. Si vous v
 ## Limites connues
 
 - Le site web n'affiche pas encore les images ajoutées depuis le téléphone (elles restent bien enregistrées).
-- On peut importer 30 images depuis la galerie par compte ; les images ajoutées par lien ne comptent pas.
+- On peut importer 50 images depuis la galerie par compte ; les images ajoutées par lien ne comptent pas.
 - La recherche dans la librairie et la copie demandent une connexion internet. Le reste de l'app fonctionne hors ligne.
 - La suppression du compte demande aussi une connexion, pour être sûre de tout effacer.
 - L'app n'existe qu'en français.

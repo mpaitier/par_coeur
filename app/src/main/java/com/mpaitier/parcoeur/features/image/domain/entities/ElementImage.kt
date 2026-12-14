@@ -26,7 +26,7 @@ sealed interface ImageInput {
 
 object ImageLimits {
     // Images sent from the device, for all the elements of a user
-    const val MAX_UPLOADS_PER_USER = 30
+    const val MAX_UPLOADS_PER_USER = 50
 
     // Images of one definition or of one flashcard question
     const val MAX_PER_ELEMENT = 5

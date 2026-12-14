@@ -39,7 +39,7 @@ Une feature ne contient que les couches dont elle a besoin : `calendar` n'a que 
 |---|---|
 | `auth` | connexion par e-mail ou Google, création de compte, mot de passe oublié |
 | `account` | profil (nom d'utilisateur, école, promo, écoles suggérées), suppression du compte et des données |
-| `settings` | paramètres en onglets : apparence, notifications, profil, compte |
+| `settings` | paramètres en trois onglets : Préférences, Compte, Aide |
 | `year` | années d'étude, semestres ou trimestres, dernière période ouverte |
 | `course` | cours d'une période, couleur, profs, tri des chapitres, visibilité, déplacement |
 | `chapter` | chapitres d'un cours, numérotation, profs du chapitre |
@@ -49,6 +49,7 @@ Une feature ne contient que les couches dont elle a besoin : `calendar` n'a que 
 | `calendar` | calendrier des échéances de tous les cours |
 | `color` | couleurs récentes du sélecteur |
 | `library` | fiches de recherche, recherche et copie des éléments partagés |
+| `backup` | export du compte en JSON ou en ZIP, import d'une sauvegarde |
 
 ## Règle de dépendance
 
