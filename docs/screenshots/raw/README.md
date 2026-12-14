@@ -13,11 +13,17 @@ Les noms attendus sont fixés dans `tool/store_screenshots/screens.json`, avec l
 |---|---|
 | `01_niveaux.png` | Définitions d'un chapitre, à des niveaux variés |
 | `02_texte_a_trous.png` | Exercice de niveau 1, mots à placer |
-| `03_mini_jeux.png` | Fenêtre des mini-jeux ouverte depuis un cours |
+| `03_exercice.png` | Fenêtre Exercice ouverte depuis un cours, onglet Textes à trous |
 | `04_couleur.png` | Choix de la couleur d'un cours |
 | `05_chapitres.png` | Chapitres d'un cours, avec les profs |
 | `06_calendrier.png` | Calendrier avec plusieurs échéances |
 | `07_librairie.png` | Recherche dans la librairie |
+| `08_flashcards_liste.png` | Flashcards d'un chapitre, quelques-unes déjà révisées |
+| `09_flashcard_reponse.png` | Entraînement aux flashcards, réponse longue retournée après vérification |
+| `10_markdown_apercu.png` | Éditeur d'une définition, onglet Aperçu, avec une image |
+| `11_markdown_brut.png` | Même définition, onglet Écrire, avec la barre d'outils |
+| `12_annees.png` | Écran d'accueil avec plusieurs années, en semestres et en trimestres |
+| `13_profil.png` | Page d'un autre utilisateur, avec le bouton Suivre |
 
 Quelques conseils pour un rendu propre :
 

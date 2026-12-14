@@ -19,12 +19,17 @@ L'APK signé de chaque version est publié sur la page [Releases](https://github
   <tr>
     <td><img src="docs/screenshots/01_niveaux.png" alt="Liste des définitions d'un chapitre avec leur niveau"></td>
     <td><img src="docs/screenshots/02_texte_a_trous.png" alt="Exercice de niveau 1 : mots à placer dans les trous"></td>
-    <td><img src="docs/screenshots/03_mini_jeux.png" alt="Mini-jeux : choix des chapitres et des niveaux"></td>
+    <td><img src="docs/screenshots/03_flashcards.png" alt="Réponse d'une flashcard pendant l'entraînement et liste des flashcards d'un cours"></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/04_cours.png" alt="Choix de la couleur d'un cours et liste de ses chapitres"></td>
-    <td><img src="docs/screenshots/05_calendrier.png" alt="Calendrier des échéances"></td>
-    <td><img src="docs/screenshots/06_librairie.png" alt="Recherche dans la librairie partagée"></td>
+    <td><img src="docs/screenshots/04_markdown.png" alt="Définition écrite en Markdown, puis son aperçu avec une image"></td>
+    <td><img src="docs/screenshots/05_exercice.png" alt="Exercice : choix des chapitres, puis des niveaux pour les textes à trous"></td>
+    <td><img src="docs/screenshots/06_cours.png" alt="Choix de la couleur d'un cours et liste de ses chapitres"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/07_annees.png" alt="Années d'étude avec leurs semestres et trimestres"></td>
+    <td><img src="docs/screenshots/08_calendrier.png" alt="Calendrier des échéances"></td>
+    <td><img src="docs/screenshots/09_librairie.png" alt="Recherche dans la librairie partagée et page d'un autre utilisateur"></td>
   </tr>
 </table>
 
@@ -55,9 +60,9 @@ Dans un chapitre, chaque définition montre sa progression sur une frise de coul
 
 Une définition, comme la question d'une flashcard, peut avoir jusqu'à 5 images : un lien vers une image en ligne, ou une photo de la galerie, compressée puis envoyée sur Firebase Storage. Les photos sont limitées à 50 par compte, les liens ne comptent pas. Les images restent visibles pendant les exercices et s'ouvrent en plein écran avec un zoom.
 
-### Mini-jeux
+### Exercice
 
-Depuis un cours ou un chapitre, le bouton des mini-jeux lance une révision sur les chapitres choisis. Deux curseurs gardent seulement une plage de niveaux, par exemple les définitions pas encore commencées ou celles qui bloquent au niveau 2. On tire ensuite une définition au hasard ou toute la sélection dans le désordre, avec un récapitulatif des réussites à la fin de la série.
+Depuis un cours ou un chapitre, le bouton Exercice lance une révision sur les chapitres choisis, en textes à trous ou en flashcards. Pour les textes à trous, deux curseurs gardent seulement une plage de niveaux, par exemple les définitions pas encore commencées ou celles qui bloquent au niveau 2. Pour les flashcards, on garde les cartes selon leur dernier résultat. On tire ensuite un élément au hasard ou toute la sélection dans le désordre, avec un récapitulatif des réussites à la fin de la série.
 
 ### Échéances et calendrier
 
@@ -121,14 +126,14 @@ Le fichier s'ouvre et se modifie dans VS Code avec l'extension [Draw.io Integrat
 |---|---|---|
 | Alpha (`0.1.0-alpha.N`) | Cours, chapitres, définitions, niveaux, échéances et calendrier, données en mémoire | Terminée |
 | Beta (`0.2.0-beta.N`) | Comptes, Firestore hors ligne, profs, partage et librairie, années d'étude, flashcards, Markdown et images | Terminée (`0.2.0-beta.3`) |
-| Beta (`0.3.0-beta.N`) | Modération de la librairie, pages utilisateur et abonnements, préparation du Play Store | En cours (`0.3.0-beta.1` publiée) |
+| Beta (`0.3.0-beta.N`) | Modération de la librairie, pages utilisateur et abonnements, sauvegarde du compte, préparation du Play Store | En cours (`0.3.0-beta.1` publiée) |
 | 1.0.0 | Retours des testeurs | À venir |
 
 ## Documentation
 
 - [Architecture](docs/architecture.md) : organisation du code et règles de dépendance
 - [Données dans Firestore](docs/firestore.md) : collections, visibilité, librairie et règles de sécurité
-- [Apprentissage](docs/apprentissage.md) : niveaux, choix des mots cachés, correction et mini-jeux
+- [Apprentissage](docs/apprentissage.md) : niveaux, choix des mots cachés, correction et exercices
 - [Contribuer](CONTRIBUTING.md) : branches, commits, vérifications et releases
 - [Journal des modifications](CHANGELOG.md) : ce qui change d'une version à l'autre
 - [Visuels du README](docs/screenshots/raw/README.md) : captures à fournir et génération des images
