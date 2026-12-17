@@ -95,7 +95,9 @@ data class BackupFlashcardModel(
     val isPublic: Boolean = true,
     val isShared: Boolean = false,
     val createdAt: Long = 0L,
-    val images: List<BackupImageModel> = emptyList()
+    val images: List<BackupImageModel> = emptyList(),
+    val hint: String = "",
+    val answerTemplate: String = ""
 )
 
 @Serializable

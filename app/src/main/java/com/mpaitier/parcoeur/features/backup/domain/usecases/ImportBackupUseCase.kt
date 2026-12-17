@@ -94,7 +94,9 @@ class ImportBackupUseCase(
                 question = flashcard.question,
                 answer = flashcard.answer,
                 isShared = flashcard.isShared,
-                images = flashcard.images.map { imageImport.restore(it) }
+                images = flashcard.images.map { imageImport.restore(it) },
+                hint = flashcard.hint,
+                answerTemplate = flashcard.answerTemplate
             )
             flashcardCount++
             if (!flashcard.isPublic) flashcards.setVisibility(id, isPublic = false, isShared = flashcard.isShared)

@@ -87,7 +87,9 @@ fun AccountBackup.toModel(imageFiles: Map<String, String> = emptyMap()): BackupM
                 isPublic = flashcard.isPublic,
                 isShared = flashcard.isShared,
                 createdAt = flashcard.createdAt,
-                images = flashcard.images.map(::image)
+                images = flashcard.images.map(::image),
+                hint = flashcard.hint,
+                answerTemplate = flashcard.answerTemplate
             )
         },
         deadlines = deadlines.map {
@@ -164,7 +166,9 @@ fun BackupModel.toBackup(fileUris: Map<String, String> = emptyMap()): AccountBac
                 isPublic = it.isPublic,
                 isShared = it.isShared,
                 createdAt = it.createdAt,
-                images = it.images.map(::image)
+                images = it.images.map(::image),
+                hint = it.hint,
+                answerTemplate = it.answerTemplate
             )
         },
         deadlines = deadlines.mapNotNull {

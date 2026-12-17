@@ -70,7 +70,9 @@ class CopyCourseUseCase(
                         question = it.question,
                         answer = it.answer,
                         sourceId = it.id,
-                        images = copyImages(it.images)
+                        images = copyImages(it.images),
+                        hint = it.hint,
+                        answerTemplate = it.answerTemplate
                     )
                 }
             }

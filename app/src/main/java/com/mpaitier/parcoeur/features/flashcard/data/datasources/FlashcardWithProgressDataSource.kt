@@ -32,10 +32,27 @@ class FlashcardWithProgressDataSource(
         }
     }
 
-    override suspend fun updateText(id: String, question: String, answer: String, images: List<ImageModel>?) {
+    override suspend fun updateText(
+        id: String,
+        question: String,
+        answer: String,
+        images: List<ImageModel>?,
+        hint: String?,
+        answerTemplate: String?
+    ) {
         texts.update { list ->
             list.map {
-                if (it.id == id) it.copy(question = question, answer = answer, images = images ?: it.images) else it
+                if (it.id == id) {
+                    it.copy(
+                        question = question,
+                        answer = answer,
+                        images = images ?: it.images,
+                        hint = hint ?: it.hint,
+                        answerTemplate = answerTemplate ?: it.answerTemplate
+                    )
+                } else {
+                    it
+                }
             }
         }
     }
@@ -70,7 +87,9 @@ private fun FlashcardTextModel.withProgress(progress: FlashcardProgressModel?) =
     visibility = visibility,
     sourceId = sourceId,
     createdAt = createdAt,
-    images = images
+    images = images,
+    hint = hint,
+    answerTemplate = answerTemplate
 )
 
 private fun FlashcardModel.toText() = FlashcardTextModel(
@@ -82,5 +101,7 @@ private fun FlashcardModel.toText() = FlashcardTextModel(
     visibility = visibility,
     sourceId = sourceId,
     createdAt = createdAt,
-    images = images
+    images = images,
+    hint = hint,
+    answerTemplate = answerTemplate
 )

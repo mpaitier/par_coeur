@@ -16,18 +16,28 @@ interface FlashcardRepository {
     // Returns the id of the created flashcard, which has no review yet.
     // It is public unless made private later; isShared tells whether its
     // chapter is in the library. sourceId is the library item it is copied from.
-    // images, already stored, go with the question.
+    // images, already stored, go with the question. hint and answerTemplate are
+    // empty when not written.
     suspend fun addFlashcard(
         chapterId: String,
         question: String,
         answer: String,
         isShared: Boolean = false,
         sourceId: String = "",
-        images: List<ElementImage> = emptyList()
+        images: List<ElementImage> = emptyList(),
+        hint: String = "",
+        answerTemplate: String = ""
     ): String
 
-    // images replaces the images, null keeps them
-    suspend fun updateFlashcard(id: String, question: String, answer: String, images: List<ElementImage>? = null)
+    // images, hint and answerTemplate replace the current ones, null keeps them
+    suspend fun updateFlashcard(
+        id: String,
+        question: String,
+        answer: String,
+        images: List<ElementImage>? = null,
+        hint: String? = null,
+        answerTemplate: String? = null
+    )
 
     suspend fun setVisibility(id: String, isPublic: Boolean, isShared: Boolean)
 

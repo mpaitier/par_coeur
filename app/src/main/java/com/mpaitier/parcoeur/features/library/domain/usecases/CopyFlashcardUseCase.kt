@@ -22,7 +22,17 @@ class CopyFlashcardUseCase(
         return try {
             val images = copyImages(source.images)
             val copyQuestion = copyName(question, source.question)
-            Result.success(addFlashcard(targetChapterId, copyQuestion, source.answer, source.id, images))
+            Result.success(
+                addFlashcard(
+                    chapterId = targetChapterId,
+                    question = copyQuestion,
+                    answer = source.answer,
+                    sourceId = source.id,
+                    images = images,
+                    hint = source.hint,
+                    answerTemplate = source.answerTemplate
+                )
+            )
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
