@@ -27,6 +27,7 @@ Depuis la beta, toutes les données d'un utilisateur sont dans Cloud Firestore. 
 | `blocks` | id aléatoire | auteur bloqué : son uid, son nom d'utilisateur au moment du blocage, date | jamais |
 | `follows` | id aléatoire | utilisateur suivi : son uid, son dernier nom d'utilisateur vu, date | jamais |
 | `feedback` | id aléatoire | retour envoyé depuis les paramètres : type (bug ou idée), objet, message, adresse si l'utilisateur accepte d'être recontacté, versions de l'app et d'Android, modèle du téléphone, date | jamais |
+| `config` | `app` | versions de l'app : dernière publiée, plus ancienne acceptée, page de mise à jour ([versions.md](versions.md)) ; écrit à la main dans la console | oui, pour tout le monde, même sans connexion |
 | `usernames` | nom d'utilisateur, casse comprise | `ownerId` de l'utilisateur qui l'a réservé | oui, pour tout utilisateur connecté |
 | `schools` | nom de l'école normalisé | nom de l'école tel qu'il a été saisi la première fois | oui, pour tout utilisateur connecté |
 

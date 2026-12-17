@@ -4,6 +4,20 @@ Les changements notables de chaque version. Le format suit [Keep a Changelog](ht
 
 ## [Non publié]
 
+## [0.5.0-beta.1] - 2026-12-17
+
+Chapitres regroupés par prof et mises à jour de l'app.
+
+### Ajouté
+
+- En créant un chapitre dans un cours qui a des profs, on coche ceux du chapitre sous son titre.
+- Dès qu'un chapitre du cours a un prof, les chapitres sont regroupés par prof, dans l'ordre des profs du cours, puis « Sans prof ». Un chapitre qui a deux profs apparaît dans les deux groupes. Un trait de la couleur du cours longe chaque groupe et passe sous son titre, qui replie ou ouvre le groupe. Les groupes repliés le restent sur le téléphone.
+- Au lancement, l'app vérifie la dernière version publiée. Si une version plus récente existe, une fenêtre la propose, avec « Plus tard ». Si la version installée ne fonctionne plus avec les données en ligne, une fenêtre impossible à fermer ne mène qu'à la mise à jour.
+
+### Modifié
+
+- Paramètres, onglet Aide : la partie À propos passe en premier, avec la version installée et, s'il y en a une, la version plus récente à installer.
+
 ## [0.4.0-beta.2] - 2026-12-14
 
 Ordre des séries d'exercices et menu sur tous les écrans.
