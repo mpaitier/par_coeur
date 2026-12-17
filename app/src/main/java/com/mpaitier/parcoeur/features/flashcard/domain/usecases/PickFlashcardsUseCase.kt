@@ -1,5 +1,6 @@
 package com.mpaitier.parcoeur.features.flashcard.domain.usecases
 
+import com.mpaitier.parcoeur.core.markdown.markdownToPlainText
 import com.mpaitier.parcoeur.features.flashcard.domain.entities.Flashcard
 import com.mpaitier.parcoeur.features.flashcard.domain.entities.FlashcardFilter
 import com.mpaitier.parcoeur.features.learning.domain.entities.ExerciseOrder
@@ -24,7 +25,7 @@ class PickFlashcardsUseCase(private val random: Random = Random.Default) {
         filter: FlashcardFilter,
         order: ExerciseOrder = ExerciseOrder.RANDOM
     ): List<String> = kept(flashcards, filter)
-        .inExerciseOrder(order, random, createdAt = { it.createdAt }, label = { it.question })
+        .inExerciseOrder(order, random, createdAt = { it.createdAt }, label = { markdownToPlainText(it.question) })
         .map { it.id }
 
     fun count(flashcards: List<Flashcard>, filter: FlashcardFilter): Int = kept(flashcards, filter).size

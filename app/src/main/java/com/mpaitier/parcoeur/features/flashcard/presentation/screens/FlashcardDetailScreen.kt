@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mpaitier.parcoeur.R
+import com.mpaitier.parcoeur.core.markdown.markdownToPlainText
 import com.mpaitier.parcoeur.core.theme.ParCoeurTheme
 import com.mpaitier.parcoeur.features.flashcard.domain.entities.Flashcard
 import com.mpaitier.parcoeur.features.flashcard.domain.entities.FlashcardResult
@@ -46,6 +47,7 @@ import com.mpaitier.parcoeur.shared.components.FloatingButtonsClearance
 import com.mpaitier.parcoeur.shared.components.MainMenuFloatingButton
 import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
 import com.mpaitier.parcoeur.shared.components.VisibilityLabel
+import com.mpaitier.parcoeur.shared.components.markdown.MarkdownText
 
 @Composable
 fun FlashcardDetailScreen(
@@ -150,7 +152,7 @@ private fun FlashcardDetailContent(
                                 revealed = false
                             }
                         ) {
-                            Text(text = flashcard.question, style = MaterialTheme.typography.headlineSmall)
+                            MarkdownText(markdown = flashcard.question, style = MaterialTheme.typography.headlineSmall)
                             ImageGallery(images = flashcard.images, modifier = Modifier.padding(top = 16.dp))
                         }
                     },
@@ -192,7 +194,7 @@ private fun FlashcardDetailContent(
     if (showDeleteDialog && flashcard != null) {
         ConfirmDeleteDialog(
             title = stringResource(R.string.flashcard_delete_title),
-            message = stringResource(R.string.flashcard_delete_message, flashcard.question),
+            message = stringResource(R.string.flashcard_delete_message, markdownToPlainText(flashcard.question)),
             onConfirm = {
                 showDeleteDialog = false
                 onDelete()

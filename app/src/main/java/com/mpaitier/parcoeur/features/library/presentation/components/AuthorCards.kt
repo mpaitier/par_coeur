@@ -261,7 +261,7 @@ fun SharedFlashcardCard(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             SideLabel(text = stringResource(R.string.author_flashcard_question))
-            Text(text = flashcard.question, style = MaterialTheme.typography.titleMedium)
+            MarkdownText(markdown = flashcard.question, style = MaterialTheme.typography.titleMedium)
             ImageGallery(images = flashcard.images)
             HorizontalDivider(modifier = Modifier.padding(end = 8.dp))
             SideLabel(text = stringResource(R.string.author_flashcard_answer))

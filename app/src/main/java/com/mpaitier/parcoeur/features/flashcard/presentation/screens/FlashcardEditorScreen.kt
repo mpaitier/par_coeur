@@ -21,8 +21,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -34,7 +32,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
@@ -294,8 +291,7 @@ private fun FlashcardEditorContent(
                             if (missing == MissingField.ANSWER) missing = null
                         },
                         onFlip = { flipped = false },
-                        highlightFlip = highlightFlip,
-                        isMarkdown = true
+                        highlightFlip = highlightFlip
                     )
                 }
             )
@@ -333,15 +329,14 @@ private fun missingMessage(field: MissingField, flipped: Boolean): Int = when {
 }
 
 // One side of the card being written: its name, the flip button and a field filling the rest.
-// The answer is written in Markdown, with its toolbar.
+// Both sides are written in Markdown, with its toolbar.
 @Composable
 private fun EditorFace(
     label: String,
     value: String,
     onValueChange: (String) -> Unit,
     onFlip: () -> Unit,
-    highlightFlip: Boolean,
-    isMarkdown: Boolean = false
+    highlightFlip: Boolean
 ) {
     Column(
         modifier = Modifier
@@ -357,34 +352,17 @@ private fun EditorFace(
             )
             FlipButton(onClick = onFlip, highlighted = highlightFlip)
         }
-        val fieldModifier = Modifier
-            .fillMaxWidth()
-            .weight(1f)
-            .padding(end = 12.dp)
-        if (isMarkdown) {
-            MarkdownTextField(
-                value = value,
-                onValueChange = onValueChange,
-                modifier = fieldModifier,
-                placeholder = stringResource(R.string.flashcard_placeholder),
-                framed = false,
-                fillHeight = true
-            )
-        } else {
-            TextField(
-                value = value,
-                onValueChange = onValueChange,
-                modifier = fieldModifier,
-                placeholder = { Text(text = stringResource(R.string.flashcard_placeholder)) },
-                textStyle = MaterialTheme.typography.bodyLarge,
-                colors = TextFieldDefaults.colors(
-                    focusedContainerColor = Color.Transparent,
-                    unfocusedContainerColor = Color.Transparent,
-                    focusedIndicatorColor = Color.Transparent,
-                    unfocusedIndicatorColor = Color.Transparent
-                )
-            )
-        }
+        MarkdownTextField(
+            value = value,
+            onValueChange = onValueChange,
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .padding(end = 12.dp),
+            placeholder = stringResource(R.string.flashcard_placeholder),
+            framed = false,
+            fillHeight = true
+        )
     }
 }
 

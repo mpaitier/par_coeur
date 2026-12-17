@@ -1,5 +1,6 @@
 package com.mpaitier.parcoeur.features.flashcard.domain.usecases
 
+import com.mpaitier.parcoeur.core.markdown.markdownToPlainText
 import com.mpaitier.parcoeur.features.flashcard.domain.entities.Flashcard
 import com.mpaitier.parcoeur.features.flashcard.domain.repositories.FlashcardRepository
 import java.text.Collator
@@ -13,6 +14,6 @@ class GetFlashcardsUseCase(private val repository: FlashcardRepository) {
 
     operator fun invoke(chapterId: String): Flow<List<Flashcard>> =
         repository.getFlashcards(chapterId).map { flashcards ->
-            flashcards.sortedWith(compareBy(collator) { it.question })
+            flashcards.sortedWith(compareBy(collator) { markdownToPlainText(it.question) })
         }
 }

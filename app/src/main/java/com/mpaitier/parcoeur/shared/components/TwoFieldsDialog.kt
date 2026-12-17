@@ -24,8 +24,8 @@ private const val SECOND_FIELD_MIN_LINES = 4
 
 // A short text and a long one edited together, such as a term and its
 // definition during a correction. "Enregistrer" stays disabled while one of
-// them is blank. onConfirm receives both texts, trimmed. secondIsMarkdown gives
-// the long text the Markdown field and its toolbar.
+// them is blank. onConfirm receives both texts, trimmed. firstIsMarkdown and
+// secondIsMarkdown give a text the Markdown field and its toolbar.
 @Composable
 fun TwoFieldsDialog(
     title: String,
@@ -35,7 +35,8 @@ fun TwoFieldsDialog(
     initialSecond: String,
     onConfirm: (first: String, second: String) -> Unit,
     onDismiss: () -> Unit,
-    secondIsMarkdown: Boolean = false
+    secondIsMarkdown: Boolean = false,
+    firstIsMarkdown: Boolean = false
 ) {
     var first by rememberSaveable { mutableStateOf(initialFirst) }
     var second by rememberSaveable { mutableStateOf(initialSecond) }
@@ -48,12 +49,21 @@ fun TwoFieldsDialog(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                OutlinedTextField(
-                    value = first,
-                    onValueChange = { first = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text(text = firstLabel) }
-                )
+                if (firstIsMarkdown) {
+                    MarkdownTextField(
+                        value = first,
+                        onValueChange = { first = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = firstLabel
+                    )
+                } else {
+                    OutlinedTextField(
+                        value = first,
+                        onValueChange = { first = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text(text = firstLabel) }
+                    )
+                }
                 if (secondIsMarkdown) {
                     MarkdownTextField(
                         value = second,

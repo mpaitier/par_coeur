@@ -39,6 +39,16 @@ class SortFlashcardsUseCaseTest {
     }
 
     @Test
+    fun `by question, Markdown signs ignored`() {
+        val flashcards = listOf(flashcard("Noyau"), flashcard("**Mitose**"), flashcard("_ADN_"))
+
+        assertEquals(
+            listOf("_ADN_", "**Mitose**", "Noyau"),
+            questions(flashcards, FlashcardSortOrder.QUESTION, true)
+        )
+    }
+
+    @Test
     fun `by creation, older flashcards without a date last and by question`() {
         val flashcards = listOf(
             flashcard("Zygote"),

@@ -243,6 +243,7 @@ private fun FlashcardTrainingContent(
             title = stringResource(R.string.flashcard_edit),
             firstLabel = stringResource(R.string.flashcard_question),
             initialFirst = flashcard.question,
+            firstIsMarkdown = true,
             secondLabel = stringResource(R.string.flashcard_answer),
             initialSecond = flashcard.answer,
             secondIsMarkdown = true,
@@ -377,7 +378,7 @@ private fun TrainingCard(
                 )
             },
             back = {
-                CardText(label = stringResource(R.string.flashcard_answer), text = flashcard.answer, isMarkdown = true)
+                CardText(label = stringResource(R.string.flashcard_answer), text = flashcard.answer)
             }
         )
         if (uiState.isChecked) {
@@ -436,12 +437,7 @@ private fun Modifier.swipeToJudge(enabled: Boolean, onDrag: (Offset) -> Unit, on
     }
 
 @Composable
-private fun CardText(
-    label: String,
-    text: String,
-    isMarkdown: Boolean = false,
-    images: List<ElementImage> = emptyList()
-) {
+private fun CardText(label: String, text: String, images: List<ElementImage> = emptyList()) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -450,11 +446,7 @@ private fun CardText(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text(text = label, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-        if (isMarkdown) {
-            MarkdownText(markdown = text, style = MaterialTheme.typography.titleLarge)
-        } else {
-            Text(text = text, style = MaterialTheme.typography.titleLarge)
-        }
+        MarkdownText(markdown = text, style = MaterialTheme.typography.titleLarge)
         ImageGallery(images = images, height = TRAINING_IMAGE_HEIGHT)
     }
 }
@@ -575,8 +567,8 @@ private fun TrainingRecap(outcomes: List<FlashcardOutcome>, onRetryMissed: () ->
             itemsIndexed(items = outcomes, key = { index, _ -> index }) { _, outcome ->
                 Card(modifier = Modifier.fillMaxWidth()) {
                     Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            text = outcome.question,
+                        MarkdownText(
+                            markdown = outcome.question,
                             modifier = Modifier.weight(1f),
                             style = MaterialTheme.typography.bodyLarge
                         )
