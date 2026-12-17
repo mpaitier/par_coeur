@@ -189,8 +189,8 @@ class ChapterListViewModel(
         reorderIds.value = null
     }
 
-    fun addChapter(title: String) {
-        viewModelScope.launch { addChapterUseCase(courseId, title) }
+    fun addChapter(title: String, teacherIds: List<String>) {
+        viewModelScope.launch { addChapterUseCase(courseId, title, teacherIds = teacherIds) }
     }
 
     fun renameChapter(id: String, title: String) {

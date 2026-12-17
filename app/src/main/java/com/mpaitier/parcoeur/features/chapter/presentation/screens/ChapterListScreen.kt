@@ -45,6 +45,7 @@ import com.mpaitier.parcoeur.features.chapter.presentation.components.AssignTeac
 import com.mpaitier.parcoeur.features.chapter.presentation.components.ChapterCard
 import com.mpaitier.parcoeur.features.chapter.presentation.components.ChapterSortMenu
 import com.mpaitier.parcoeur.features.chapter.presentation.components.ManageTeachersDialog
+import com.mpaitier.parcoeur.features.chapter.presentation.components.NewChapterTeachers
 import com.mpaitier.parcoeur.features.chapter.presentation.components.ReorderChapterRow
 import com.mpaitier.parcoeur.features.chapter.presentation.components.chapterTitle
 import com.mpaitier.parcoeur.features.chapter.presentation.viewmodels.ChapterListItem
@@ -172,7 +173,7 @@ private fun ChapterListContent(
     onMoveChapter: (id: String, offset: Int) -> Unit,
     onConfirmReorder: () -> Unit,
     onCancelReorder: () -> Unit,
-    onAddChapter: (title: String) -> Unit,
+    onAddChapter: (title: String, teacherIds: List<String>) -> Unit,
     onRenameChapter: (id: String, title: String) -> Unit,
     onDeleteChapter: (id: String) -> Unit,
     onSetChapterVisibility: (id: String, isPublic: Boolean) -> Unit,
@@ -192,6 +193,7 @@ private fun ChapterListContent(
     // Inline creation: plain remember, so leaving the screen drops the chapter being created
     var isCreating by remember { mutableStateOf(false) }
     var newTitle by remember { mutableStateOf("") }
+    var newTeacherIds by remember { mutableStateOf(emptySet<String>()) }
     val listState = rememberLazyListState()
     LaunchedEffect(isCreating) {
         if (isCreating) listState.animateScrollToItem(uiState.chapters.size)
@@ -301,11 +303,30 @@ private fun ChapterListContent(
                                     onValueChange = { newTitle = it },
                                     placeholder = stringResource(R.string.chapter_title_label),
                                     onConfirm = {
-                                        onAddChapter(newTitle.trim())
+                                        // In the order of the course
+                                        val teacherIds = teachers.map { it.id }.filter { it in newTeacherIds }
+                                        onAddChapter(newTitle.trim(), teacherIds)
                                         isCreating = false
                                     },
                                     onCancel = { isCreating = false },
-                                    leading = { Spacer(modifier = Modifier.width(12.dp)) }
+                                    leading = { Spacer(modifier = Modifier.width(12.dp)) },
+                                    below = if (teachers.isEmpty()) {
+                                        null
+                                    } else {
+                                        {
+                                            NewChapterTeachers(
+                                                teachers = teachers,
+                                                selectedIds = newTeacherIds,
+                                                onToggle = { id ->
+                                                    newTeacherIds = if (id in newTeacherIds) {
+                                                        newTeacherIds - id
+                                                    } else {
+                                                        newTeacherIds + id
+                                                    }
+                                                }
+                                            )
+                                        }
+                                    }
                                 )
                             }
                         }
@@ -321,6 +342,7 @@ private fun ChapterListContent(
                         label = stringResource(R.string.chapter_add),
                         onClick = {
                             newTitle = ""
+                            newTeacherIds = emptySet()
                             isCreating = true
                         }
                     ).takeIf { !isCreating },
@@ -506,7 +528,7 @@ private fun ChapterListPreview() {
             onMoveChapter = { _, _ -> },
             onConfirmReorder = {},
             onCancelReorder = {},
-            onAddChapter = {},
+            onAddChapter = { _, _ -> },
             onRenameChapter = { _, _ -> },
             onDeleteChapter = {},
             onSetChapterVisibility = { _, _ -> },

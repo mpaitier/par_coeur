@@ -14,13 +14,15 @@ interface ChapterRepository {
 
     // Returns the id of the created chapter, public unless made private later;
     // isShared tells whether its course is in the library; sourceId is the
-    // library item it is copied from, if any
+    // library item it is copied from, if any; teacherIds are its teachers,
+    // chosen among those of the course
     suspend fun addChapter(
         courseId: String,
         title: String,
         position: Int,
         isShared: Boolean = false,
-        sourceId: String = ""
+        sourceId: String = "",
+        teacherIds: List<String> = emptyList()
     ): String
 
     suspend fun renameChapter(id: String, title: String)
