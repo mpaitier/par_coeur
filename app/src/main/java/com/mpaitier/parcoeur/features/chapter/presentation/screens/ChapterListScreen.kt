@@ -27,6 +27,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -45,7 +46,9 @@ import com.mpaitier.parcoeur.features.chapter.presentation.components.AssignTeac
 import com.mpaitier.parcoeur.features.chapter.presentation.components.ChapterCard
 import com.mpaitier.parcoeur.features.chapter.presentation.components.ChapterSortMenu
 import com.mpaitier.parcoeur.features.chapter.presentation.components.ManageTeachersDialog
+import com.mpaitier.parcoeur.features.chapter.presentation.components.NewChapterTeachers
 import com.mpaitier.parcoeur.features.chapter.presentation.components.ReorderChapterRow
+import com.mpaitier.parcoeur.features.chapter.presentation.components.TeacherGroupSection
 import com.mpaitier.parcoeur.features.chapter.presentation.components.chapterTitle
 import com.mpaitier.parcoeur.features.chapter.presentation.viewmodels.ChapterListItem
 import com.mpaitier.parcoeur.features.chapter.presentation.viewmodels.ChapterListUiState
@@ -118,6 +121,7 @@ fun ChapterListScreen(
         onConfirmReorder = viewModel::confirmReordering,
         onCancelReorder = viewModel::cancelReordering,
         onAddChapter = viewModel::addChapter,
+        onToggleGroup = viewModel::toggleGroup,
         onRenameChapter = viewModel::renameChapter,
         onDeleteChapter = viewModel::deleteChapter,
         onSetChapterVisibility = viewModel::setChapterVisibility,
@@ -172,7 +176,8 @@ private fun ChapterListContent(
     onMoveChapter: (id: String, offset: Int) -> Unit,
     onConfirmReorder: () -> Unit,
     onCancelReorder: () -> Unit,
-    onAddChapter: (title: String) -> Unit,
+    onAddChapter: (title: String, teacherIds: List<String>) -> Unit,
+    onToggleGroup: (teacherId: String) -> Unit,
     onRenameChapter: (id: String, title: String) -> Unit,
     onDeleteChapter: (id: String) -> Unit,
     onSetChapterVisibility: (id: String, isPublic: Boolean) -> Unit,
@@ -192,9 +197,11 @@ private fun ChapterListContent(
     // Inline creation: plain remember, so leaving the screen drops the chapter being created
     var isCreating by remember { mutableStateOf(false) }
     var newTitle by remember { mutableStateOf("") }
+    var newTeacherIds by remember { mutableStateOf(emptySet<String>()) }
     val listState = rememberLazyListState()
     LaunchedEffect(isCreating) {
-        if (isCreating) listState.animateScrollToItem(uiState.chapters.size)
+        // The card being created comes after the chapters, or after their groups
+        if (isCreating) listState.animateScrollToItem(uiState.groups?.size ?: uiState.chapters.size)
     }
     var renamingChapterId by rememberSaveable { mutableStateOf<String?>(null) }
     var deletingChapterId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -204,6 +211,23 @@ private fun ChapterListContent(
     val teachers = uiState.course?.teachers.orEmpty()
     val deadlinePager = rememberPagerState { uiState.deadlines.size }
     val deadlineChapterIds = uiState.deadlines.getOrNull(deadlinePager.currentPage)?.chapterIds.orEmpty()
+    // A chapter may be in the groups of several teachers: the same card in each
+    val chapterCard: @Composable (ChapterListItem) -> Unit = { item ->
+        val chapter = item.chapter
+        ChapterCard(
+            chapter = chapter,
+            number = item.number,
+            progress = item.progress,
+            stats = item.stats,
+            highlighted = chapter.id in deadlineChapterIds,
+            onClick = { onChapterClick(chapter.id) },
+            onRename = { renamingChapterId = chapter.id },
+            onDelete = { deletingChapterId = chapter.id },
+            onEditTeachers = { teachersChapterId = chapter.id },
+            onToggleVisibility = { onSetChapterVisibility(chapter.id, !chapter.isPublic) },
+            teacherNames = item.teacherNames
+        )
+    }
 
     Scaffold(
         topBar = {
@@ -278,21 +302,20 @@ private fun ChapterListContent(
                         contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 88.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        items(items = uiState.chapters, key = { it.chapter.id }) { item ->
-                            val chapter = item.chapter
-                            ChapterCard(
-                                chapter = chapter,
-                                number = item.number,
-                                progress = item.progress,
-                                stats = item.stats,
-                                highlighted = chapter.id in deadlineChapterIds,
-                                onClick = { onChapterClick(chapter.id) },
-                                onRename = { renamingChapterId = chapter.id },
-                                onDelete = { deletingChapterId = chapter.id },
-                                onEditTeachers = { teachersChapterId = chapter.id },
-                                onToggleVisibility = { onSetChapterVisibility(chapter.id, !chapter.isPublic) },
-                                teacherNames = item.teacherNames
-                            )
+                        val groups = uiState.groups
+                        if (groups == null) {
+                            items(items = uiState.chapters, key = { it.chapter.id }) { item -> chapterCard(item) }
+                        } else {
+                            items(items = groups, key = { "group-${it.teacherId}" }) { group ->
+                                TeacherGroupSection(
+                                    name = group.name.ifEmpty { stringResource(R.string.chapter_group_no_teacher) },
+                                    count = group.items.size,
+                                    open = group.teacherId !in uiState.foldedGroups,
+                                    onToggle = { onToggleGroup(group.teacherId) }
+                                ) {
+                                    group.items.forEach { item -> key(item.chapter.id) { chapterCard(item) } }
+                                }
+                            }
                         }
                         if (isCreating) {
                             item(key = NEW_CHAPTER_KEY) {
@@ -301,11 +324,30 @@ private fun ChapterListContent(
                                     onValueChange = { newTitle = it },
                                     placeholder = stringResource(R.string.chapter_title_label),
                                     onConfirm = {
-                                        onAddChapter(newTitle.trim())
+                                        // In the order of the course
+                                        val teacherIds = teachers.map { it.id }.filter { it in newTeacherIds }
+                                        onAddChapter(newTitle.trim(), teacherIds)
                                         isCreating = false
                                     },
                                     onCancel = { isCreating = false },
-                                    leading = { Spacer(modifier = Modifier.width(12.dp)) }
+                                    leading = { Spacer(modifier = Modifier.width(12.dp)) },
+                                    below = if (teachers.isEmpty()) {
+                                        null
+                                    } else {
+                                        {
+                                            NewChapterTeachers(
+                                                teachers = teachers,
+                                                selectedIds = newTeacherIds,
+                                                onToggle = { id ->
+                                                    newTeacherIds = if (id in newTeacherIds) {
+                                                        newTeacherIds - id
+                                                    } else {
+                                                        newTeacherIds + id
+                                                    }
+                                                }
+                                            )
+                                        }
+                                    }
                                 )
                             }
                         }
@@ -321,6 +363,7 @@ private fun ChapterListContent(
                         label = stringResource(R.string.chapter_add),
                         onClick = {
                             newTitle = ""
+                            newTeacherIds = emptySet()
                             isCreating = true
                         }
                     ).takeIf { !isCreating },
@@ -506,7 +549,8 @@ private fun ChapterListPreview() {
             onMoveChapter = { _, _ -> },
             onConfirmReorder = {},
             onCancelReorder = {},
-            onAddChapter = {},
+            onAddChapter = { _, _ -> },
+            onToggleGroup = {},
             onRenameChapter = { _, _ -> },
             onDeleteChapter = {},
             onSetChapterVisibility = { _, _ -> },

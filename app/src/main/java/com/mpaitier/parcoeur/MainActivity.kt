@@ -16,6 +16,7 @@ import com.mpaitier.parcoeur.core.theme.ParCoeurTheme
 import com.mpaitier.parcoeur.features.settings.domain.entities.AppSettings
 import com.mpaitier.parcoeur.features.settings.domain.entities.ThemeMode
 import com.mpaitier.parcoeur.features.settings.domain.usecases.GetSettingsUseCase
+import com.mpaitier.parcoeur.features.update.presentation.components.AppUpdateGate
 import com.mpaitier.parcoeur.navigation.AppNavHost
 
 // Scrims of the navigation bar when it is drawn over the app (3-button navigation)
@@ -45,7 +46,10 @@ class MainActivity : ComponentActivity() {
             }
 
             ParCoeurTheme(darkTheme = darkTheme) {
-                AppNavHost()
+                // A version too old for the data online cannot open the app
+                AppUpdateGate {
+                    AppNavHost()
+                }
             }
         }
     }

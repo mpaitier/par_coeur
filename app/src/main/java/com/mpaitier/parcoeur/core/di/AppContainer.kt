@@ -36,7 +36,9 @@ import com.mpaitier.parcoeur.features.backup.domain.usecases.ImportBackupUseCase
 import com.mpaitier.parcoeur.features.chapter.data.datasources.ChapterLocalDataSource
 import com.mpaitier.parcoeur.features.chapter.data.models.ChapterModel
 import com.mpaitier.parcoeur.features.chapter.data.repositories.ChapterRepositoryImpl
+import com.mpaitier.parcoeur.features.chapter.data.repositories.FoldedTeacherGroupsRepositoryImpl
 import com.mpaitier.parcoeur.features.chapter.domain.repositories.ChapterRepository
+import com.mpaitier.parcoeur.features.chapter.domain.repositories.FoldedTeacherGroupsRepository
 import com.mpaitier.parcoeur.features.chapter.domain.usecases.DeleteChapterUseCase
 import com.mpaitier.parcoeur.features.color.data.repositories.RecentColorRepositoryImpl
 import com.mpaitier.parcoeur.features.color.domain.repositories.RecentColorRepository
@@ -99,6 +101,8 @@ import com.mpaitier.parcoeur.features.settings.data.repositories.SettingsReposit
 import com.mpaitier.parcoeur.features.settings.domain.repositories.SettingsRepository
 import com.mpaitier.parcoeur.features.transfer.data.repositories.TransferRepositoryImpl
 import com.mpaitier.parcoeur.features.transfer.domain.repositories.TransferRepository
+import com.mpaitier.parcoeur.features.update.data.repositories.AppVersionRepositoryImpl
+import com.mpaitier.parcoeur.features.update.domain.repositories.AppVersionRepository
 import com.mpaitier.parcoeur.features.year.data.models.YearModel
 import com.mpaitier.parcoeur.features.year.data.repositories.LastPlaceRepositoryImpl
 import com.mpaitier.parcoeur.features.year.data.repositories.YearRepositoryImpl
@@ -154,6 +158,10 @@ object AppContainer {
 
     // Bug reports and ideas sent from the settings, read in the console
     private const val FEEDBACK = "feedback"
+
+    // Settings of the whole app written by hand in the console: config/app
+    // tells the last version published and the oldest one still allowed
+    private const val CONFIG = "config"
 
     // Offline, a Storage call gives up after this time instead of retrying for minutes
     private const val STORAGE_RETRY_MS = 15_000L
@@ -245,6 +253,8 @@ object AppContainer {
     val followRepository: FollowRepository by lazy {
         FollowRepositoryImpl(firestoreStore(FOLLOWS, FollowModel.serializer()) { it.id })
     }
+
+    val appVersionRepository: AppVersionRepository by lazy { AppVersionRepositoryImpl(firestore, CONFIG) }
 
     val feedbackRepository: FeedbackRepository by lazy {
         FeedbackRepositoryImpl(firestoreStore(FEEDBACK, FeedbackModel.serializer()) { it.id })
@@ -393,6 +403,11 @@ object AppContainer {
             serializer = Int.serializer()
         )
         RecentColorRepositoryImpl(store)
+    }
+
+    // Teacher groups folded in the chapters of each course, on this phone
+    val foldedTeacherGroupsRepository: FoldedTeacherGroupsRepository by lazy {
+        FoldedTeacherGroupsRepositoryImpl(preferences)
     }
 
     // Order of the flashcards in a chapter, the same for every chapter of this phone

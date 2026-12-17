@@ -32,21 +32,44 @@ import com.mpaitier.parcoeur.features.feedback.presentation.viewmodels.FeedbackV
 import com.mpaitier.parcoeur.features.settings.presentation.components.SettingsInfo
 import com.mpaitier.parcoeur.features.settings.presentation.components.SettingsSection
 import com.mpaitier.parcoeur.features.settings.presentation.components.SettingsTabContent
+import com.mpaitier.parcoeur.features.update.domain.entities.UpdateStatus
+import com.mpaitier.parcoeur.features.update.presentation.components.openUpdatePage
+import com.mpaitier.parcoeur.features.update.presentation.components.versionLabel
+import com.mpaitier.parcoeur.features.update.presentation.viewmodels.AppUpdateViewModel
 
 // Same address as in the terms of use and the privacy policy
 private const val CONTACT_EMAIL = "mpaitier.apps@gmail.com"
 
-// Report a bug or suggest an idea, and the version of the app
+// The version of the app and whether a newer one exists, then a bug report
+// or an idea to send
 @Composable
 fun HelpTab(
     modifier: Modifier = Modifier,
-    viewModel: FeedbackViewModel = viewModel(factory = FeedbackViewModel.Factory)
+    viewModel: FeedbackViewModel = viewModel(factory = FeedbackViewModel.Factory),
+    updateViewModel: AppUpdateViewModel = viewModel(factory = AppUpdateViewModel.Factory)
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val updateStatus by updateViewModel.status.collectAsStateWithLifecycle()
     val email by viewModel.email.collectAsStateWithLifecycle()
     val uriHandler = LocalUriHandler.current
 
     SettingsTabContent(modifier = modifier) {
+        // First, so the version is seen without scrolling
+        SettingsSection(title = stringResource(R.string.help_about_section)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = stringResource(R.string.help_version, viewModel.appVersion),
+                    style = MaterialTheme.typography.bodyLarge
+                )
+                UpdateStatusLine(status = updateStatus, onUpdate = { openUpdatePage(uriHandler, it) })
+                OutlinedButton(
+                    onClick = { uriHandler.openUri("mailto:$CONTACT_EMAIL") },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(text = stringResource(R.string.help_write_to, CONTACT_EMAIL))
+                }
+            }
+        }
         SettingsSection(title = stringResource(R.string.help_feedback_section)) {
             FeedbackForm(
                 state = state,
@@ -57,20 +80,6 @@ fun HelpTab(
                 onAllowContactChange = viewModel::onAllowContactChange,
                 onSend = viewModel::send
             )
-        }
-        SettingsSection(title = stringResource(R.string.help_about_section)) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    text = stringResource(R.string.help_version, viewModel.appVersion),
-                    style = MaterialTheme.typography.bodyLarge
-                )
-                OutlinedButton(
-                    onClick = { uriHandler.openUri("mailto:$CONTACT_EMAIL") },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(text = stringResource(R.string.help_write_to, CONTACT_EMAIL))
-                }
-            }
         }
     }
 }
@@ -163,5 +172,35 @@ private fun FeedbackForm(
                 color = MaterialTheme.colorScheme.error
             )
         }
+    }
+}
+
+// Whether this version is the last one; nothing while it is not known
+@Composable
+private fun UpdateStatusLine(status: UpdateStatus?, onUpdate: (url: String) -> Unit) {
+    when (status) {
+        UpdateStatus.UpToDate -> Text(
+            text = stringResource(R.string.help_up_to_date),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+
+        is UpdateStatus.Available -> UpdateOffer(status.versionName, status.updateUrl, onUpdate)
+
+        is UpdateStatus.Required -> UpdateOffer(status.versionName, status.updateUrl, onUpdate)
+
+        UpdateStatus.Unknown, null -> Unit
+    }
+}
+
+@Composable
+private fun UpdateOffer(versionName: String, url: String, onUpdate: (url: String) -> Unit) {
+    Text(
+        text = stringResource(R.string.help_update_available, versionLabel(versionName)),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.primary
+    )
+    Button(onClick = { onUpdate(url) }, modifier = Modifier.fillMaxWidth()) {
+        Text(text = stringResource(R.string.update_action))
     }
 }

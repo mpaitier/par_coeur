@@ -42,7 +42,7 @@ Une feature ne contient que les couches dont elle a besoin : `calendar` n'a que 
 | `settings` | paramètres en trois onglets : Préférences, Compte, Aide |
 | `year` | années d'étude, semestres ou trimestres, dernière période ouverte |
 | `course` | cours d'une période, couleur, profs, tri des chapitres, visibilité, déplacement |
-| `chapter` | chapitres d'un cours, numérotation, profs du chapitre |
+| `chapter` | chapitres d'un cours, numérotation, profs du chapitre, regroupement par prof |
 | `definition` | définitions, texte et progression |
 | `learning` | niveaux, construction et correction des exercices, fenêtre Exercice |
 | `deadline` | échéances, chapitres à réviser, rappels |
@@ -51,6 +51,7 @@ Une feature ne contient que les couches dont elle a besoin : `calendar` n'a que 
 | `library` | fiches de recherche, recherche et copie des éléments partagés |
 | `backup` | export du compte en JSON ou en ZIP, import d'une sauvegarde |
 | `transfer` | import d'une liste dans un chapitre, export d'un chapitre ou d'un cours en CSV ou en texte |
+| `update` | version publiée lue dans Firestore, mise à jour proposée ou obligatoire au lancement |
 
 ## Règle de dépendance
 

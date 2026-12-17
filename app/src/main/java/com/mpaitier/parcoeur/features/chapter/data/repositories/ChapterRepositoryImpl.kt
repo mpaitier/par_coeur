@@ -30,7 +30,8 @@ class ChapterRepositoryImpl(
         title: String,
         position: Int,
         isShared: Boolean,
-        sourceId: String
+        sourceId: String,
+        teacherIds: List<String>
     ): String {
         val id = UUID.randomUUID().toString()
         dataSource.insert(
@@ -40,6 +41,7 @@ class ChapterRepositoryImpl(
                 title = title,
                 position = position,
                 createdAt = clock(),
+                teacherIds = teacherIds,
                 isShared = isShared,
                 sourceId = sourceId
             ).toModel()

@@ -51,6 +51,6 @@ Pour un bug, ce qui aide le plus :
 - ce que vous faisiez juste avant ;
 - ce qui s'est passé, et ce que vous attendiez ;
 - une capture d'écran ou une courte vidéo ;
-- le modèle du téléphone, sa version d'Android et la version de l'app (dans les paramètres Android, Applications > Par cœur).
+- le modèle du téléphone, sa version d'Android et la version de l'app (dans l'app, Paramètres > Aide, partie À propos).
 
 Inutile d'envoyer vos identifiants ou le contenu privé de vos cours.

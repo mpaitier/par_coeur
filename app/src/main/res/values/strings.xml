@@ -75,6 +75,15 @@
     <string name="chapter_list_empty">Aucun chapitre dans ce cours.</string>
     <string name="chapter_add">Nouveau chapitre</string>
     <string name="chapter_title_label">Titre du chapitre</string>
+    <string name="chapter_new_teachers">Profs du chapitre</string>
+    <string name="chapter_group_no_teacher">Sans prof</string>
+    <string name="chapter_group_open">Ouvert</string>
+    <string name="chapter_group_folded">Replié</string>
+    <plurals name="chapter_group_count">
+        <item quantity="one">%1$d chapitre</item>
+        <item quantity="many">%1$d chapitres</item>
+        <item quantity="other">%1$d chapitres</item>
+    </plurals>
     <string name="chapter_rename">Renommer le chapitre</string>
     <string name="chapter_numbered_title">%1$d. %2$s</string>
     <string name="chapter_sort">Trier les chapitres</string>
@@ -547,6 +556,15 @@
     <string name="help_about_section">À propos</string>
     <string name="help_version">Par cœur %1$s</string>
     <string name="help_write_to">Écrire à %1$s</string>
+    <string name="help_up_to_date">C’est la version la plus récente.</string>
+    <string name="help_update_available">La version %1$s est disponible.</string>
+    <string name="update_available_title">Mise à jour disponible</string>
+    <string name="update_available_message">La version %1$s de Par cœur est disponible. Tu peux continuer sans elle, mais elle apporte des corrections et des nouveautés.</string>
+    <string name="update_required_title">Mise à jour nécessaire</string>
+    <string name="update_required_message">Cette version de Par cœur ne fonctionne plus avec tes cours en ligne. Installe la version %1$s pour continuer.</string>
+    <string name="update_latest_version">la plus récente</string>
+    <string name="update_action">Mettre à jour</string>
+    <string name="update_later">Plus tard</string>
 
     <!-- Profile -->
     <string name="profile_setup_title">Ton profil</string>

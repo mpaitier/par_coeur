@@ -131,13 +131,15 @@ Le fichier s'ouvre et se modifie dans VS Code avec l'extension [Draw.io Integrat
 | Alpha (`0.1.0-alpha.N`) | Cours, chapitres, définitions, niveaux, échéances et calendrier, données en mémoire | Terminée |
 | Beta (`0.2.0-beta.N`) | Comptes, Firestore hors ligne, profs, partage et librairie, années d'étude, flashcards, Markdown et images | Terminée (`0.2.0-beta.3`) |
 | Beta (`0.3.0-beta.N`) | Modération de la librairie, pages utilisateur et abonnements, sauvegarde du compte, préparation du Play Store | Terminée (`0.3.0-beta.1`) |
-| Beta (`0.4.0-beta.N`) | Import et export de listes (CSV, Quizlet, Anki) | En cours (`0.4.0-beta.2`) |
+| Beta (`0.4.0-beta.N`) | Import et export de listes (CSV, Quizlet, Anki), ordre des séries d'exercices | Terminée (`0.4.0-beta.2`) |
+| Beta (`0.5.0-beta.N`) | Chapitres regroupés par prof, mises à jour proposées ou obligatoires | En cours (`0.5.0-beta.1`) |
 | 1.0.0 | Retours des testeurs | À venir |
 
 ## Documentation
 
 - [Architecture](docs/architecture.md) : organisation du code et règles de dépendance
 - [Données dans Firestore](docs/firestore.md) : collections, visibilité, librairie et règles de sécurité
+- [Versions et mises à jour](docs/versions.md) : document `config/app`, mise à jour proposée ou obligatoire
 - [Apprentissage](docs/apprentissage.md) : niveaux, choix des mots cachés, correction et exercices
 - [Contribuer](CONTRIBUTING.md) : branches, commits, vérifications et releases
 - [Journal des modifications](CHANGELOG.md) : ce qui change d'une version à l'autre

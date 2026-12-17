@@ -6,6 +6,7 @@ import com.mpaitier.parcoeur.features.chapter.data.repositories.ChapterRepositor
 import com.mpaitier.parcoeur.features.course.data.datasources.CourseLocalDataSource
 import com.mpaitier.parcoeur.features.course.data.repositories.CourseRepositoryImpl
 import com.mpaitier.parcoeur.features.course.domain.usecases.AddCourseUseCase
+import com.mpaitier.parcoeur.features.course.domain.usecases.AddTeacherUseCase
 import com.mpaitier.parcoeur.features.course.domain.usecases.DeleteCourseUseCase
 import com.mpaitier.parcoeur.features.deadline.data.datasources.DeadlineLocalDataSource
 import com.mpaitier.parcoeur.features.deadline.data.repositories.DeadlineRepositoryImpl
@@ -53,6 +54,21 @@ class ChapterUseCasesTest {
         val chapters = getChapters(courseA).first()
         assertEquals(listOf("Un", "Deux"), chapters.map { it.title })
         assertEquals(listOf(1, 2), chapters.map { it.position })
+    }
+
+    @Test
+    fun newChapterKeepsTheTeachersOfItsCourseInTheirOrder() = runBlocking {
+        val courseId = addCourse("A").id
+        val addTeacher = AddTeacherUseCase(courseRepository)
+        addTeacher(courseId, "Mme Curie")
+        addTeacher(courseId, "M. Ohm")
+        val (curie, ohm) = courseRepository.getCourseById(courseId).first()!!.teachers.map { it.id }
+
+        val withTeachers = addChapter(courseId, "Radioactivité", teacherIds = listOf(ohm, "gone", curie))
+        val withoutTeachers = addChapter(courseId, "Révisions")
+
+        assertEquals(listOf(curie, ohm), getChapter(withTeachers).first()?.teacherIds)
+        assertEquals(emptyList<String>(), getChapter(withoutTeachers).first()?.teacherIds)
     }
 
     @Test
