@@ -177,6 +177,13 @@ service cloud.firestore {
         && request.resource.data.contactEmail.size() <= 320;
     }
 
+    // Settings of the whole app, written by hand in the console: config/app
+    // gives the last version published and the oldest one still allowed
+    // (see docs/versions.md). Read before the sign in, so by anyone.
+    match /config/{documentId} {
+      allow read: if true;
+    }
+
     // Profile (username, school, class year) and version of the terms of use
     // accepted (termsVersion, termsAcceptedAt)
     match /users/{userId} {

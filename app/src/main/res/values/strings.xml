@@ -556,6 +556,13 @@
     <string name="help_about_section">À propos</string>
     <string name="help_version">Par cœur %1$s</string>
     <string name="help_write_to">Écrire à %1$s</string>
+    <string name="update_available_title">Mise à jour disponible</string>
+    <string name="update_available_message">La version %1$s de Par cœur est disponible. Tu peux continuer sans elle, mais elle apporte des corrections et des nouveautés.</string>
+    <string name="update_required_title">Mise à jour nécessaire</string>
+    <string name="update_required_message">Cette version de Par cœur ne fonctionne plus avec tes cours en ligne. Installe la version %1$s pour continuer.</string>
+    <string name="update_latest_version">la plus récente</string>
+    <string name="update_action">Mettre à jour</string>
+    <string name="update_later">Plus tard</string>
 
     <!-- Profile -->
     <string name="profile_setup_title">Ton profil</string>
