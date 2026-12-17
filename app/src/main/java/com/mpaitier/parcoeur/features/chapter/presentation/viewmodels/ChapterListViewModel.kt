@@ -11,16 +11,20 @@ import androidx.navigation.toRoute
 import com.mpaitier.parcoeur.core.di.AppContainer
 import com.mpaitier.parcoeur.core.utils.stateInViewModel
 import com.mpaitier.parcoeur.features.chapter.domain.entities.Chapter
+import com.mpaitier.parcoeur.features.chapter.domain.entities.TeacherGroup
 import com.mpaitier.parcoeur.features.chapter.domain.usecases.AddChapterUseCase
 import com.mpaitier.parcoeur.features.chapter.domain.usecases.DeleteChapterUseCase
 import com.mpaitier.parcoeur.features.chapter.domain.usecases.GetChapterNumbersUseCase
 import com.mpaitier.parcoeur.features.chapter.domain.usecases.GetChaptersProgressUseCase
 import com.mpaitier.parcoeur.features.chapter.domain.usecases.GetChaptersUseCase
+import com.mpaitier.parcoeur.features.chapter.domain.usecases.GetFoldedTeacherGroupsUseCase
+import com.mpaitier.parcoeur.features.chapter.domain.usecases.GroupChaptersByTeacherUseCase
 import com.mpaitier.parcoeur.features.chapter.domain.usecases.RenameChapterUseCase
 import com.mpaitier.parcoeur.features.chapter.domain.usecases.ReorderChaptersUseCase
 import com.mpaitier.parcoeur.features.chapter.domain.usecases.SetChapterTeachersUseCase
 import com.mpaitier.parcoeur.features.chapter.domain.usecases.SetChapterVisibilityUseCase
 import com.mpaitier.parcoeur.features.chapter.domain.usecases.SortChaptersUseCase
+import com.mpaitier.parcoeur.features.chapter.domain.usecases.ToggleTeacherGroupUseCase
 import com.mpaitier.parcoeur.features.course.domain.entities.ChapterSortOrder
 import com.mpaitier.parcoeur.features.course.domain.entities.Course
 import com.mpaitier.parcoeur.features.course.domain.usecases.AddTeacherUseCase
@@ -64,9 +68,13 @@ data class ChapterListItem(
 
 // reorderChapters is not null while the user reorders the chapters, in the order being built.
 // deadlines are the upcoming ones of the course, the closest first.
+// groups are the chapters by teacher, null when no chapter has a teacher;
+// foldedGroups the ids of the folded ones (NO_TEACHER_GROUP_ID: without a teacher).
 data class ChapterListUiState(
     val course: Course? = null,
     val chapters: List<ChapterListItem> = emptyList(),
+    val groups: List<TeacherGroup<ChapterListItem>>? = null,
+    val foldedGroups: Set<String> = emptySet(),
     val reorderChapters: List<Chapter>? = null,
     val deadlines: List<Deadline> = emptyList(),
     val today: LocalDate = LocalDate.now(),
@@ -95,13 +103,19 @@ class ChapterListViewModel(
     getCourseDefinitionsUseCase: GetCourseDefinitionsUseCase,
     private val pickExerciseDefinitionsUseCase: PickExerciseDefinitionsUseCase,
     getCourseFlashcardsUseCase: GetCourseFlashcardsUseCase,
-    private val pickFlashcardsUseCase: PickFlashcardsUseCase
+    private val pickFlashcardsUseCase: PickFlashcardsUseCase,
+    private val groupChaptersByTeacherUseCase: GroupChaptersByTeacherUseCase,
+    getFoldedTeacherGroupsUseCase: GetFoldedTeacherGroupsUseCase,
+    private val toggleTeacherGroupUseCase: ToggleTeacherGroupUseCase
 ) : ViewModel() {
     private val courseId = savedStateHandle.toRoute<Route.ChapterList>().courseId
     private val today = LocalDate.now()
 
     // Ids in the order chosen so far, null outside reorder mode
     private val reorderIds = MutableStateFlow<List<String>?>(null)
+
+    // Teacher groups folded by the user, kept on the phone
+    private val foldedGroups = MutableStateFlow(getFoldedTeacherGroupsUseCase(courseId))
 
     // Definitions of the whole course, for the learning games. Read on demand
     // by the games dialog, so kept up to date even without a collector.
@@ -117,12 +131,15 @@ class ChapterListViewModel(
         getChaptersUseCase(courseId),
         combine(getChaptersProgressUseCase(), getReviewStatsUseCase.byChapter(), ::Pair),
         getUpcomingDeadlinesUseCase(courseId, today),
-        reorderIds
-    ) { course, chapters, (progress, stats), deadlines, ids ->
+        combine(reorderIds, foldedGroups, ::Pair)
+    ) { course, chapters, (progress, stats), deadlines, (ids, folded) ->
         val chaptersById = chapters.associateBy { it.id }
+        val items = buildItems(course, chapters, progress, stats)
         ChapterListUiState(
             course = course,
-            chapters = buildItems(course, chapters, progress, stats),
+            chapters = items,
+            groups = groupChaptersByTeacherUseCase(items, course?.teachers.orEmpty()) { it.chapter.teacherIds },
+            foldedGroups = folded,
             reorderChapters = ids?.mapNotNull { chaptersById[it] },
             deadlines = deadlines,
             today = today,
@@ -191,6 +208,11 @@ class ChapterListViewModel(
 
     fun addChapter(title: String, teacherIds: List<String>) {
         viewModelScope.launch { addChapterUseCase(courseId, title, teacherIds = teacherIds) }
+    }
+
+    // Folds an open teacher group, opens a folded one
+    fun toggleGroup(teacherId: String) {
+        foldedGroups.value = toggleTeacherGroupUseCase(courseId, teacherId)
     }
 
     fun renameChapter(id: String, title: String) {
@@ -280,7 +302,12 @@ class ChapterListViewModel(
                         AppContainer.chapterRepository,
                         AppContainer.flashcardRepository
                     ),
-                    pickFlashcardsUseCase = PickFlashcardsUseCase()
+                    pickFlashcardsUseCase = PickFlashcardsUseCase(),
+                    groupChaptersByTeacherUseCase = GroupChaptersByTeacherUseCase(),
+                    getFoldedTeacherGroupsUseCase = GetFoldedTeacherGroupsUseCase(
+                        AppContainer.foldedTeacherGroupsRepository
+                    ),
+                    toggleTeacherGroupUseCase = ToggleTeacherGroupUseCase(AppContainer.foldedTeacherGroupsRepository)
                 )
             }
         }

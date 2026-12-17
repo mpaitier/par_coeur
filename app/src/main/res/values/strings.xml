@@ -76,6 +76,14 @@
     <string name="chapter_add">Nouveau chapitre</string>
     <string name="chapter_title_label">Titre du chapitre</string>
     <string name="chapter_new_teachers">Profs du chapitre</string>
+    <string name="chapter_group_no_teacher">Sans prof</string>
+    <string name="chapter_group_open">Ouvert</string>
+    <string name="chapter_group_folded">Replié</string>
+    <plurals name="chapter_group_count">
+        <item quantity="one">%1$d chapitre</item>
+        <item quantity="many">%1$d chapitres</item>
+        <item quantity="other">%1$d chapitres</item>
+    </plurals>
     <string name="chapter_rename">Renommer le chapitre</string>
     <string name="chapter_numbered_title">%1$d. %2$s</string>
     <string name="chapter_sort">Trier les chapitres</string>

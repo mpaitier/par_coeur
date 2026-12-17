@@ -36,7 +36,9 @@ import com.mpaitier.parcoeur.features.backup.domain.usecases.ImportBackupUseCase
 import com.mpaitier.parcoeur.features.chapter.data.datasources.ChapterLocalDataSource
 import com.mpaitier.parcoeur.features.chapter.data.models.ChapterModel
 import com.mpaitier.parcoeur.features.chapter.data.repositories.ChapterRepositoryImpl
+import com.mpaitier.parcoeur.features.chapter.data.repositories.FoldedTeacherGroupsRepositoryImpl
 import com.mpaitier.parcoeur.features.chapter.domain.repositories.ChapterRepository
+import com.mpaitier.parcoeur.features.chapter.domain.repositories.FoldedTeacherGroupsRepository
 import com.mpaitier.parcoeur.features.chapter.domain.usecases.DeleteChapterUseCase
 import com.mpaitier.parcoeur.features.color.data.repositories.RecentColorRepositoryImpl
 import com.mpaitier.parcoeur.features.color.domain.repositories.RecentColorRepository
@@ -393,6 +395,11 @@ object AppContainer {
             serializer = Int.serializer()
         )
         RecentColorRepositoryImpl(store)
+    }
+
+    // Teacher groups folded in the chapters of each course, on this phone
+    val foldedTeacherGroupsRepository: FoldedTeacherGroupsRepository by lazy {
+        FoldedTeacherGroupsRepositoryImpl(preferences)
     }
 
     // Order of the flashcards in a chapter, the same for every chapter of this phone
