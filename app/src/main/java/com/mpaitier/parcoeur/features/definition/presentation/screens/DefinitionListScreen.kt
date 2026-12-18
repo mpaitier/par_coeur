@@ -20,6 +20,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -143,6 +144,16 @@ private fun DefinitionListContent(
     var showGames by rememberSaveable { mutableStateOf(false) }
     val pagerState = rememberPagerState(pageCount = { tabs.size })
     val scope = rememberCoroutineScope()
+    // On entering, a chapter with flashcards but no definition opens on its
+    // flashcards. Only once: deleting the last definition later changes nothing.
+    var tabChosen by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(uiState.isLoading) {
+        if (uiState.isLoading || tabChosen) return@LaunchedEffect
+        tabChosen = true
+        if (uiState.definitions.isEmpty() && uiState.flashcards.isNotEmpty()) {
+            pagerState.scrollToPage(tabs.indexOf(ChapterTab.FLASHCARDS))
+        }
+    }
 
     Scaffold(
         topBar = {

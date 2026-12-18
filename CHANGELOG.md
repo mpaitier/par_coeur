@@ -15,12 +15,14 @@ Les changements notables de chaque version. Le format suit [Keep a Changelog](ht
 - Fiche d'une flashcard : la carte prend la hauteur de sa face la plus longue, question avec ses images ou réponse, et garde cette hauteur en se retournant. Au-delà de la place disponible, le texte défile dans la carte.
 - La carte se retourne dans le sens où on la glisse.
 - Visionneuse d'images : on passe d'une image à l'autre en la glissant, en plus des flèches.
+- Paramètres : un onglet « Nouveautés » liste les changements de chaque version, de la plus récente à la plus ancienne. La version installée est marquée et ouverte, les autres s'ouvrent en touchant leur titre. Le texte vient de ce fichier, copié dans l'app à chaque build.
 
 ### Modifié
 
 - Fiche d'une flashcard : l'indication « Toucher la carte… » passe au-dessus de la carte et garde sa place côté question, la carte ne change plus de taille en se retournant.
 - Les images des fiches, des exercices et de la librairie s'affichent en entier dans leur cadre, sans être rognées.
 - Plus de bouton menu flottant dans la fiche d'une définition ou d'une flashcard, ni dans les exercices.
+- Un chapitre sans définition mais avec des flashcards s'ouvre directement sur l'onglet Flashcards.
 
 ### Corrigé
 
