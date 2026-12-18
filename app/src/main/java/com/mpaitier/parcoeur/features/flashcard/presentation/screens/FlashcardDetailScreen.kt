@@ -3,7 +3,9 @@ package com.mpaitier.parcoeur.features.flashcard.presentation.screens
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -44,10 +46,12 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -90,7 +94,8 @@ private const val MAX_PEEK = 70f
 private const val FLIP_PEEK = 30f
 private const val PEEK_CAMERA_DISTANCE = 16f
 private const val HALF_TURN = 180f
-private const val SLIDE_MS = 350
+private const val SLIDE_MS = 700
+private val SLIDE_GAP = 32.dp
 
 @Composable
 fun FlashcardDetailScreen(
@@ -191,15 +196,19 @@ private fun FlashcardDetailContent(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 VisibilityLabel(isShared = flashcard.isShared, isPublic = flashcard.isPublic)
+                val gap = with(LocalDensity.current) { SLIDE_GAP.roundToPx() }
                 AnimatedContent(
                     targetState = flashcard,
                     modifier = Modifier
                         .fillMaxWidth()
                         .weight(1f),
                     transitionSpec = {
+                        // A gap between the two cards, so both can be seen moving
                         val from = if (slide == Slide.FROM_LEFT) -1 else 1
-                        (slideInHorizontally(tween(SLIDE_MS)) { width -> from * width })
-                            .togetherWith(slideOutHorizontally(tween(SLIDE_MS)) { width -> -from * width })
+                        val spec = tween<IntOffset>(SLIDE_MS, easing = FastOutSlowInEasing)
+                        (slideInHorizontally(spec) { width -> from * (width + gap) })
+                            .togetherWith(slideOutHorizontally(spec) { width -> -from * (width + gap) })
+                            .using(SizeTransform(clip = false))
                     },
                     contentKey = { it.id },
                     label = "conveyor"
