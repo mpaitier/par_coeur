@@ -19,7 +19,10 @@ data class FlashcardTextModel(
     // Creation time in epoch milliseconds, 0 when it was not recorded
     val createdAt: Long = 0L,
     // Images shown with the question, empty for the flashcards created before
-    val images: List<ImageModel> = emptyList()
+    val images: List<ImageModel> = emptyList(),
+    // Clue shown on demand while training, and generic part of the answer; empty when not written
+    val hint: String = "",
+    val answerTemplate: String = ""
 )
 
 // The result is stored as text (the enum name)
@@ -42,5 +45,7 @@ data class FlashcardModel(
     val visibility: String = VISIBILITY_PRIVATE,
     val sourceId: String = "",
     val createdAt: Long = 0L,
-    val images: List<ImageModel> = emptyList()
+    val images: List<ImageModel> = emptyList(),
+    val hint: String = "",
+    val answerTemplate: String = ""
 )

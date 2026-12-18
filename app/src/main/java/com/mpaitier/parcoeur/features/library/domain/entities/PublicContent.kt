@@ -19,7 +19,9 @@ data class PublicFlashcard(
     val id: String,
     val question: String,
     val answer: String,
-    val images: List<ElementImage> = emptyList()
+    val images: List<ElementImage> = emptyList(),
+    val hint: String = "",
+    val answerTemplate: String = ""
 )
 
 // teacherIds point to the teachers of the course the chapter comes from

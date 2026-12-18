@@ -97,7 +97,9 @@ class LibraryUseCasesTest {
                 "shared-flashcard",
                 "Organite de l’ATP ?",
                 "Mitochondrie",
-                images = listOf(sharedImage)
+                images = listOf(sharedImage),
+                hint = "Centrale énergétique",
+                answerTemplate = "Nom :"
             )
         )
     )
@@ -244,6 +246,8 @@ class LibraryUseCasesTest {
 
         val flashcard = flashcardRepository.getFlashcards(chapterId).first().single()
         assertEquals("Organite de l’ATP ?", flashcard.question)
+        assertEquals("Centrale énergétique", flashcard.hint)
+        assertEquals("Nom :", flashcard.answerTemplate)
         assertEquals(listOf(ImageOrigin.COPY), flashcard.images.map { it.origin })
         assertEquals("shared-flashcard", flashcard.sourceId)
         assertTrue(flashcard.reviews.isEmpty())

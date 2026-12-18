@@ -16,12 +16,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mpaitier.parcoeur.R
 import com.mpaitier.parcoeur.features.flashcard.domain.entities.Flashcard
 import com.mpaitier.parcoeur.shared.components.VisibilityLabel
+import com.mpaitier.parcoeur.shared.components.markdown.MarkdownText
 
 private val CARD_HEIGHT = 200.dp
 
@@ -67,11 +68,11 @@ private fun GridFace(flashcard: Flashcard, showAnswer: Boolean, onFlip: () -> Un
                     modifier = textModifier
                 )
             } else {
-                Text(
-                    text = flashcard.question,
-                    modifier = textModifier,
+                MarkdownText(
+                    markdown = flashcard.question,
+                    modifier = textModifier.clipToBounds(),
                     style = MaterialTheme.typography.titleSmall,
-                    overflow = TextOverflow.Clip
+                    linksEnabled = false
                 )
             }
             FlipButton(onClick = onFlip)

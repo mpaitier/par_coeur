@@ -4,6 +4,25 @@ Les changements notables de chaque version. Le format suit [Keep a Changelog](ht
 
 ## [Non publié]
 
+### Ajouté
+
+- L'éditeur de flashcard a deux modes. « Simple », par défaut, n'a que la question et la réponse, sans mise en forme. « Avancé » ajoute la barre Markdown et deux champs facultatifs : l'indice et le modèle de réponse. Avec « En ajouter une autre », le mode choisi reste pour la suivante. Une flashcard qui a un indice, un modèle ou du Markdown s'ouvre en Avancé.
+- Entraînement : le bouton (i) à côté de la question affiche l'indice. Une bonne réponse trouvée avec l'indice compte à part, en bleu (« Vrai avec l'indice »), dans l'historique, le tri par dernier résultat et le filtre des exercices.
+- Entraînement : un interrupteur ajoute le modèle de réponse à la fin de la réponse, sans effacer ce qui est déjà écrit. Une fois activé, il ne se désactive plus pour cette carte.
+- L'indice et le modèle sont copiés avec la flashcard depuis la librairie et gardés dans les sauvegardes.
+- Fiche d'une flashcard : on la retourne aussi en la glissant sur le côté. Après 12 secondes sans toucher l'écran côté question, « Glisser la carte pour la retourner » s'affiche et la carte commence à se retourner puis se recouche, toutes les 3 secondes.
+- Fiche d'une flashcard : deux flèches au-dessus de « S'entraîner » ouvrent la flashcard précédente ou suivante du chapitre, dans l'ordre du tri choisi, avec la position (« 3 / 12 »).
+
+### Modifié
+
+- Fiche d'une flashcard : l'indication « Toucher la carte… » passe au-dessus de la carte et garde sa place côté question, la carte ne change plus de taille en se retournant.
+- Les images des fiches, des exercices et de la librairie s'affichent en entier dans leur cadre, sans être rognées.
+- Plus de bouton menu flottant dans la fiche d'une définition ou d'une flashcard, ni dans les exercices.
+
+### Corrigé
+
+- Le Markdown de la question d'une flashcard est maintenant mis en forme, comme celui de la réponse.
+
 ## [0.5.0-beta.1] - 2026-12-17
 
 Chapitres regroupés par prof et mises à jour de l'app.

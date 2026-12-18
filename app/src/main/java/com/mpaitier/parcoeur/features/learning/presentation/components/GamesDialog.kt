@@ -359,6 +359,7 @@ private val FlashcardStatus.result: FlashcardResult?
         FlashcardStatus.NEW -> null
         FlashcardStatus.WRONG -> FlashcardResult.WRONG
         FlashcardStatus.ALMOST -> FlashcardResult.ALMOST
+        FlashcardStatus.HINT -> FlashcardResult.HINT
         FlashcardStatus.RIGHT -> FlashcardResult.RIGHT
     }
 

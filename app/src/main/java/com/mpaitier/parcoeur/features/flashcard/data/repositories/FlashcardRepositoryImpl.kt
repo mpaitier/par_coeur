@@ -34,7 +34,9 @@ class FlashcardRepositoryImpl(
         answer: String,
         isShared: Boolean,
         sourceId: String,
-        images: List<ElementImage>
+        images: List<ElementImage>,
+        hint: String,
+        answerTemplate: String
     ): String {
         val id = UUID.randomUUID().toString()
         val flashcard = Flashcard(
@@ -45,14 +47,30 @@ class FlashcardRepositoryImpl(
             isShared = isShared,
             sourceId = sourceId,
             createdAt = clock(),
-            images = images
+            images = images,
+            hint = hint,
+            answerTemplate = answerTemplate
         )
         dataSource.insert(flashcard.toModel())
         return id
     }
 
-    override suspend fun updateFlashcard(id: String, question: String, answer: String, images: List<ElementImage>?) {
-        dataSource.updateText(id = id, question = question, answer = answer, images = images?.toImageModels())
+    override suspend fun updateFlashcard(
+        id: String,
+        question: String,
+        answer: String,
+        images: List<ElementImage>?,
+        hint: String?,
+        answerTemplate: String?
+    ) {
+        dataSource.updateText(
+            id = id,
+            question = question,
+            answer = answer,
+            images = images?.toImageModels(),
+            hint = hint,
+            answerTemplate = answerTemplate
+        )
     }
 
     override suspend fun setVisibility(id: String, isPublic: Boolean, isShared: Boolean) {

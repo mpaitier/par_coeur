@@ -19,6 +19,9 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -44,12 +47,15 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mpaitier.parcoeur.R
 import com.mpaitier.parcoeur.core.haptics.rememberErrorVibration
+import com.mpaitier.parcoeur.core.markdown.markdownToPlainText
 import com.mpaitier.parcoeur.core.theme.ParCoeurTheme
+import com.mpaitier.parcoeur.features.flashcard.domain.entities.Flashcard
 import com.mpaitier.parcoeur.features.flashcard.presentation.components.FlashcardHistory
 import com.mpaitier.parcoeur.features.flashcard.presentation.components.FlipButton
 import com.mpaitier.parcoeur.features.flashcard.presentation.components.FlipCard
 import com.mpaitier.parcoeur.features.flashcard.presentation.viewmodels.FlashcardEditorUiState
 import com.mpaitier.parcoeur.features.flashcard.presentation.viewmodels.FlashcardEditorViewModel
+import com.mpaitier.parcoeur.features.flashcard.presentation.viewmodels.FlashcardTexts
 import com.mpaitier.parcoeur.features.image.domain.entities.ImageError
 import com.mpaitier.parcoeur.features.image.domain.entities.ImageInput
 import com.mpaitier.parcoeur.features.image.presentation.components.ImageEditorSection
@@ -66,6 +72,8 @@ private const val DISABLED_CONTAINER_ALPHA = 0.12f
 private const val DISABLED_CONTENT_ALPHA = 0.38f
 private const val SHAKE_DURATION_MS = 400
 private val CARD_HEIGHT = 320.dp
+private const val HINT_MIN_LINES = 2
+private const val TEMPLATE_MIN_LINES = 4
 
 @Composable
 fun FlashcardEditorScreen(
@@ -88,16 +96,24 @@ private enum class MissingField {
 // a tap says what is missing; a missing answer also shakes the card, makes
 // the phone vibrate and lights up the flip button. The images of the question
 // are chosen under the card.
-// onSave saves the flashcard, then calls its last parameter with null once it
-// is saved, or with what went wrong with the images.
+// Two modes: "Simple" gives plain fields, "Avancé" the Markdown toolbar and two
+// optional fields, the hint and the answer template. A new flashcard starts in
+// Simple; with "add another" the mode stays for the next one. An existing
+// flashcard opens in Avancé when it uses what Simple does not show. The hint
+// and the template are kept, even hidden in Simple.
+// onSave saves the flashcard, then calls onDone with null once it is saved, or
+// with what went wrong with the images.
 @Composable
 private fun FlashcardEditorContent(
     uiState: FlashcardEditorUiState,
     onBack: () -> Unit,
-    onSave: (question: String, answer: String, images: List<ImageInput>, onDone: (ImageError?) -> Unit) -> Unit
+    onSave: (texts: FlashcardTexts, images: List<ImageInput>, onDone: (ImageError?) -> Unit) -> Unit
 ) {
     var question by rememberSaveable { mutableStateOf("") }
     var answer by rememberSaveable { mutableStateOf("") }
+    var hint by rememberSaveable { mutableStateOf("") }
+    var answerTemplate by rememberSaveable { mutableStateOf("") }
+    var advanced by rememberSaveable { mutableStateOf(false) }
     var images by rememberSaveable(stateSaver = ImageInputListSaver) { mutableStateOf(emptyList<ImageInput>()) }
     var saveError by rememberSaveable { mutableStateOf<ImageError?>(null) }
     var flipped by rememberSaveable { mutableStateOf(false) }
@@ -118,7 +134,10 @@ private fun FlashcardEditorContent(
         if (original != null && !filled) {
             question = original.question
             answer = original.answer
+            hint = original.hint
+            answerTemplate = original.answerTemplate
             images = original.images.toImageInputs()
+            advanced = original.needsAdvancedMode()
             filled = true
         }
     }
@@ -157,7 +176,8 @@ private fun FlashcardEditorContent(
                 val savedQuestion = question.trim()
                 isSaving = true
                 saveError = null
-                onSave(savedQuestion, answer.trim(), images) { error ->
+                val texts = FlashcardTexts(savedQuestion, answer.trim(), hint.trim(), answerTemplate.trim())
+                onSave(texts, images) { error ->
                     when {
                         error != null -> {
                             saveError = error
@@ -168,6 +188,8 @@ private fun FlashcardEditorContent(
                             lastAdded = savedQuestion
                             question = ""
                             answer = ""
+                            hint = ""
+                            answerTemplate = ""
                             images = emptyList()
                             flipped = false
                             missing = null
@@ -261,6 +283,11 @@ private fun FlashcardEditorContent(
                     color = MaterialTheme.colorScheme.primary
                 )
             }
+            EditorModeSelector(
+                advanced = advanced,
+                onAdvancedChange = { advanced = it },
+                keepsHiddenTexts = !advanced && (hint.isNotBlank() || answerTemplate.isNotBlank())
+            )
             // The flip button lights up when what is missing is on the other side
             val highlightFlip = when (missing) {
                 MissingField.QUESTION -> flipped
@@ -282,7 +309,8 @@ private fun FlashcardEditorContent(
                             if (missing == MissingField.QUESTION) missing = null
                         },
                         onFlip = { flipped = true },
-                        highlightFlip = highlightFlip
+                        highlightFlip = highlightFlip,
+                        isMarkdown = advanced
                     )
                 },
                 back = {
@@ -295,10 +323,18 @@ private fun FlashcardEditorContent(
                         },
                         onFlip = { flipped = false },
                         highlightFlip = highlightFlip,
-                        isMarkdown = true
+                        isMarkdown = advanced
                     )
                 }
             )
+            if (advanced) {
+                AdvancedFields(
+                    hint = hint,
+                    onHintChange = { hint = it },
+                    answerTemplate = answerTemplate,
+                    onAnswerTemplateChange = { answerTemplate = it }
+                )
+            }
             ImageEditorSection(
                 images = images,
                 onImagesChange = {
@@ -333,7 +369,7 @@ private fun missingMessage(field: MissingField, flipped: Boolean): Int = when {
 }
 
 // One side of the card being written: its name, the flip button and a field filling the rest.
-// The answer is written in Markdown, with its toolbar.
+// In Avancé the field is written in Markdown, with its toolbar.
 @Composable
 private fun EditorFace(
     label: String,
@@ -341,7 +377,7 @@ private fun EditorFace(
     onValueChange: (String) -> Unit,
     onFlip: () -> Unit,
     highlightFlip: Boolean,
-    isMarkdown: Boolean = false
+    isMarkdown: Boolean
 ) {
     Column(
         modifier = Modifier
@@ -388,6 +424,87 @@ private fun EditorFace(
     }
 }
 
+// "Simple" or "Avancé", and a note when Simple hides a hint or a template that stays saved
+@Composable
+private fun EditorModeSelector(advanced: Boolean, onAdvancedChange: (Boolean) -> Unit, keepsHiddenTexts: Boolean) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+            listOf(false, true).forEachIndexed { index, isAdvanced ->
+                SegmentedButton(
+                    selected = advanced == isAdvanced,
+                    onClick = { onAdvancedChange(isAdvanced) },
+                    shape = SegmentedButtonDefaults.itemShape(index = index, count = 2)
+                ) {
+                    Text(
+                        text = stringResource(
+                            if (isAdvanced) R.string.flashcard_mode_advanced else R.string.flashcard_mode_simple
+                        )
+                    )
+                }
+            }
+        }
+        if (keepsHiddenTexts) {
+            Text(
+                text = stringResource(R.string.flashcard_mode_hidden_kept),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+// The two optional fields of Avancé, under the card
+@Composable
+private fun AdvancedFields(
+    hint: String,
+    onHintChange: (String) -> Unit,
+    answerTemplate: String,
+    onAnswerTemplateChange: (String) -> Unit
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        HelpedField(
+            label = stringResource(R.string.flashcard_hint_label),
+            help = stringResource(R.string.flashcard_hint_help),
+            value = hint,
+            onValueChange = onHintChange,
+            minLines = HINT_MIN_LINES
+        )
+        HelpedField(
+            label = stringResource(R.string.flashcard_template_label),
+            help = stringResource(R.string.flashcard_template_help),
+            value = answerTemplate,
+            onValueChange = onAnswerTemplateChange,
+            minLines = TEMPLATE_MIN_LINES
+        )
+    }
+}
+
+@Composable
+private fun HelpedField(label: String, help: String, value: String, onValueChange: (String) -> Unit, minLines: Int) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        MarkdownTextField(
+            value = value,
+            onValueChange = onValueChange,
+            modifier = Modifier.fillMaxWidth(),
+            label = label,
+            minLines = minLines
+        )
+        Text(
+            text = help,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+// An existing flashcard needs Avancé when it has a hint, a template or Markdown
+private fun Flashcard.needsAdvancedMode(): Boolean = hint.isNotBlank() ||
+    answerTemplate.isNotBlank() ||
+    usesMarkdown(question) ||
+    usesMarkdown(answer)
+
+private fun usesMarkdown(text: String): Boolean = markdownToPlainText(text).trim() != text.trim()
+
 @Preview(showBackground = true)
 @Composable
 private fun FlashcardEditorPreview() {
@@ -395,7 +512,7 @@ private fun FlashcardEditorPreview() {
         FlashcardEditorContent(
             uiState = FlashcardEditorUiState(isLoading = false),
             onBack = {},
-            onSave = { _, _, _, _ -> }
+            onSave = { _, _, _ -> }
         )
     }
 }

@@ -1,5 +1,14 @@
 package com.mpaitier.parcoeur.features.flashcard.presentation.screens
 
+import androidx.annotation.StringRes
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,24 +21,36 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mpaitier.parcoeur.R
+import com.mpaitier.parcoeur.core.markdown.markdownToPlainText
 import com.mpaitier.parcoeur.core.theme.ParCoeurTheme
 import com.mpaitier.parcoeur.features.flashcard.domain.entities.Flashcard
+import com.mpaitier.parcoeur.features.flashcard.domain.entities.FlashcardNeighbors
 import com.mpaitier.parcoeur.features.flashcard.domain.entities.FlashcardResult
 import com.mpaitier.parcoeur.features.flashcard.domain.entities.FlashcardReview
 import com.mpaitier.parcoeur.features.flashcard.presentation.components.FlashcardHistory
@@ -42,16 +63,34 @@ import com.mpaitier.parcoeur.features.image.presentation.components.ImageGallery
 import com.mpaitier.parcoeur.features.learning.presentation.components.lastPracticeLabel
 import com.mpaitier.parcoeur.shared.components.ConfirmDeleteDialog
 import com.mpaitier.parcoeur.shared.components.EmptyState
-import com.mpaitier.parcoeur.shared.components.FloatingButtonsClearance
-import com.mpaitier.parcoeur.shared.components.MainMenuFloatingButton
 import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
 import com.mpaitier.parcoeur.shared.components.VisibilityLabel
+import com.mpaitier.parcoeur.shared.components.markdown.MarkdownText
+import kotlin.math.abs
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+// Time on the question side without a touch before the swipe hint
+private const val IDLE_DELAY_MS = 12_000L
+
+// The swipe hint turns the card this far, then waits before the next time
+private const val HINT_PEEK = 35f
+private const val HINT_TURN_MS = 700
+private const val HINT_PAUSE_MS = 3_000L
+
+// A drag across the whole card turns it this far; past FLIP_PEEK, released, it flips
+private const val DRAG_FULL_TURN = 120f
+private const val MAX_PEEK = 70f
+private const val FLIP_PEEK = 30f
+private const val PEEK_CAMERA_DISTANCE = 16f
+private const val HALF_TURN = 180f
 
 @Composable
 fun FlashcardDetailScreen(
     onBack: () -> Unit,
     onEdit: (chapterId: String) -> Unit,
     onTrain: () -> Unit,
+    onShowFlashcard: (flashcardId: String) -> Unit,
     viewModel: FlashcardDetailViewModel = viewModel(factory = FlashcardDetailViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -61,19 +100,26 @@ fun FlashcardDetailScreen(
         onBack = onBack,
         onEdit = onEdit,
         onTrain = onTrain,
+        onShowFlashcard = onShowFlashcard,
         onDelete = { viewModel.deleteFlashcard(onDeleted = onBack) },
         onSetVisibility = viewModel::setVisibility
     )
 }
 
-// A flashcard in full screen, its whole text readable. The answer is blurred
-// each time the card is turned: a tap on it shows it, another tap hides it.
+// A flashcard in full screen, its whole text readable. The flip button or a
+// swipe sideways turns it. The answer is blurred each time the card is turned:
+// a tap on it shows it, another tap hides it. A line above the card says so;
+// it keeps its place on the question side, so the card never changes size.
+// Left alone on the question side, the card shows how to turn it: the line
+// says to swipe and the card starts to turn, then lies back, again and again.
+// Arrows open the flashcard before or after, in the order of the chapter.
 @Composable
 private fun FlashcardDetailContent(
     uiState: FlashcardDetailUiState,
     onBack: () -> Unit,
     onEdit: (chapterId: String) -> Unit,
     onTrain: () -> Unit,
+    onShowFlashcard: (flashcardId: String) -> Unit,
     onDelete: () -> Unit,
     onSetVisibility: (isPublic: Boolean) -> Unit
 ) {
@@ -81,6 +127,37 @@ private fun FlashcardDetailContent(
     var flipped by rememberSaveable { mutableStateOf(false) }
     var revealed by rememberSaveable { mutableStateOf(false) }
     var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
+    // Each touch on the screen adds one and starts the wait before the swipe hint again
+    var touches by remember { mutableIntStateOf(0) }
+    var idle by remember { mutableStateOf(false) }
+    // Extra turn of the card, in degrees: while dragged, and for the swipe hint
+    val peek = remember { Animatable(0f) }
+    val scope = rememberCoroutineScope()
+
+    fun flip() {
+        flipped = !flipped
+        revealed = false
+    }
+
+    LaunchedEffect(flipped, touches) {
+        idle = false
+        if (!flipped) {
+            delay(IDLE_DELAY_MS)
+            idle = true
+        }
+    }
+    LaunchedEffect(idle) {
+        if (!idle) {
+            // A drag snaps the card itself, which stops this
+            peek.animateTo(0f, spring())
+            return@LaunchedEffect
+        }
+        while (true) {
+            peek.animateTo(HINT_PEEK, tween(HINT_TURN_MS))
+            peek.animateTo(0f, spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow))
+            delay(HINT_PAUSE_MS)
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -132,30 +209,46 @@ private fun FlashcardDetailContent(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding)
-                    .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = FloatingButtonsClearance),
+                    .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 16.dp)
+                    .onEachTouch { touches += 1 },
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 VisibilityLabel(isShared = flashcard.isShared, isPublic = flashcard.isPublic)
+                CardTip(
+                    tip = when {
+                        flipped && revealed -> R.string.flashcard_answer_hide
+                        flipped -> R.string.flashcard_answer_reveal
+                        idle -> R.string.flashcard_swipe_to_flip
+                        else -> null
+                    }
+                )
                 FlipCard(
                     flipped = flipped,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .weight(1f),
+                        .weight(1f)
+                        .graphicsLayer {
+                            rotationY = peek.value
+                            cameraDistance = PEEK_CAMERA_DISTANCE * density
+                        }
+                        .swipeToFlip(
+                            onDrag = { turn ->
+                                scope.launch { peek.snapTo((peek.value + turn).coerceIn(-MAX_PEEK, MAX_PEEK)) }
+                            },
+                            onRelease = {
+                                if (abs(peek.value) >= FLIP_PEEK) flip()
+                                scope.launch { peek.animateTo(0f, spring()) }
+                            }
+                        ),
                     onClick = { if (flipped) revealed = !revealed },
                     front = {
-                        DetailFace(
-                            label = stringResource(R.string.flashcard_question),
-                            onFlip = {
-                                flipped = true
-                                revealed = false
-                            }
-                        ) {
-                            Text(text = flashcard.question, style = MaterialTheme.typography.headlineSmall)
+                        DetailFace(label = stringResource(R.string.flashcard_question), onFlip = ::flip) {
+                            MarkdownText(markdown = flashcard.question, style = MaterialTheme.typography.headlineSmall)
                             ImageGallery(images = flashcard.images, modifier = Modifier.padding(top = 16.dp))
                         }
                     },
                     back = {
-                        DetailFace(label = stringResource(R.string.flashcard_answer), onFlip = { flipped = false }) {
+                        DetailFace(label = stringResource(R.string.flashcard_answer), onFlip = ::flip) {
                             HiddenText(
                                 text = flashcard.answer,
                                 hidden = !revealed,
@@ -165,40 +258,102 @@ private fun FlashcardDetailContent(
                         }
                     }
                 )
-                if (flipped) {
-                    Text(
-                        text = stringResource(
-                            if (revealed) R.string.flashcard_answer_hide else R.string.flashcard_answer_reveal
-                        ),
-                        modifier = Modifier.align(Alignment.CenterHorizontally),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
                 FlashcardHistory(results = flashcard.recentResults)
                 Text(
                     text = lastPracticeLabel(flashcard.lastReviewedAt),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                uiState.neighbors?.takeIf { it.total > 1 }?.let { neighbors ->
+                    NeighborArrows(neighbors = neighbors, onShowFlashcard = onShowFlashcard)
+                }
                 Button(onClick = onTrain, modifier = Modifier.fillMaxWidth()) {
                     Text(text = stringResource(R.string.exercise_action_train))
                 }
             }
         }
-        MainMenuFloatingButton(modifier = Modifier.padding(padding))
     }
 
     if (showDeleteDialog && flashcard != null) {
         ConfirmDeleteDialog(
             title = stringResource(R.string.flashcard_delete_title),
-            message = stringResource(R.string.flashcard_delete_message, flashcard.question),
+            message = stringResource(R.string.flashcard_delete_message, markdownToPlainText(flashcard.question)),
             onConfirm = {
                 showDeleteDialog = false
                 onDelete()
             },
             onDismiss = { showDeleteDialog = false }
         )
+    }
+}
+
+// The line above the card, one line high even when empty
+@Composable
+private fun CardTip(@StringRes tip: Int?) {
+    Crossfade(targetState = tip, modifier = Modifier.fillMaxWidth(), label = "tip") { shown ->
+        Text(
+            text = if (shown != null) stringResource(shown) else "",
+            modifier = Modifier.fillMaxWidth(),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            maxLines = 1
+        )
+    }
+}
+
+// The flashcard before and after this one, and its place among those of the chapter
+@Composable
+private fun NeighborArrows(neighbors: FlashcardNeighbors, onShowFlashcard: (String) -> Unit) {
+    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        OutlinedIconButton(
+            onClick = { neighbors.previousId?.let(onShowFlashcard) },
+            enabled = neighbors.previousId != null
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_arrow_back),
+                contentDescription = stringResource(R.string.flashcard_previous)
+            )
+        }
+        Text(
+            text = stringResource(R.string.flashcard_position, neighbors.position, neighbors.total),
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center
+        )
+        OutlinedIconButton(
+            onClick = { neighbors.nextId?.let(onShowFlashcard) },
+            enabled = neighbors.nextId != null
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_arrow_back),
+                contentDescription = stringResource(R.string.flashcard_next),
+                modifier = Modifier.rotate(HALF_TURN)
+            )
+        }
+    }
+}
+
+// Counts each new touch, without taking it from what is touched
+private fun Modifier.onEachTouch(onTouch: () -> Unit): Modifier = pointerInput(Unit) {
+    awaitEachGesture {
+        awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        onTouch()
+    }
+}
+
+// Turns the card with the finger while it is dragged sideways (towards the left
+// turns it the way it flips), in degrees; onRelease decides whether it flips.
+// A vertical drag is left to the text, which scrolls.
+private fun Modifier.swipeToFlip(onDrag: (Float) -> Unit, onRelease: () -> Unit): Modifier = pointerInput(Unit) {
+    val turnPerPixel = DRAG_FULL_TURN / size.width.coerceAtLeast(1)
+    detectHorizontalDragGestures(
+        onDragEnd = onRelease,
+        onDragCancel = onRelease
+    ) { change, amount ->
+        change.consume()
+        onDrag(-amount * turnPerPixel)
     }
 }
 
@@ -252,6 +407,7 @@ private fun FlashcardDetailPreview() {
             onBack = {},
             onEdit = {},
             onTrain = {},
+            onShowFlashcard = {},
             onDelete = {},
             onSetVisibility = {}
         )

@@ -90,8 +90,14 @@ private fun OwnedEntry.toEntity(): LibraryEntry? = entry.toEntity()?.copy(ownerI
 private fun DefinitionTextModel.toPublic() =
     PublicDefinition(id = id, term = term, content = content, images = images.toImageEntities())
 
-private fun FlashcardTextModel.toPublic() =
-    PublicFlashcard(id = id, question = question, answer = answer, images = images.toImageEntities())
+private fun FlashcardTextModel.toPublic() = PublicFlashcard(
+    id = id,
+    question = question,
+    answer = answer,
+    images = images.toImageEntities(),
+    hint = hint,
+    answerTemplate = answerTemplate
+)
 
 // Like runCatching, but lets cancellation through
 private suspend fun <T> result(block: suspend () -> T): Result<T> = try {

@@ -60,8 +60,6 @@ import com.mpaitier.parcoeur.features.learning.presentation.viewmodels.ExerciseO
 import com.mpaitier.parcoeur.features.learning.presentation.viewmodels.ExerciseUiState
 import com.mpaitier.parcoeur.features.learning.presentation.viewmodels.ExerciseViewModel
 import com.mpaitier.parcoeur.shared.components.EmptyState
-import com.mpaitier.parcoeur.shared.components.FloatingButtonsClearance
-import com.mpaitier.parcoeur.shared.components.MainMenuFloatingButton
 import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
 import com.mpaitier.parcoeur.shared.components.TwoFieldsDialog
 import com.mpaitier.parcoeur.shared.components.markdown.MarkdownText
@@ -144,7 +142,7 @@ private fun ExerciseContent(
                     .fillMaxSize()
                     .padding(padding)
                     .verticalScroll(rememberScrollState())
-                    .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = FloatingButtonsClearance),
+                    .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 if (uiState.total > 1) {
@@ -217,7 +215,6 @@ private fun ExerciseContent(
                 }
             }
         }
-        MainMenuFloatingButton(modifier = Modifier.padding(padding))
     }
 
     if (isEditing && exercise != null) {
@@ -492,7 +489,7 @@ private fun SeriesRecap(outcomes: List<ExerciseOutcome>, onFinish: () -> Unit) {
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding),
-            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = FloatingButtonsClearance),
+            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             item(key = "score") {
@@ -520,7 +517,6 @@ private fun SeriesRecap(outcomes: List<ExerciseOutcome>, onFinish: () -> Unit) {
                 }
             }
         }
-        MainMenuFloatingButton(modifier = Modifier.padding(padding))
     }
 }
 

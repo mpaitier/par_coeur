@@ -15,6 +15,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -24,7 +25,8 @@ import com.mpaitier.parcoeur.features.image.domain.entities.ElementImage
 private const val THUMBNAIL_RATIO = 4f / 3f
 
 // The images of a definition or of a flashcard question, in a row that
-// scrolls sideways. A tap opens the image in full screen.
+// scrolls sideways. Each one is shown whole in its box, never cropped. A tap
+// opens the image in full screen.
 @Composable
 fun ImageGallery(images: List<ElementImage>, modifier: Modifier = Modifier, height: Dp = 120.dp) {
     if (images.isEmpty()) return
@@ -38,6 +40,7 @@ fun ImageGallery(images: List<ElementImage>, modifier: Modifier = Modifier, heig
             ImageThumbnail(
                 model = image.url,
                 contentDescription = stringResource(R.string.image_description, index + 1),
+                contentScale = ContentScale.Fit,
                 modifier = Modifier
                     .height(height)
                     .width(height * THUMBNAIL_RATIO)

@@ -1,5 +1,6 @@
 package com.mpaitier.parcoeur.features.flashcard.domain.usecases
 
+import com.mpaitier.parcoeur.core.markdown.markdownToPlainText
 import com.mpaitier.parcoeur.features.flashcard.domain.entities.Flashcard
 import com.mpaitier.parcoeur.features.flashcard.domain.entities.FlashcardSort
 import com.mpaitier.parcoeur.features.flashcard.domain.entities.FlashcardSortOrder
@@ -12,7 +13,7 @@ import java.util.Locale
 // recorded all have 0).
 class SortFlashcardsUseCase {
     private val collator = Collator.getInstance(Locale.FRENCH)
-    private val byQuestion: Comparator<Flashcard> = compareBy(collator) { it.question }
+    private val byQuestion: Comparator<Flashcard> = compareBy(collator) { markdownToPlainText(it.question) }
 
     operator fun invoke(flashcards: List<Flashcard>, sort: FlashcardSort): List<Flashcard> = when (sort.order) {
         FlashcardSortOrder.QUESTION -> flashcards.sortedWith(byQuestion.directed(sort.ascending))
@@ -31,8 +32,9 @@ class SortFlashcardsUseCase {
     private fun resultRank(status: FlashcardStatus): Int = when (status) {
         FlashcardStatus.WRONG -> 0
         FlashcardStatus.ALMOST -> 1
-        FlashcardStatus.RIGHT -> 2
-        FlashcardStatus.NEW -> 3
+        FlashcardStatus.HINT -> 2
+        FlashcardStatus.RIGHT -> 3
+        FlashcardStatus.NEW -> 4
     }
 }
 

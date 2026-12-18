@@ -108,6 +108,46 @@ class FlashcardUseCasesTest {
     }
 
     @Test
+    fun `a right answer found with the hint has its own status`() = runTest {
+        val id = addFlashcard("chapter", "Question", "Réponse", hint = "Indice")
+
+        reviewFlashcard(id, FlashcardResult.HINT)
+
+        assertEquals(FlashcardStatus.HINT, flashcard(id).status)
+        assertEquals(listOf(FlashcardResult.HINT), flashcard(id).recentResults)
+    }
+
+    @Test
+    fun `a hint and an answer template are optional, saved trimmed`() = runTest {
+        val plain = addFlashcard("chapter", "Question", "Réponse")
+        val advanced = addFlashcard(
+            "chapter",
+            "Élévateur de la scapula ?",
+            "Origine : C1-C4",
+            hint = " Muscle du cou \n",
+            answerTemplate = "\n- Origine :\n- Trajet :  "
+        )
+
+        assertEquals("", flashcard(plain).hint)
+        assertEquals("", flashcard(plain).answerTemplate)
+        assertEquals("Muscle du cou", flashcard(advanced).hint)
+        assertEquals("- Origine :\n- Trajet :", flashcard(advanced).answerTemplate)
+    }
+
+    @Test
+    fun `editing without a hint keeps it, editing with one replaces it`() = runTest {
+        val id = addFlashcard("chapter", "Question", "Réponse", hint = "Indice", answerTemplate = "Modèle")
+
+        updateFlashcard(id, "Question", "Autre réponse")
+        assertEquals("Indice", flashcard(id).hint)
+        assertEquals("Modèle", flashcard(id).answerTemplate)
+
+        updateFlashcard(id, "Question", "Autre réponse", hint = " ", answerTemplate = "Nouveau modèle")
+        assertEquals("", flashcard(id).hint)
+        assertEquals("Nouveau modèle", flashcard(id).answerTemplate)
+    }
+
+    @Test
     fun `deleting a chapter deletes its flashcards`() = runTest {
         val chapterId = newChapter()
         val id = addFlashcard(chapterId, "Question", "Réponse")

@@ -7,7 +7,8 @@ import kotlinx.coroutines.flow.first
 
 // A new flashcard is public by default: in the library right away when its chapter is.
 // sourceId is the library item it is copied from, if any. images are already stored
-// (see PrepareImagesUseCase) and go with the question.
+// (see PrepareImagesUseCase) and go with the question. hint and answerTemplate
+// are optional: blank ones are saved empty.
 class AddFlashcardUseCase(
     private val repository: FlashcardRepository,
     private val chapterRepository: ChapterRepository
@@ -17,7 +18,9 @@ class AddFlashcardUseCase(
         question: String,
         answer: String,
         sourceId: String = "",
-        images: List<ElementImage> = emptyList()
+        images: List<ElementImage> = emptyList(),
+        hint: String = "",
+        answerTemplate: String = ""
     ): String {
         val trimmedQuestion = question.trim()
         val trimmedAnswer = answer.trim()
@@ -30,7 +33,9 @@ class AddFlashcardUseCase(
             answer = trimmedAnswer,
             isShared = chapterIsShared,
             sourceId = sourceId,
-            images = images
+            images = images,
+            hint = hint.trim(),
+            answerTemplate = answerTemplate.trim()
         )
     }
 }

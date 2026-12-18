@@ -26,7 +26,15 @@ class CopyChapterUseCase(
                 addDefinition(newChapterId, it.term, it.content, it.id, copyImages(it.images))
             }
             source.flashcards.forEach {
-                addFlashcard(newChapterId, it.question, it.answer, it.id, copyImages(it.images))
+                addFlashcard(
+                    chapterId = newChapterId,
+                    question = it.question,
+                    answer = it.answer,
+                    sourceId = it.id,
+                    images = copyImages(it.images),
+                    hint = it.hint,
+                    answerTemplate = it.answerTemplate
+                )
             }
             Result.success(newChapterId)
         } catch (e: CancellationException) {

@@ -10,8 +10,16 @@ interface FlashcardDataSource {
 
     suspend fun insert(flashcard: FlashcardModel)
 
-    // Replaces the question and the answer, and the images unless images is null
-    suspend fun updateText(id: String, question: String, answer: String, images: List<ImageModel>? = null)
+    // Replaces the question and the answer, and the images, the hint and the
+    // answer template unless they are null
+    suspend fun updateText(
+        id: String,
+        question: String,
+        answer: String,
+        images: List<ImageModel>? = null,
+        hint: String? = null,
+        answerTemplate: String? = null
+    )
 
     suspend fun updateVisibility(id: String, isPublic: Boolean, visibility: String)
 

@@ -1,5 +1,6 @@
 package com.mpaitier.parcoeur.features.library.domain.usecases
 
+import com.mpaitier.parcoeur.core.markdown.markdownToPlainText
 import com.mpaitier.parcoeur.features.account.domain.entities.Profile
 import com.mpaitier.parcoeur.features.chapter.domain.entities.Chapter
 import com.mpaitier.parcoeur.features.course.domain.entities.Course
@@ -69,7 +70,7 @@ class BuildLibraryEntriesUseCase {
             entry(
                 type = LibraryItemType.FLASHCARD,
                 itemId = flashcard.id,
-                title = flashcard.question,
+                title = markdownToPlainText(flashcard.question),
                 courseName = course.name,
                 chapterTitle = chapter.title,
                 detail = flashcard.answer.take(DETAIL_LENGTH),

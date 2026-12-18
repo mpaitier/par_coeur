@@ -38,6 +38,9 @@ data class FlashcardEditorUiState(
     val isLoading: Boolean = true
 )
 
+// What the editor saves, already trimmed: hint and answerTemplate are empty when not written
+data class FlashcardTexts(val question: String, val answer: String, val hint: String, val answerTemplate: String)
+
 // Creation of a flashcard in its chapter, or edition of an existing one
 class FlashcardEditorViewModel(
     savedStateHandle: SavedStateHandle,
@@ -69,7 +72,7 @@ class FlashcardEditorViewModel(
     // Sends the new images of the question, saves the flashcard, then deletes the
     // files of the removed images. onDone gets null once it is saved, or what went
     // wrong with the images (nothing is saved then).
-    fun save(question: String, answer: String, images: List<ImageInput>, onDone: (ImageError?) -> Unit) {
+    fun save(texts: FlashcardTexts, images: List<ImageInput>, onDone: (ImageError?) -> Unit) {
         viewModelScope.launch {
             val before = if (isEditing) {
                 getFlashcardUseCase(route.flashcardId).first()?.images.orEmpty()
@@ -81,9 +84,23 @@ class FlashcardEditorViewModel(
                 return@launch
             }
             if (isEditing) {
-                updateFlashcardUseCase(route.flashcardId, question, answer, prepared)
+                updateFlashcardUseCase(
+                    id = route.flashcardId,
+                    question = texts.question,
+                    answer = texts.answer,
+                    images = prepared,
+                    hint = texts.hint,
+                    answerTemplate = texts.answerTemplate
+                )
             } else {
-                addFlashcardUseCase(route.chapterId, question, answer, images = prepared)
+                addFlashcardUseCase(
+                    chapterId = route.chapterId,
+                    question = texts.question,
+                    answer = texts.answer,
+                    images = prepared,
+                    hint = texts.hint,
+                    answerTemplate = texts.answerTemplate
+                )
             }
             onDone(null)
             releaseImagesUseCase(before = before, after = prepared)

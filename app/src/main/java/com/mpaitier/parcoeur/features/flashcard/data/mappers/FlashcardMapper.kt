@@ -27,7 +27,9 @@ fun FlashcardModel.toEntity(): Flashcard = Flashcard(
     isShared = visibility == VISIBILITY_PUBLIC,
     sourceId = sourceId,
     createdAt = createdAt,
-    images = images.toImageEntities()
+    images = images.toImageEntities(),
+    hint = hint,
+    answerTemplate = answerTemplate
 )
 
 fun Flashcard.toModel(): FlashcardModel = FlashcardModel(
@@ -40,5 +42,7 @@ fun Flashcard.toModel(): FlashcardModel = FlashcardModel(
     visibility = visibilityOf(isShared),
     sourceId = sourceId,
     createdAt = createdAt,
-    images = images.toImageModels()
+    images = images.toImageModels(),
+    hint = hint,
+    answerTemplate = answerTemplate
 )

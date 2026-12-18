@@ -112,7 +112,13 @@ class BackupUseCasesTest {
         definitions.recordExercise(definition, LearningLevel.LEVEL_1_FEW_BLANKS, 100L)
         definitions.recordExercise(definition, LearningLevel.LEVEL_2_FEW_BLANKS, 200L)
         definitions.addDefinition(series, "Série", "Somme", images = listOf(storedImage))
-        val flashcard = flashcards.addFlashcard(limits, "lim 1/x ?", "0")
+        val flashcard = flashcards.addFlashcard(
+            limits,
+            "lim 1/x ?",
+            "0",
+            hint = "x tend vers l’infini",
+            answerTemplate = "Limite :"
+        )
         flashcards.recordReview(flashcard, FlashcardResult.ALMOST, 300L)
         deadlines.addDeadline("c1", "Partiel", LocalDate.of(2027, 1, 15), listOf(limits), listOf(7, 1))
     }
@@ -180,6 +186,8 @@ class BackupUseCasesTest {
         assertEquals(limits.id, flashcard.chapterId)
         assertEquals(listOf(FlashcardResult.ALMOST), flashcard.reviews.map { it.result })
         assertEquals(listOf(300L), flashcard.reviews.map { it.reviewedAt })
+        assertEquals("x tend vers l’infini", flashcard.hint)
+        assertEquals("Limite :", flashcard.answerTemplate)
 
         val deadline = target.deadlines.getAllDeadlines().first().single()
         assertEquals(maths.id, deadline.courseId)
