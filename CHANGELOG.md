@@ -2,9 +2,13 @@
 
 Les changements notables de chaque version. Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et les versions suivent [SemVer](https://semver.org/lang/fr/), avec un suffixe pour les préversions.
 
+À partir de la version qui suit la 0.5.0-beta.1, chaque version est rangée par fonctionnalité (`### Flashcards`, `### Images`…), avec dans chacune les parties `#### Ajouté`, `#### Modifié` et `#### Corrigé` utiles.
+
 ## [Non publié]
 
-### Ajouté
+### Flashcards
+
+#### Ajouté
 
 - L'éditeur de flashcard a deux modes. « Simple », par défaut, n'a que la question et la réponse, sans mise en forme. « Avancé » ajoute la barre Markdown et deux champs facultatifs : l'indice et le modèle de réponse. Avec « En ajouter une autre », le mode choisi reste pour la suivante. Une flashcard qui a un indice, un modèle ou du Markdown s'ouvre en Avancé.
 - Entraînement : le bouton (i) à côté de la question affiche l'indice. Une bonne réponse trouvée avec l'indice compte à part, en bleu (« Vrai avec l'indice »), dans l'historique, le tri par dernier résultat et le filtre des exercices.
@@ -14,24 +18,58 @@ Les changements notables de chaque version. Le format suit [Keep a Changelog](ht
 - Fiche d'une flashcard : deux flèches au-dessus de « S'entraîner » passent à la flashcard précédente ou suivante du chapitre, dans l'ordre du tri choisi, avec la position (« 3 / 12 »). Elles bouclent (avant la première vient la dernière) et les cartes défilent comme sur un tapis roulant, séparées par un espace : avec la flèche de gauche, la carte part à droite et la nouvelle arrive de la gauche, et inversement.
 - Fiche d'une flashcard : la carte prend la hauteur de sa face la plus longue, question avec ses images ou réponse, et garde cette hauteur en se retournant. Au-delà de la place disponible, le texte défile dans la carte.
 - La carte se retourne dans le sens où on la glisse.
-- Visionneuse d'images : on passe d'une image à l'autre en la glissant, en plus des flèches.
-- Paramètres : un onglet « Nouveautés » liste les changements de chaque version, de la plus récente à la plus ancienne. La version installée est marquée et ouverte, les autres s'ouvrent en touchant leur titre. Le texte vient de ce fichier, copié dans l'app à chaque build.
 
-### Modifié
+#### Modifié
+
+- Fiche d'une flashcard : l'indication « Toucher la carte… » passe au-dessus de la carte et garde sa place côté question, la carte ne change plus de taille en se retournant.
+- Un chapitre sans définition mais avec des flashcards s'ouvre directement sur l'onglet Flashcards.
+
+#### Corrigé
+
+- Le Markdown de la question d'une flashcard est maintenant mis en forme, comme celui de la réponse.
+
+### Images
+
+#### Ajouté
+
+- Visionneuse d'images : on passe d'une image à l'autre en la glissant, en plus des flèches.
+
+#### Modifié
+
+- Les images des fiches, des exercices et de la librairie s'affichent en entier dans leur cadre, sans être rognées.
+
+#### Corrigé
+
+- Les GIF animés s'animent dans l'app (fiches, exercices, visionneuse, librairie). Un GIF envoyé depuis le téléphone garde sa première image, comme avant.
+- Les images de Wikipédia et de Wikimedia Commons s'affichent : l'app les demande avec son propre User-Agent, ces sites refusant celui par défaut d'OkHttp.
+
+### Cours et chapitres
+
+#### Modifié
 
 - Cartes de cours et de chapitre : les lignes « Définitions apprises » et « Flashcards apprises » ont leur icône dans les deux, et une ligne disparaît quand il n'y a ni définition ni flashcard.
 - Carte d'un cours : les profs et la prochaine échéance partagent une ligne, le décompte (J-X) collé au nom de l'échéance.
 - Carte d'un chapitre : les profs ne s'affichent que lorsqu'ils sont plusieurs, la liste étant déjà rangée par prof.
-- Fiche d'une flashcard : l'indication « Toucher la carte… » passe au-dessus de la carte et garde sa place côté question, la carte ne change plus de taille en se retournant.
-- Les images des fiches, des exercices et de la librairie s'affichent en entier dans leur cadre, sans être rognées.
+
+### Hors ligne
+
+#### Ajouté
+
+- L'app sait si le téléphone a du réseau. Sans réseau, la librairie et la page d'un utilisateur l'indiquent tout de suite, au lieu de montrer des résultats vides ou anciens, et se rechargent seules quand le réseau revient.
+- Le bilan d'une série d'exercices faite hors ligne précise que les résultats sont gardés sur le téléphone et partiront au retour du réseau (ce que Firestore faisait déjà, sans le dire).
+
+### Navigation
+
+#### Modifié
+
 - Plus de bouton menu flottant dans la fiche d'une définition ou d'une flashcard, ni dans les exercices.
-- Un chapitre sans définition mais avec des flashcards s'ouvre directement sur l'onglet Flashcards.
 
-### Corrigé
+### Paramètres
 
-- Le Markdown de la question d'une flashcard est maintenant mis en forme, comme celui de la réponse.
-- Les GIF animés s'animent dans l'app (fiches, exercices, visionneuse, librairie). Un GIF envoyé depuis le téléphone garde sa première image, comme avant.
-- Les images de Wikipédia et de Wikimedia Commons s'affichent : l'app les demande avec son propre User-Agent, ces sites refusant celui par défaut d'OkHttp.
+#### Ajouté
+
+- Paramètres : un onglet « Nouveautés » liste les changements de chaque version, de la plus récente à la plus ancienne. La version installée est marquée et ouverte, les autres s'ouvrent en touchant leur titre. Le texte vient de ce fichier, copié dans l'app à chaque build.
+- À la première ouverture de la 0.5.0-beta.2, une fenêtre indique que tous ses changements sont dans les paramètres, onglet Nouveautés. « Voir les nouveautés » y mène directement, « Plus tard » la ferme. Elle ne revient plus ensuite.
 
 ## [0.5.0-beta.1] - 2026-12-17
 

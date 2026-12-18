@@ -62,6 +62,7 @@ import com.mpaitier.parcoeur.features.library.presentation.viewmodels.LibraryVie
 import com.mpaitier.parcoeur.features.moderation.domain.entities.ReportTarget
 import com.mpaitier.parcoeur.features.moderation.presentation.components.BlockAuthorDialog
 import com.mpaitier.parcoeur.features.moderation.presentation.components.ReportDialog
+import com.mpaitier.parcoeur.features.network.presentation.components.OfflineMessage
 import com.mpaitier.parcoeur.features.year.domain.entities.YearPlace
 import com.mpaitier.parcoeur.shared.components.EmptyState
 import com.mpaitier.parcoeur.shared.components.FloatingButtonsState
@@ -85,6 +86,7 @@ fun LibraryScreen(
     val results by viewModel.results.collectAsStateWithLifecycle()
     val authors by viewModel.authors.collectAsStateWithLifecycle()
     val followedUsers by viewModel.followedUsers.collectAsStateWithLifecycle()
+    val isOnline by viewModel.isOnline.collectAsStateWithLifecycle()
     // Entry waiting for the user to choose where its copy goes
     var pendingEntryId by rememberSaveable { mutableStateOf<String?>(null) }
     // Entry being reported, and whether the item or its author is
@@ -122,7 +124,10 @@ fun LibraryScreen(
                     onSearchUsers = viewModel::onSearchUsers,
                     onOnlyNotAddedChange = viewModel::onOnlyNotAddedChange
                 )
-                if (state.searchUsers) {
+                if (!isOnline) {
+                    // Right away, without waiting for a search to fail
+                    OfflineMessage(message = stringResource(R.string.offline_library))
+                } else if (state.searchUsers) {
                     AuthorResults(
                         state = state,
                         authors = authors,

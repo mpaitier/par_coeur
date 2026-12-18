@@ -297,6 +297,10 @@
     <string name="definition_hide">Toucher pour la masquer</string>
 
     <!-- Library -->
+    <string name="offline_title">Pas de réseau</string>
+    <string name="offline_library">La librairie a besoin d’internet pour chercher et ajouter ce que les autres partagent. Elle revient toute seule dès que le réseau est là. Tes cours, eux, restent disponibles hors ligne.</string>
+    <string name="offline_author">La page d’un utilisateur a besoin d’internet. Elle se charge toute seule dès que le réseau est là.</string>
+    <string name="offline_results_kept">Hors ligne : tes résultats sont gardés sur le téléphone et partiront dès que le réseau sera là.</string>
     <string name="library_title">Librairie</string>
     <string name="library_search_hint">Cours, chapitre, définition, flashcard, prof, école…</string>
     <string name="library_intro">Les cours, chapitres, définitions et flashcards partagés par les autres utilisateurs. La recherche porte sur les titres, les termes, les questions, les profs, l’école, la promo et le nom d’utilisateur.</string>
@@ -565,6 +569,10 @@
     <string name="changelog_next_version">Prochaine version</string>
     <string name="changelog_installed">Installée</string>
     <string name="changelog_toggle">Afficher ou masquer les changements</string>
+    <string name="news_announcement_title">Nouvelle version</string>
+    <string name="news_announcement_message">Tous les changements de cette version sont décrits dans les paramètres, onglet Nouveautés.</string>
+    <string name="news_announcement_open">Voir les nouveautés</string>
+    <string name="news_announcement_later">Plus tard</string>
     <string name="help_feedback_section">Faire un retour</string>
     <string name="help_type_bug">Signaler un bug</string>
     <string name="help_type_idea">Proposer une idée</string>

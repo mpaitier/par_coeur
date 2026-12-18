@@ -31,12 +31,15 @@ import com.mpaitier.parcoeur.features.moderation.domain.usecases.BlockAuthorUseC
 import com.mpaitier.parcoeur.features.moderation.domain.usecases.GetBlockedUsersUseCase
 import com.mpaitier.parcoeur.features.moderation.domain.usecases.ReportLibraryEntryUseCase
 import com.mpaitier.parcoeur.features.moderation.domain.usecases.UnblockAuthorUseCase
+import com.mpaitier.parcoeur.features.network.domain.usecases.ObserveNetworkUseCase
 import com.mpaitier.parcoeur.navigation.Route
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -74,8 +77,12 @@ class AuthorViewModel(
     getFollowedUsersUseCase: GetFollowedUsersUseCase,
     private val followUserUseCase: FollowUserUseCase,
     private val unfollowUserUseCase: UnfollowUserUseCase,
-    private val updateFollowedUsernameUseCase: UpdateFollowedUsernameUseCase
+    private val updateFollowedUsernameUseCase: UpdateFollowedUsernameUseCase,
+    observeNetworkUseCase: ObserveNetworkUseCase
 ) : ViewModel() {
+    // Offline, the screen says so instead of loading the page
+    val isOnline: StateFlow<Boolean> = observeNetworkUseCase()
+
     private val ownerId = savedStateHandle.toRoute<Route.Author>().ownerId
 
     private val _state = MutableStateFlow(AuthorUiState())
@@ -99,6 +106,14 @@ class AuthorViewModel(
 
     init {
         load()
+        // Back online: what could not be loaded is loaded again
+        viewModelScope.launch {
+            isOnline.drop(1).filter { it }.collect {
+                val current = _state.value
+                if (current.loadFailed || current.profile == null) load()
+                current.openedCourse?.takeIf { current.courseFailed }?.let { entry -> openCourse(entry) }
+            }
+        }
     }
 
     fun load() {
@@ -230,7 +245,8 @@ class AuthorViewModel(
                     getFollowedUsersUseCase = GetFollowedUsersUseCase(AppContainer.followRepository),
                     followUserUseCase = FollowUserUseCase(AppContainer.followRepository),
                     unfollowUserUseCase = UnfollowUserUseCase(AppContainer.followRepository),
-                    updateFollowedUsernameUseCase = UpdateFollowedUsernameUseCase(AppContainer.followRepository)
+                    updateFollowedUsernameUseCase = UpdateFollowedUsernameUseCase(AppContainer.followRepository),
+                    observeNetworkUseCase = AppContainer.observeNetworkUseCase()
                 )
             }
         }

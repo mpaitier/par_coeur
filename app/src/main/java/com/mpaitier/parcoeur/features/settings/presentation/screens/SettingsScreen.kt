@@ -61,6 +61,7 @@ private enum class SettingsTab(@StringRes val title: Int) {
 
 @Composable
 fun SettingsScreen(
+    openNews: Boolean,
     onCoursesClick: () -> Unit,
     onCalendarClick: () -> Unit,
     onLibraryClick: () -> Unit,
@@ -73,6 +74,7 @@ fun SettingsScreen(
 
     SettingsContent(
         settings = settings,
+        openNews = openNews,
         onCoursesClick = onCoursesClick,
         onCalendarClick = onCalendarClick,
         onLibraryClick = onLibraryClick,
@@ -93,6 +95,7 @@ fun SettingsScreen(
 @Composable
 private fun SettingsContent(
     settings: AppSettings,
+    openNews: Boolean,
     onCoursesClick: () -> Unit,
     onCalendarClick: () -> Unit,
     onLibraryClick: () -> Unit,
@@ -103,7 +106,7 @@ private fun SettingsContent(
     onVibrationsChange: (Boolean) -> Unit
 ) {
     val tabs = SettingsTab.entries
-    val pagerState = rememberPagerState(pageCount = { tabs.size })
+    val pagerState = rememberPagerState(initialPage = if (openNews) SettingsTab.NEWS.ordinal else 0) { tabs.size }
     val scope = rememberCoroutineScope()
 
     Scaffold(

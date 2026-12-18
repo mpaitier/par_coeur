@@ -34,7 +34,9 @@ import com.mpaitier.parcoeur.features.backup.domain.usecases.BuildBackupUseCase
 import com.mpaitier.parcoeur.features.backup.domain.usecases.ExportBackupUseCase
 import com.mpaitier.parcoeur.features.backup.domain.usecases.ImportBackupUseCase
 import com.mpaitier.parcoeur.features.changelog.data.repositories.AssetChangelogRepository
+import com.mpaitier.parcoeur.features.changelog.data.repositories.NewsAnnouncementRepositoryImpl
 import com.mpaitier.parcoeur.features.changelog.domain.repositories.ChangelogRepository
+import com.mpaitier.parcoeur.features.changelog.domain.repositories.NewsAnnouncementRepository
 import com.mpaitier.parcoeur.features.chapter.data.datasources.ChapterLocalDataSource
 import com.mpaitier.parcoeur.features.chapter.data.models.ChapterModel
 import com.mpaitier.parcoeur.features.chapter.data.repositories.ChapterRepositoryImpl
@@ -98,6 +100,9 @@ import com.mpaitier.parcoeur.features.moderation.data.repositories.TermsReposito
 import com.mpaitier.parcoeur.features.moderation.domain.repositories.BlockRepository
 import com.mpaitier.parcoeur.features.moderation.domain.repositories.ReportRepository
 import com.mpaitier.parcoeur.features.moderation.domain.repositories.TermsRepository
+import com.mpaitier.parcoeur.features.network.data.repositories.AndroidNetworkRepository
+import com.mpaitier.parcoeur.features.network.domain.repositories.NetworkRepository
+import com.mpaitier.parcoeur.features.network.domain.usecases.ObserveNetworkUseCase
 import com.mpaitier.parcoeur.features.settings.data.models.SettingsModel
 import com.mpaitier.parcoeur.features.settings.data.repositories.SettingsRepositoryImpl
 import com.mpaitier.parcoeur.features.settings.domain.repositories.SettingsRepository
@@ -454,6 +459,14 @@ object AppContainer {
 
     // The CHANGELOG.md copied into the app, for the "Nouveautés" tab
     val changelogRepository: ChangelogRepository by lazy { AssetChangelogRepository(appContext) }
+
+    // Whether the window pointing to the news was shown for this version
+    val newsAnnouncementRepository: NewsAnnouncementRepository by lazy { NewsAnnouncementRepositoryImpl(preferences) }
+
+    // Whether the phone can reach the internet, followed for the whole life of the app
+    val networkRepository: NetworkRepository by lazy { AndroidNetworkRepository(appContext) }
+
+    fun observeNetworkUseCase(): ObserveNetworkUseCase = ObserveNetworkUseCase(networkRepository)
 
     // Lists imported into a chapter and exported from a chapter or a course
     val transferRepository: TransferRepository by lazy { TransferRepositoryImpl(appContext) }
