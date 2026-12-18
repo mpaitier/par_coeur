@@ -22,6 +22,7 @@ import com.mpaitier.parcoeur.features.moderation.domain.entities.ReportTarget
 import com.mpaitier.parcoeur.features.moderation.domain.usecases.BlockAuthorUseCase
 import com.mpaitier.parcoeur.features.moderation.domain.usecases.GetBlockedUsersUseCase
 import com.mpaitier.parcoeur.features.moderation.domain.usecases.ReportLibraryEntryUseCase
+import com.mpaitier.parcoeur.features.network.domain.usecases.ObserveNetworkUseCase
 import com.mpaitier.parcoeur.features.year.domain.entities.YearPlace
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -29,6 +30,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -80,9 +83,14 @@ class LibraryViewModel(
     private val reportLibraryEntryUseCase: ReportLibraryEntryUseCase,
     getBlockedUsersUseCase: GetBlockedUsersUseCase,
     private val blockAuthorUseCase: BlockAuthorUseCase,
-    getFollowedUsersUseCase: GetFollowedUsersUseCase
+    getFollowedUsersUseCase: GetFollowedUsersUseCase,
+    observeNetworkUseCase: ObserveNetworkUseCase
 ) : ViewModel() {
     private val blockedUsers = getBlockedUsersUseCase()
+
+    // Offline, the screen says so instead of searching: Firestore would answer
+    // from its cache, with old or missing results and no error
+    val isOnline: StateFlow<Boolean> = observeNetworkUseCase()
 
     private val _state = MutableStateFlow(LibraryUiState())
 
@@ -120,6 +128,15 @@ class LibraryViewModel(
 
     private var searchJob: Job? = null
 
+    init {
+        // Back online: the last search is done again, its results may be missing or old
+        viewModelScope.launch {
+            isOnline.drop(1).filter { it }.collect {
+                if (_state.value.hasSearched) search()
+            }
+        }
+    }
+
     fun onQueryChange(query: String) = _state.update { it.copy(query = query) }
 
     fun onTypeChange(type: LibraryItemType) {
@@ -136,9 +153,14 @@ class LibraryViewModel(
 
     fun onRelatedExpandedChange(expanded: Boolean) = _state.update { it.copy(relatedExpanded = expanded) }
 
-    // A new search replaces the one still running
+    // A new search replaces the one still running. Offline, nothing is searched
+    // (the screen shows why); the search is done once the network is back.
     fun search() {
         val current = _state.value
+        if (!isOnline.value) {
+            _state.update { it.copy(hasSearched = true) }
+            return
+        }
         searchJob?.cancel()
         _state.update { it.copy(isSearching = true, searchFailed = false, message = null) }
         searchJob = viewModelScope.launch {
@@ -233,7 +255,8 @@ class LibraryViewModel(
                         AppContainer.blockRepository,
                         AppContainer.followRepository
                     ),
-                    getFollowedUsersUseCase = GetFollowedUsersUseCase(AppContainer.followRepository)
+                    getFollowedUsersUseCase = GetFollowedUsersUseCase(AppContainer.followRepository),
+                    observeNetworkUseCase = AppContainer.observeNetworkUseCase()
                 )
             }
         }

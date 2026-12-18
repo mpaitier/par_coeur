@@ -58,6 +58,7 @@ import com.mpaitier.parcoeur.features.library.presentation.viewmodels.toEntry
 import com.mpaitier.parcoeur.features.moderation.domain.entities.ReportTarget
 import com.mpaitier.parcoeur.features.moderation.presentation.components.BlockAuthorDialog
 import com.mpaitier.parcoeur.features.moderation.presentation.components.ReportDialog
+import com.mpaitier.parcoeur.features.network.presentation.components.OfflineMessage
 import com.mpaitier.parcoeur.features.year.domain.entities.YearPlace
 import com.mpaitier.parcoeur.shared.components.AppDropdownMenu
 import com.mpaitier.parcoeur.shared.components.AppMenuItem
@@ -81,6 +82,7 @@ fun AuthorScreen(
     val added by viewModel.added.collectAsStateWithLifecycle()
     val isBlocked by viewModel.isBlocked.collectAsStateWithLifecycle()
     val isFollowed by viewModel.isFollowed.collectAsStateWithLifecycle()
+    val isOnline by viewModel.isOnline.collectAsStateWithLifecycle()
     // Item waiting for the user to choose where its copy goes
     var copying by remember { mutableStateOf<LibraryEntry?>(null) }
     var dialog by rememberSaveable { mutableStateOf(AuthorDialog.NONE) }
@@ -123,6 +125,7 @@ fun AuthorScreen(
             LibraryFeedback(message = state.message, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
             AuthorContent(
                 state = state,
+                isOnline = isOnline,
                 isBlocked = isBlocked,
                 isFollowed = isFollowed,
                 added = added,
@@ -176,6 +179,7 @@ fun AuthorScreen(
 @Composable
 private fun AuthorContent(
     state: AuthorUiState,
+    isOnline: Boolean,
     isBlocked: Boolean,
     isFollowed: Boolean,
     added: AddedSources,
@@ -191,6 +195,9 @@ private fun AuthorContent(
     val chapter = state.chapter
     val openedCourse = state.openedCourse
     when {
+        // Right away, without waiting for a load to fail
+        !isOnline -> OfflineMessage(message = stringResource(R.string.offline_author))
+
         state.isLoading -> Loading()
 
         state.loadFailed || profile == null -> FailedState(onRetry = onRetry)
