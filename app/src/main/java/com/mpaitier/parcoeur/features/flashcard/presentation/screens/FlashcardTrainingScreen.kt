@@ -6,6 +6,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
@@ -20,9 +21,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -33,6 +36,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -58,6 +63,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -91,6 +97,8 @@ import kotlinx.coroutines.launch
 private val CARD_MIN_HEIGHT = 260.dp
 private const val CARD_MAX_SHARE = 0.7f
 private val TRAINING_IMAGE_HEIGHT = 96.dp
+private val HINT_BUTTON_SIZE = 32.dp
+private const val HINT_BACKGROUND_ALPHA = 0.1f
 private val CARD_CORNER = 16.dp
 private const val EXIT_DURATION_MS = 350
 private const val EXIT_DISTANCE = 1.2f
@@ -126,6 +134,8 @@ fun FlashcardTrainingScreen(
             uiState = uiState,
             onBack = onBack,
             onAnswerChange = viewModel::setAnswer,
+            onShowHint = viewModel::showHint,
+            onAddTemplate = viewModel::addTemplate,
             onValidate = viewModel::validate,
             onJudge = viewModel::judge,
             onCardGone = viewModel::next,
@@ -138,12 +148,16 @@ fun FlashcardTrainingScreen(
 // validated it turns over: a green glow when the answer is exactly right, a
 // red one otherwise, and the user says how well they knew it, with a button or
 // by swiping the card. The card then leaves on the side of its result: left for
-// wrong, down for almost, right for right.
+// wrong, down for almost, right for right. Before validating, the (i) button shows
+// the hint (a right answer is then blue, "with the hint"), and a switch adds the
+// answer template at the end of the answer, for good.
 @Composable
 private fun FlashcardTrainingContent(
     uiState: FlashcardTrainingUiState,
     onBack: () -> Unit,
     onAnswerChange: (String) -> Unit,
+    onShowHint: () -> Unit,
+    onAddTemplate: () -> Unit,
     onValidate: () -> Unit,
     onJudge: (FlashcardResult) -> Unit,
     onCardGone: () -> Unit,
@@ -212,6 +226,7 @@ private fun FlashcardTrainingContent(
                             flashcard = flashcard,
                             areaWidth = areaWidth,
                             areaHeight = areaHeight,
+                            onShowHint = onShowHint,
                             onJudge = onJudge,
                             onCardGone = onCardGone
                         )
@@ -224,6 +239,13 @@ private fun FlashcardTrainingContent(
                         readOnly = uiState.isChecked,
                         minLines = 3
                     )
+                    if (flashcard.answerTemplate.isNotBlank()) {
+                        TemplateSwitch(
+                            added = uiState.templateAdded,
+                            enabled = uiState.canAddTemplate,
+                            onAdd = onAddTemplate
+                        )
+                    }
                     TrainingActions(
                         uiState = uiState,
                         onValidate = {
@@ -262,6 +284,7 @@ private fun TrainingCard(
     flashcard: Flashcard,
     areaWidth: Float,
     areaHeight: Float,
+    onShowHint: () -> Unit,
     onJudge: (FlashcardResult) -> Unit,
     onCardGone: () -> Unit
 ) {
@@ -284,10 +307,10 @@ private fun TrainingCard(
     // Each card turns around its own random axis, from a random side
     val flipTilt = remember { Random.nextInt(-MAX_FLIP_TILT, MAX_FLIP_TILT + 1).toFloat() }
     val flipDirection = remember { if (Random.nextBoolean()) 1f else -1f }
-    // Green for an exact answer, red for anything else, or the color of the swipe
+    // Green (blue with the hint) for an exact answer, red for anything else, or the color of the swipe
     val glowColor = when {
-        swipeTarget != null -> resultColor(swipeTarget)
-        uiState.isExact -> resultColor(FlashcardResult.RIGHT)
+        swipeTarget != null -> resultColor(shownResult(swipeTarget, uiState))
+        uiState.isExact -> resultColor(uiState.rightResult)
         else -> resultColor(FlashcardResult.WRONG)
     }
     val glow by animateFloatAsState(targetValue = if (uiState.isChecked) 1f else 0f, label = "glow")
@@ -307,7 +330,9 @@ private fun TrainingCard(
                 offsetY.animateTo(areaHeight * EXIT_DISTANCE, tween(EXIT_DURATION_MS))
             }
 
-            FlashcardResult.RIGHT -> offsetX.animateTo(areaWidth * EXIT_DISTANCE, tween(EXIT_DURATION_MS))
+            FlashcardResult.HINT, FlashcardResult.RIGHT -> {
+                offsetX.animateTo(areaWidth * EXIT_DISTANCE, tween(EXIT_DURATION_MS))
+            }
         }
         currentOnCardGone()
     }
@@ -374,7 +399,9 @@ private fun TrainingCard(
                 CardText(
                     label = stringResource(R.string.flashcard_question),
                     text = flashcard.question,
-                    images = flashcard.images
+                    images = flashcard.images,
+                    hint = flashcard.hint.takeIf { uiState.hintShown },
+                    onShowHint = onShowHint.takeIf { uiState.canShowHint }
                 )
             },
             back = {
@@ -383,7 +410,7 @@ private fun TrainingCard(
         )
         if (uiState.isChecked) {
             ResultBadge(
-                result = if (uiState.isExact) FlashcardResult.RIGHT else FlashcardResult.WRONG,
+                result = if (uiState.isExact) uiState.rightResult else FlashcardResult.WRONG,
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .padding(12.dp)
@@ -393,7 +420,8 @@ private fun TrainingCard(
 }
 
 // Result of a card released at this offset: the side it went the furthest to,
-// if past its threshold. Swiping up gives nothing.
+// if past its threshold. Swiping up gives nothing. Right stands for the right
+// side, worth HINT once the hint was shown (see shownResult).
 private fun resultOfSwipe(x: Float, y: Float, sideThreshold: Float, downThreshold: Float): FlashcardResult? = when {
     abs(x) >= y && x > sideThreshold -> FlashcardResult.RIGHT
     abs(x) >= y && x < -sideThreshold -> FlashcardResult.WRONG
@@ -436,8 +464,16 @@ private fun Modifier.swipeToJudge(enabled: Boolean, onDrag: (Offset) -> Unit, on
         }
     }
 
+// One side of the card. hint is shown under the text once asked for; onShowHint,
+// when given, puts the (i) button next to the label.
 @Composable
-private fun CardText(label: String, text: String, images: List<ElementImage> = emptyList()) {
+private fun CardText(
+    label: String,
+    text: String,
+    images: List<ElementImage> = emptyList(),
+    hint: String? = null,
+    onShowHint: (() -> Unit)? = null
+) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -445,9 +481,70 @@ private fun CardText(label: String, text: String, images: List<ElementImage> = e
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text(text = label, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+        Row(modifier = Modifier.heightIn(min = HINT_BUTTON_SIZE), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = label,
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.primary
+            )
+            if (onShowHint != null) {
+                IconButton(onClick = onShowHint, modifier = Modifier.size(HINT_BUTTON_SIZE)) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_info),
+                        contentDescription = stringResource(R.string.flashcard_hint_show),
+                        tint = resultColor(FlashcardResult.HINT)
+                    )
+                }
+            }
+        }
         MarkdownText(markdown = text, style = MaterialTheme.typography.titleLarge)
+        if (hint != null) HintBox(hint = hint)
         ImageGallery(images = images, height = TRAINING_IMAGE_HEIGHT)
+    }
+}
+
+// The hint, in the blue of the answers found with it
+@Composable
+private fun HintBox(hint: String) {
+    val color = resultColor(FlashcardResult.HINT)
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        color = color.copy(alpha = HINT_BACKGROUND_ALPHA),
+        border = BorderStroke(1.dp, color)
+    ) {
+        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(
+                text = stringResource(R.string.flashcard_hint),
+                style = MaterialTheme.typography.labelLarge,
+                color = color
+            )
+            MarkdownText(markdown = hint, style = MaterialTheme.typography.bodyLarge)
+        }
+    }
+}
+
+// Adds the answer template at the end of the answer. Once on, it stays on.
+@Composable
+private fun TemplateSwitch(added: Boolean, enabled: Boolean, onAdd: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .toggleable(
+                value = added,
+                enabled = enabled,
+                role = Role.Switch,
+                onValueChange = { if (it) onAdd() }
+            ),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = stringResource(R.string.flashcard_template_add),
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.bodyLarge
+        )
+        Switch(checked = added, onCheckedChange = null, enabled = enabled)
     }
 }
 
@@ -477,8 +574,9 @@ private fun TrainingActions(
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FlashcardResult.entries.forEach { result ->
-                if (result in shown) {
+            JUDGE_SLOTS.forEach { slot ->
+                if (slot in shown) {
+                    val result = shownResult(slot, uiState)
                     JudgeButton(
                         result = result,
                         label = judgeLabel(result),
@@ -494,17 +592,25 @@ private fun TrainingActions(
     }
 }
 
+// The three choices, left to right: wrong, almost, right (worth HINT once the hint was shown)
+private val JUDGE_SLOTS = listOf(FlashcardResult.WRONG, FlashcardResult.ALMOST, FlashcardResult.RIGHT)
+
 // Results the user can give: only right for an exact answer, only wrong for an empty one
 private fun availableResults(uiState: FlashcardTrainingUiState): Set<FlashcardResult> = when {
     uiState.isExact -> setOf(FlashcardResult.RIGHT)
     uiState.answer.isBlank() -> setOf(FlashcardResult.WRONG)
-    else -> FlashcardResult.entries.toSet()
+    else -> JUDGE_SLOTS.toSet()
 }
+
+// What a choice is worth on this card: right becomes HINT once the hint was shown
+private fun shownResult(slot: FlashcardResult, uiState: FlashcardTrainingUiState): FlashcardResult =
+    if (slot == FlashcardResult.RIGHT) uiState.rightResult else slot
 
 @StringRes
 private fun judgeLabel(result: FlashcardResult): Int = when (result) {
     FlashcardResult.WRONG -> R.string.flashcard_judge_wrong
     FlashcardResult.ALMOST -> R.string.flashcard_judge_almost
+    FlashcardResult.HINT -> R.string.flashcard_judge_hint
     FlashcardResult.RIGHT -> R.string.flashcard_judge_right
 }
 
@@ -553,7 +659,10 @@ private fun TrainingRecap(outcomes: List<FlashcardOutcome>, onRetryMissed: () ->
                         .padding(bottom = 8.dp),
                     horizontalArrangement = Arrangement.SpaceEvenly
                 ) {
-                    FlashcardResult.entries.forEach { result ->
+                    // The hint column only when the round used it
+                    FlashcardResult.entries.filter { result ->
+                        result != FlashcardResult.HINT || outcomes.any { it.result == result }
+                    }.forEach { result ->
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             ResultBadge(result = result)
                             Text(
@@ -617,6 +726,8 @@ private fun FlashcardTrainingPreview() {
             ),
             onBack = {},
             onAnswerChange = {},
+            onShowHint = {},
+            onAddTemplate = {},
             onValidate = {},
             onJudge = {},
             onCardGone = {},

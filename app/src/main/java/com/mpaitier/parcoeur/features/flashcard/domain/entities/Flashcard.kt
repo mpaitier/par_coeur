@@ -2,10 +2,12 @@ package com.mpaitier.parcoeur.features.flashcard.domain.entities
 
 import com.mpaitier.parcoeur.features.image.domain.entities.ElementImage
 
-// How the user judged their answer to a flashcard
+// How the user judged their answer to a flashcard. HINT is a right answer
+// found after looking at the hint.
 enum class FlashcardResult {
     WRONG,
     ALMOST,
+    HINT,
     RIGHT
 }
 
@@ -18,6 +20,7 @@ enum class FlashcardStatus {
     NEW,
     WRONG,
     ALMOST,
+    HINT,
     RIGHT
 }
 
@@ -50,6 +53,7 @@ data class Flashcard(
             null -> FlashcardStatus.NEW
             FlashcardResult.WRONG -> FlashcardStatus.WRONG
             FlashcardResult.ALMOST -> FlashcardStatus.ALMOST
+            FlashcardResult.HINT -> FlashcardStatus.HINT
             FlashcardResult.RIGHT -> FlashcardStatus.RIGHT
         }
 

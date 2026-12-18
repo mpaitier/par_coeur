@@ -108,6 +108,16 @@ class FlashcardUseCasesTest {
     }
 
     @Test
+    fun `a right answer found with the hint has its own status`() = runTest {
+        val id = addFlashcard("chapter", "Question", "Réponse", hint = "Indice")
+
+        reviewFlashcard(id, FlashcardResult.HINT)
+
+        assertEquals(FlashcardStatus.HINT, flashcard(id).status)
+        assertEquals(listOf(FlashcardResult.HINT), flashcard(id).recentResults)
+    }
+
+    @Test
     fun `a hint and an answer template are optional, saved trimmed`() = runTest {
         val plain = addFlashcard("chapter", "Question", "Réponse")
         val advanced = addFlashcard(

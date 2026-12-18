@@ -20,10 +20,14 @@ import com.mpaitier.parcoeur.R
 import com.mpaitier.parcoeur.core.theme.LevelColors
 import com.mpaitier.parcoeur.features.flashcard.domain.entities.FlashcardResult
 
+// Blue of a right answer found with the hint
+private val HintColor = Color(0xFF2196F3)
+
 // Fixed colors, like the learning levels, so a result reads the same in light and dark mode
 fun resultColor(result: FlashcardResult): Color = when (result) {
     FlashcardResult.WRONG -> LevelColors[0]
     FlashcardResult.ALMOST -> LevelColors[1]
+    FlashcardResult.HINT -> HintColor
     FlashcardResult.RIGHT -> LevelColors[3]
 }
 
@@ -32,6 +36,7 @@ fun resultLabel(result: FlashcardResult): String = stringResource(
     when (result) {
         FlashcardResult.WRONG -> R.string.flashcard_result_wrong
         FlashcardResult.ALMOST -> R.string.flashcard_result_almost
+        FlashcardResult.HINT -> R.string.flashcard_result_hint
         FlashcardResult.RIGHT -> R.string.flashcard_result_right
     }
 )
@@ -41,7 +46,7 @@ private const val SYMBOL_SCALE = 0.45f
 private const val SYMBOL_STROKE = 0.28f
 
 // A circle of the color of the result with its symbol in white: a cross for
-// wrong, a wave for almost, a check for right
+// wrong, a wave for almost, a check for right, with the hint or not
 fun DrawScope.drawResultMark(result: FlashcardResult, center: Offset, radius: Float) {
     drawCircle(color = resultColor(result), radius = radius, center = center)
     val r = radius * SYMBOL_SCALE
@@ -62,7 +67,7 @@ fun DrawScope.drawResultMark(result: FlashcardResult, center: Offset, radius: Fl
             path.cubicTo(x + r * 0.35f, y + r * 0.7f, x + r * 0.75f, y + r * 0.7f, x + r * 1.1f, y - r * 0.1f)
         }
 
-        FlashcardResult.RIGHT -> {
+        FlashcardResult.HINT, FlashcardResult.RIGHT -> {
             path.moveTo(x - r * 0.95f, y + r * 0.05f)
             path.lineTo(x - r * 0.3f, y + r * 0.7f)
             path.lineTo(x + r, y - r * 0.6f)

@@ -255,6 +255,7 @@
     <string name="flashcard_history">Derniers résultats&#160;: %1$s</string>
     <string name="flashcard_result_wrong">Faux</string>
     <string name="flashcard_result_almost">Presque</string>
+    <string name="flashcard_result_hint">Vrai avec l’indice</string>
     <string name="flashcard_result_right">Vrai</string>
     <string name="flashcard_not_found">Cette flashcard n’existe plus.</string>
     <string name="flashcard_delete_title">Supprimer cette flashcard&#160;?</string>
@@ -265,6 +266,10 @@
     <string name="flashcard_judge_wrong">Non</string>
     <string name="flashcard_judge_almost">Un peu</string>
     <string name="flashcard_judge_right">Oui</string>
+    <string name="flashcard_judge_hint">Oui, avec l’indice</string>
+    <string name="flashcard_hint">Indice</string>
+    <string name="flashcard_hint_show">Afficher l’indice</string>
+    <string name="flashcard_template_add">Ajouter le modèle de réponse</string>
     <string name="flashcard_swipe_hint">Tu peux aussi glisser la carte&#160;: à gauche pour non, en bas pour un peu, à droite pour oui.</string>
     <string name="flashcard_retry_missed">Refaire les ratées (%1$d)</string>
     <string name="flashcard_sort">Trier les flashcards</string>

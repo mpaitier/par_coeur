@@ -32,8 +32,9 @@ class SortFlashcardsUseCase {
     private fun resultRank(status: FlashcardStatus): Int = when (status) {
         FlashcardStatus.WRONG -> 0
         FlashcardStatus.ALMOST -> 1
-        FlashcardStatus.RIGHT -> 2
-        FlashcardStatus.NEW -> 3
+        FlashcardStatus.HINT -> 2
+        FlashcardStatus.RIGHT -> 3
+        FlashcardStatus.NEW -> 4
     }
 }
 

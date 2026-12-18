@@ -88,6 +88,20 @@ class SortFlashcardsUseCaseTest {
     }
 
     @Test
+    fun `by last result, right with the hint between almost and right`() {
+        val flashcards = listOf(
+            flashcard("Vraie", 0, FlashcardResult.RIGHT),
+            flashcard("Indice", 0, FlashcardResult.HINT),
+            flashcard("Presque", 0, FlashcardResult.ALMOST)
+        )
+
+        assertEquals(
+            listOf("Presque", "Indice", "Vraie"),
+            questions(flashcards, FlashcardSortOrder.LAST_RESULT, true)
+        )
+    }
+
+    @Test
     fun `alphabetical by default, the most recent first when picked, flipped when picked again`() = runTest {
         assertEquals(FlashcardSort(FlashcardSortOrder.QUESTION, ascending = true), getSort().first())
 

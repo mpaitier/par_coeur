@@ -27,11 +27,15 @@ import kotlinx.coroutines.launch
 // isExact: the answer is exactly the expected text, right without asking.
 // leaving is the result given to the card, while it leaves the screen.
 // cardKey changes with each new card, which then comes down from the top.
+// hintShown: the user looked at the hint, a right answer then counts as HINT.
+// templateAdded: the answer template was added to the answer, once per card.
 data class FlashcardTrainingUiState(
     val flashcard: Flashcard? = null,
     val answer: String = "",
     val isChecked: Boolean = false,
     val isExact: Boolean = false,
+    val hintShown: Boolean = false,
+    val templateAdded: Boolean = false,
     val leaving: FlashcardResult? = null,
     val cardKey: Int = 0,
     val position: Int = 1,
@@ -42,6 +46,13 @@ data class FlashcardTrainingUiState(
     val isLoading: Boolean = true
 ) {
     val canValidate: Boolean get() = flashcard != null && !isChecked
+
+    // What a right answer is worth on this card: right, or right with the hint
+    val rightResult: FlashcardResult get() = if (hintShown) FlashcardResult.HINT else FlashcardResult.RIGHT
+
+    val canShowHint: Boolean get() = flashcard?.hint?.isNotBlank() == true && !isChecked && !hintShown
+
+    val canAddTemplate: Boolean get() = flashcard?.answerTemplate?.isNotBlank() == true && !isChecked && !templateAdded
 }
 
 data class FlashcardOutcome(val flashcardId: String, val question: String, val result: FlashcardResult) {
@@ -97,6 +108,24 @@ class FlashcardTrainingViewModel(
         _uiState.update { if (it.isChecked) it else it.copy(answer = text) }
     }
 
+    // Shows the hint before the answer is validated; it stays shown for the card
+    fun showHint() {
+        _uiState.update { if (it.canShowHint) it.copy(hintShown = true) else it }
+    }
+
+    // Adds the answer template at the end of the answer, keeping what was written.
+    // It cannot be taken back.
+    fun addTemplate() {
+        _uiState.update { state ->
+            val template = state.flashcard?.answerTemplate
+            if (!state.canAddTemplate || template == null) {
+                state
+            } else {
+                state.copy(answer = withTemplate(state.answer, template), templateAdded = true)
+            }
+        }
+    }
+
     // Turns the card over: the answer can no longer change
     fun validate() {
         val state = _uiState.value
@@ -130,14 +159,16 @@ class FlashcardTrainingViewModel(
         }
     }
 
-    // Saves the result right away, then lets the card leave the screen
+    // Saves the result right away, then lets the card leave the screen. A right
+    // answer found with the hint is saved as HINT.
     fun judge(result: FlashcardResult) {
         val state = _uiState.value
         val flashcard = state.flashcard ?: return
         if (!state.isChecked || state.leaving != null) return
-        viewModelScope.launch { reviewFlashcardUseCase(flashcard.id, result) }
-        val outcome = FlashcardOutcome(flashcard.id, flashcard.question, result)
-        _uiState.value = state.copy(leaving = result, outcomes = state.outcomes + outcome)
+        val saved = if (result == FlashcardResult.RIGHT) state.rightResult else result
+        viewModelScope.launch { reviewFlashcardUseCase(flashcard.id, saved) }
+        val outcome = FlashcardOutcome(flashcard.id, flashcard.question, saved)
+        _uiState.value = state.copy(leaving = saved, outcomes = state.outcomes + outcome)
     }
 
     // Called once the card has left: the next one, or the recap at the end
@@ -179,3 +210,7 @@ class FlashcardTrainingViewModel(
         }
     }
 }
+
+// The template on its own line after the answer, or alone when nothing is written yet
+internal fun withTemplate(answer: String, template: String): String =
+    if (answer.isBlank()) template else answer.trimEnd() + "\n" + template
