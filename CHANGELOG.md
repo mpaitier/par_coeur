@@ -11,7 +11,8 @@ Les changements notables de chaque version. Le format suit [Keep a Changelog](ht
 - Entraînement : un interrupteur ajoute le modèle de réponse à la fin de la réponse, sans effacer ce qui est déjà écrit. Une fois activé, il ne se désactive plus pour cette carte.
 - L'indice et le modèle sont copiés avec la flashcard depuis la librairie et gardés dans les sauvegardes.
 - Fiche d'une flashcard : on la retourne aussi en la glissant sur le côté. Après 12 secondes sans toucher l'écran côté question, « Glisser la carte pour la retourner » s'affiche et la carte commence à se retourner puis se recouche, toutes les 3 secondes.
-- Fiche d'une flashcard : deux flèches au-dessus de « S'entraîner » passent à la flashcard précédente ou suivante du chapitre, dans l'ordre du tri choisi, avec la position (« 3 / 12 »). Elles bouclent (avant la première vient la dernière) et les cartes défilent comme sur un tapis roulant : avec la flèche de gauche, la carte part à droite et la nouvelle arrive de la gauche, et inversement.
+- Fiche d'une flashcard : deux flèches au-dessus de « S'entraîner » passent à la flashcard précédente ou suivante du chapitre, dans l'ordre du tri choisi, avec la position (« 3 / 12 »). Elles bouclent (avant la première vient la dernière) et les cartes défilent comme sur un tapis roulant, séparées par un espace : avec la flèche de gauche, la carte part à droite et la nouvelle arrive de la gauche, et inversement.
+- Fiche d'une flashcard : la carte prend la hauteur de sa face la plus longue, question avec ses images ou réponse, et garde cette hauteur en se retournant. Au-delà de la place disponible, le texte défile dans la carte.
 - La carte se retourne dans le sens où on la glisse.
 - Visionneuse d'images : on passe d'une image à l'autre en la glissant, en plus des flèches.
 
