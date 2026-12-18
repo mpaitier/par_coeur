@@ -51,8 +51,6 @@ import com.mpaitier.parcoeur.features.learning.presentation.components.lastPract
 import com.mpaitier.parcoeur.features.learning.presentation.components.levelLabel
 import com.mpaitier.parcoeur.shared.components.ConfirmDeleteDialog
 import com.mpaitier.parcoeur.shared.components.EmptyState
-import com.mpaitier.parcoeur.shared.components.FloatingButtonsClearance
-import com.mpaitier.parcoeur.shared.components.MainMenuFloatingButton
 import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
 import com.mpaitier.parcoeur.shared.components.VisibilityLabel
 
@@ -204,7 +202,7 @@ private fun DefinitionDetailContent(
                     .fillMaxSize()
                     .padding(padding)
                     .verticalScroll(rememberScrollState())
-                    .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = FloatingButtonsClearance),
+                    .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 if (isEditing) {
@@ -245,7 +243,6 @@ private fun DefinitionDetailContent(
                 }
             }
         }
-        MainMenuFloatingButton(modifier = Modifier.padding(padding))
     }
 
     if (showDeleteDialog && definition != null) {
