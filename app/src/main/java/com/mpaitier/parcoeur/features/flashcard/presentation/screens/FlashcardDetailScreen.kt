@@ -414,8 +414,9 @@ private fun Modifier.onEachTouch(onTouch: () -> Unit): Modifier = pointerInput(U
     }
 }
 
-// Turns the card with the finger while it is dragged sideways (towards the left
-// turns it the way it flips), in degrees; onRelease decides whether it flips.
+// Turns the card with the finger while it is dragged sideways, in degrees: the
+// edge on the side the finger goes comes up towards the user, like a page
+// lifted by that edge. onRelease decides whether it flips.
 // A vertical drag is left to the text, which scrolls.
 private fun Modifier.swipeToFlip(onDrag: (Float) -> Unit, onRelease: () -> Unit): Modifier = pointerInput(Unit) {
     val turnPerPixel = DRAG_FULL_TURN / size.width.coerceAtLeast(1)
@@ -424,7 +425,7 @@ private fun Modifier.swipeToFlip(onDrag: (Float) -> Unit, onRelease: () -> Unit)
         onDragCancel = onRelease
     ) { change, amount ->
         change.consume()
-        onDrag(-amount * turnPerPixel)
+        onDrag(amount * turnPerPixel)
     }
 }
 
