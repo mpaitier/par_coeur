@@ -1,6 +1,5 @@
 package com.mpaitier.parcoeur.features.course.presentation.components
 
-import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,26 +10,24 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Card
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mpaitier.parcoeur.R
 import com.mpaitier.parcoeur.features.course.domain.entities.Course
 import com.mpaitier.parcoeur.features.deadline.domain.entities.Deadline
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningProgress
 import com.mpaitier.parcoeur.features.learning.domain.entities.ReviewStats
+import com.mpaitier.parcoeur.features.learning.presentation.components.LearnedLines
 import com.mpaitier.parcoeur.features.learning.presentation.components.groupReviewLabel
+import com.mpaitier.parcoeur.shared.components.IconLine
 import com.mpaitier.parcoeur.shared.components.ItemAction
 import com.mpaitier.parcoeur.shared.components.ItemActionsMenu
 import com.mpaitier.parcoeur.shared.components.VisibilityLabel
@@ -41,8 +38,8 @@ import java.time.LocalDate
 // Width of the colored stripe of a course card
 val CourseStripeWidth = 12.dp
 
-// Colored stripe, name, learned definitions and flashcards, last review,
-// visibility and next deadline of a course
+// Colored stripe, name, learned definitions and flashcards (a line only when
+// there are some), last review, visibility and next deadline of a course
 @Composable
 fun CourseCard(
     course: Course,
@@ -72,20 +69,7 @@ fun CourseCard(
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Text(text = course.name, style = MaterialTheme.typography.titleMedium)
-                IconLine(
-                    iconRes = R.drawable.ic_description,
-                    text = stringResource(R.string.definitions_learned, progress.learned, progress.total)
-                )
-                if (stats.flashcards.total > 0) {
-                    IconLine(
-                        iconRes = R.drawable.ic_flip,
-                        text = stringResource(
-                            R.string.flashcards_learned,
-                            stats.flashcards.learned,
-                            stats.flashcards.total
-                        )
-                    )
-                }
+                LearnedLines(progress = progress, stats = stats)
                 Row(modifier = Modifier.padding(end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = groupReviewLabel(stats.lastReviewedAt),
@@ -126,25 +110,5 @@ fun CourseCard(
                 )
             )
         }
-    }
-}
-
-@Composable
-private fun IconLine(@DrawableRes iconRes: Int, text: String, modifier: Modifier = Modifier) {
-    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
-        Icon(
-            painter = painterResource(iconRes),
-            contentDescription = null,
-            modifier = Modifier.size(16.dp),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Text(
-            text = text,
-            modifier = Modifier.padding(start = 6.dp),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
     }
 }
