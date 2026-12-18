@@ -4,6 +4,17 @@ Les changements notables de chaque version. Le format suit [Keep a Changelog](ht
 
 ## [Non publié]
 
+### Ajouté
+
+- L'éditeur de flashcard a deux modes. « Simple », par défaut, n'a que la question et la réponse, sans mise en forme. « Avancé » ajoute la barre Markdown et deux champs facultatifs : l'indice et le modèle de réponse. Avec « En ajouter une autre », le mode choisi reste pour la suivante. Une flashcard qui a un indice, un modèle ou du Markdown s'ouvre en Avancé.
+- Entraînement : le bouton (i) à côté de la question affiche l'indice. Une bonne réponse trouvée avec l'indice compte à part, en bleu (« Vrai avec l'indice »), dans l'historique, le tri par dernier résultat et le filtre des exercices.
+- Entraînement : un interrupteur ajoute le modèle de réponse à la fin de la réponse, sans effacer ce qui est déjà écrit. Une fois activé, il ne se désactive plus pour cette carte.
+- L'indice et le modèle sont copiés avec la flashcard depuis la librairie et gardés dans les sauvegardes.
+
+### Corrigé
+
+- Le Markdown de la question d'une flashcard est maintenant mis en forme, comme celui de la réponse.
+
 ## [0.5.0-beta.1] - 2026-12-17
 
 Chapitres regroupés par prof et mises à jour de l'app.
