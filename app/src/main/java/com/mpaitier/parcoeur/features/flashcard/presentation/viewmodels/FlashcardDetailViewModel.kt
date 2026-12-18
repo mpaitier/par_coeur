@@ -14,11 +14,10 @@ import com.mpaitier.parcoeur.features.flashcard.domain.entities.Flashcard
 import com.mpaitier.parcoeur.features.flashcard.domain.entities.FlashcardNeighbors
 import com.mpaitier.parcoeur.features.flashcard.domain.usecases.DeleteFlashcardUseCase
 import com.mpaitier.parcoeur.features.flashcard.domain.usecases.GetFlashcardNeighborsUseCase
-import com.mpaitier.parcoeur.features.flashcard.domain.usecases.GetFlashcardUseCase
 import com.mpaitier.parcoeur.features.flashcard.domain.usecases.SetFlashcardVisibilityUseCase
 import com.mpaitier.parcoeur.navigation.Route
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 // flashcard is null once loaded if it does not exist. neighbors places it among
@@ -29,41 +28,52 @@ data class FlashcardDetailUiState(
     val isLoading: Boolean = true
 )
 
+// The arrows change the flashcard shown without leaving the screen, so the
+// cards can slide like on a conveyor belt. The one shown is kept in the saved
+// state.
 class FlashcardDetailViewModel(
-    savedStateHandle: SavedStateHandle,
-    getFlashcardUseCase: GetFlashcardUseCase,
+    private val savedStateHandle: SavedStateHandle,
     getFlashcardNeighborsUseCase: GetFlashcardNeighborsUseCase,
     private val deleteFlashcardUseCase: DeleteFlashcardUseCase,
     private val setFlashcardVisibilityUseCase: SetFlashcardVisibilityUseCase
 ) : ViewModel() {
-    private val flashcardId = savedStateHandle.toRoute<Route.FlashcardDetail>().flashcardId
+    private val shownId: StateFlow<String> = savedStateHandle.getStateFlow(
+        SHOWN_KEY,
+        savedStateHandle.toRoute<Route.FlashcardDetail>().flashcardId
+    )
 
-    val uiState: StateFlow<FlashcardDetailUiState> = combine(
-        getFlashcardUseCase(flashcardId),
-        getFlashcardNeighborsUseCase(flashcardId)
-    ) { flashcard, neighbors ->
-        FlashcardDetailUiState(flashcard = flashcard, neighbors = neighbors, isLoading = false)
-    }.stateInViewModel(viewModelScope, FlashcardDetailUiState())
+    val uiState: StateFlow<FlashcardDetailUiState> = getFlashcardNeighborsUseCase(shownId)
+        .map { place ->
+            FlashcardDetailUiState(flashcard = place?.flashcard, neighbors = place?.neighbors, isLoading = false)
+        }
+        .stateInViewModel(viewModelScope, FlashcardDetailUiState())
+
+    fun showFlashcard(flashcardId: String) {
+        savedStateHandle[SHOWN_KEY] = flashcardId
+    }
 
     fun setVisibility(isPublic: Boolean) {
-        viewModelScope.launch { setFlashcardVisibilityUseCase(flashcardId, isPublic) }
+        val id = shownId.value
+        viewModelScope.launch { setFlashcardVisibilityUseCase(id, isPublic) }
     }
 
     // onDeleted is called once the flashcard is gone, to leave the screen
     fun deleteFlashcard(onDeleted: () -> Unit) {
+        val id = shownId.value
         viewModelScope.launch {
-            deleteFlashcardUseCase(flashcardId)
+            deleteFlashcardUseCase(id)
             onDeleted()
         }
     }
 
     companion object {
+        private const val SHOWN_KEY = "shown_flashcard_id"
+
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val repository = AppContainer.flashcardRepository
                 FlashcardDetailViewModel(
                     savedStateHandle = createSavedStateHandle(),
-                    getFlashcardUseCase = GetFlashcardUseCase(repository),
                     getFlashcardNeighborsUseCase = GetFlashcardNeighborsUseCase(
                         repository,
                         AppContainer.flashcardSortRepository

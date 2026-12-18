@@ -26,6 +26,7 @@ import com.mpaitier.parcoeur.R
 import com.mpaitier.parcoeur.features.account.presentation.components.AccountTab
 import com.mpaitier.parcoeur.features.account.presentation.components.ProfileTab
 import com.mpaitier.parcoeur.features.backup.presentation.components.BackupSection
+import com.mpaitier.parcoeur.features.changelog.presentation.components.ChangelogTab
 import com.mpaitier.parcoeur.features.feedback.presentation.components.HelpTab
 import com.mpaitier.parcoeur.features.moderation.presentation.components.PrivacyTab
 import com.mpaitier.parcoeur.features.settings.domain.entities.AppSettings
@@ -52,7 +53,10 @@ private enum class SettingsTab(@StringRes val title: Int) {
     ACCOUNT(R.string.settings_account),
 
     // Help and feedback, privacy
-    HELP(R.string.settings_help)
+    HELP(R.string.settings_help),
+
+    // What each version of the app changed
+    NEWS(R.string.settings_news)
 }
 
 @Composable
@@ -151,6 +155,11 @@ private fun SettingsContent(
                             HelpTab()
                             SettingsPartTitle(title = stringResource(R.string.settings_privacy))
                             PrivacyTab(onTermsClick = onTermsClick)
+                        }
+
+                        SettingsTab.NEWS -> SettingsGroup(modifier = pageModifier) {
+                            SettingsPartTitle(title = stringResource(R.string.settings_news), first = true)
+                            ChangelogTab()
                         }
                     }
                 }

@@ -11,19 +11,22 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
@@ -41,17 +44,26 @@ import androidx.compose.ui.window.DialogProperties
 import coil3.compose.AsyncImage
 import com.mpaitier.parcoeur.R
 import com.mpaitier.parcoeur.features.image.domain.entities.ElementImage
+import kotlinx.coroutines.launch
 
 private const val MAX_ZOOM = 5f
 private const val DOUBLE_TAP_ZOOM = 2.5f
 private const val HALF_TURN = 180f
 
-// The images in full screen on a black background, one at a time, with
-// buttons to go to the previous or the next one. Pinch to zoom, drag to move
-// a zoomed image, double tap to zoom in or out.
+// The images in full screen on a black background, one at a time. A swipe
+// sideways or the buttons go to the previous or the next one. Pinch to zoom,
+// drag to move a zoomed image (no swipe to another image then), double tap to
+// zoom in or out. An image left starts again without zoom.
 @Composable
 fun ImageViewerDialog(images: List<ElementImage>, initialIndex: Int, onDismiss: () -> Unit) {
-    var index by rememberSaveable { mutableIntStateOf(initialIndex) }
+    val pagerState = rememberPagerState(initialPage = initialIndex.coerceIn(0, (images.size - 1).coerceAtLeast(0))) {
+        images.size
+    }
+    var zoomed by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val shown = pagerState.currentPage
+    // The image left lost its zoom: the next one is never zoomed when it shows
+    LaunchedEffect(shown) { zoomed = false }
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -62,14 +74,20 @@ fun ImageViewerDialog(images: List<ElementImage>, initialIndex: Int, onDismiss: 
                 .fillMaxSize()
                 .background(Color.Black)
         ) {
-            // The list may get shorter while the viewer is open (edited on another device)
-            val shown = index.coerceIn(images.indices)
-            // A new image starts without zoom
-            key(shown) {
-                ZoomableImage(
-                    image = images[shown],
-                    description = stringResource(R.string.image_description, shown + 1)
-                )
+            HorizontalPager(
+                state = pagerState,
+                modifier = Modifier.fillMaxSize(),
+                userScrollEnabled = !zoomed
+            ) { page ->
+                // The list may get shorter while the viewer is open (edited on another device)
+                images.getOrNull(page)?.let { image ->
+                    ZoomableImage(
+                        image = image,
+                        description = stringResource(R.string.image_description, page + 1),
+                        isShown = page == shown,
+                        onZoomedChange = { if (page == shown) zoomed = it }
+                    )
+                }
             }
             IconButton(
                 onClick = onDismiss,
@@ -93,8 +111,8 @@ fun ImageViewerDialog(images: List<ElementImage>, initialIndex: Int, onDismiss: 
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     IconButton(
-                        onClick = { index -= 1 },
-                        enabled = index > 0,
+                        onClick = { scope.launch { pagerState.animateScrollToPage(shown - 1) } },
+                        enabled = shown > 0,
                         colors = IconButtonDefaults.iconButtonColors(contentColor = Color.White)
                     ) {
                         Icon(
@@ -103,13 +121,13 @@ fun ImageViewerDialog(images: List<ElementImage>, initialIndex: Int, onDismiss: 
                         )
                     }
                     Text(
-                        text = stringResource(R.string.image_count, index + 1, images.size),
+                        text = stringResource(R.string.image_count, shown + 1, images.size),
                         color = Color.White,
                         modifier = Modifier.padding(horizontal = 16.dp)
                     )
                     IconButton(
-                        onClick = { index += 1 },
-                        enabled = index < images.lastIndex,
+                        onClick = { scope.launch { pagerState.animateScrollToPage(shown + 1) } },
+                        enabled = shown < images.lastIndex,
                         colors = IconButtonDefaults.iconButtonColors(contentColor = Color.White)
                     ) {
                         Icon(
@@ -124,10 +142,27 @@ fun ImageViewerDialog(images: List<ElementImage>, initialIndex: Int, onDismiss: 
     }
 }
 
+// onZoomedChange says whether the image is zoomed, so the viewer stops the
+// swipe to another image while it is
 @Composable
-private fun ZoomableImage(image: ElementImage, description: String) {
+private fun ZoomableImage(
+    image: ElementImage,
+    description: String,
+    isShown: Boolean,
+    onZoomedChange: (Boolean) -> Unit
+) {
     var scale by remember { mutableFloatStateOf(1f) }
     var offset by remember { mutableStateOf(Offset.Zero) }
+    val currentOnZoomedChange by rememberUpdatedState(onZoomedChange)
+    LaunchedEffect(isShown) {
+        if (!isShown) {
+            scale = 1f
+            offset = Offset.Zero
+        }
+    }
+    LaunchedEffect(Unit) {
+        snapshotFlow { scale > 1f }.collect { currentOnZoomedChange(it) }
+    }
     AsyncImage(
         model = image.url,
         contentDescription = description,
