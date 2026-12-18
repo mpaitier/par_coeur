@@ -6,6 +6,10 @@ Les changements notables de chaque version. Le format suit [Keep a Changelog](ht
 
 ## [Non publié]
 
+## [0.5.0-beta.2] - 2026-12-18
+
+Flashcards avancées, onglet Nouveautés dans les paramètres et app plus claire hors ligne.
+
 ### Flashcards
 
 #### Ajouté
@@ -225,7 +229,9 @@ Première version, sans compte : les données sont enregistrées dans le télép
 - Menu principal (cours, calendrier, paramètres).
 - CI GitHub Actions (ktlint, lint, tests) et release signée sur chaque tag.
 
-[Non publié]: https://github.com/mpaitier/par_coeur/compare/v0.4.0-beta.2...main
+[Non publié]: https://github.com/mpaitier/par_coeur/compare/v0.5.0-beta.2...main
+[0.5.0-beta.2]: https://github.com/mpaitier/par_coeur/compare/v0.5.0-beta.1...v0.5.0-beta.2
+[0.5.0-beta.1]: https://github.com/mpaitier/par_coeur/compare/v0.4.0-beta.2...v0.5.0-beta.1
 [0.4.0-beta.2]: https://github.com/mpaitier/par_coeur/compare/v0.4.0-beta.1...v0.4.0-beta.2
 [0.4.0-beta.1]: https://github.com/mpaitier/par_coeur/compare/v0.3.0-beta.1...v0.4.0-beta.1
 [0.3.0-beta.1]: https://github.com/mpaitier/par_coeur/compare/v0.2.0-beta.3...v0.3.0-beta.1
