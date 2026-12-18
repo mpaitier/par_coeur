@@ -69,6 +69,7 @@ Les changements notables de chaque version. Le format suit [Keep a Changelog](ht
 #### Ajouté
 
 - Paramètres : un onglet « Nouveautés » liste les changements de chaque version, de la plus récente à la plus ancienne. La version installée est marquée et ouverte, les autres s'ouvrent en touchant leur titre. Le texte vient de ce fichier, copié dans l'app à chaque build.
+- À la première ouverture de la 0.5.0-beta.2, une fenêtre indique que tous ses changements sont dans les paramètres, onglet Nouveautés. « Voir les nouveautés » y mène directement, « Plus tard » la ferme. Elle ne revient plus ensuite.
 
 ## [0.5.0-beta.1] - 2026-12-17
 

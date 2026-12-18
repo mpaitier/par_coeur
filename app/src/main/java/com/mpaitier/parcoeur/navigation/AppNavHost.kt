@@ -20,6 +20,7 @@ import com.mpaitier.parcoeur.features.auth.presentation.screens.SignUpScreen
 import com.mpaitier.parcoeur.features.auth.presentation.viewmodels.SessionState
 import com.mpaitier.parcoeur.features.auth.presentation.viewmodels.SessionViewModel
 import com.mpaitier.parcoeur.features.calendar.presentation.screens.CalendarScreen
+import com.mpaitier.parcoeur.features.changelog.presentation.components.NewsAnnouncementDialog
 import com.mpaitier.parcoeur.features.chapter.presentation.screens.ChapterListScreen
 import com.mpaitier.parcoeur.features.course.presentation.screens.CourseListScreen
 import com.mpaitier.parcoeur.features.course.presentation.theme.CourseColorSource
@@ -116,7 +117,7 @@ private fun AppNavGraph(signedIn: Boolean, needsTermsAcceptance: Boolean?, needs
             onCoursesClick = { navController.openCourses() },
             onCalendarClick = { navController.openMainScreen(Route.Calendar) },
             onLibraryClick = { navController.openMainScreen(Route.Library) },
-            onSettingsClick = { navController.openMainScreen(Route.Settings) }
+            onSettingsClick = { navController.openMainScreen(Route.Settings()) }
         )
     }
 
@@ -143,7 +144,7 @@ private fun AppNavGraph(signedIn: Boolean, needsTermsAcceptance: Boolean?, needs
                     onOpenPlace = { place -> navController.navigate(Route.CourseList(place.yearId, place.period)) },
                     onCalendarClick = { navController.openMainScreen(Route.Calendar) },
                     onLibraryClick = { navController.openMainScreen(Route.Library) },
-                    onSettingsClick = { navController.openMainScreen(Route.Settings) },
+                    onSettingsClick = { navController.openMainScreen(Route.Settings()) },
                     floatingButtons = floatingButtons
                 )
             }
@@ -154,7 +155,7 @@ private fun AppNavGraph(signedIn: Boolean, needsTermsAcceptance: Boolean?, needs
                     onCourseClick = { courseId -> navController.navigate(Route.ChapterList(courseId)) },
                     onCalendarClick = { navController.openMainScreen(Route.Calendar) },
                     onLibraryClick = { navController.openMainScreen(Route.Library) },
-                    onSettingsClick = { navController.openMainScreen(Route.Settings) },
+                    onSettingsClick = { navController.openMainScreen(Route.Settings()) },
                     floatingButtons = floatingButtons
                 )
             }
@@ -164,7 +165,7 @@ private fun AppNavGraph(signedIn: Boolean, needsTermsAcceptance: Boolean?, needs
                 CalendarScreen(
                     onCoursesClick = { navController.openCourses() },
                     onLibraryClick = { navController.openMainScreen(Route.Library) },
-                    onSettingsClick = { navController.openMainScreen(Route.Settings) },
+                    onSettingsClick = { navController.openMainScreen(Route.Settings()) },
                     floatingButtons = floatingButtons
                 )
             }
@@ -173,7 +174,7 @@ private fun AppNavGraph(signedIn: Boolean, needsTermsAcceptance: Boolean?, needs
                 LibraryScreen(
                     onCoursesClick = { navController.openCourses() },
                     onCalendarClick = { navController.openMainScreen(Route.Calendar) },
-                    onSettingsClick = { navController.openMainScreen(Route.Settings) },
+                    onSettingsClick = { navController.openMainScreen(Route.Settings()) },
                     onOpenCourse = { courseId, place -> navController.openCopiedCourse(courseId, place) },
                     onOpenAuthor = { ownerId -> navController.navigate(Route.Author(ownerId)) },
                     floatingButtons = floatingButtons
@@ -187,8 +188,9 @@ private fun AppNavGraph(signedIn: Boolean, needsTermsAcceptance: Boolean?, needs
                 )
             }
 
-            composable<Route.Settings> {
+            composable<Route.Settings> { backStackEntry ->
                 SettingsScreen(
+                    openNews = backStackEntry.toRoute<Route.Settings>().openNews,
                     onCoursesClick = { navController.openCourses() },
                     onCalendarClick = { navController.openMainScreen(Route.Calendar) },
                     onLibraryClick = { navController.openMainScreen(Route.Library) },
@@ -309,6 +311,11 @@ private fun AppNavGraph(signedIn: Boolean, needsTermsAcceptance: Boolean?, needs
                     ExerciseScreen(onBack = { navController.navigateUp() })
                 }
             }
+        }
+
+        // Once the user is in the app, past the terms and the profile step
+        if (signedIn && needsTermsAcceptance == false && needsProfileSetup == false) {
+            NewsAnnouncementDialog(onOpenNews = { navController.openMainScreen(Route.Settings(openNews = true)) })
         }
     }
 }

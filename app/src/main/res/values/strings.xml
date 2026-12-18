@@ -569,6 +569,10 @@
     <string name="changelog_next_version">Prochaine version</string>
     <string name="changelog_installed">Installée</string>
     <string name="changelog_toggle">Afficher ou masquer les changements</string>
+    <string name="news_announcement_title">Nouvelle version</string>
+    <string name="news_announcement_message">Tous les changements de cette version sont décrits dans les paramètres, onglet Nouveautés.</string>
+    <string name="news_announcement_open">Voir les nouveautés</string>
+    <string name="news_announcement_later">Plus tard</string>
     <string name="help_feedback_section">Faire un retour</string>
     <string name="help_type_bug">Signaler un bug</string>
     <string name="help_type_idea">Proposer une idée</string>

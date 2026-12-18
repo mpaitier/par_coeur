@@ -37,8 +37,9 @@ sealed interface Route {
     @Serializable
     data class Author(val ownerId: String) : Route
 
+    // openNews: straight on the "Nouveautés" tab
     @Serializable
-    data object Settings : Route
+    data class Settings(val openNews: Boolean = false) : Route
 
     // Terms of use already accepted, opened from the settings
     @Serializable
