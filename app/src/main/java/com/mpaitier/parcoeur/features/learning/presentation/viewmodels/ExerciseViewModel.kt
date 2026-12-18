@@ -19,6 +19,7 @@ import com.mpaitier.parcoeur.features.learning.domain.entities.LearningLevel
 import com.mpaitier.parcoeur.features.learning.domain.usecases.BuildExerciseUseCase
 import com.mpaitier.parcoeur.features.learning.domain.usecases.CheckExerciseUseCase
 import com.mpaitier.parcoeur.features.learning.domain.usecases.ReviewDefinitionUseCase
+import com.mpaitier.parcoeur.features.network.domain.usecases.ObserveNetworkUseCase
 import com.mpaitier.parcoeur.navigation.Route
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -109,8 +110,12 @@ class ExerciseViewModel(
     private val buildExerciseUseCase: BuildExerciseUseCase,
     private val checkExerciseUseCase: CheckExerciseUseCase,
     private val reviewDefinitionUseCase: ReviewDefinitionUseCase,
-    private val updateDefinitionUseCase: UpdateDefinitionUseCase
+    private val updateDefinitionUseCase: UpdateDefinitionUseCase,
+    observeNetworkUseCase: ObserveNetworkUseCase
 ) : ViewModel() {
+    // Offline, the recap says the results wait to be sent
+    val isOnline: StateFlow<Boolean> = observeNetworkUseCase()
+
     private val route = savedStateHandle.toRoute<Route.Exercise>()
     private val definitionIds = listOf(route.definitionId) + route.queuedIds
 
@@ -281,7 +286,8 @@ class ExerciseViewModel(
                     buildExerciseUseCase = BuildExerciseUseCase(),
                     checkExerciseUseCase = CheckExerciseUseCase(),
                     reviewDefinitionUseCase = ReviewDefinitionUseCase(AppContainer.definitionRepository),
-                    updateDefinitionUseCase = UpdateDefinitionUseCase(AppContainer.definitionRepository)
+                    updateDefinitionUseCase = UpdateDefinitionUseCase(AppContainer.definitionRepository),
+                    observeNetworkUseCase = AppContainer.observeNetworkUseCase()
                 )
             }
         }

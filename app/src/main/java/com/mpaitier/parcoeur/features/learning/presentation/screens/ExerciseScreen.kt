@@ -59,6 +59,7 @@ import com.mpaitier.parcoeur.features.learning.presentation.components.levelLabe
 import com.mpaitier.parcoeur.features.learning.presentation.viewmodels.ExerciseOutcome
 import com.mpaitier.parcoeur.features.learning.presentation.viewmodels.ExerciseUiState
 import com.mpaitier.parcoeur.features.learning.presentation.viewmodels.ExerciseViewModel
+import com.mpaitier.parcoeur.features.network.presentation.components.OfflineResultsNote
 import com.mpaitier.parcoeur.shared.components.EmptyState
 import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
 import com.mpaitier.parcoeur.shared.components.TwoFieldsDialog
@@ -69,9 +70,11 @@ import com.mpaitier.parcoeur.shared.components.markdown.MarkdownText
 @Composable
 fun ExerciseScreen(onBack: () -> Unit, viewModel: ExerciseViewModel = viewModel(factory = ExerciseViewModel.Factory)) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val isOnline by viewModel.isOnline.collectAsStateWithLifecycle()
 
     ExerciseContent(
         uiState = uiState,
+        isOnline = isOnline,
         onBack = onBack,
         onBlankClick = viewModel::selectBlank,
         onChoiceClick = viewModel::placeChoice,
@@ -90,6 +93,7 @@ fun ExerciseScreen(onBack: () -> Unit, viewModel: ExerciseViewModel = viewModel(
 @Composable
 private fun ExerciseContent(
     uiState: ExerciseUiState,
+    isOnline: Boolean,
     onBack: () -> Unit,
     onBlankClick: (Int) -> Unit,
     onChoiceClick: (Int) -> Unit,
@@ -105,7 +109,7 @@ private fun ExerciseContent(
 ) {
     val exercise = uiState.exercise
     if (uiState.showRecap) {
-        SeriesRecap(outcomes = uiState.outcomes, onFinish = onBack)
+        SeriesRecap(outcomes = uiState.outcomes, offline = !isOnline, onFinish = onBack)
         return
     }
     var isEditing by rememberSaveable { mutableStateOf(false) }
@@ -481,7 +485,7 @@ private fun ExerciseResult(
 // Every definition of the series, one card under the other, with its result
 // and the level it reached
 @Composable
-private fun SeriesRecap(outcomes: List<ExerciseOutcome>, onFinish: () -> Unit) {
+private fun SeriesRecap(outcomes: List<ExerciseOutcome>, offline: Boolean, onFinish: () -> Unit) {
     Scaffold(
         topBar = { ParCoeurTopAppBar(title = stringResource(R.string.exercise_recap_title), onBack = onFinish) }
     ) { padding ->
@@ -492,6 +496,9 @@ private fun SeriesRecap(outcomes: List<ExerciseOutcome>, onFinish: () -> Unit) {
             contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            if (offline) {
+                item(key = "offline") { OfflineResultsNote() }
+            }
             item(key = "score") {
                 Text(
                     text = stringResource(

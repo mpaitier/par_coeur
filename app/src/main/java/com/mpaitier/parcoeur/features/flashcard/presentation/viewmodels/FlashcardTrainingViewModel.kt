@@ -15,6 +15,7 @@ import com.mpaitier.parcoeur.features.flashcard.domain.usecases.CheckFlashcardAn
 import com.mpaitier.parcoeur.features.flashcard.domain.usecases.GetFlashcardUseCase
 import com.mpaitier.parcoeur.features.flashcard.domain.usecases.ReviewFlashcardUseCase
 import com.mpaitier.parcoeur.features.flashcard.domain.usecases.UpdateFlashcardUseCase
+import com.mpaitier.parcoeur.features.network.domain.usecases.ObserveNetworkUseCase
 import com.mpaitier.parcoeur.navigation.Route
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -64,8 +65,12 @@ class FlashcardTrainingViewModel(
     private val getFlashcardUseCase: GetFlashcardUseCase,
     private val checkFlashcardAnswerUseCase: CheckFlashcardAnswerUseCase,
     private val reviewFlashcardUseCase: ReviewFlashcardUseCase,
-    private val updateFlashcardUseCase: UpdateFlashcardUseCase
+    private val updateFlashcardUseCase: UpdateFlashcardUseCase,
+    observeNetworkUseCase: ObserveNetworkUseCase
 ) : ViewModel() {
+    // Offline, the recap says the results wait to be sent
+    val isOnline: StateFlow<Boolean> = observeNetworkUseCase()
+
     // Kept in the saved state: the round goes on from the same card after the
     // app is killed. "Refaire les ratées" replaces the cards of the round.
     private var flashcardIds: List<String>
@@ -204,7 +209,8 @@ class FlashcardTrainingViewModel(
                     getFlashcardUseCase = GetFlashcardUseCase(repository),
                     checkFlashcardAnswerUseCase = CheckFlashcardAnswerUseCase(),
                     reviewFlashcardUseCase = ReviewFlashcardUseCase(repository),
-                    updateFlashcardUseCase = UpdateFlashcardUseCase(repository)
+                    updateFlashcardUseCase = UpdateFlashcardUseCase(repository),
+                    observeNetworkUseCase = AppContainer.observeNetworkUseCase()
                 )
             }
         }

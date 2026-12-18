@@ -81,6 +81,7 @@ import com.mpaitier.parcoeur.features.flashcard.presentation.viewmodels.Flashcar
 import com.mpaitier.parcoeur.features.flashcard.presentation.viewmodels.FlashcardTrainingViewModel
 import com.mpaitier.parcoeur.features.image.domain.entities.ElementImage
 import com.mpaitier.parcoeur.features.image.presentation.components.ImageGallery
+import com.mpaitier.parcoeur.features.network.presentation.components.OfflineResultsNote
 import com.mpaitier.parcoeur.shared.components.EmptyState
 import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
 import com.mpaitier.parcoeur.shared.components.TwoFieldsDialog
@@ -124,9 +125,15 @@ fun FlashcardTrainingScreen(
     viewModel: FlashcardTrainingViewModel = viewModel(factory = FlashcardTrainingViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val isOnline by viewModel.isOnline.collectAsStateWithLifecycle()
 
     if (uiState.showRecap) {
-        TrainingRecap(outcomes = uiState.outcomes, onRetryMissed = viewModel::retryMissed, onFinish = onBack)
+        TrainingRecap(
+            outcomes = uiState.outcomes,
+            offline = !isOnline,
+            onRetryMissed = viewModel::retryMissed,
+            onFinish = onBack
+        )
     } else {
         FlashcardTrainingContent(
             uiState = uiState,
@@ -637,7 +644,12 @@ private fun JudgeButton(
 // End of the round: how many of each result, every card with its result, and
 // another round with the missed cards if there are any
 @Composable
-private fun TrainingRecap(outcomes: List<FlashcardOutcome>, onRetryMissed: () -> Unit, onFinish: () -> Unit) {
+private fun TrainingRecap(
+    outcomes: List<FlashcardOutcome>,
+    offline: Boolean,
+    onRetryMissed: () -> Unit,
+    onFinish: () -> Unit
+) {
     val missed = outcomes.count { it.missed }
     Scaffold(
         topBar = { ParCoeurTopAppBar(title = stringResource(R.string.exercise_recap_title), onBack = onFinish) }
@@ -649,6 +661,9 @@ private fun TrainingRecap(outcomes: List<FlashcardOutcome>, onRetryMissed: () ->
             contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            if (offline) {
+                item(key = "offline") { OfflineResultsNote() }
+            }
             item(key = "score") {
                 Row(
                     modifier = Modifier
@@ -742,6 +757,7 @@ private fun TrainingRecapPreview() {
                 FlashcardOutcome("2", "Nombre de chromosomes ?", FlashcardResult.WRONG),
                 FlashcardOutcome("3", "Rôle du ribosome ?", FlashcardResult.ALMOST)
             ),
+            offline = true,
             onRetryMissed = {},
             onFinish = {}
         )

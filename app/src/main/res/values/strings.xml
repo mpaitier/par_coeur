@@ -300,6 +300,7 @@
     <string name="offline_title">Pas de réseau</string>
     <string name="offline_library">La librairie a besoin d’internet pour chercher et ajouter ce que les autres partagent. Elle revient toute seule dès que le réseau est là. Tes cours, eux, restent disponibles hors ligne.</string>
     <string name="offline_author">La page d’un utilisateur a besoin d’internet. Elle se charge toute seule dès que le réseau est là.</string>
+    <string name="offline_results_kept">Hors ligne : tes résultats sont gardés sur le téléphone et partiront dès que le réseau sera là.</string>
     <string name="library_title">Librairie</string>
     <string name="library_search_hint">Cours, chapitre, définition, flashcard, prof, école…</string>
     <string name="library_intro">Les cours, chapitres, définitions et flashcards partagés par les autres utilisateurs. La recherche porte sur les titres, les termes, les questions, les profs, l’école, la promo et le nom d’utilisateur.</string>
