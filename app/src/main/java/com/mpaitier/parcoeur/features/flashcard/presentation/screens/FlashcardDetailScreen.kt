@@ -31,6 +31,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -71,6 +72,7 @@ import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
 import com.mpaitier.parcoeur.shared.components.VisibilityLabel
 import com.mpaitier.parcoeur.shared.components.markdown.MarkdownText
 import kotlin.math.abs
+import kotlin.math.sign
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -244,7 +246,7 @@ private fun FlashcardDetailContent(
 }
 
 // The line above the card and the card. The flip button or a swipe sideways
-// turns it. The answer is blurred each time the card
+// turns it, the way the finger goes. The answer is blurred each time the card
 // is turned: a tap on it shows it, another tap hides it. The line says so; it
 // keeps its place on the question side, so the card never changes size. Left
 // alone on the question side, the card shows how to turn it: the line says to
@@ -253,6 +255,8 @@ private fun FlashcardDetailContent(
 private fun DetailCard(flashcard: Flashcard, modifier: Modifier = Modifier) {
     var flipped by rememberSaveable { mutableStateOf(false) }
     var revealed by rememberSaveable { mutableStateOf(false) }
+    // 1 or -1: the way the card turns (see FlipCard)
+    var turnDirection by rememberSaveable { mutableFloatStateOf(1f) }
     // Each touch adds one and starts the wait before the swipe hint again
     var touches by remember { mutableIntStateOf(0) }
     var idle by remember { mutableStateOf(false) }
@@ -299,6 +303,7 @@ private fun DetailCard(flashcard: Flashcard, modifier: Modifier = Modifier) {
         )
         FlipCard(
             flipped = flipped,
+            direction = turnDirection,
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
@@ -311,7 +316,13 @@ private fun DetailCard(flashcard: Flashcard, modifier: Modifier = Modifier) {
                         scope.launch { peek.snapTo((peek.value + turn).coerceIn(-MAX_PEEK, MAX_PEEK)) }
                     },
                     onRelease = {
-                        if (abs(peek.value) >= FLIP_PEEK) flip()
+                        if (abs(peek.value) >= FLIP_PEEK) {
+                            // The turn goes on the way it started: towards the back, the
+                            // card turns by +direction; back to the front, by -direction
+                            val way = sign(peek.value)
+                            turnDirection = if (flipped) -way else way
+                            flip()
+                        }
                         scope.launch { peek.animateTo(0f, spring()) }
                     }
                 ),
