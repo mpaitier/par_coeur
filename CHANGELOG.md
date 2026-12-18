@@ -26,6 +26,7 @@ Les changements notables de chaque version. Le format suit [Keep a Changelog](ht
 
 - Le Markdown de la question d'une flashcard est maintenant mis en forme, comme celui de la réponse.
 - Les GIF animés s'animent dans l'app (fiches, exercices, visionneuse, librairie). Un GIF envoyé depuis le téléphone garde sa première image, comme avant.
+- Les images de Wikipédia et de Wikimedia Commons s'affichent : l'app les demande avec son propre User-Agent, ces sites refusant celui par défaut d'OkHttp.
 
 ## [0.5.0-beta.1] - 2026-12-17
 
