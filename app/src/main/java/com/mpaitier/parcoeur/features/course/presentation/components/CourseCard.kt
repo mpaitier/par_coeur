@@ -108,8 +108,8 @@ fun CourseCard(
     }
 }
 
-// Teachers on the left, next deadline on the right; either one alone takes the
-// line, nothing at all leaves it out. Too long, the names end with "…" but the
+// Teachers on the left, next deadline against the right edge, under the
+// visibility; either one alone takes the line, nothing at all leaves it out. Too long, the names end with "…" but the
 // countdown always shows.
 @Composable
 private fun TeachersAndDeadline(teacherNames: List<String>, deadline: Deadline?, today: LocalDate) {
@@ -129,7 +129,8 @@ private fun TeachersAndDeadline(teacherNames: List<String>, deadline: Deadline?,
         }
         if (deadline != null) {
             Row(
-                modifier = Modifier.weight(1f, fill = teacherNames.isEmpty()),
+                modifier = Modifier.weight(1f),
+                horizontalArrangement = if (teacherNames.isEmpty()) Arrangement.Start else Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
