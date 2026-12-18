@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -96,6 +97,7 @@ private const val PEEK_CAMERA_DISTANCE = 16f
 private const val HALF_TURN = 180f
 private const val SLIDE_MS = 700
 private val SLIDE_GAP = 32.dp
+private val CARD_MIN_HEIGHT = 200.dp
 
 @Composable
 fun FlashcardDetailScreen(
@@ -197,11 +199,12 @@ private fun FlashcardDetailContent(
             ) {
                 VisibilityLabel(isShared = flashcard.isShared, isPublic = flashcard.isPublic)
                 val gap = with(LocalDensity.current) { SLIDE_GAP.roundToPx() }
+                // As tall as the card shown, at most the space left
                 AnimatedContent(
                     targetState = flashcard,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .weight(1f),
+                        .weight(1f, fill = false),
                     transitionSpec = {
                         // A gap between the two cards, so both can be seen moving
                         val from = if (slide == Slide.FROM_LEFT) -1 else 1
@@ -213,7 +216,7 @@ private fun FlashcardDetailContent(
                     contentKey = { it.id },
                     label = "conveyor"
                 ) { shown ->
-                    DetailCard(flashcard = shown, modifier = Modifier.fillMaxSize())
+                    DetailCard(flashcard = shown, modifier = Modifier.fillMaxWidth())
                 }
                 FlashcardHistory(results = flashcard.recentResults)
                 Text(
@@ -310,12 +313,16 @@ private fun DetailCard(flashcard: Flashcard, modifier: Modifier = Modifier) {
                 else -> null
             }
         )
+        // As tall as its taller side, question with its images or answer; past
+        // the space left, the text of a side scrolls
         FlipCard(
             flipped = flipped,
             direction = turnDirection,
+            fitContent = true,
             modifier = Modifier
                 .fillMaxWidth()
-                .weight(1f)
+                .weight(1f, fill = false)
+                .heightIn(min = CARD_MIN_HEIGHT)
                 .graphicsLayer {
                     rotationY = peek.value
                     cameraDistance = PEEK_CAMERA_DISTANCE * density
@@ -421,12 +428,13 @@ private fun Modifier.swipeToFlip(onDrag: (Float) -> Unit, onRelease: () -> Unit)
     }
 }
 
-// One side in full screen: its name, the flip button and the text, scrolled when it is long
+// One side: its name, the flip button and the text, as tall as they are and
+// scrolled when the card reaches its largest height
 @Composable
 private fun DetailFace(label: String, onFlip: () -> Unit, content: @Composable () -> Unit) {
     Column(
         modifier = Modifier
-            .fillMaxSize()
+            .fillMaxWidth()
             .padding(start = 20.dp, top = 4.dp, end = 4.dp, bottom = 20.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -441,7 +449,7 @@ private fun DetailFace(label: String, onFlip: () -> Unit, content: @Composable (
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .weight(1f)
+                .weight(1f, fill = false)
                 .padding(end = 16.dp)
                 .verticalScroll(rememberScrollState())
         ) {
