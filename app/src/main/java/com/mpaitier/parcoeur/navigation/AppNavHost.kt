@@ -287,18 +287,11 @@ private fun AppNavGraph(signedIn: Boolean, needsTermsAcceptance: Boolean?, needs
                 CourseThemed(CourseColorSource.Flashcard(flashcardId)) {
                     FlashcardDetailScreen(
                         onBack = { navController.navigateUp() },
-                        onEdit = { chapterId ->
-                            navController.navigate(
-                                Route.FlashcardEditor(chapterId = chapterId, flashcardId = flashcardId)
-                            )
+                        // The flashcard shown, which the arrows may have changed
+                        onEdit = { chapterId, shownId ->
+                            navController.navigate(Route.FlashcardEditor(chapterId = chapterId, flashcardId = shownId))
                         },
-                        onTrain = { navController.navigate(Route.FlashcardTraining(flashcardId)) },
-                        // The arrows replace this flashcard: going back still leaves the detail
-                        onShowFlashcard = { otherId ->
-                            navController.navigate(Route.FlashcardDetail(otherId)) {
-                                popUpTo<Route.FlashcardDetail> { inclusive = true }
-                            }
-                        }
+                        onTrain = { shownId -> navController.navigate(Route.FlashcardTraining(shownId)) }
                     )
                 }
             }
