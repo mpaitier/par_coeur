@@ -10,6 +10,14 @@ Les changements notables de chaque version. Le format suit [Keep a Changelog](ht
 - Entraînement : le bouton (i) à côté de la question affiche l'indice. Une bonne réponse trouvée avec l'indice compte à part, en bleu (« Vrai avec l'indice »), dans l'historique, le tri par dernier résultat et le filtre des exercices.
 - Entraînement : un interrupteur ajoute le modèle de réponse à la fin de la réponse, sans effacer ce qui est déjà écrit. Une fois activé, il ne se désactive plus pour cette carte.
 - L'indice et le modèle sont copiés avec la flashcard depuis la librairie et gardés dans les sauvegardes.
+- Fiche d'une flashcard : on la retourne aussi en la glissant sur le côté. Après 12 secondes sans toucher l'écran côté question, « Glisser la carte pour la retourner » s'affiche et la carte commence à se retourner puis se recouche, toutes les 3 secondes.
+- Fiche d'une flashcard : deux flèches au-dessus de « S'entraîner » ouvrent la flashcard précédente ou suivante du chapitre, dans l'ordre du tri choisi, avec la position (« 3 / 12 »).
+
+### Modifié
+
+- Fiche d'une flashcard : l'indication « Toucher la carte… » passe au-dessus de la carte et garde sa place côté question, la carte ne change plus de taille en se retournant.
+- Les images des fiches, des exercices et de la librairie s'affichent en entier dans leur cadre, sans être rognées.
+- Plus de bouton menu flottant dans la fiche d'une définition ou d'une flashcard, ni dans les exercices.
 
 ### Corrigé
 
