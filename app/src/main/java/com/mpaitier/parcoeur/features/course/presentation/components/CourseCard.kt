@@ -10,15 +10,19 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Card
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mpaitier.parcoeur.R
 import com.mpaitier.parcoeur.features.course.domain.entities.Course
@@ -39,7 +43,8 @@ import java.time.LocalDate
 val CourseStripeWidth = 12.dp
 
 // Colored stripe, name, learned definitions and flashcards (a line only when
-// there are some), last review, visibility and next deadline of a course
+// there are some), last review, visibility, then teachers and next deadline on
+// one line, the countdown right after the name of the deadline
 @Composable
 fun CourseCard(
     course: Course,
@@ -79,21 +84,11 @@ fun CourseCard(
                     )
                     VisibilityLabel(isShared = course.isPublic, isPublic = course.isPublic)
                 }
-                if (nextDeadline != null) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconLine(
-                            iconRes = R.drawable.ic_event,
-                            text = nextDeadline.title,
-                            modifier = Modifier.weight(1f)
-                        )
-                        Text(
-                            text = countdownLabel(nextDeadline.date, today),
-                            modifier = Modifier.padding(start = 8.dp),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                }
+                TeachersAndDeadline(
+                    teacherNames = course.teachers.map { it.name },
+                    deadline = nextDeadline,
+                    today = today
+                )
             }
             ItemActionsMenu(
                 editLabel = stringResource(R.string.action_edit),
@@ -109,6 +104,58 @@ fun CourseCard(
                     visibilityAction(isPublic = course.isPublic, onToggle = onToggleVisibility)
                 )
             )
+        }
+    }
+}
+
+// Teachers on the left, next deadline on the right; either one alone takes the
+// line, nothing at all leaves it out. Too long, the names end with "…" but the
+// countdown always shows.
+@Composable
+private fun TeachersAndDeadline(teacherNames: List<String>, deadline: Deadline?, today: LocalDate) {
+    if (teacherNames.isEmpty() && deadline == null) return
+    Row(
+        modifier = Modifier.padding(end = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (teacherNames.isNotEmpty()) {
+            IconLine(
+                iconRes = R.drawable.ic_school,
+                text = teacherNames.joinToString(),
+                iconDescription = stringResource(R.string.chapter_teachers),
+                modifier = Modifier.weight(1f)
+            )
+        }
+        if (deadline != null) {
+            Row(
+                modifier = Modifier.weight(1f, fill = teacherNames.isEmpty()),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_event),
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    text = deadline.title,
+                    modifier = Modifier
+                        .padding(start = 6.dp)
+                        .weight(1f, fill = false),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = countdownLabel(deadline.date, today),
+                    modifier = Modifier.padding(start = 6.dp),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1
+                )
+            }
         }
     }
 }
