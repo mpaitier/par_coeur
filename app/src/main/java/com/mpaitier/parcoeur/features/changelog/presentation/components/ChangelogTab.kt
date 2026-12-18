@@ -43,7 +43,11 @@ fun ChangelogTab(viewModel: ChangelogViewModel = viewModel(factory = ChangelogVi
     val state by viewModel.state.collectAsStateWithLifecycle()
     val releases = state.releases
 
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    // Same margins as the titles of the settings
+    Column(
+        modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
         Text(
             text = stringResource(R.string.changelog_intro),
             style = MaterialTheme.typography.bodyMedium,
