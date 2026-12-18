@@ -151,6 +151,7 @@ private fun flashcardsMarkdown(
 
 private fun resultLabel(result: String): String = when (result) {
     "RIGHT" -> "su"
+    "HINT" -> "su avec l’indice"
     "ALMOST" -> "presque"
     else -> "à revoir"
 }
