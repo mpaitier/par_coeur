@@ -251,6 +251,10 @@
     <string name="flashcard_answer_hidden">Réponse masquée</string>
     <string name="flashcard_answer_reveal">Toucher la carte pour afficher la réponse</string>
     <string name="flashcard_answer_hide">Toucher la carte pour la masquer</string>
+    <string name="flashcard_swipe_to_flip">Glisser la carte pour la retourner</string>
+    <string name="flashcard_previous">Flashcard précédente</string>
+    <string name="flashcard_next">Flashcard suivante</string>
+    <string name="flashcard_position">%1$d / %2$d</string>
     <string name="flashcard_never_reviewed">Jamais révisée</string>
     <string name="flashcard_history">Derniers résultats&#160;: %1$s</string>
     <string name="flashcard_result_wrong">Faux</string>

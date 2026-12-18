@@ -292,7 +292,13 @@ private fun AppNavGraph(signedIn: Boolean, needsTermsAcceptance: Boolean?, needs
                                 Route.FlashcardEditor(chapterId = chapterId, flashcardId = flashcardId)
                             )
                         },
-                        onTrain = { navController.navigate(Route.FlashcardTraining(flashcardId)) }
+                        onTrain = { navController.navigate(Route.FlashcardTraining(flashcardId)) },
+                        // The arrows replace this flashcard: going back still leaves the detail
+                        onShowFlashcard = { otherId ->
+                            navController.navigate(Route.FlashcardDetail(otherId)) {
+                                popUpTo<Route.FlashcardDetail> { inclusive = true }
+                            }
+                        }
                     )
                 }
             }
