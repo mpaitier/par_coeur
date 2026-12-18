@@ -22,7 +22,7 @@ private const val JPEG_QUALITY = 80
 
 // Turns a picked file into a JPEG small enough to be sent (a few hundred kB).
 // Coil reads it: it handles every format of the gallery and the rotation
-// written by the camera (EXIF).
+// written by the camera (EXIF). An animated GIF keeps its first image.
 class ImageCompressor(private val context: Context) {
     // null when the file cannot be read as an image
     suspend fun compress(uri: String): ByteArray? {

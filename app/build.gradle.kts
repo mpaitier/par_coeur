@@ -125,9 +125,11 @@ dependencies {
     implementation(libs.androidx.credentials.play.services)
     implementation(libs.googleid)
 
-    // Images: displayed from a link or from Firebase Storage, and read to be compressed
+    // Images: displayed from a link or from Firebase Storage, and read to be compressed;
+    // animated GIFs play
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
+    implementation(libs.coil.gif)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
