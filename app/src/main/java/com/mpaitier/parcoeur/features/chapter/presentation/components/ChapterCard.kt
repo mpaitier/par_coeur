@@ -18,7 +18,9 @@ import com.mpaitier.parcoeur.R
 import com.mpaitier.parcoeur.features.chapter.domain.entities.Chapter
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningProgress
 import com.mpaitier.parcoeur.features.learning.domain.entities.ReviewStats
+import com.mpaitier.parcoeur.features.learning.presentation.components.LearnedLines
 import com.mpaitier.parcoeur.features.learning.presentation.components.groupReviewLabel
+import com.mpaitier.parcoeur.shared.components.IconLine
 import com.mpaitier.parcoeur.shared.components.ItemAction
 import com.mpaitier.parcoeur.shared.components.ItemActionsMenu
 import com.mpaitier.parcoeur.shared.components.VisibilityLabel
@@ -28,6 +30,10 @@ private val HIGHLIGHT_BORDER_WIDTH = 2.dp
 
 // number is shown before the title when the course numbers its chapters.
 // highlighted draws a thick border: the chapter is to revise for the deadline shown.
+// The learned definitions and flashcards have the icons of the course card, a
+// line only when there are some. The teachers show only when there are
+// several: the list is already grouped by teacher, one name alone would only
+// repeat its group.
 @Composable
 fun ChapterCard(
     chapter: Chapter,
@@ -57,22 +63,7 @@ fun ChapterCard(
                     text = chapterTitle(chapter, number),
                     style = MaterialTheme.typography.titleMedium
                 )
-                Text(
-                    text = stringResource(R.string.definitions_learned, progress.learned, progress.total),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                if (stats.flashcards.total > 0) {
-                    Text(
-                        text = stringResource(
-                            R.string.flashcards_learned,
-                            stats.flashcards.learned,
-                            stats.flashcards.total
-                        ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                LearnedLines(progress = progress, stats = stats)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = groupReviewLabel(stats.lastReviewedAt),
@@ -82,11 +73,11 @@ fun ChapterCard(
                     )
                     VisibilityLabel(isShared = chapter.isShared, isPublic = chapter.isPublic)
                 }
-                if (teacherNames.isNotEmpty()) {
-                    Text(
-                        text = stringResource(R.string.teachers_list, teacherNames.joinToString()),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                if (teacherNames.size > 1) {
+                    IconLine(
+                        iconRes = R.drawable.ic_school,
+                        text = teacherNames.joinToString(),
+                        iconDescription = stringResource(R.string.chapter_teachers)
                     )
                 }
             }

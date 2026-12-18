@@ -19,6 +19,9 @@ Les changements notables de chaque version. Le format suit [Keep a Changelog](ht
 
 ### Modifié
 
+- Cartes de cours et de chapitre : les lignes « Définitions apprises » et « Flashcards apprises » ont leur icône dans les deux, et une ligne disparaît quand il n'y a ni définition ni flashcard.
+- Carte d'un cours : les profs et la prochaine échéance partagent une ligne, le décompte (J-X) collé au nom de l'échéance.
+- Carte d'un chapitre : les profs ne s'affichent que lorsqu'ils sont plusieurs, la liste étant déjà rangée par prof.
 - Fiche d'une flashcard : l'indication « Toucher la carte… » passe au-dessus de la carte et garde sa place côté question, la carte ne change plus de taille en se retournant.
 - Les images des fiches, des exercices et de la librairie s'affichent en entier dans leur cadre, sans être rognées.
 - Plus de bouton menu flottant dans la fiche d'une définition ou d'une flashcard, ni dans les exercices.
