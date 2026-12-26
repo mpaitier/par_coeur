@@ -341,7 +341,7 @@ private fun FlashcardEditorContent(
                     images = it
                     saveError = null
                 },
-                uploadedCount = uiState.uploadedImageCount,
+                quota = uiState.imageQuota,
                 original = uiState.original?.images.orEmpty(),
                 title = stringResource(R.string.image_section_question),
                 enabled = !isSaving

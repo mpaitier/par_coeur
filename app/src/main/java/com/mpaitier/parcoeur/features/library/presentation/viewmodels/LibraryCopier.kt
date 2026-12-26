@@ -114,7 +114,7 @@ class LibraryCopier(
             val addChapter = AddChapterUseCase(AppContainer.chapterRepository, AppContainer.courseRepository)
             val addDefinition = AddDefinitionUseCase(AppContainer.definitionRepository, AppContainer.chapterRepository)
             val addFlashcard = AddFlashcardUseCase(AppContainer.flashcardRepository, AppContainer.chapterRepository)
-            val copyImages = CopyImagesUseCase(AppContainer.imageRepository)
+            val copyImages = CopyImagesUseCase(AppContainer.imageRepository, AppContainer.observeImageQuotaUseCase())
             return LibraryCopier(
                 scope = scope,
                 getCoursesUseCase = GetCoursesUseCase(AppContainer.courseRepository),

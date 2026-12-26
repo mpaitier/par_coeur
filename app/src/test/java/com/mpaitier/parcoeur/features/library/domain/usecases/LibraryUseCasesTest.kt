@@ -15,9 +15,11 @@ import com.mpaitier.parcoeur.features.definition.domain.usecases.AddDefinitionUs
 import com.mpaitier.parcoeur.features.flashcard.domain.usecases.AddFlashcardUseCase
 import com.mpaitier.parcoeur.features.flashcard.inMemoryFlashcardRepository
 import com.mpaitier.parcoeur.features.image.FakeImageRepository
+import com.mpaitier.parcoeur.features.image.FakeImageUsageRepository
 import com.mpaitier.parcoeur.features.image.domain.entities.ElementImage
 import com.mpaitier.parcoeur.features.image.domain.entities.ImageOrigin
 import com.mpaitier.parcoeur.features.image.domain.usecases.CopyImagesUseCase
+import com.mpaitier.parcoeur.features.image.domain.usecases.ObserveImageQuotaUseCase
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningLevel
 import com.mpaitier.parcoeur.features.library.FakeLibraryRepository
 import com.mpaitier.parcoeur.features.library.domain.entities.AddedSources
@@ -44,7 +46,10 @@ class LibraryUseCasesTest {
     private val flashcardRepository = inMemoryFlashcardRepository()
     private val addFlashcard = AddFlashcardUseCase(flashcardRepository, chapterRepository)
     private val imageRepository = FakeImageRepository()
-    private val copyImages = CopyImagesUseCase(imageRepository)
+    private val copyImages = CopyImagesUseCase(
+        imageRepository,
+        ObserveImageQuotaUseCase(definitionRepository, flashcardRepository, FakeImageUsageRepository())
+    )
     private val sharedImage = ElementImage(
         url = "https://storage/images/author/cell.jpg",
         origin = ImageOrigin.UPLOAD,

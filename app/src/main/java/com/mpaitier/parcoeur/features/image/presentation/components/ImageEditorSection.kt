@@ -36,6 +36,7 @@ import com.mpaitier.parcoeur.features.image.domain.entities.ElementImage
 import com.mpaitier.parcoeur.features.image.domain.entities.ImageInput
 import com.mpaitier.parcoeur.features.image.domain.entities.ImageLimits
 import com.mpaitier.parcoeur.features.image.domain.entities.ImageOrigin
+import com.mpaitier.parcoeur.features.image.domain.entities.ImageQuota
 
 private val THUMBNAIL_SIZE = 88.dp
 private val REMOVE_BUTTON_SIZE = 28.dp
@@ -45,13 +46,13 @@ private const val REMOVE_BACKGROUND_ALPHA = 0.8f
 // The images of an element being written: thumbnails that can be removed and
 // a button to add one from a link or from the device. The files picked on the
 // device are only sent when the element is saved.
-// uploadedCount is the number of images the user already sent (all elements);
-// original holds the images the element had when the editor opened.
+// quota is where the user stands before this editor is saved; original holds
+// the images the element had when the editor opened.
 @Composable
 fun ImageEditorSection(
     images: List<ImageInput>,
     onImagesChange: (List<ImageInput>) -> Unit,
-    uploadedCount: Int,
+    quota: ImageQuota,
     original: List<ElementImage>,
     modifier: Modifier = Modifier,
     title: String = stringResource(R.string.image_section_title),
@@ -65,9 +66,8 @@ fun ImageEditorSection(
         if (uri != null) currentOnImagesChange(currentImages + ImageInput.Device(uri.toString()))
     }
 
-    val uploads = uploadsAfterSave(uploadedCount, original, images)
+    val quotaAfter = quota.afterSave(original, images)
     val isFull = images.size >= ImageLimits.MAX_PER_ELEMENT
-    val quotaReached = uploads >= ImageLimits.MAX_UPLOADS_PER_USER
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -109,7 +109,7 @@ fun ImageEditorSection(
                         leadingIcon = {
                             Icon(painter = painterResource(R.drawable.ic_image), contentDescription = null)
                         },
-                        enabled = !quotaReached,
+                        enabled = !quotaAfter.isWeekReached && !quotaAfter.isStorageFull,
                         onClick = {
                             showMenu = false
                             pickImage.launch(
@@ -141,8 +141,13 @@ fun ImageEditorSection(
             Text(
                 text = when {
                     isFull -> stringResource(R.string.image_max_reached, ImageLimits.MAX_PER_ELEMENT)
-                    quotaReached -> stringResource(R.string.image_quota_reached, ImageLimits.MAX_UPLOADS_PER_USER)
-                    else -> stringResource(R.string.image_hint, uploads, ImageLimits.MAX_UPLOADS_PER_USER)
+
+                    quotaAfter.isStorageFull -> stringResource(R.string.image_storage_full, ImageLimits.MAX_STORED)
+
+                    quotaAfter.isWeekReached ->
+                        stringResource(R.string.image_week_reached, ImageLimits.MAX_SENT_PER_WEEK)
+
+                    else -> stringResource(R.string.image_hint, quotaAfter.leftThisWeek, ImageLimits.MAX_SENT_PER_WEEK)
                 },
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.bodySmall,

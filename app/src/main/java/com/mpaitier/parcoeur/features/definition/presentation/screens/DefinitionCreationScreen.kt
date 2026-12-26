@@ -38,6 +38,7 @@ import com.mpaitier.parcoeur.features.definition.presentation.components.Definit
 import com.mpaitier.parcoeur.features.definition.presentation.viewmodels.DefinitionCreationViewModel
 import com.mpaitier.parcoeur.features.image.domain.entities.ImageError
 import com.mpaitier.parcoeur.features.image.domain.entities.ImageInput
+import com.mpaitier.parcoeur.features.image.domain.entities.ImageQuota
 import com.mpaitier.parcoeur.features.image.presentation.components.ImageEditorSection
 import com.mpaitier.parcoeur.features.image.presentation.components.ImageInputListSaver
 import com.mpaitier.parcoeur.features.image.presentation.components.imageErrorMessage
@@ -55,10 +56,10 @@ fun DefinitionCreationScreen(
     onBack: () -> Unit,
     viewModel: DefinitionCreationViewModel = viewModel(factory = DefinitionCreationViewModel.Factory)
 ) {
-    val uploadedImageCount by viewModel.uploadedImageCount.collectAsStateWithLifecycle()
+    val imageQuota by viewModel.imageQuota.collectAsStateWithLifecycle()
 
     DefinitionCreationContent(
-        uploadedImageCount = uploadedImageCount,
+        imageQuota = imageQuota,
         onBack = onBack,
         onCreate = viewModel::createDefinition
     )
@@ -70,7 +71,7 @@ fun DefinitionCreationScreen(
 // onCreate saves the definition, then calls its last parameter with null once it
 // is saved, or with what went wrong with the images
 private fun DefinitionCreationContent(
-    uploadedImageCount: Int,
+    imageQuota: ImageQuota,
     onBack: () -> Unit,
     onCreate: (term: String, content: String, images: List<ImageInput>, onDone: (ImageError?) -> Unit) -> Unit
 ) {
@@ -183,7 +184,7 @@ private fun DefinitionCreationContent(
                     images = it
                     saveError = null
                 },
-                uploadedCount = uploadedImageCount,
+                quota = imageQuota,
                 original = emptyList(),
                 enabled = !isSaving
             )
@@ -204,6 +205,6 @@ private fun DefinitionCreationContent(
 @Composable
 private fun DefinitionCreationPreview() {
     ParCoeurTheme {
-        DefinitionCreationContent(uploadedImageCount = 0, onBack = {}, onCreate = { _, _, _, _ -> })
+        DefinitionCreationContent(imageQuota = ImageQuota(), onBack = {}, onCreate = { _, _, _, _ -> })
     }
 }

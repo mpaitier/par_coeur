@@ -18,7 +18,8 @@ import com.mpaitier.parcoeur.features.definition.domain.usecases.UpdateDefinitio
 import com.mpaitier.parcoeur.features.image.domain.entities.ImageError
 import com.mpaitier.parcoeur.features.image.domain.entities.ImageException
 import com.mpaitier.parcoeur.features.image.domain.entities.ImageInput
-import com.mpaitier.parcoeur.features.image.domain.usecases.ObserveUploadedImageCountUseCase
+import com.mpaitier.parcoeur.features.image.domain.entities.ImageQuota
+import com.mpaitier.parcoeur.features.image.domain.usecases.ObserveImageQuotaUseCase
 import com.mpaitier.parcoeur.features.image.domain.usecases.PrepareImagesUseCase
 import com.mpaitier.parcoeur.features.image.domain.usecases.ReleaseImagesUseCase
 import com.mpaitier.parcoeur.navigation.Route
@@ -27,18 +28,18 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
-// definition is null once loaded if it does not exist. uploadedImageCount is
-// the number of images the user sent from their device, for the editor.
+// definition is null once loaded if it does not exist. imageQuota is
+// the number of images the user can still add, for the editor.
 data class DefinitionDetailUiState(
     val definition: Definition? = null,
-    val uploadedImageCount: Int = 0,
+    val imageQuota: ImageQuota = ImageQuota(),
     val isLoading: Boolean = true
 )
 
 class DefinitionDetailViewModel(
     savedStateHandle: SavedStateHandle,
     private val getDefinitionUseCase: GetDefinitionUseCase,
-    observeUploadedImageCountUseCase: ObserveUploadedImageCountUseCase,
+    observeImageQuotaUseCase: ObserveImageQuotaUseCase,
     private val updateDefinitionUseCase: UpdateDefinitionUseCase,
     private val prepareImagesUseCase: PrepareImagesUseCase,
     private val releaseImagesUseCase: ReleaseImagesUseCase,
@@ -49,9 +50,9 @@ class DefinitionDetailViewModel(
 
     val uiState: StateFlow<DefinitionDetailUiState> = combine(
         getDefinitionUseCase(definitionId),
-        observeUploadedImageCountUseCase()
-    ) { definition, uploadedImageCount ->
-        DefinitionDetailUiState(definition = definition, uploadedImageCount = uploadedImageCount, isLoading = false)
+        observeImageQuotaUseCase()
+    ) { definition, imageQuota ->
+        DefinitionDetailUiState(definition = definition, imageQuota = imageQuota, isLoading = false)
     }.stateInViewModel(viewModelScope, DefinitionDetailUiState())
 
     // Sends the new images, saves the definition, then deletes the files of the
@@ -89,7 +90,7 @@ class DefinitionDetailViewModel(
                 DefinitionDetailViewModel(
                     savedStateHandle = createSavedStateHandle(),
                     getDefinitionUseCase = GetDefinitionUseCase(repository),
-                    observeUploadedImageCountUseCase = AppContainer.observeUploadedImageCountUseCase(),
+                    observeImageQuotaUseCase = AppContainer.observeImageQuotaUseCase(),
                     updateDefinitionUseCase = UpdateDefinitionUseCase(repository),
                     prepareImagesUseCase = AppContainer.prepareImagesUseCase(),
                     releaseImagesUseCase = AppContainer.releaseImagesUseCase(),
