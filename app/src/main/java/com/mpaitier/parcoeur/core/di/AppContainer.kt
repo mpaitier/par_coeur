@@ -74,13 +74,17 @@ import com.mpaitier.parcoeur.features.flashcard.data.repositories.FlashcardRepos
 import com.mpaitier.parcoeur.features.flashcard.data.repositories.FlashcardSortRepositoryImpl
 import com.mpaitier.parcoeur.features.flashcard.domain.repositories.FlashcardRepository
 import com.mpaitier.parcoeur.features.flashcard.domain.repositories.FlashcardSortRepository
+import com.mpaitier.parcoeur.features.image.data.datasources.FirestoreImageUsageDataSource
 import com.mpaitier.parcoeur.features.image.data.datasources.ImageCompressor
 import com.mpaitier.parcoeur.features.image.data.datasources.StorageImageDataSource
 import com.mpaitier.parcoeur.features.image.data.repositories.ImageRepositoryImpl
+import com.mpaitier.parcoeur.features.image.data.repositories.ImageUsageRepositoryImpl
 import com.mpaitier.parcoeur.features.image.data.sync.ImageCleanup
+import com.mpaitier.parcoeur.features.image.data.sync.ImageCleanupDatesImpl
 import com.mpaitier.parcoeur.features.image.domain.repositories.ImageRepository
+import com.mpaitier.parcoeur.features.image.domain.repositories.ImageUsageRepository
 import com.mpaitier.parcoeur.features.image.domain.usecases.CleanUpImagesUseCase
-import com.mpaitier.parcoeur.features.image.domain.usecases.ObserveUploadedImageCountUseCase
+import com.mpaitier.parcoeur.features.image.domain.usecases.ObserveImageQuotaUseCase
 import com.mpaitier.parcoeur.features.image.domain.usecases.PrepareImagesUseCase
 import com.mpaitier.parcoeur.features.image.domain.usecases.ReleaseImagesUseCase
 import com.mpaitier.parcoeur.features.library.data.datasources.LibraryDataSource
@@ -376,6 +380,13 @@ object AppContainer {
         ImageRepositoryImpl(ImageCompressor(appContext), storageImageDataSource)
     }
 
+    // Images sent this week, two fields of the profile document
+    val imageUsageRepository: ImageUsageRepository by lazy {
+        ImageUsageRepositoryImpl(
+            FirestoreImageUsageDataSource(firestore = firestore, usersCollection = USERS, session = userSession)
+        )
+    }
+
     private val imageCleanup: ImageCleanup by lazy {
         ImageCleanup(
             userId = userSession.userId,
@@ -384,7 +395,8 @@ object AppContainer {
             },
             definitions = definitionRepository.getAllDefinitions(),
             flashcards = flashcardRepository.getAllFlashcards(),
-            cleanUp = CleanUpImagesUseCase(imageRepository)
+            cleanUp = CleanUpImagesUseCase(imageRepository),
+            dates = ImageCleanupDatesImpl(preferences)
         )
     }
 
@@ -447,11 +459,11 @@ object AppContainer {
         settingsRepository = settingsRepository
     )
 
-    fun observeUploadedImageCountUseCase(): ObserveUploadedImageCountUseCase =
-        ObserveUploadedImageCountUseCase(definitionRepository, flashcardRepository)
+    fun observeImageQuotaUseCase(): ObserveImageQuotaUseCase =
+        ObserveImageQuotaUseCase(definitionRepository, flashcardRepository, imageUsageRepository)
 
     fun prepareImagesUseCase(): PrepareImagesUseCase =
-        PrepareImagesUseCase(imageRepository, observeUploadedImageCountUseCase())
+        PrepareImagesUseCase(imageRepository, imageUsageRepository, observeImageQuotaUseCase())
 
     fun releaseImagesUseCase(): ReleaseImagesUseCase = ReleaseImagesUseCase(imageRepository)
 
@@ -497,7 +509,8 @@ object AppContainer {
         flashcards = flashcardRepository,
         deadlines = deadlineRepository,
         images = imageRepository,
-        observeUploadedImageCount = observeUploadedImageCountUseCase()
+        imageUsage = imageUsageRepository,
+        observeImageQuota = observeImageQuotaUseCase()
     )
 
     fun deleteChapterUseCase(): DeleteChapterUseCase = DeleteChapterUseCase(

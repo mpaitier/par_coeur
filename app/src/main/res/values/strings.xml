@@ -392,7 +392,7 @@
     <string name="backup_importing">Import en cours, garde l’app ouverte…</string>
     <string name="backup_import_confirm_title">Importer cette sauvegarde ?</string>
     <string name="backup_import_confirm_content">Ces éléments seront ajoutés à ceux déjà présents :</string>
-    <string name="backup_import_confirm_images">Les images du ZIP sont envoyées à nouveau tant que la limite d’images n’est pas atteinte. Les autres restent en lien vers leur ancienne adresse.</string>
+    <string name="backup_import_confirm_images">Les images du ZIP sont envoyées à nouveau tant que la limite d’images de la semaine n’est pas atteinte. Les autres restent en lien vers leur ancienne adresse.</string>
     <string name="backup_import_confirm">Importer</string>
     <string name="backup_imported">Import terminé :</string>
     <string name="backup_error_not_a_backup">Ce fichier n’est pas une sauvegarde de Par cœur, ou il est abîmé.</string>
@@ -716,12 +716,12 @@
     <string name="image_add">Ajouter une image</string>
     <string name="image_add_link">Depuis un lien</string>
     <string name="image_add_device">Depuis l’appareil</string>
-    <string name="image_hint">Préfère les liens quand l’image existe en ligne&#160;: ils ne comptent pas dans la limite. Images importées depuis l’appareil&#160;: %1$d sur %2$d.</string>
-    <string name="image_quota_reached">Limite de %1$d images importées atteinte. Tu peux toujours ajouter une image par lien, ou retirer une image importée.</string>
+    <string name="image_hint">Préfère les liens quand l’image existe en ligne&#160;: ils ne comptent pas dans la limite. Depuis l’appareil, encore %1$d sur %2$d cette semaine.</string>
+    <string name="image_week_reached">Limite de %1$d images importées par semaine atteinte, elle repart à zéro lundi. En attendant, tu peux ajouter une image par lien.</string>
     <string name="image_max_reached">%1$d images au maximum par élément.</string>
     <string name="image_link_title">Image depuis un lien</string>
     <string name="image_hosting_title">Héberger une image et coller son lien</string>
-    <string name="image_hosting_intro">Les images importées depuis le téléphone sont limitées à %1$d par compte. Une image ajoutée par un lien ne compte pas&#160;: envoie-la sur un hébergeur gratuit, puis colle son lien direct ici.</string>
+    <string name="image_hosting_intro">Les images importées depuis le téléphone sont limitées à %1$d par semaine. Une image ajoutée par un lien ne compte pas&#160;: envoie-la sur un hébergeur gratuit, puis colle son lien direct ici.</string>
     <string name="image_hosting_postimages">Postimages (postimages.org)&#160;: sans compte. Envoie l’image, puis copie le «&#160;lien direct&#160;».</string>
     <string name="image_hosting_imgbb">ImgBB (imgbb.com)&#160;: sans compte non plus. Après l’envoi, choisis les liens directs dans la liste des codes et copie le lien.</string>
     <string name="image_hosting_direct_link">Le lien doit mener à l’image elle-même (il finit souvent par .jpg ou .png), pas à la page qui l’affiche. Une image hébergée ainsi est visible par toute personne qui a son lien.</string>
@@ -736,7 +736,7 @@
     <string name="image_previous">Image précédente</string>
     <string name="image_next">Image suivante</string>
     <string name="image_saving">Envoi des images…</string>
-    <string name="image_error_quota">Limite de %1$d images importées atteinte. Remplace une image importée par un lien.</string>
+    <string name="image_storage_full">Limite de %1$d images stockées atteinte. Retire des images dont tu ne te sers plus, ou ajoute celle-ci par lien.</string>
     <string name="image_error_too_many">%1$d images au maximum par élément.</string>
     <string name="image_error_network">Les images n’ont pas pu être envoyées. Vérifie ta connexion et réessaie.</string>
     <string name="image_error_unreadable">Une des images choisies ne peut pas être lue.</string>

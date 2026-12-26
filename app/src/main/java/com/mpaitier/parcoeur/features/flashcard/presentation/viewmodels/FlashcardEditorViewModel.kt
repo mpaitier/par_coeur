@@ -17,7 +17,8 @@ import com.mpaitier.parcoeur.features.flashcard.domain.usecases.UpdateFlashcardU
 import com.mpaitier.parcoeur.features.image.domain.entities.ImageError
 import com.mpaitier.parcoeur.features.image.domain.entities.ImageException
 import com.mpaitier.parcoeur.features.image.domain.entities.ImageInput
-import com.mpaitier.parcoeur.features.image.domain.usecases.ObserveUploadedImageCountUseCase
+import com.mpaitier.parcoeur.features.image.domain.entities.ImageQuota
+import com.mpaitier.parcoeur.features.image.domain.usecases.ObserveImageQuotaUseCase
 import com.mpaitier.parcoeur.features.image.domain.usecases.PrepareImagesUseCase
 import com.mpaitier.parcoeur.features.image.domain.usecases.ReleaseImagesUseCase
 import com.mpaitier.parcoeur.features.settings.domain.usecases.GetSettingsUseCase
@@ -28,13 +29,13 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 
-// original is the flashcard being edited, null for a new one. uploadedImageCount
-// is the number of images the user sent from their device, for the editor.
+// original is the flashcard being edited, null for a new one. imageQuota
+// is the number of images the user can still add, for the editor.
 data class FlashcardEditorUiState(
     val isEditing: Boolean = false,
     val original: Flashcard? = null,
     val vibrationsEnabled: Boolean = true,
-    val uploadedImageCount: Int = 0,
+    val imageQuota: ImageQuota = ImageQuota(),
     val isLoading: Boolean = true
 )
 
@@ -46,7 +47,7 @@ class FlashcardEditorViewModel(
     savedStateHandle: SavedStateHandle,
     private val getFlashcardUseCase: GetFlashcardUseCase,
     getSettingsUseCase: GetSettingsUseCase,
-    observeUploadedImageCountUseCase: ObserveUploadedImageCountUseCase,
+    observeImageQuotaUseCase: ObserveImageQuotaUseCase,
     private val addFlashcardUseCase: AddFlashcardUseCase,
     private val updateFlashcardUseCase: UpdateFlashcardUseCase,
     private val prepareImagesUseCase: PrepareImagesUseCase,
@@ -58,13 +59,13 @@ class FlashcardEditorViewModel(
     val uiState: StateFlow<FlashcardEditorUiState> = combine(
         if (isEditing) getFlashcardUseCase(route.flashcardId) else flowOf(null),
         getSettingsUseCase(),
-        observeUploadedImageCountUseCase()
-    ) { flashcard, settings, uploadedImageCount ->
+        observeImageQuotaUseCase()
+    ) { flashcard, settings, imageQuota ->
         FlashcardEditorUiState(
             isEditing = isEditing,
             original = flashcard,
             vibrationsEnabled = settings.vibrationsEnabled,
-            uploadedImageCount = uploadedImageCount,
+            imageQuota = imageQuota,
             isLoading = false
         )
     }.stateInViewModel(viewModelScope, FlashcardEditorUiState(isEditing = isEditing))
@@ -115,7 +116,7 @@ class FlashcardEditorViewModel(
                     savedStateHandle = createSavedStateHandle(),
                     getFlashcardUseCase = GetFlashcardUseCase(repository),
                     getSettingsUseCase = GetSettingsUseCase(AppContainer.settingsRepository),
-                    observeUploadedImageCountUseCase = AppContainer.observeUploadedImageCountUseCase(),
+                    observeImageQuotaUseCase = AppContainer.observeImageQuotaUseCase(),
                     addFlashcardUseCase = AddFlashcardUseCase(repository, AppContainer.chapterRepository),
                     updateFlashcardUseCase = UpdateFlashcardUseCase(repository),
                     prepareImagesUseCase = AppContainer.prepareImagesUseCase(),

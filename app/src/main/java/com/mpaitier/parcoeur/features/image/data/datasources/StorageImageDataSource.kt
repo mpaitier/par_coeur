@@ -34,12 +34,17 @@ class StorageImageDataSource(
         storage().reference.child(path).delete().await()
     }
 
-    // Paths of the files of the user older than minAgeMillis
-    suspend fun listOldFiles(minAgeMillis: Long): List<String> {
+    // Paths of the files of the user
+    suspend fun listFiles(): List<String> {
         val userId = session.currentUserId() ?: return emptyList()
-        val limit = clock() - minAgeMillis
         val files = storage().reference.child("$ROOT/$userId").listAll().await().items
-        return files.filter { it.metadata.await().creationTimeMillis < limit }.map { it.path.removePrefix("/") }
+        return files.map { it.path.removePrefix("/") }
+    }
+
+    // One more call to Storage for each file
+    suspend fun isOlderThan(path: String, minAgeMillis: Long): Boolean {
+        val metadata = storage().reference.child(path).metadata.await()
+        return metadata.creationTimeMillis < clock() - minAgeMillis
     }
 
     // Every file of the user, when their account is deleted
