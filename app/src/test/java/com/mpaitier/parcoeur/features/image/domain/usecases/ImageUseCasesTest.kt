@@ -160,7 +160,7 @@ class ImageUseCasesTest {
     fun `copied images are duplicated, links are kept`() = runTest {
         val images = FakeImageRepository()
 
-        val copies = CopyImagesUseCase(images)(listOf(uploaded(0), link))
+        val copies = CopyImagesUseCase(images, observeQuota)(listOf(uploaded(0), link))
 
         assertEquals(ImageOrigin.COPY, copies[0].origin)
         assertTrue(copies[0].storagePath in images.files)
@@ -169,9 +169,25 @@ class ImageUseCasesTest {
 
     @Test
     fun `an image that cannot be duplicated points to the original`() = runTest {
-        val copies = CopyImagesUseCase(FakeImageRepository(failCopies = true))(listOf(uploaded(0)))
+        val images = FakeImageRepository(failCopies = true)
+
+        val copies = CopyImagesUseCase(images, observeQuota)(listOf(uploaded(0)))
 
         assertEquals(listOf(ElementImage(url = uploaded(0).url, origin = ImageOrigin.LINK)), copies)
+    }
+
+    @Test
+    fun `once the storage is full, the copied images point to the originals`() = runTest {
+        alreadyStored(ImageLimits.MAX_STORED - 1)
+        val images = FakeImageRepository()
+
+        val copies = CopyImagesUseCase(images, observeQuota)(listOf(uploaded(0), uploaded(1), link))
+
+        assertEquals(listOf(ImageOrigin.COPY, ImageOrigin.LINK, ImageOrigin.LINK), copies.map { it.origin })
+        assertEquals(uploaded(1).url, copies[1].url)
+        assertEquals(1, images.files.size)
+        // A copy never counts in the week
+        assertEquals(0, usage.sentThisWeek.value)
     }
 
     @Test

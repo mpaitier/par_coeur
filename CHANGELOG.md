@@ -21,7 +21,7 @@ Les changements notables de chaque version. Le format suit [Keep a Changelog](ht
 #### Modifié
 
 - On peut importer 50 images par semaine depuis le téléphone, au lieu de 50 en tout par compte. Le compte repart à zéro chaque lundi, et l'éditeur indique combien il en reste. Supprimer une image ne rend pas sa place dans la semaine.
-- Un compte peut garder jusqu'à 1 000 images, celles copiées depuis la librairie comprises. Les images ajoutées par lien ne comptent pas.
+- Un compte peut garder jusqu'à 1 000 images, celles copiées depuis la librairie comprises. Au-delà, un élément copié affiche les images de son auteur par un lien. Les images ajoutées par lien ne comptent pas.
 
 ## [0.5.0-beta.2] - 2026-12-18
 

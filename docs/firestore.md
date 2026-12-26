@@ -92,7 +92,7 @@ Copier un élément de la librairie lit les documents publics d'origine (le cour
 Un compte peut envoyer 50 images par semaine depuis un appareil et en garder 1 000 dans Storage (`ImageLimits`). Les images ajoutées par lien ne comptent dans aucune des deux limites.
 
 - **La semaine** est comptée dans `users/{uid}` : `imageWeek` est la date de son lundi (`2026-12-21`), `imageWeekCount` le nombre d'images envoyées depuis. Un compte enregistré pour une autre semaine vaut 0, il n'y a donc rien à remettre à zéro. Supprimer une image ne rend pas sa place. Si un envoi échoue, les images de l'élément ne sont pas comptées.
-- **Les images stockées** ne sont pas enregistrées à part : l'app compte les images envoyées et copiées dans les définitions et les flashcards de l'utilisateur. Supprimer une image libère sa place.
+- **Les images stockées** ne sont pas enregistrées à part : l'app compte les images envoyées et copiées dans les définitions et les flashcards de l'utilisateur. Supprimer une image libère sa place. Copier un élément de la librairie duplique ses images dans le dossier de l'utilisateur, pour qu'elles survivent à une suppression par l'auteur ; une fois la limite atteinte, la copie pointe vers l'image de l'auteur par un lien, sans être bloquée.
 
 Ces limites sont vérifiées par l'app, pas par les règles.
 
