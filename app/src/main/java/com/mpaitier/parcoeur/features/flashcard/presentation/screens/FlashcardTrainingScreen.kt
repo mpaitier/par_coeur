@@ -73,6 +73,7 @@ import com.mpaitier.parcoeur.R
 import com.mpaitier.parcoeur.core.theme.ParCoeurTheme
 import com.mpaitier.parcoeur.features.flashcard.domain.entities.Flashcard
 import com.mpaitier.parcoeur.features.flashcard.domain.entities.FlashcardResult
+import com.mpaitier.parcoeur.features.flashcard.presentation.components.FlipButton
 import com.mpaitier.parcoeur.features.flashcard.presentation.components.FlipCard
 import com.mpaitier.parcoeur.features.flashcard.presentation.components.ResultBadge
 import com.mpaitier.parcoeur.features.flashcard.presentation.components.resultColor
@@ -146,6 +147,7 @@ fun FlashcardTrainingScreen(
             onShowHint = viewModel::showHint,
             onAddTemplate = viewModel::addTemplate,
             onValidate = viewModel::validate,
+            onTurn = viewModel::turnCard,
             onJudge = viewModel::judge,
             onCardGone = viewModel::next,
             onEditFlashcard = viewModel::editFlashcard
@@ -159,7 +161,9 @@ fun FlashcardTrainingScreen(
 // by swiping the card. The card then leaves on the side of its result: left for
 // wrong, down for almost, right for right. Before validating, the (i) button shows
 // the hint (a right answer is then blue, "with the hint"), and a switch adds the
-// answer template at the end of the answer, for good.
+// answer template at the end of the answer, for good. During the correction, a
+// touch on the card or its button shows the question again, then the answer; the
+// card is judged from either side.
 @Composable
 private fun FlashcardTrainingContent(
     uiState: FlashcardTrainingUiState,
@@ -168,6 +172,7 @@ private fun FlashcardTrainingContent(
     onShowHint: () -> Unit,
     onAddTemplate: () -> Unit,
     onValidate: () -> Unit,
+    onTurn: () -> Unit,
     onJudge: (FlashcardResult) -> Unit,
     onCardGone: () -> Unit,
     onEditFlashcard: (question: String, answer: String) -> Unit
@@ -236,6 +241,7 @@ private fun FlashcardTrainingContent(
                             areaWidth = areaWidth,
                             areaHeight = areaHeight,
                             onShowHint = onShowHint,
+                            onTurn = onTurn,
                             onJudge = onJudge,
                             onCardGone = onCardGone
                         )
@@ -293,6 +299,7 @@ private fun TrainingCard(
     areaWidth: Float,
     areaHeight: Float,
     onShowHint: () -> Unit,
+    onTurn: () -> Unit,
     onJudge: (FlashcardResult) -> Unit,
     onCardGone: () -> Unit
 ) {
@@ -304,7 +311,7 @@ private fun TrainingCard(
     val currentOnCardGone by rememberUpdatedState(onCardGone)
     val currentOnJudge by rememberUpdatedState(onJudge)
     val available by rememberUpdatedState(availableResults(uiState))
-    val canSwipe = uiState.isChecked && uiState.leaving == null
+    val canSwipe = uiState.canTurn
     // Result the card would get if released now, shown by the glow while dragging
     val swipeTarget = if (canSwipe) {
         resultOfSwipe(offsetX.value, offsetY.value, areaWidth * SWIPE_SIDE_THRESHOLD, downThreshold)
@@ -395,10 +402,11 @@ private fun TrainingCard(
             }
     ) {
         FlipCard(
-            flipped = uiState.isChecked,
+            flipped = uiState.showsAnswer,
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = CARD_MIN_HEIGHT),
+            onClick = onTurn.takeIf { uiState.canTurn },
             shape = MaterialTheme.shapes.large,
             axisAngle = flipTilt,
             direction = flipDirection,
@@ -417,12 +425,16 @@ private fun TrainingCard(
             }
         )
         if (uiState.isChecked) {
-            ResultBadge(
-                result = if (uiState.isExact) uiState.rightResult else FlashcardResult.WRONG,
+            Row(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .padding(12.dp)
-            )
+                    .padding(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                FlipButton(onClick = onTurn)
+                ResultBadge(result = if (uiState.isExact) uiState.rightResult else FlashcardResult.WRONG)
+            }
         }
     }
 }
@@ -744,6 +756,7 @@ private fun FlashcardTrainingPreview() {
             onShowHint = {},
             onAddTemplate = {},
             onValidate = {},
+            onTurn = {},
             onJudge = {},
             onCardGone = {},
             onEditFlashcard = { _, _ -> }

@@ -8,6 +8,10 @@ Les changements notables de chaque version. Le format suit [Keep a Changelog](ht
 
 ### Flashcards
 
+#### Ajouté
+
+- Entraînement : à la correction, toucher la carte ou son bouton la retourne pour revoir la question, puis la réponse. On peut la juger des deux côtés.
+
 #### Modifié
 
 - Entraînement : la zone de réponse montre cinq lignes au départ au lieu de trois, et continue de grandir avec le texte.
