@@ -29,12 +29,14 @@ import kotlinx.coroutines.launch
 // leaving is the result given to the card, while it leaves the screen.
 // cardKey changes with each new card, which then comes down from the top.
 // hintShown: the user looked at the hint, a right answer then counts as HINT.
+// questionShown: the question is shown again during the correction.
 // templateAdded: the answer template was added to the answer, once per card.
 data class FlashcardTrainingUiState(
     val flashcard: Flashcard? = null,
     val answer: String = "",
     val isChecked: Boolean = false,
     val isExact: Boolean = false,
+    val questionShown: Boolean = false,
     val hintShown: Boolean = false,
     val templateAdded: Boolean = false,
     val leaving: FlashcardResult? = null,
@@ -47,6 +49,12 @@ data class FlashcardTrainingUiState(
     val isLoading: Boolean = true
 ) {
     val canValidate: Boolean get() = flashcard != null && !isChecked
+
+    // During the correction, until the card is judged
+    val canTurn: Boolean get() = isChecked && leaving == null
+
+    // Side of the card: the answer once checked, unless the question is shown again
+    val showsAnswer: Boolean get() = isChecked && !questionShown
 
     // What a right answer is worth on this card: right, or right with the hint
     val rightResult: FlashcardResult get() = if (hintShown) FlashcardResult.HINT else FlashcardResult.RIGHT
@@ -142,6 +150,11 @@ class FlashcardTrainingViewModel(
         )
     }
 
+    // Shows the question again during the correction, then the answer
+    fun turnCard() {
+        _uiState.update { it.turned() }
+    }
+
     // Fixes the flashcard from its correction, then goes back to it. The answer
     // of the user is compared again: fixing the expected answer can make it exact.
     fun editFlashcard(question: String, answer: String) {
@@ -216,6 +229,10 @@ class FlashcardTrainingViewModel(
         }
     }
 }
+
+// The other side of the card, only during the correction
+internal fun FlashcardTrainingUiState.turned(): FlashcardTrainingUiState =
+    if (canTurn) copy(questionShown = !questionShown) else this
 
 // The template on its own line after the answer, or alone when nothing is written yet
 internal fun withTemplate(answer: String, template: String): String =
