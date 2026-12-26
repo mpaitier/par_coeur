@@ -11,7 +11,6 @@ import com.mpaitier.parcoeur.features.image.domain.entities.ImageError
 import com.mpaitier.parcoeur.features.image.domain.entities.ImageInput
 import com.mpaitier.parcoeur.features.image.domain.entities.ImageLimits
 import com.mpaitier.parcoeur.features.image.domain.entities.ImageOrigin
-import com.mpaitier.parcoeur.features.image.domain.usecases.countUploads
 
 private const val SEPARATOR = "\t"
 private const val EXISTING = "E"
@@ -52,17 +51,10 @@ val ImageInput.displayModel: Any
         is ImageInput.Device -> uri.toUri()
     }
 
-// Images the user will have sent once this editor is saved: the current count,
-// without the sent images removed from the element, with the new files
-fun uploadsAfterSave(uploadedCount: Int, original: List<ElementImage>, inputs: List<ImageInput>): Int {
-    val kept = inputs.filterIsInstance<ImageInput.Existing>().map { it.image }
-    val removed = countUploads(original) - countUploads(original.filter { it in kept })
-    return uploadedCount - removed + inputs.count { it is ImageInput.Device }
-}
-
 @Composable
 fun imageErrorMessage(error: ImageError): String = when (error) {
-    ImageError.QUOTA_REACHED -> stringResource(R.string.image_error_quota, ImageLimits.MAX_UPLOADS_PER_USER)
+    ImageError.WEEK_REACHED -> stringResource(R.string.image_week_reached, ImageLimits.MAX_SENT_PER_WEEK)
+    ImageError.STORAGE_FULL -> stringResource(R.string.image_storage_full, ImageLimits.MAX_STORED)
     ImageError.TOO_MANY -> stringResource(R.string.image_error_too_many, ImageLimits.MAX_PER_ELEMENT)
     ImageError.NETWORK -> stringResource(R.string.image_error_network)
     ImageError.UNREADABLE -> stringResource(R.string.image_error_unreadable)

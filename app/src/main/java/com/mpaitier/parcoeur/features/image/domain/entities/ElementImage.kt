@@ -1,7 +1,8 @@
 package com.mpaitier.parcoeur.features.image.domain.entities
 
-// Where an image comes from. Only UPLOAD counts in the limit of the user:
-// a COPY is a file duplicated from the library, a LINK is a web address.
+// Where an image comes from. An UPLOAD counts in the limit of the week, a COPY
+// (a file duplicated from the library) only in the stored images, and a LINK
+// (a web address) in neither. See ImageQuota.
 enum class ImageOrigin {
     LINK,
     UPLOAD,
@@ -25,16 +26,22 @@ sealed interface ImageInput {
 }
 
 object ImageLimits {
-    // Images sent from the device, for all the elements of a user
-    const val MAX_UPLOADS_PER_USER = 50
+    // Images sent from the device, from Monday to Sunday
+    const val MAX_SENT_PER_WEEK = 50
+
+    // Images stored for a user, sent or copied from the library
+    const val MAX_STORED = 1000
 
     // Images of one definition or of one flashcard question
     const val MAX_PER_ELEMENT = 5
 }
 
 enum class ImageError {
-    // The user already sent MAX_UPLOADS_PER_USER images
-    QUOTA_REACHED,
+    // The user already sent MAX_SENT_PER_WEEK images this week
+    WEEK_REACHED,
+
+    // MAX_STORED images are already stored for the user
+    STORAGE_FULL,
 
     // More than MAX_PER_ELEMENT images on the element
     TOO_MANY,

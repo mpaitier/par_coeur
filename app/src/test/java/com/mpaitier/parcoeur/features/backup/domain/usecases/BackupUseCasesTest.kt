@@ -17,10 +17,11 @@ import com.mpaitier.parcoeur.features.definition.data.repositories.DefinitionRep
 import com.mpaitier.parcoeur.features.flashcard.domain.entities.FlashcardResult
 import com.mpaitier.parcoeur.features.flashcard.inMemoryFlashcardRepository
 import com.mpaitier.parcoeur.features.image.FakeImageRepository
+import com.mpaitier.parcoeur.features.image.FakeImageUsageRepository
 import com.mpaitier.parcoeur.features.image.domain.entities.ElementImage
 import com.mpaitier.parcoeur.features.image.domain.entities.ImageLimits
 import com.mpaitier.parcoeur.features.image.domain.entities.ImageOrigin
-import com.mpaitier.parcoeur.features.image.domain.usecases.ObserveUploadedImageCountUseCase
+import com.mpaitier.parcoeur.features.image.domain.usecases.ObserveImageQuotaUseCase
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningLevel
 import com.mpaitier.parcoeur.features.year.data.repositories.YearRepositoryImpl
 import com.mpaitier.parcoeur.features.year.domain.entities.StudyLevel
@@ -46,6 +47,7 @@ class BackupUseCasesTest {
         val flashcards = inMemoryFlashcardRepository()
         val deadlines = DeadlineRepositoryImpl(DeadlineLocalDataSource(InMemoryListStore()))
         val images = FakeImageRepository(failingUris = failingUploads)
+        val imageUsage = FakeImageUsageRepository()
         val profile = object : ProfileRepository {
             override val profile = MutableStateFlow(Profile(username = "mathias", school = "ISEN"))
             override val needsSetup = profile.map { false }
@@ -77,7 +79,8 @@ class BackupUseCasesTest {
             flashcards = flashcards,
             deadlines = deadlines,
             images = images,
-            observeUploadedImageCount = ObserveUploadedImageCountUseCase(definitions, flashcards)
+            imageUsage = imageUsage,
+            observeImageQuota = ObserveImageQuotaUseCase(definitions, flashcards, imageUsage)
         )
     }
 
@@ -238,11 +241,10 @@ class BackupUseCasesTest {
     @Test
     fun `the images over the limit stay links`() = runTest {
         val target = Account()
-        // The account already uses all its uploads but one
+        // The account can only send one more image this week
         val chapter = target.chapters.addChapter("course", "Plein", 0)
-        repeat(ImageLimits.MAX_UPLOADS_PER_USER - 1) { index ->
-            target.definitions.addDefinition(chapter, "d$index", "", images = listOf(uploaded("$index")))
-        }
+        target.definitions.addDefinition(chapter, "Terme", "")
+        target.imageUsage.recordSent(ImageLimits.MAX_SENT_PER_WEEK - 1)
         val images = (1..3).map { uploaded("new$it") }
         val backup = AccountBackup(
             exportedAt = 0L,
@@ -264,6 +266,7 @@ class BackupUseCasesTest {
 
         assertEquals(1, summary.uploadedImages)
         assertEquals(2, summary.linkedImages)
+        assertEquals(ImageLimits.MAX_SENT_PER_WEEK, target.imageUsage.sentThisWeek.value)
     }
 
     @Test

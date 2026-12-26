@@ -45,7 +45,7 @@ fun ImageHostingInfoButton(modifier: Modifier = Modifier) {
                     modifier = Modifier.verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Text(text = stringResource(R.string.image_hosting_intro, ImageLimits.MAX_UPLOADS_PER_USER))
+                    Text(text = stringResource(R.string.image_hosting_intro, ImageLimits.MAX_SENT_PER_WEEK))
                     Text(text = stringResource(R.string.image_hosting_postimages))
                     Text(text = stringResource(R.string.image_hosting_imgbb))
                     Text(

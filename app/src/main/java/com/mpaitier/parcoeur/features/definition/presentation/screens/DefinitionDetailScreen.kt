@@ -218,7 +218,7 @@ private fun DefinitionDetailContent(
                             editedImages = it
                             saveError = null
                         },
-                        uploadedCount = uiState.uploadedImageCount,
+                        quota = uiState.imageQuota,
                         original = definition.images,
                         enabled = !isSaving
                     )

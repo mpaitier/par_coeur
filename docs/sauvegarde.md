@@ -55,4 +55,4 @@ L'import accepte le ZIP ou le JSON seul. Il ajoute tout à côté des données e
 - La progression revient : le niveau et les dates d'exercice des définitions, les révisions des flashcards.
 - Les cours reviennent non publiés. Chapitres, définitions et flashcards gardent leur visibilité, qui ne compte qu'une fois le cours republié.
 - Un élément dont le parent manque dans le fichier est ignoré.
-- Les images d'un ZIP sont envoyées à nouveau dans Firebase Storage tant que le compte n'a pas atteint ses 50 images. Au-delà, ou avec un JSON seul, une image envoyée devient un lien vers son ancienne adresse, qui marche tant que l'ancien fichier existe.
+- Les images d'un ZIP sont envoyées à nouveau dans Firebase Storage tant que le compte n'a pas atteint ses 50 images de la semaine ou ses 1 000 images stockées. Au-delà, ou avec un JSON seul, une image envoyée devient un lien vers son ancienne adresse, qui marche tant que l'ancien fichier existe.

@@ -58,7 +58,7 @@ Les trois premiers niveaux se valident d'abord avec peu de trous, puis avec beau
 
 Dans un chapitre, chaque définition montre sa progression sur une frise de couleur et la date de sa dernière révision.
 
-Une définition, comme la question d'une flashcard, peut avoir jusqu'à 5 images : un lien vers une image en ligne, ou une photo de la galerie, compressée puis envoyée sur Firebase Storage. Les photos sont limitées à 50 par compte, les liens ne comptent pas. Les images restent visibles pendant les exercices et s'ouvrent en plein écran avec un zoom.
+Une définition, comme la question d'une flashcard, peut avoir jusqu'à 5 images : un lien vers une image en ligne, ou une photo de la galerie, compressée puis envoyée sur Firebase Storage. On peut importer 50 photos par semaine (le compte repart à zéro le lundi) et en garder 1 000 par compte ; les liens ne comptent pas. Les images restent visibles pendant les exercices et s'ouvrent en plein écran avec un zoom.
 
 ### Exercice
 

@@ -22,7 +22,7 @@ Depuis la beta, toutes les données d'un utilisateur sont dans Cloud Firestore. 
 | `years` | id de l'année | niveau (`FIRST` à `FIFTH`), appellation (`DEGREE` pour L1…M2, `YEAR` pour 1re…5e année), couleur, découpage (`SEMESTER` ou `TRIMESTER`), date de création | jamais |
 | `deadlines` | id de l'échéance | `courseId`, intitulé, date, chapitres à réviser, jours de rappel | jamais |
 | `library` | `<type>-<id de l'élément>` | fiche de recherche d'un élément partagé | oui, pour tout utilisateur connecté |
-| `users` | uid de l'utilisateur | profil : nom d'utilisateur, école, promo ; version des conditions d'utilisation acceptée (`termsVersion`, `termsAcceptedAt`) | jamais |
+| `users` | uid de l'utilisateur | profil : nom d'utilisateur, école, promo ; version des conditions d'utilisation acceptée (`termsVersion`, `termsAcceptedAt`) ; images envoyées dans la semaine (`imageWeek`, `imageWeekCount`) | jamais |
 | `reports` | id aléatoire | signalement d'un élément ou d'un auteur de la librairie : cible, motif, commentaire, auteur visé, élément, date | jamais |
 | `blocks` | id aléatoire | auteur bloqué : son uid, son nom d'utilisateur au moment du blocage, date | jamais |
 | `follows` | id aléatoire | utilisateur suivi : son uid, son dernier nom d'utilisateur vu, date | jamais |
@@ -86,6 +86,15 @@ Les fiches sont tenues à jour par `LibrarySync`, qui tourne tant que l'app est 
 **Recherche d'utilisateurs.** Le filtre « Utilisateurs » passe par les mêmes mots-clés : l'app garde les fiches dont le nom d'utilisateur contient tous les mots cherchés, puis les regroupe par auteur. Un utilisateur qui ne partage rien n'a pas de fiche, donc pas de page, et n'apparaît pas. Comme pour les autres recherches, au plus 100 fiches sont lues par requête.
 
 Copier un élément de la librairie lit les documents publics d'origine (le cours, puis ses chapitres et définitions dont `visibility` vaut `PUBLIC`) et crée des copies privées, avec de nouveaux identifiants, sans progression ni échéances. Un cours copié va dans l'année et la période choisies dans la fenêtre de copie, préremplie avec une année de l'utilisateur du même niveau (même appellation d'abord) et la période de la même saison ; une année peut être créée depuis cette fenêtre. Le nom du cours, le titre du chapitre, le terme ou la question peuvent être changés dans la fenêtre de copie ; laissés vides, ils reprennent ceux de l'original. Chaque copie garde l'identifiant de son original dans `sourceId` (vide pour un élément créé par l'utilisateur). La librairie s'en sert pour afficher « déjà ajouté » et placer ces résultats après les autres ; un cours copié en entier marque aussi ses chapitres et ses définitions. Les copies faites avant l'ajout de ce champ n'ont pas de `sourceId` et restent proposées.
+
+## Limites d'images
+
+Un compte peut envoyer 50 images par semaine depuis un appareil et en garder 1 000 dans Storage (`ImageLimits`). Les images ajoutées par lien ne comptent dans aucune des deux limites.
+
+- **La semaine** est comptée dans `users/{uid}` : `imageWeek` est la date de son lundi (`2026-12-21`), `imageWeekCount` le nombre d'images envoyées depuis. Un compte enregistré pour une autre semaine vaut 0, il n'y a donc rien à remettre à zéro. Supprimer une image ne rend pas sa place. Si un envoi échoue, les images de l'élément ne sont pas comptées.
+- **Les images stockées** ne sont pas enregistrées à part : l'app compte les images envoyées et copiées dans les définitions et les flashcards de l'utilisateur. Supprimer une image libère sa place.
+
+Ces limites sont vérifiées par l'app, pas par les règles.
 
 ## Noms d'utilisateur
 
