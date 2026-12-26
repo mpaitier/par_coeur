@@ -96,6 +96,8 @@ Un compte peut envoyer 50 images par semaine depuis un appareil et en garder 1 0
 
 Ces limites sont vérifiées par l'app, pas par les règles.
 
+Les fichiers qu'aucun élément n'utilise plus (chapitre supprimé, éditeur fermé sans enregistrer) sont effacés une fois par semaine et par téléphone, 30 secondes après un lancement (`ImageCleanup`).
+
 ## Noms d'utilisateur
 
 Chaque utilisateur choisit un nom d'utilisateur unique, demandé à la dernière étape de l'inscription et modifiable dans le profil. Les comptes créés avant cette étape passent par le même écran au lancement suivant. La casse compte : « Mathias » et « mathias » sont deux noms différents. Un nom fait de 3 à 20 caractères, lettres sans accent, chiffres, `_`, `.` et `-`, ce qui en fait aussi un identifiant de document valide.

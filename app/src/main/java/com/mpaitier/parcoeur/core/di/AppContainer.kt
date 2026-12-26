@@ -80,6 +80,7 @@ import com.mpaitier.parcoeur.features.image.data.datasources.StorageImageDataSou
 import com.mpaitier.parcoeur.features.image.data.repositories.ImageRepositoryImpl
 import com.mpaitier.parcoeur.features.image.data.repositories.ImageUsageRepositoryImpl
 import com.mpaitier.parcoeur.features.image.data.sync.ImageCleanup
+import com.mpaitier.parcoeur.features.image.data.sync.ImageCleanupDatesImpl
 import com.mpaitier.parcoeur.features.image.domain.repositories.ImageRepository
 import com.mpaitier.parcoeur.features.image.domain.repositories.ImageUsageRepository
 import com.mpaitier.parcoeur.features.image.domain.usecases.CleanUpImagesUseCase
@@ -394,7 +395,8 @@ object AppContainer {
             },
             definitions = definitionRepository.getAllDefinitions(),
             flashcards = flashcardRepository.getAllFlashcards(),
-            cleanUp = CleanUpImagesUseCase(imageRepository)
+            cleanUp = CleanUpImagesUseCase(imageRepository),
+            dates = ImageCleanupDatesImpl(preferences)
         )
     }
 

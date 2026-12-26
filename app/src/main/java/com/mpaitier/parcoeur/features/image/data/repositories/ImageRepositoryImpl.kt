@@ -28,8 +28,9 @@ class ImageRepositoryImpl(private val compressor: ImageCompressor, private val d
 
     override suspend fun deleteUnused(usedPaths: Set<String>, minAgeMillis: Long) {
         storageCall {
-            dataSource.listOldFiles(minAgeMillis)
-                .filterNot { it in usedPaths }
+            // The age is asked for the unused files only
+            dataSource.listFiles()
+                .filter { it !in usedPaths && dataSource.isOlderThan(it, minAgeMillis) }
                 .forEach { dataSource.delete(it) }
         }
     }
