@@ -95,6 +95,10 @@ import kotlinx.coroutines.launch
 // heights; past the maximum, its text scrolls
 private val CARD_MIN_HEIGHT = 260.dp
 private const val CARD_MAX_SHARE = 0.7f
+
+// Lines of the empty answer field; it then grows with the text
+private const val ANSWER_MIN_LINES = 5
+
 private val TRAINING_IMAGE_HEIGHT = 96.dp
 private val HINT_BUTTON_SIZE = 32.dp
 private const val HINT_BACKGROUND_ALPHA = 0.1f
@@ -242,7 +246,7 @@ private fun FlashcardTrainingContent(
                         modifier = Modifier.fillMaxWidth(),
                         label = { Text(text = stringResource(R.string.flashcard_my_answer)) },
                         readOnly = uiState.isChecked,
-                        minLines = 3
+                        minLines = ANSWER_MIN_LINES
                     )
                     if (flashcard.answerTemplate.isNotBlank()) {
                         TemplateSwitch(

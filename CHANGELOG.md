@@ -6,6 +6,12 @@ Les changements notables de chaque version. Le format suit [Keep a Changelog](ht
 
 ## [Non publié]
 
+### Flashcards
+
+#### Modifié
+
+- Entraînement : la zone de réponse montre cinq lignes au départ au lieu de trois, et continue de grandir avec le texte.
+
 ## [0.5.0-beta.2] - 2026-12-18
 
 Flashcards avancées, onglet Nouveautés dans les paramètres et app plus claire hors ligne.
