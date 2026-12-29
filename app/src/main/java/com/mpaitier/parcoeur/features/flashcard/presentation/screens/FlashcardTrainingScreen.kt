@@ -34,27 +34,28 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
@@ -62,8 +63,13 @@ import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -76,16 +82,18 @@ import com.mpaitier.parcoeur.features.flashcard.domain.entities.FlashcardResult
 import com.mpaitier.parcoeur.features.flashcard.presentation.components.FlipButton
 import com.mpaitier.parcoeur.features.flashcard.presentation.components.FlipCard
 import com.mpaitier.parcoeur.features.flashcard.presentation.components.ResultBadge
+import com.mpaitier.parcoeur.features.flashcard.presentation.components.RoundProgressBar
 import com.mpaitier.parcoeur.features.flashcard.presentation.components.resultColor
+import com.mpaitier.parcoeur.features.flashcard.presentation.components.resultLabel
 import com.mpaitier.parcoeur.features.flashcard.presentation.viewmodels.FlashcardOutcome
 import com.mpaitier.parcoeur.features.flashcard.presentation.viewmodels.FlashcardTrainingUiState
 import com.mpaitier.parcoeur.features.flashcard.presentation.viewmodels.FlashcardTrainingViewModel
+import com.mpaitier.parcoeur.features.flashcard.presentation.viewmodels.RoundStep
 import com.mpaitier.parcoeur.features.image.domain.entities.ElementImage
 import com.mpaitier.parcoeur.features.image.presentation.components.ImageGallery
 import com.mpaitier.parcoeur.features.network.presentation.components.OfflineResultsNote
 import com.mpaitier.parcoeur.shared.components.EmptyState
 import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
-import com.mpaitier.parcoeur.shared.components.TwoFieldsDialog
 import com.mpaitier.parcoeur.shared.components.markdown.MarkdownText
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -104,6 +112,10 @@ private val TRAINING_IMAGE_HEIGHT = 96.dp
 private val HINT_BUTTON_SIZE = 32.dp
 private const val HINT_BACKGROUND_ALPHA = 0.1f
 private val CARD_CORNER = 16.dp
+private val GIVEN_BORDER = 3.dp
+private val PREVIOUS_BORDER = 3.dp
+private val LAST_TIME_BADGE = 18.dp
+private const val HALF_TURN = 180f
 private const val EXIT_DURATION_MS = 350
 private const val EXIT_DISTANCE = 1.2f
 private const val ARRIVAL_DAMPING = 0.75f
@@ -127,6 +139,7 @@ private val GLOW_SPREAD = 20.dp
 @Composable
 fun FlashcardTrainingScreen(
     onBack: () -> Unit,
+    onEdit: (chapterId: String, flashcardId: String) -> Unit,
     viewModel: FlashcardTrainingViewModel = viewModel(factory = FlashcardTrainingViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -137,6 +150,7 @@ fun FlashcardTrainingScreen(
             outcomes = uiState.outcomes,
             offline = !isOnline,
             onRetryMissed = viewModel::retryMissed,
+            onGoBack = viewModel::goBack,
             onFinish = onBack
         )
     } else {
@@ -150,7 +164,9 @@ fun FlashcardTrainingScreen(
             onTurn = viewModel::turnCard,
             onJudge = viewModel::judge,
             onCardGone = viewModel::next,
-            onEditFlashcard = viewModel::editFlashcard
+            onPrevious = viewModel::goBack,
+            onNext = viewModel::goForward,
+            onEdit = onEdit
         )
     }
 }
@@ -163,7 +179,11 @@ fun FlashcardTrainingScreen(
 // the hint (a right answer is then blue, "with the hint"), and a switch adds the
 // answer template at the end of the answer, for good. During the correction, a
 // touch on the card or its button shows the question again, then the answer; the
-// card is judged from either side.
+// card is judged from either side. The arrows above the card go back to the cards
+// already judged, shown as they were left, to read them again or change their
+// verdict; a bar over them has one piece per card, in the color of its result, or
+// of its last one, lighter, while it is still to do. The question side says the last
+// result too, with a line of its color around the card.
 @Composable
 private fun FlashcardTrainingContent(
     uiState: FlashcardTrainingUiState,
@@ -175,11 +195,12 @@ private fun FlashcardTrainingContent(
     onTurn: () -> Unit,
     onJudge: (FlashcardResult) -> Unit,
     onCardGone: () -> Unit,
-    onEditFlashcard: (question: String, answer: String) -> Unit
+    onPrevious: () -> Unit,
+    onNext: () -> Unit,
+    onEdit: (chapterId: String, flashcardId: String) -> Unit
 ) {
     val flashcard = uiState.flashcard
     val focusManager = LocalFocusManager.current
-    var isEditing by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -187,9 +208,9 @@ private fun FlashcardTrainingContent(
                 title = stringResource(R.string.flashcard_training_title),
                 onBack = onBack,
                 actions = {
-                    // During the correction: fix the flashcard if it holds a mistake
+                    // During the correction: open the editor to fix a mistake or add an image
                     if (flashcard != null && uiState.isChecked && uiState.leaving == null) {
-                        IconButton(onClick = { isEditing = true }) {
+                        IconButton(onClick = { onEdit(flashcard.chapterId, flashcard.id) }) {
                             Icon(
                                 painter = painterResource(R.drawable.ic_edit),
                                 contentDescription = stringResource(R.string.flashcard_edit)
@@ -223,15 +244,10 @@ private fun FlashcardTrainingContent(
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     if (uiState.total > 1) {
-                        Text(
-                            text = stringResource(
-                                R.string.flashcard_training_position,
-                                uiState.position,
-                                uiState.total
-                            ),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            RoundProgressBar(steps = uiState.steps, current = uiState.position - 1)
+                            RoundArrows(uiState = uiState, onPrevious = onPrevious, onNext = onNext)
+                        }
                     }
                     // A new composition per card: it starts on its question side
                     key(uiState.cardKey) {
@@ -273,22 +289,50 @@ private fun FlashcardTrainingContent(
             }
         }
     }
+}
 
-    if (isEditing && flashcard != null) {
-        TwoFieldsDialog(
-            title = stringResource(R.string.flashcard_edit),
-            firstLabel = stringResource(R.string.flashcard_question),
-            initialFirst = flashcard.question,
-            firstIsMarkdown = true,
-            secondLabel = stringResource(R.string.flashcard_answer),
-            initialSecond = flashcard.answer,
-            secondIsMarkdown = true,
-            onConfirm = { question, answer ->
-                isEditing = false
-                onEditFlashcard(question, answer)
-            },
-            onDismiss = { isEditing = false }
-        )
+// The position of the card in the round and the cards left, between the arrows to
+// the cards already judged
+@Composable
+private fun RoundArrows(uiState: FlashcardTrainingUiState, onPrevious: () -> Unit, onNext: () -> Unit) {
+    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        OutlinedIconButton(onClick = onPrevious, enabled = uiState.canGoBack) {
+            Icon(
+                painter = painterResource(R.drawable.ic_arrow_back),
+                contentDescription = stringResource(R.string.flashcard_training_previous)
+            )
+        }
+        Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                text = stringResource(R.string.flashcard_training_position, uiState.position, uiState.total),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                text = if (uiState.remaining == 0) {
+                    stringResource(R.string.flashcard_training_all_done)
+                } else {
+                    pluralStringResource(
+                        R.plurals.flashcard_training_remaining,
+                        uiState.remaining,
+                        uiState.remaining
+                    )
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center
+            )
+        }
+        val isLast = uiState.position == uiState.total
+        OutlinedIconButton(onClick = onNext, enabled = uiState.canGoForward) {
+            Icon(
+                painter = painterResource(R.drawable.ic_arrow_back),
+                contentDescription = stringResource(
+                    if (isLast) R.string.exercise_recap_title else R.string.flashcard_training_next
+                ),
+                modifier = Modifier.rotate(HALF_TURN)
+            )
+        }
     }
 }
 
@@ -322,12 +366,11 @@ private fun TrainingCard(
     // Each card turns around its own random axis, from a random side
     val flipTilt = remember { Random.nextInt(-MAX_FLIP_TILT, MAX_FLIP_TILT + 1).toFloat() }
     val flipDirection = remember { if (Random.nextBoolean()) 1f else -1f }
-    // Green (blue with the hint) for an exact answer, red for anything else, or the color of the swipe
-    val glowColor = when {
-        swipeTarget != null -> resultColor(shownResult(swipeTarget, uiState))
-        uiState.isExact -> resultColor(uiState.rightResult)
-        else -> resultColor(FlashcardResult.WRONG)
-    }
+    // The verdict once given, else green (blue with the hint) for an exact answer and
+    // red for anything else
+    val cardResult = uiState.result ?: if (uiState.isExact) uiState.rightResult else FlashcardResult.WRONG
+    val glowColor = resultColor(if (swipeTarget != null) shownResult(swipeTarget, uiState) else cardResult)
+    val previousColor = uiState.previousResult?.let { resultColor(it) }
     val glow by animateFloatAsState(targetValue = if (uiState.isChecked) 1f else 0f, label = "glow")
 
     LaunchedEffect(Unit) {
@@ -385,6 +428,17 @@ private fun TrainingCard(
             .offset { IntOffset(offsetX.value.roundToInt(), offsetY.value.roundToInt()) }
             .graphicsLayer { rotationZ = offsetX.value / areaWidth * MAX_DRAG_ROTATION }
             .drawBehind {
+                // Fades away as the card is checked
+                if (previousColor != null && glow < 1f) {
+                    val width = PREVIOUS_BORDER.toPx()
+                    drawRoundRect(
+                        color = previousColor.copy(alpha = 1f - glow),
+                        topLeft = Offset(-width / 2, -width / 2),
+                        size = Size(size.width + width, size.height + width),
+                        cornerRadius = CornerRadius(CARD_CORNER.toPx() + width / 2),
+                        style = Stroke(width = width)
+                    )
+                }
                 if (glow > 0f) {
                     val spread = GLOW_SPREAD.toPx()
                     val corner = CARD_CORNER.toPx()
@@ -416,6 +470,7 @@ private fun TrainingCard(
                     label = stringResource(R.string.flashcard_question),
                     text = flashcard.question,
                     images = flashcard.images,
+                    previousResult = uiState.previousResult,
                     hint = flashcard.hint.takeIf { uiState.hintShown },
                     onShowHint = onShowHint.takeIf { uiState.canShowHint }
                 )
@@ -433,7 +488,7 @@ private fun TrainingCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 FlipButton(onClick = onTurn)
-                ResultBadge(result = if (uiState.isExact) uiState.rightResult else FlashcardResult.WRONG)
+                ResultBadge(result = cardResult)
             }
         }
     }
@@ -485,12 +540,14 @@ private fun Modifier.swipeToJudge(enabled: Boolean, onDrag: (Offset) -> Unit, on
     }
 
 // One side of the card. hint is shown under the text once asked for; onShowHint,
-// when given, puts the (i) button next to the label.
+// when given, puts the (i) button next to the label. previousResult is the last
+// result of the card before the round, over its text.
 @Composable
 private fun CardText(
     label: String,
     text: String,
     images: List<ElementImage> = emptyList(),
+    previousResult: FlashcardResult? = null,
     hint: String? = null,
     onShowHint: (() -> Unit)? = null
 ) {
@@ -518,9 +575,26 @@ private fun CardText(
                 }
             }
         }
+        if (previousResult != null) LastTime(result = previousResult)
         MarkdownText(markdown = text, style = MaterialTheme.typography.titleLarge)
         if (hint != null) HintBox(hint = hint)
         ImageGallery(images = images, height = TRAINING_IMAGE_HEIGHT)
+    }
+}
+
+// What the card got the last time, before the round. The badge repeats the text.
+@Composable
+private fun LastTime(result: FlashcardResult) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        ResultBadge(result = result, modifier = Modifier.clearAndSetSemantics {}, size = LAST_TIME_BADGE)
+        Text(
+            text = stringResource(R.string.flashcard_last_time, resultLabel(result).lowercase()),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 
@@ -584,9 +658,21 @@ private fun TrainingActions(
         return
     }
     val shown = availableResults(uiState)
+    // The verdict given before, on a card opened again
+    val given = uiState.result.takeIf { uiState.leaving == null }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (shown.size > 1) {
+        if (given != null) {
+            Text(
+                text = stringResource(
+                    if (shown.size > 1) R.string.flashcard_verdict_change else R.string.flashcard_verdict,
+                    resultLabel(given)
+                ),
+                style = MaterialTheme.typography.titleSmall
+            )
+        } else if (shown.size > 1) {
             Text(text = stringResource(R.string.flashcard_judge_question), style = MaterialTheme.typography.titleSmall)
+        }
+        if (shown.size > 1) {
             Text(
                 text = stringResource(R.string.flashcard_swipe_hint),
                 style = MaterialTheme.typography.bodySmall,
@@ -601,6 +687,7 @@ private fun TrainingActions(
                         result = result,
                         label = judgeLabel(result),
                         enabled = uiState.leaving == null,
+                        isGiven = result == given,
                         onJudge = onJudge,
                         modifier = Modifier.weight(1f)
                     )
@@ -634,19 +721,26 @@ private fun judgeLabel(result: FlashcardResult): Int = when (result) {
     FlashcardResult.RIGHT -> R.string.flashcard_judge_right
 }
 
-// A button in the color of its result, its symbol above the label
+// A button in the color of its result, its symbol above the label. isGiven: this
+// verdict was already given to the card, its border is thicker.
 @Composable
 private fun JudgeButton(
     result: FlashcardResult,
     @StringRes label: Int,
     enabled: Boolean,
+    isGiven: Boolean,
     onJudge: (FlashcardResult) -> Unit,
     modifier: Modifier = Modifier
 ) {
     OutlinedButton(
         onClick = { onJudge(result) },
         enabled = enabled,
-        modifier = modifier,
+        modifier = modifier.semantics { if (isGiven) selected = true },
+        border = if (isGiven) {
+            BorderStroke(GIVEN_BORDER, resultColor(result))
+        } else {
+            ButtonDefaults.outlinedButtonBorder(enabled)
+        },
         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = resultColor(result))
     ) {
@@ -657,13 +751,14 @@ private fun JudgeButton(
     }
 }
 
-// End of the round: how many of each result, every card with its result, and
-// another round with the missed cards if there are any
+// End of the round: how many of each result, every card with its result, the way
+// back to the last card, and another round with the missed cards if there are any
 @Composable
 private fun TrainingRecap(
     outcomes: List<FlashcardOutcome>,
     offline: Boolean,
     onRetryMissed: () -> Unit,
+    onGoBack: () -> Unit,
     onFinish: () -> Unit
 ) {
     val missed = outcomes.count { it.missed }
@@ -723,6 +818,9 @@ private fun TrainingRecap(
                             Text(text = stringResource(R.string.flashcard_retry_missed, missed))
                         }
                     }
+                    TextButton(onClick = onGoBack, modifier = Modifier.fillMaxWidth()) {
+                        Text(text = stringResource(R.string.flashcard_training_back_to_last))
+                    }
                     Button(onClick = onFinish, modifier = Modifier.fillMaxWidth()) {
                         Text(text = stringResource(R.string.exercise_finish))
                     }
@@ -749,6 +847,7 @@ private fun FlashcardTrainingPreview() {
                 isExact = true,
                 position = 2,
                 total = 5,
+                steps = List(5) { index -> RoundStep(result = FlashcardResult.WRONG.takeIf { index == 0 }) },
                 isLoading = false
             ),
             onBack = {},
@@ -759,7 +858,9 @@ private fun FlashcardTrainingPreview() {
             onTurn = {},
             onJudge = {},
             onCardGone = {},
-            onEditFlashcard = { _, _ -> }
+            onPrevious = {},
+            onNext = {},
+            onEdit = { _, _ -> }
         )
     }
 }
@@ -776,6 +877,7 @@ private fun TrainingRecapPreview() {
             ),
             offline = true,
             onRetryMissed = {},
+            onGoBack = {},
             onFinish = {}
         )
     }

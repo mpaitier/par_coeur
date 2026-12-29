@@ -301,7 +301,13 @@ private fun AppNavGraph(signedIn: Boolean, needsTermsAcceptance: Boolean?, needs
             composable<Route.FlashcardTraining> { backStackEntry ->
                 val flashcardId = backStackEntry.toRoute<Route.FlashcardTraining>().flashcardId
                 CourseThemed(CourseColorSource.Flashcard(flashcardId)) {
-                    FlashcardTrainingScreen(onBack = { navController.navigateUp() })
+                    FlashcardTrainingScreen(
+                        onBack = { navController.navigateUp() },
+                        // Back from the editor, the round goes on from the same card
+                        onEdit = { chapterId, editedId ->
+                            navController.navigate(Route.FlashcardEditor(chapterId = chapterId, flashcardId = editedId))
+                        }
+                    )
                 }
             }
 

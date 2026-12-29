@@ -62,7 +62,7 @@ Une définition, comme la question d'une flashcard, peut avoir jusqu'à 5 images
 
 ### Exercice
 
-Depuis un cours ou un chapitre, le bouton Exercice lance une révision sur les chapitres choisis, en textes à trous ou en flashcards. Pour les textes à trous, deux curseurs gardent seulement une plage de niveaux, par exemple les définitions pas encore commencées ou celles qui bloquent au niveau 2. Pour les flashcards, on garde les cartes selon leur dernier résultat. On tire ensuite un élément au hasard ou toute la sélection dans le désordre, avec un récapitulatif des réussites à la fin de la série.
+Depuis un cours ou un chapitre, le bouton Exercice lance une révision sur les chapitres choisis, en textes à trous ou en flashcards. Pour les textes à trous, deux curseurs gardent seulement une plage de niveaux, par exemple les définitions pas encore commencées ou celles qui bloquent au niveau 2. Pour les flashcards, on garde les cartes selon leur dernier résultat. On tire ensuite un élément au hasard ou toute la sélection dans le désordre, avec un récapitulatif des réussites à la fin de la série. Pendant une série de flashcards, une barre colorée montre les cartes faites et celles qui restent, chaque question rappelle son dernier résultat, et deux flèches permettent de revenir sur une carte pour changer son verdict.
 
 ### Échéances et calendrier
 

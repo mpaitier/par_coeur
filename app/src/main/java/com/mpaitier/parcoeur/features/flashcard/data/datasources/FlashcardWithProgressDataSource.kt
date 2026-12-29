@@ -71,6 +71,19 @@ class FlashcardWithProgressDataSource(
         }
     }
 
+    override suspend fun updateLastReview(id: String, result: String) {
+        progress.update { list ->
+            list.map { item ->
+                val last = item.reviews.lastOrNull()
+                if (item.flashcardId == id && last != null) {
+                    item.copy(reviews = item.reviews.dropLast(1) + last.copy(result = result))
+                } else {
+                    item
+                }
+            }
+        }
+    }
+
     override suspend fun delete(id: String) {
         texts.update { list -> list.filterNot { it.id == id } }
         progress.update { list -> list.filterNot { it.flashcardId == id } }

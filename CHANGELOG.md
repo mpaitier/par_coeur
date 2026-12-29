@@ -11,6 +11,10 @@ Les changements notables de chaque version. Le format suit [Keep a Changelog](ht
 #### Ajouté
 
 - Entraînement : à la correction, toucher la carte ou son bouton la retourne pour revoir la question, puis la réponse. On peut la juger des deux côtés.
+- Entraînement : une barre montre l'avancement de la série, avec un segment par carte de la couleur du résultat et le nombre de cartes qui restent.
+- Entraînement : deux flèches rouvrent les cartes déjà jugées, avec la réponse écrite. On peut y changer son verdict, qui remplace le premier dans l'historique. Le récapitulatif permet de revenir à la dernière carte.
+- Entraînement : en relançant une série, chaque question rappelle son dernier résultat, par la couleur de son contour, une mention au-dessus du texte et une teinte claire dans la barre.
+- Entraînement : à la correction, le crayon ouvre l'éditeur complet de la flashcard. On peut donc ajouter une image à la question sans quitter la série.
 
 #### Modifié
 

@@ -81,6 +81,10 @@ class FlashcardRepositoryImpl(
         dataSource.addReview(id, FlashcardReview(result, reviewedAt).toModel())
     }
 
+    override suspend fun correctLastReview(id: String, result: FlashcardResult) {
+        dataSource.updateLastReview(id = id, result = result.name)
+    }
+
     override suspend fun deleteFlashcard(id: String) {
         dataSource.delete(id)
     }
