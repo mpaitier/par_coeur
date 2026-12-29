@@ -44,5 +44,9 @@ interface FlashcardRepository {
     // Adds a review at the end of the history
     suspend fun recordReview(id: String, result: FlashcardResult, reviewedAt: Long)
 
+    // Changes the result of the last review and keeps its date. Nothing happens
+    // without a review.
+    suspend fun correctLastReview(id: String, result: FlashcardResult)
+
     suspend fun deleteFlashcard(id: String)
 }

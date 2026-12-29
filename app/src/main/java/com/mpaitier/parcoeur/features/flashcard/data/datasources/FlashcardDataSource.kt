@@ -25,5 +25,8 @@ interface FlashcardDataSource {
 
     suspend fun addReview(id: String, review: FlashcardReviewModel)
 
+    // Changes the result of the last review, if there is one
+    suspend fun updateLastReview(id: String, result: String)
+
     suspend fun delete(id: String)
 }

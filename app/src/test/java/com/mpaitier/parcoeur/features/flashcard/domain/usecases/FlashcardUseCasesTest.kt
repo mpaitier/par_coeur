@@ -15,6 +15,7 @@ import com.mpaitier.parcoeur.features.deadline.data.repositories.DeadlineReposit
 import com.mpaitier.parcoeur.features.definition.data.datasources.DefinitionLocalDataSource
 import com.mpaitier.parcoeur.features.definition.data.repositories.DefinitionRepositoryImpl
 import com.mpaitier.parcoeur.features.flashcard.domain.entities.FlashcardResult
+import com.mpaitier.parcoeur.features.flashcard.domain.entities.FlashcardReview
 import com.mpaitier.parcoeur.features.flashcard.domain.entities.FlashcardStatus
 import com.mpaitier.parcoeur.features.flashcard.inMemoryFlashcardRepository
 import kotlinx.coroutines.flow.first
@@ -196,6 +197,30 @@ class FlashcardUseCasesTest {
         )
 
         assertTrue(flashcard(addFlashcard(chapterId, "Question", "Réponse")).isShared)
+    }
+
+    @Test
+    fun `a corrected review keeps its date and the reviews before it`() = runTest {
+        val correctReview = CorrectReviewUseCase(repository)
+        val id = addFlashcard("chapter", "Question", "Réponse")
+        val otherId = addFlashcard("chapter", "Autre question", "Réponse")
+        // Nothing to correct yet
+        correctReview(id, FlashcardResult.RIGHT)
+        assertEquals(emptyList<FlashcardReview>(), flashcard(id).reviews)
+
+        now = 2_000L
+        reviewFlashcard(id, FlashcardResult.WRONG)
+        reviewFlashcard(otherId, FlashcardResult.WRONG)
+        now = 3_000L
+        reviewFlashcard(id, FlashcardResult.WRONG)
+        now = 4_000L
+        correctReview(id, FlashcardResult.ALMOST)
+
+        assertEquals(
+            listOf(FlashcardReview(FlashcardResult.WRONG, 2_000L), FlashcardReview(FlashcardResult.ALMOST, 3_000L)),
+            flashcard(id).reviews
+        )
+        assertEquals(FlashcardStatus.WRONG, flashcard(otherId).status)
     }
 
     private companion object {

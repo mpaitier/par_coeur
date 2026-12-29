@@ -12,7 +12,8 @@ import com.mpaitier.parcoeur.core.di.AppContainer
 import com.mpaitier.parcoeur.features.flashcard.domain.entities.Flashcard
 import com.mpaitier.parcoeur.features.flashcard.domain.entities.FlashcardResult
 import com.mpaitier.parcoeur.features.flashcard.domain.usecases.CheckFlashcardAnswerUseCase
-import com.mpaitier.parcoeur.features.flashcard.domain.usecases.GetFlashcardUseCase
+import com.mpaitier.parcoeur.features.flashcard.domain.usecases.CorrectReviewUseCase
+import com.mpaitier.parcoeur.features.flashcard.domain.usecases.GetFlashcardsByIdUseCase
 import com.mpaitier.parcoeur.features.flashcard.domain.usecases.ReviewFlashcardUseCase
 import com.mpaitier.parcoeur.features.flashcard.domain.usecases.UpdateFlashcardUseCase
 import com.mpaitier.parcoeur.features.network.domain.usecases.ObserveNetworkUseCase
@@ -20,7 +21,6 @@ import com.mpaitier.parcoeur.navigation.Route
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -31,6 +31,7 @@ import kotlinx.coroutines.launch
 // hintShown: the user looked at the hint, a right answer then counts as HINT.
 // questionShown: the question is shown again during the correction.
 // templateAdded: the answer template was added to the answer, once per card.
+// steps are the cards of the round with their results, in its order.
 data class FlashcardTrainingUiState(
     val flashcard: Flashcard? = null,
     val answer: String = "",
@@ -43,11 +44,19 @@ data class FlashcardTrainingUiState(
     val cardKey: Int = 0,
     val position: Int = 1,
     val total: Int = 1,
+    val steps: List<RoundStep> = emptyList(),
     // Results of the round so far, in its order, and whether the recap is shown
     val outcomes: List<FlashcardOutcome> = emptyList(),
     val showRecap: Boolean = false,
     val isLoading: Boolean = true
 ) {
+    // The verdict already given to this card in the round, which can be changed
+    val result: FlashcardResult? get() = steps.getOrNull(position - 1)?.result
+
+    // The cards already judged can be opened again, then left without judging them
+    val canGoBack: Boolean get() = position > 1 && leaving == null
+    val canGoForward: Boolean get() = result != null && leaving == null
+
     val canValidate: Boolean get() = flashcard != null && !isChecked
 
     // During the correction, until the card is judged
@@ -64,15 +73,12 @@ data class FlashcardTrainingUiState(
     val canAddTemplate: Boolean get() = flashcard?.answerTemplate?.isNotBlank() == true && !isChecked && !templateAdded
 }
 
-data class FlashcardOutcome(val flashcardId: String, val question: String, val result: FlashcardResult) {
-    val missed: Boolean get() = result == FlashcardResult.WRONG
-}
-
 class FlashcardTrainingViewModel(
     private val savedStateHandle: SavedStateHandle,
-    private val getFlashcardUseCase: GetFlashcardUseCase,
+    private val getFlashcardsByIdUseCase: GetFlashcardsByIdUseCase,
     private val checkFlashcardAnswerUseCase: CheckFlashcardAnswerUseCase,
     private val reviewFlashcardUseCase: ReviewFlashcardUseCase,
+    private val correctReviewUseCase: CorrectReviewUseCase,
     private val updateFlashcardUseCase: UpdateFlashcardUseCase,
     observeNetworkUseCase: ObserveNetworkUseCase
 ) : ViewModel() {
@@ -96,25 +102,77 @@ class FlashcardTrainingViewModel(
     private val _uiState = MutableStateFlow(FlashcardTrainingUiState())
     val uiState: StateFlow<FlashcardTrainingUiState> = _uiState.asStateFlow()
 
-    init {
-        load()
-    }
+    // Empty until the first flashcards are received
+    private var flashcards: Map<String, Flashcard> = emptyMap()
 
-    private fun load() {
-        val ids = flashcardIds
+    // What was done on the cards of the round, by index: they can be opened again
+    private val cards = mutableMapOf<Int, TrainedCard>()
+    private val judged = mutableMapOf<Int, FlashcardResult>()
+    private var doneBefore = index
+
+    init {
         viewModelScope.launch {
-            val flashcard = getFlashcardUseCase(ids[index]).first()
-            _uiState.update {
-                FlashcardTrainingUiState(
-                    flashcard = flashcard,
-                    cardKey = it.cardKey + 1,
-                    position = index + 1,
-                    total = ids.size,
-                    outcomes = it.outcomes,
-                    isLoading = false
-                )
+            getFlashcardsByIdUseCase().collect { byId ->
+                flashcards = byId
+                if (_uiState.value.flashcard == null) showCard() else refresh()
             }
         }
+    }
+
+    private fun steps(): List<RoundStep> = roundSteps(
+        lastResults = flashcardIds.map { id -> flashcards[id]?.reviews?.lastOrNull()?.result },
+        judged = judged,
+        doneBefore = doneBefore
+    )
+
+    // Shows the card of the current index, as it was left if it was already opened
+    private fun showCard() {
+        val ids = flashcardIds
+        val flashcard = flashcards[ids[index]]
+        val card = cards[index] ?: TrainedCard()
+        _uiState.update {
+            FlashcardTrainingUiState(
+                flashcard = flashcard,
+                answer = card.answer,
+                isChecked = card.isChecked,
+                isExact = card.isChecked && flashcard != null && isExact(flashcard, card.answer),
+                questionShown = card.questionShown,
+                hintShown = card.hintShown,
+                templateAdded = card.templateAdded,
+                cardKey = it.cardKey + 1,
+                position = index + 1,
+                total = ids.size,
+                steps = steps(),
+                outcomes = it.outcomes,
+                isLoading = false
+            )
+        }
+    }
+
+    // The flashcards changed, a result just saved for example: same card, same answer
+    private fun refresh() {
+        _uiState.update {
+            val flashcard = flashcards[it.flashcard?.id]
+            it.copy(
+                flashcard = flashcard,
+                isExact = it.isChecked && flashcard != null && isExact(flashcard, it.answer),
+                steps = steps()
+            )
+        }
+    }
+
+    private fun isExact(flashcard: Flashcard, answer: String): Boolean =
+        checkFlashcardAnswerUseCase(expected = flashcard.answer, given = answer)
+
+    private fun keepCard() {
+        val state = _uiState.value
+        cards[index] = TrainedCard(
+            answer = state.answer,
+            isChecked = state.isChecked,
+            questionShown = state.questionShown,
+            hintShown = state.hintShown,
+            templateAdded = state.templateAdded
+        )
     }
 
     fun setAnswer(text: String) {
@@ -144,10 +202,7 @@ class FlashcardTrainingViewModel(
         val state = _uiState.value
         val flashcard = state.flashcard ?: return
         if (!state.canValidate) return
-        _uiState.value = state.copy(
-            isChecked = true,
-            isExact = checkFlashcardAnswerUseCase(expected = flashcard.answer, given = state.answer)
-        )
+        _uiState.value = state.copy(isChecked = true, isExact = isExact(flashcard, state.answer))
     }
 
     // Shows the question again during the correction, then the answer
@@ -161,43 +216,64 @@ class FlashcardTrainingViewModel(
         val state = _uiState.value
         val flashcard = state.flashcard ?: return
         if (!state.isChecked || state.leaving != null) return
-        viewModelScope.launch {
-            updateFlashcardUseCase(flashcard.id, question, answer)
-            val updated = getFlashcardUseCase(flashcard.id).first() ?: return@launch
-            _uiState.update {
-                if (it.flashcard?.id != updated.id || it.leaving != null) {
-                    it
-                } else {
-                    it.copy(
-                        flashcard = updated,
-                        isExact = checkFlashcardAnswerUseCase(expected = updated.answer, given = it.answer)
-                    )
-                }
-            }
-        }
+        // The card is refreshed once the flashcard is saved
+        viewModelScope.launch { updateFlashcardUseCase(flashcard.id, question, answer) }
     }
 
     // Saves the result right away, then lets the card leave the screen. A right
-    // answer found with the hint is saved as HINT.
+    // answer found with the hint is saved as HINT. On a card already judged in the
+    // round, the new verdict replaces the first one.
     fun judge(result: FlashcardResult) {
         val state = _uiState.value
         val flashcard = state.flashcard ?: return
         if (!state.isChecked || state.leaving != null) return
         val saved = if (result == FlashcardResult.RIGHT) state.rightResult else result
-        viewModelScope.launch { reviewFlashcardUseCase(flashcard.id, saved) }
-        val outcome = FlashcardOutcome(flashcard.id, flashcard.question, saved)
-        _uiState.value = state.copy(leaving = saved, outcomes = state.outcomes + outcome)
+        val given = state.result
+        judged[index] = saved
+        val outcome = FlashcardOutcome(flashcard.id, flashcard.question, saved, position = index)
+        _uiState.value = state.copy(
+            leaving = saved,
+            steps = steps(),
+            outcomes = state.outcomes.withOutcome(outcome)
+        )
+        viewModelScope.launch {
+            if (given == null) {
+                reviewFlashcardUseCase(flashcard.id, saved)
+            } else if (given != saved) {
+                correctReviewUseCase(flashcard.id, saved)
+            }
+        }
     }
 
     // Called once the card has left: the next one, or the recap at the end
     fun next() {
-        if (_uiState.value.leaving == null) return
+        if (_uiState.value.leaving != null) advance()
+    }
+
+    private fun advance() {
+        keepCard()
         if (index < flashcardIds.lastIndex) {
             index += 1
-            load()
+            showCard()
         } else {
             _uiState.update { it.copy(showRecap = true) }
         }
+    }
+
+    // Opens the card before, as it was left; from the recap, the last card
+    fun goBack() {
+        val state = _uiState.value
+        if (!state.showRecap) {
+            if (!state.canGoBack) return
+            keepCard()
+            index -= 1
+        }
+        showCard()
+    }
+
+    // From a card already judged, without judging it again
+    fun goForward() {
+        if (_uiState.value.canGoForward) advance()
     }
 
     // A new round with the missed cards only, in a new random order
@@ -206,8 +282,11 @@ class FlashcardTrainingViewModel(
         if (missed.isEmpty()) return
         flashcardIds = missed.shuffled()
         index = 0
-        _uiState.update { it.copy(outcomes = emptyList(), showRecap = false) }
-        load()
+        cards.clear()
+        judged.clear()
+        doneBefore = 0
+        _uiState.update { it.copy(outcomes = emptyList()) }
+        showCard()
     }
 
     companion object {
@@ -219,9 +298,10 @@ class FlashcardTrainingViewModel(
                 val repository = AppContainer.flashcardRepository
                 FlashcardTrainingViewModel(
                     savedStateHandle = createSavedStateHandle(),
-                    getFlashcardUseCase = GetFlashcardUseCase(repository),
+                    getFlashcardsByIdUseCase = GetFlashcardsByIdUseCase(repository),
                     checkFlashcardAnswerUseCase = CheckFlashcardAnswerUseCase(),
                     reviewFlashcardUseCase = ReviewFlashcardUseCase(repository),
+                    correctReviewUseCase = CorrectReviewUseCase(repository),
                     updateFlashcardUseCase = UpdateFlashcardUseCase(repository),
                     observeNetworkUseCase = AppContainer.observeNetworkUseCase()
                 )
