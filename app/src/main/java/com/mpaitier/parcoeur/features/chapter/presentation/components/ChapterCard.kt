@@ -19,6 +19,7 @@ import com.mpaitier.parcoeur.features.chapter.domain.entities.Chapter
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningProgress
 import com.mpaitier.parcoeur.features.learning.domain.entities.ReviewStats
 import com.mpaitier.parcoeur.features.learning.presentation.components.LearnedLines
+import com.mpaitier.parcoeur.features.learning.presentation.components.LearnedTitle
 import com.mpaitier.parcoeur.features.learning.presentation.components.groupReviewLabel
 import com.mpaitier.parcoeur.shared.components.IconLine
 import com.mpaitier.parcoeur.shared.components.ItemAction
@@ -30,7 +31,8 @@ private val HIGHLIGHT_BORDER_WIDTH = 2.dp
 
 // number is shown before the title when the course numbers its chapters.
 // highlighted draws a thick border: the chapter is to revise for the deadline shown.
-// The learned definitions and flashcards have the icons of the course card, a
+// A badge follows the title once everything is learned. The learned definitions
+// and flashcards have the icons of the course card, a
 // line only when there are some. The teachers show only when there are
 // several: the list is already grouped by teacher, one name alone would only
 // repeat its group.
@@ -59,10 +61,7 @@ fun ChapterCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    text = chapterTitle(chapter, number),
-                    style = MaterialTheme.typography.titleMedium
-                )
+                LearnedTitle(title = chapterTitle(chapter, number), isLearned = stats.mastery.isAllLearned)
                 LearnedLines(progress = progress, stats = stats)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(

@@ -30,6 +30,7 @@ import com.mpaitier.parcoeur.features.deadline.domain.entities.Deadline
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningProgress
 import com.mpaitier.parcoeur.features.learning.domain.entities.ReviewStats
 import com.mpaitier.parcoeur.features.learning.presentation.components.LearnedLines
+import com.mpaitier.parcoeur.features.learning.presentation.components.LearnedTitle
 import com.mpaitier.parcoeur.features.learning.presentation.components.groupReviewLabel
 import com.mpaitier.parcoeur.shared.components.IconLine
 import com.mpaitier.parcoeur.shared.components.ItemAction
@@ -42,7 +43,7 @@ import java.time.LocalDate
 // Width of the colored stripe of a course card
 val CourseStripeWidth = 12.dp
 
-// Colored stripe, name, learned definitions and flashcards (a line only when
+// Colored stripe, name with a badge once everything is learned, learned definitions and flashcards (a line only when
 // there are some), last review, visibility, then teachers and next deadline on
 // one line, the countdown right after the name of the deadline
 @Composable
@@ -73,7 +74,7 @@ fun CourseCard(
                     .padding(start = 12.dp, top = 12.dp, bottom = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Text(text = course.name, style = MaterialTheme.typography.titleMedium)
+                LearnedTitle(title = course.name, isLearned = stats.mastery.isAllLearned)
                 LearnedLines(progress = progress, stats = stats)
                 Row(modifier = Modifier.padding(end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(

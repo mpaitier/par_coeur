@@ -8,7 +8,8 @@ import com.mpaitier.parcoeur.features.learning.domain.entities.ReviewStats
 import com.mpaitier.parcoeur.shared.components.IconLine
 
 // Learned definitions and flashcards of a course or a chapter, each with its
-// icon. A line is left out when there is nothing of its kind.
+// icon, then the bar of how well they are known. A line is left out when there is
+// nothing of its kind.
 @Composable
 fun LearnedLines(progress: LearningProgress, stats: ReviewStats) {
     if (progress.total > 0) {
@@ -23,4 +24,5 @@ fun LearnedLines(progress: LearningProgress, stats: ReviewStats) {
             text = stringResource(R.string.flashcards_learned, stats.flashcards.learned, stats.flashcards.total)
         )
     }
+    MasteryBar(mastery = stats.mastery)
 }
