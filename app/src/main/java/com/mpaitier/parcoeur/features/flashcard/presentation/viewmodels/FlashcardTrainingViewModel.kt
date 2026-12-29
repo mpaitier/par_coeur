@@ -53,6 +53,9 @@ data class FlashcardTrainingUiState(
     // The verdict already given to this card in the round, which can be changed
     val result: FlashcardResult? get() = steps.getOrNull(position - 1)?.result
 
+    // Last result of this card before the round
+    val previousResult: FlashcardResult? get() = steps.getOrNull(position - 1)?.previous
+
     // The cards already judged can be opened again, then left without judging them
     val canGoBack: Boolean get() = position > 1 && leaving == null
     val canGoForward: Boolean get() = result != null && leaving == null
@@ -110,7 +113,7 @@ class FlashcardTrainingViewModel(
 
     // What was done on the cards of the round, by index: they can be opened again
     private val cards = mutableMapOf<Int, TrainedCard>()
-    private val judged = mutableMapOf<Int, FlashcardResult>()
+    private val judged = mutableMapOf<Int, RoundStep>()
     private var doneBefore = index
 
     init {
@@ -232,7 +235,7 @@ class FlashcardTrainingViewModel(
         if (!state.isChecked || state.leaving != null) return
         val saved = if (result == FlashcardResult.RIGHT) state.rightResult else result
         val given = state.result
-        judged[index] = saved
+        judged[index] = RoundStep(result = saved, previous = state.previousResult)
         val outcome = FlashcardOutcome(flashcard.id, flashcard.question, saved, position = index)
         _uiState.value = state.copy(
             leaving = saved,

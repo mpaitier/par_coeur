@@ -10,6 +10,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
@@ -34,14 +35,19 @@ private val CURRENT_BORDER = 2.dp
 private val MAX_GAP = 3.dp
 private const val GAP_SHARE = 0.2f
 
+// Share of the color of the last result on a card still to do, the rest is the background
+private const val PREVIOUS_SHARE = 0.4f
+
 // The round at a glance: one piece per card, which takes the color of its
-// result. The card on screen, at index current, has a taller piece with a border.
+// result. A card still to do has the color of its last result, lighter. The card
+// on screen, at index current, has a taller piece with a border.
 @Composable
 fun RoundProgressBar(steps: List<RoundStep>, current: Int, modifier: Modifier = Modifier) {
     val done = steps.count { it.isDone }
     val description = stringResource(R.string.flashcard_training_progress, done, steps.size)
     val emptyColor = MaterialTheme.colorScheme.outlineVariant
     val borderColor = MaterialTheme.colorScheme.onSurface
+    val surface = MaterialTheme.colorScheme.surface
 
     Canvas(
         modifier = modifier
@@ -66,7 +72,10 @@ fun RoundProgressBar(steps: List<RoundStep>, current: Int, modifier: Modifier = 
             val topLeft = Offset(left, (size.height - height) / 2)
             val pieceSize = Size(width, height)
             val corner = CornerRadius(minOf(width, height) / 2)
-            val color = steps[index].result?.let { resultColor(it) } ?: emptyColor
+            val step = steps[index]
+            val color = step.result?.let { resultColor(it) }
+                ?: step.previous?.let { lerp(surface, resultColor(it), PREVIOUS_SHARE) }
+                ?: emptyColor
             drawRoundRect(color = color, topLeft = topLeft, size = pieceSize, cornerRadius = corner)
             if (bordered) {
                 drawRoundRect(
@@ -99,7 +108,7 @@ private fun RoundProgressBarPreview() {
                 RoundStep(result = FlashcardResult.WRONG),
                 RoundStep(result = FlashcardResult.ALMOST),
                 RoundStep(result = FlashcardResult.RIGHT),
-                RoundStep(),
+                RoundStep(previous = FlashcardResult.WRONG),
                 RoundStep()
             ),
             current = 3

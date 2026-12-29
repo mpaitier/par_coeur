@@ -2,8 +2,9 @@ package com.mpaitier.parcoeur.features.flashcard.presentation.viewmodels
 
 import com.mpaitier.parcoeur.features.flashcard.domain.entities.FlashcardResult
 
-// One card of the round: the result it got, null when it is still to do
-data class RoundStep(val result: FlashcardResult? = null) {
+// One card of the round: the result it got, null when it is still to do, and the
+// one it had before the round, null when it was never reviewed
+data class RoundStep(val result: FlashcardResult? = null, val previous: FlashcardResult? = null) {
     val isDone: Boolean get() = result != null
 }
 
@@ -27,15 +28,16 @@ internal data class TrainedCard(
 )
 
 // The steps of a round, in its order. lastResults are the last results saved for
-// its cards, judged the results given since the screen was opened, by index.
+// its cards, judged the cards judged since the screen was opened, by index: they
+// keep the result they had before.
 // The first doneBefore cards were done before the app was killed: their result
 // is the one saved then.
 internal fun roundSteps(
     lastResults: List<FlashcardResult?>,
-    judged: Map<Int, FlashcardResult>,
+    judged: Map<Int, RoundStep>,
     doneBefore: Int
 ): List<RoundStep> = lastResults.mapIndexed { index, last ->
-    RoundStep(result = judged[index] ?: last.takeIf { index < doneBefore })
+    judged[index] ?: RoundStep(result = last.takeIf { index < doneBefore }, previous = last)
 }
 
 // Adds the result of a card, in place of the one it already had in the round

@@ -11,9 +11,12 @@ class TrainingRoundTest {
 
     @Test
     fun `only the cards judged in the round have a result`() {
-        val steps = roundSteps(lastResults, judged = mapOf(0 to FlashcardResult.RIGHT), doneBefore = 0)
+        val judged = mapOf(0 to RoundStep(result = FlashcardResult.RIGHT, previous = FlashcardResult.HINT))
+        val steps = roundSteps(lastResults, judged = judged, doneBefore = 0)
         assertEquals(listOf(FlashcardResult.RIGHT, null, null), steps.map { it.result })
         assertEquals(listOf(true, false, false), steps.map { it.isDone })
+        // The card judged keeps the result it had before, the others show their last one
+        assertEquals(listOf(FlashcardResult.HINT, FlashcardResult.ALMOST, null), steps.map { it.previous })
     }
 
     @Test

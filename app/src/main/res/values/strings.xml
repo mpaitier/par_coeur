@@ -265,6 +265,7 @@
     <string name="flashcard_delete_title">Supprimer cette flashcard&#160;?</string>
     <string name="flashcard_training_title">Flashcards</string>
     <string name="flashcard_training_position">Carte %1$d sur %2$d</string>
+    <string name="flashcard_last_time">La dernière fois&#160;: %1$s</string>
     <string name="flashcard_training_progress">Avancement de la série&#160;: %1$d sur %2$d</string>
     <string name="flashcard_training_all_done">Toutes les cartes sont faites</string>
     <plurals name="flashcard_training_remaining">

@@ -58,6 +58,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
@@ -68,6 +69,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -115,6 +117,8 @@ private val HINT_BUTTON_SIZE = 32.dp
 private const val HINT_BACKGROUND_ALPHA = 0.1f
 private val CARD_CORNER = 16.dp
 private val GIVEN_BORDER = 3.dp
+private val PREVIOUS_BORDER = 3.dp
+private val LAST_TIME_BADGE = 18.dp
 private const val HALF_TURN = 180f
 private const val EXIT_DURATION_MS = 350
 private const val EXIT_DISTANCE = 1.2f
@@ -180,7 +184,9 @@ fun FlashcardTrainingScreen(
 // touch on the card or its button shows the question again, then the answer; the
 // card is judged from either side. The arrows above the card go back to the cards
 // already judged, shown as they were left, to read them again or change their
-// verdict; a bar over them has one piece per card, in the color of its result.
+// verdict; a bar over them has one piece per card, in the color of its result, or
+// of its last one, lighter, while it is still to do. The question side says the last
+// result too, with a line of its color around the card.
 @Composable
 private fun FlashcardTrainingContent(
     uiState: FlashcardTrainingUiState,
@@ -385,6 +391,7 @@ private fun TrainingCard(
     // red for anything else
     val cardResult = uiState.result ?: if (uiState.isExact) uiState.rightResult else FlashcardResult.WRONG
     val glowColor = resultColor(if (swipeTarget != null) shownResult(swipeTarget, uiState) else cardResult)
+    val previousColor = uiState.previousResult?.let { resultColor(it) }
     val glow by animateFloatAsState(targetValue = if (uiState.isChecked) 1f else 0f, label = "glow")
 
     LaunchedEffect(Unit) {
@@ -442,6 +449,17 @@ private fun TrainingCard(
             .offset { IntOffset(offsetX.value.roundToInt(), offsetY.value.roundToInt()) }
             .graphicsLayer { rotationZ = offsetX.value / areaWidth * MAX_DRAG_ROTATION }
             .drawBehind {
+                // Fades away as the card is checked
+                if (previousColor != null && glow < 1f) {
+                    val width = PREVIOUS_BORDER.toPx()
+                    drawRoundRect(
+                        color = previousColor.copy(alpha = 1f - glow),
+                        topLeft = Offset(-width / 2, -width / 2),
+                        size = Size(size.width + width, size.height + width),
+                        cornerRadius = CornerRadius(CARD_CORNER.toPx() + width / 2),
+                        style = Stroke(width = width)
+                    )
+                }
                 if (glow > 0f) {
                     val spread = GLOW_SPREAD.toPx()
                     val corner = CARD_CORNER.toPx()
@@ -473,6 +491,7 @@ private fun TrainingCard(
                     label = stringResource(R.string.flashcard_question),
                     text = flashcard.question,
                     images = flashcard.images,
+                    previousResult = uiState.previousResult,
                     hint = flashcard.hint.takeIf { uiState.hintShown },
                     onShowHint = onShowHint.takeIf { uiState.canShowHint }
                 )
@@ -542,12 +561,14 @@ private fun Modifier.swipeToJudge(enabled: Boolean, onDrag: (Offset) -> Unit, on
     }
 
 // One side of the card. hint is shown under the text once asked for; onShowHint,
-// when given, puts the (i) button next to the label.
+// when given, puts the (i) button next to the label. previousResult is the last
+// result of the card before the round, over its text.
 @Composable
 private fun CardText(
     label: String,
     text: String,
     images: List<ElementImage> = emptyList(),
+    previousResult: FlashcardResult? = null,
     hint: String? = null,
     onShowHint: (() -> Unit)? = null
 ) {
@@ -575,9 +596,26 @@ private fun CardText(
                 }
             }
         }
+        if (previousResult != null) LastTime(result = previousResult)
         MarkdownText(markdown = text, style = MaterialTheme.typography.titleLarge)
         if (hint != null) HintBox(hint = hint)
         ImageGallery(images = images, height = TRAINING_IMAGE_HEIGHT)
+    }
+}
+
+// What the card got the last time, before the round. The badge repeats the text.
+@Composable
+private fun LastTime(result: FlashcardResult) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        ResultBadge(result = result, modifier = Modifier.clearAndSetSemantics {}, size = LAST_TIME_BADGE)
+        Text(
+            text = stringResource(R.string.flashcard_last_time, resultLabel(result).lowercase()),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 
