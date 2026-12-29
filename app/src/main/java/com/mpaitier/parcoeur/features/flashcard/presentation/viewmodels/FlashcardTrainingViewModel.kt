@@ -57,6 +57,9 @@ data class FlashcardTrainingUiState(
     val canGoBack: Boolean get() = position > 1 && leaving == null
     val canGoForward: Boolean get() = result != null && leaving == null
 
+    // Cards still to judge, the one on screen included
+    val remaining: Int get() = steps.count { !it.isDone }
+
     val canValidate: Boolean get() = flashcard != null && !isChecked
 
     // During the correction, until the card is judged

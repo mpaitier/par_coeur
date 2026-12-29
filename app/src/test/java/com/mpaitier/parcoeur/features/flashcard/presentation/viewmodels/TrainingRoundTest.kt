@@ -39,6 +39,7 @@ class TrainingRoundTest {
         val second = first.copy(position = 2)
         assertTrue(second.canGoBack)
         assertFalse(second.canGoForward)
+        assertEquals(2, second.remaining)
         // Not while a card leaves
         assertFalse(second.copy(leaving = FlashcardResult.WRONG).canGoBack)
     }

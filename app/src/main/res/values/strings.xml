@@ -265,6 +265,13 @@
     <string name="flashcard_delete_title">Supprimer cette flashcard&#160;?</string>
     <string name="flashcard_training_title">Flashcards</string>
     <string name="flashcard_training_position">Carte %1$d sur %2$d</string>
+    <string name="flashcard_training_progress">Avancement de la série&#160;: %1$d sur %2$d</string>
+    <string name="flashcard_training_all_done">Toutes les cartes sont faites</string>
+    <plurals name="flashcard_training_remaining">
+        <item quantity="one">Encore %1$d carte à faire</item>
+        <item quantity="many">Encore %1$d cartes à faire</item>
+        <item quantity="other">Encore %1$d cartes à faire</item>
+    </plurals>
     <string name="flashcard_training_previous">Carte précédente</string>
     <string name="flashcard_training_next">Carte suivante</string>
     <string name="flashcard_training_back_to_last">Revenir à la dernière carte</string>
