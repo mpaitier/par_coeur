@@ -6,6 +6,14 @@ Les changements notables de chaque version. Le format suit [Keep a Changelog](ht
 
 ## [Non publié]
 
+### Cours et chapitres
+
+#### Ajouté
+
+- Une barre de couleur sur la carte d'un chapitre ou d'un cours montre où on en est : appris en vert, trouvé avec l'indice en bleu, presque ou en cours de niveau en orange, faux en rouge, jamais fait en gris.
+- « Appris » s'affiche en vert à côté du titre quand toutes les définitions et flashcards sont apprises. Une flashcard ratée ensuite le retire.
+- La carte d'un cours compte ses chapitres entièrement appris, sans les chapitres vides.
+
 ### Flashcards
 
 #### Ajouté

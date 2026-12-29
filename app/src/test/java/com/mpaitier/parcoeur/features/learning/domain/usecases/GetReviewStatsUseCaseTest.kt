@@ -6,9 +6,11 @@ import com.mpaitier.parcoeur.features.chapter.data.repositories.ChapterRepositor
 import com.mpaitier.parcoeur.features.definition.data.datasources.DefinitionLocalDataSource
 import com.mpaitier.parcoeur.features.definition.data.repositories.DefinitionRepositoryImpl
 import com.mpaitier.parcoeur.features.flashcard.domain.entities.FlashcardResult
+import com.mpaitier.parcoeur.features.flashcard.domain.entities.FlashcardStatus
 import com.mpaitier.parcoeur.features.flashcard.inMemoryFlashcardRepository
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningLevel
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningProgress
+import com.mpaitier.parcoeur.features.learning.domain.entities.Mastery
 import com.mpaitier.parcoeur.features.learning.domain.entities.ReviewStats
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -38,11 +40,33 @@ class GetReviewStatsUseCaseTest {
 
         val byChapter = getStats.byChapter().first()
 
-        assertEquals(ReviewStats(LearningProgress(learned = 1, total = 3), lastReviewedAt = 50L), byChapter[a])
+        // The definition is between two levels: it counts as almost
+        val counts = FlashcardStatus.entries.associateWith { 1 } - FlashcardStatus.HINT
+        assertEquals(ReviewStats(LearningProgress(learned = 1, total = 3), 50L, Mastery(counts)), byChapter[a])
         assertNull(byChapter.getValue(b).lastReviewedAt)
         assertEquals(
-            ReviewStats(LearningProgress(learned = 1, total = 4), lastReviewedAt = 50L),
+            ReviewStats(
+                flashcards = LearningProgress(learned = 1, total = 4),
+                lastReviewedAt = 50L,
+                mastery = Mastery(counts + (FlashcardStatus.NEW to 2)),
+                learnedChapters = LearningProgress(learned = 0, total = 2)
+            ),
             getStats.byCourse().first()["course"]
         )
+    }
+
+    @Test
+    fun `a course counts its learned chapters, the empty ones left out`() = runTest {
+        val learned = chapterRepository.addChapter("course", "A", position = 1)
+        val started = chapterRepository.addChapter("course", "B", position = 2)
+        chapterRepository.addChapter("course", "Vide", position = 3)
+        val right = flashcardRepository.addFlashcard(learned, "Q1", "R1")
+        flashcardRepository.recordReview(right, FlashcardResult.RIGHT, reviewedAt = 10L)
+        flashcardRepository.addFlashcard(started, "Q2", "R2")
+
+        val stats = getStats.byCourse().first().getValue("course")
+
+        assertEquals(LearningProgress(learned = 1, total = 2), stats.learnedChapters)
+        assertEquals(true, getStats.byChapter().first().getValue(learned).mastery.isAllLearned)
     }
 }
