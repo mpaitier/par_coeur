@@ -45,8 +45,28 @@ class GetReviewStatsUseCaseTest {
         assertEquals(ReviewStats(LearningProgress(learned = 1, total = 3), 50L, Mastery(counts)), byChapter[a])
         assertNull(byChapter.getValue(b).lastReviewedAt)
         assertEquals(
-            ReviewStats(LearningProgress(learned = 1, total = 4), 50L, Mastery(counts + (FlashcardStatus.NEW to 2))),
+            ReviewStats(
+                flashcards = LearningProgress(learned = 1, total = 4),
+                lastReviewedAt = 50L,
+                mastery = Mastery(counts + (FlashcardStatus.NEW to 2)),
+                learnedChapters = LearningProgress(learned = 0, total = 2)
+            ),
             getStats.byCourse().first()["course"]
         )
+    }
+
+    @Test
+    fun `a course counts its learned chapters, the empty ones left out`() = runTest {
+        val learned = chapterRepository.addChapter("course", "A", position = 1)
+        val started = chapterRepository.addChapter("course", "B", position = 2)
+        chapterRepository.addChapter("course", "Vide", position = 3)
+        val right = flashcardRepository.addFlashcard(learned, "Q1", "R1")
+        flashcardRepository.recordReview(right, FlashcardResult.RIGHT, reviewedAt = 10L)
+        flashcardRepository.addFlashcard(started, "Q2", "R2")
+
+        val stats = getStats.byCourse().first().getValue("course")
+
+        assertEquals(LearningProgress(learned = 1, total = 2), stats.learnedChapters)
+        assertEquals(true, getStats.byChapter().first().getValue(learned).mastery.isAllLearned)
     }
 }

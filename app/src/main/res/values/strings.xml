@@ -58,6 +58,11 @@
     <string name="course_numbered_chapters">Numéroter automatiquement les chapitres</string>
     <string name="definitions_learned">Définitions apprises&#160;: %1$d / %2$d</string>
     <string name="flashcards_learned">Flashcards apprises&#160;: %1$d / %2$d</string>
+    <plurals name="chapters_learned">
+        <item quantity="one">%1$d / %2$d chapitre appris</item>
+        <item quantity="many">%1$d / %2$d chapitres appris</item>
+        <item quantity="other">%1$d / %2$d chapitres appris</item>
+    </plurals>
     <string name="learned_badge">Appris</string>
     <string name="mastery_right">Appris&#160;: %1$d</string>
     <string name="mastery_hint">Avec l’indice&#160;: %1$d</string>

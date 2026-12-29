@@ -33,7 +33,19 @@ class GetReviewStatsUseCase(
         flashcardRepository.getAllFlashcards()
     ) { chapters, definitions, flashcards ->
         val courseOfChapter = chapters.associate { it.id to it.courseId }
+        // An empty chapter is absent: it would keep the course from being complete
+        val chaptersByCourse = build(definitions, flashcards) { chapterId -> chapterId }
+            .entries.groupBy({ courseOfChapter[it.key] }, { it.value.mastery })
         build(definitions, flashcards) { chapterId -> courseOfChapter[chapterId] }
+            .mapValues { (courseId, stats) ->
+                val masteries = chaptersByCourse[courseId].orEmpty()
+                stats.copy(
+                    learnedChapters = LearningProgress(
+                        learned = masteries.count { it.isAllLearned },
+                        total = masteries.size
+                    )
+                )
+            }
     }
 
     // keyOf gives where an item counts from its chapter, null to leave it out
