@@ -45,12 +45,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -97,7 +94,6 @@ import com.mpaitier.parcoeur.features.image.presentation.components.ImageGallery
 import com.mpaitier.parcoeur.features.network.presentation.components.OfflineResultsNote
 import com.mpaitier.parcoeur.shared.components.EmptyState
 import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
-import com.mpaitier.parcoeur.shared.components.TwoFieldsDialog
 import com.mpaitier.parcoeur.shared.components.markdown.MarkdownText
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -143,6 +139,7 @@ private val GLOW_SPREAD = 20.dp
 @Composable
 fun FlashcardTrainingScreen(
     onBack: () -> Unit,
+    onEdit: (chapterId: String, flashcardId: String) -> Unit,
     viewModel: FlashcardTrainingViewModel = viewModel(factory = FlashcardTrainingViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -169,7 +166,7 @@ fun FlashcardTrainingScreen(
             onCardGone = viewModel::next,
             onPrevious = viewModel::goBack,
             onNext = viewModel::goForward,
-            onEditFlashcard = viewModel::editFlashcard
+            onEdit = onEdit
         )
     }
 }
@@ -200,11 +197,10 @@ private fun FlashcardTrainingContent(
     onCardGone: () -> Unit,
     onPrevious: () -> Unit,
     onNext: () -> Unit,
-    onEditFlashcard: (question: String, answer: String) -> Unit
+    onEdit: (chapterId: String, flashcardId: String) -> Unit
 ) {
     val flashcard = uiState.flashcard
     val focusManager = LocalFocusManager.current
-    var isEditing by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -212,9 +208,9 @@ private fun FlashcardTrainingContent(
                 title = stringResource(R.string.flashcard_training_title),
                 onBack = onBack,
                 actions = {
-                    // During the correction: fix the flashcard if it holds a mistake
+                    // During the correction: open the editor to fix a mistake or add an image
                     if (flashcard != null && uiState.isChecked && uiState.leaving == null) {
-                        IconButton(onClick = { isEditing = true }) {
+                        IconButton(onClick = { onEdit(flashcard.chapterId, flashcard.id) }) {
                             Icon(
                                 painter = painterResource(R.drawable.ic_edit),
                                 contentDescription = stringResource(R.string.flashcard_edit)
@@ -292,23 +288,6 @@ private fun FlashcardTrainingContent(
                 }
             }
         }
-    }
-
-    if (isEditing && flashcard != null) {
-        TwoFieldsDialog(
-            title = stringResource(R.string.flashcard_edit),
-            firstLabel = stringResource(R.string.flashcard_question),
-            initialFirst = flashcard.question,
-            firstIsMarkdown = true,
-            secondLabel = stringResource(R.string.flashcard_answer),
-            initialSecond = flashcard.answer,
-            secondIsMarkdown = true,
-            onConfirm = { question, answer ->
-                isEditing = false
-                onEditFlashcard(question, answer)
-            },
-            onDismiss = { isEditing = false }
-        )
     }
 }
 
@@ -881,7 +860,7 @@ private fun FlashcardTrainingPreview() {
             onCardGone = {},
             onPrevious = {},
             onNext = {},
-            onEditFlashcard = { _, _ -> }
+            onEdit = { _, _ -> }
         )
     }
 }

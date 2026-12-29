@@ -15,7 +15,6 @@ import com.mpaitier.parcoeur.features.flashcard.domain.usecases.CheckFlashcardAn
 import com.mpaitier.parcoeur.features.flashcard.domain.usecases.CorrectReviewUseCase
 import com.mpaitier.parcoeur.features.flashcard.domain.usecases.GetFlashcardsByIdUseCase
 import com.mpaitier.parcoeur.features.flashcard.domain.usecases.ReviewFlashcardUseCase
-import com.mpaitier.parcoeur.features.flashcard.domain.usecases.UpdateFlashcardUseCase
 import com.mpaitier.parcoeur.features.network.domain.usecases.ObserveNetworkUseCase
 import com.mpaitier.parcoeur.navigation.Route
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -85,7 +84,6 @@ class FlashcardTrainingViewModel(
     private val checkFlashcardAnswerUseCase: CheckFlashcardAnswerUseCase,
     private val reviewFlashcardUseCase: ReviewFlashcardUseCase,
     private val correctReviewUseCase: CorrectReviewUseCase,
-    private val updateFlashcardUseCase: UpdateFlashcardUseCase,
     observeNetworkUseCase: ObserveNetworkUseCase
 ) : ViewModel() {
     // Offline, the recap says the results wait to be sent
@@ -155,7 +153,9 @@ class FlashcardTrainingViewModel(
         }
     }
 
-    // The flashcards changed, a result just saved for example: same card, same answer
+    // The flashcards changed: a result just saved, or the editor opened from the
+    // correction. Same card and same answer, compared again: fixing the expected
+    // answer can make it exact.
     private fun refresh() {
         _uiState.update {
             val flashcard = flashcards[it.flashcard?.id]
@@ -214,16 +214,6 @@ class FlashcardTrainingViewModel(
     // Shows the question again during the correction, then the answer
     fun turnCard() {
         _uiState.update { it.turned() }
-    }
-
-    // Fixes the flashcard from its correction, then goes back to it. The answer
-    // of the user is compared again: fixing the expected answer can make it exact.
-    fun editFlashcard(question: String, answer: String) {
-        val state = _uiState.value
-        val flashcard = state.flashcard ?: return
-        if (!state.isChecked || state.leaving != null) return
-        // The card is refreshed once the flashcard is saved
-        viewModelScope.launch { updateFlashcardUseCase(flashcard.id, question, answer) }
     }
 
     // Saves the result right away, then lets the card leave the screen. A right
@@ -308,7 +298,6 @@ class FlashcardTrainingViewModel(
                     checkFlashcardAnswerUseCase = CheckFlashcardAnswerUseCase(),
                     reviewFlashcardUseCase = ReviewFlashcardUseCase(repository),
                     correctReviewUseCase = CorrectReviewUseCase(repository),
-                    updateFlashcardUseCase = UpdateFlashcardUseCase(repository),
                     observeNetworkUseCase = AppContainer.observeNetworkUseCase()
                 )
             }
