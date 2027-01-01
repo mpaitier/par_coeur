@@ -72,6 +72,10 @@ class DefinitionRepositoryImpl(
         dataSource.recordExercise(id = id, level = level.name, practicedAt = practicedAt)
     }
 
+    override suspend fun resetProgress(ids: Set<String>) {
+        dataSource.resetProgress(ids)
+    }
+
     override suspend fun deleteDefinition(id: String) {
         dataSource.delete(id)
     }

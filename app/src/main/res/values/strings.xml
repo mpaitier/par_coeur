@@ -14,6 +14,7 @@
     <string name="action_move_up">Monter</string>
     <string name="action_move_down">Descendre</string>
     <string name="action_delete">Supprimer</string>
+    <string name="action_reset">Réinitialiser</string>
     <string name="action_more">Plus d’actions</string>
 
     <!-- Main menu -->
@@ -129,6 +130,13 @@
     <string name="definition_not_found">Cette définition n’existe plus.</string>
     <string name="definition_delete_title">Supprimer cette définition&#160;?</string>
     <string name="definition_delete_message">La définition de «&#160;%1$s&#160;» sera supprimée.</string>
+    <string name="definition_reset">Réinitialiser l’apprentissage</string>
+    <string name="definition_reset_title">Réinitialiser l’apprentissage&#160;?</string>
+    <string name="definition_reset_message">«&#160;%1$s&#160;» repassera à «&#160;Pas commencée&#160;» et ses révisions seront effacées. Pour confirmer, maintenir le bouton 2 secondes.</string>
+    <string name="chapter_reset_title">Réinitialiser le chapitre&#160;?</string>
+    <string name="chapter_reset_message">Toutes les définitions de «&#160;%1$s&#160;» repasseront à «&#160;Pas commencée&#160;» et leurs révisions seront effacées. Les flashcards ne changent pas. Pour confirmer, maintenir le bouton 2 secondes.</string>
+    <string name="chapter_reset_final_title">Vraiment tout réinitialiser&#160;?</string>
+    <string name="chapter_reset_final_message">Dernière vérification&#160;: la progression de ce chapitre ne pourra pas être récupérée.</string>
 
     <!-- Learning levels -->
     <string name="level_not_started">Pas commencée</string>

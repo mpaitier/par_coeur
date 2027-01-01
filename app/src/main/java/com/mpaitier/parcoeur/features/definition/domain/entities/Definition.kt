@@ -23,4 +23,7 @@ data class Definition(
     val createdAt: Long = 0L
 ) {
     val lastPracticedAt: Long? get() = practiceDates.maxOrNull()
+
+    // Something to reset: a level passed, or an exercise done even if it was failed
+    val hasProgress: Boolean get() = level != LearningLevel.NOT_STARTED || practiceDates.isNotEmpty()
 }

@@ -3,6 +3,7 @@ package com.mpaitier.parcoeur.features.definition.presentation.screens
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -14,6 +15,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,6 +25,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -50,6 +53,7 @@ import com.mpaitier.parcoeur.features.learning.presentation.components.exerciseA
 import com.mpaitier.parcoeur.features.learning.presentation.components.lastPracticeLabel
 import com.mpaitier.parcoeur.features.learning.presentation.components.levelLabel
 import com.mpaitier.parcoeur.shared.components.ConfirmDeleteDialog
+import com.mpaitier.parcoeur.shared.components.ConfirmResetDialog
 import com.mpaitier.parcoeur.shared.components.EmptyState
 import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
 import com.mpaitier.parcoeur.shared.components.VisibilityLabel
@@ -70,6 +74,7 @@ fun DefinitionDetailScreen(
         onExercise = onExercise,
         onUpdate = viewModel::updateDefinition,
         onDelete = { viewModel.deleteDefinition(onDeleted = onBack) },
+        onReset = viewModel::resetLearning,
         onSetVisibility = viewModel::setVisibility
     )
 }
@@ -82,6 +87,7 @@ private fun DefinitionDetailContent(
     onExercise: () -> Unit,
     onUpdate: (term: String, content: String, images: List<ImageInput>, onDone: (ImageError?) -> Unit) -> Unit,
     onDelete: () -> Unit,
+    onReset: () -> Unit,
     onSetVisibility: (isPublic: Boolean) -> Unit
 ) {
     val definition = uiState.definition
@@ -103,6 +109,7 @@ private fun DefinitionDetailContent(
         isEditing = true
     }
     var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
+    var showResetDialog by rememberSaveable { mutableStateOf(false) }
     // Opened with "Modifier": edit mode starts once the definition is loaded, only once
     var startEditingHandled by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(definition) {
@@ -237,8 +244,21 @@ private fun DefinitionDetailContent(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    Button(onClick = onExercise, modifier = Modifier.fillMaxWidth()) {
-                        Text(text = stringResource(exerciseActionRes(definition.level)))
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Button(onClick = onExercise, modifier = Modifier.weight(1f)) {
+                            Text(text = stringResource(exerciseActionRes(definition.level)))
+                        }
+                        if (definition.hasProgress) {
+                            OutlinedIconButton(onClick = { showResetDialog = true }) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_replay),
+                                    contentDescription = stringResource(R.string.definition_reset)
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -254,6 +274,18 @@ private fun DefinitionDetailContent(
                 onDelete()
             },
             onDismiss = { showDeleteDialog = false }
+        )
+    }
+
+    if (showResetDialog && definition != null) {
+        ConfirmResetDialog(
+            title = stringResource(R.string.definition_reset_title),
+            message = stringResource(R.string.definition_reset_message, definition.term),
+            onConfirm = {
+                showResetDialog = false
+                onReset()
+            },
+            onDismiss = { showResetDialog = false }
         )
     }
 }
@@ -278,6 +310,7 @@ private fun DefinitionDetailPreview() {
             onExercise = {},
             onUpdate = { _, _, _, _ -> },
             onDelete = {},
+            onReset = {},
             onSetVisibility = {}
         )
     }

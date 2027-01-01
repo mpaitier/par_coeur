@@ -25,6 +25,7 @@ import com.mpaitier.parcoeur.features.flashcard.domain.usecases.SortFlashcardsUs
 import com.mpaitier.parcoeur.features.learning.domain.entities.ExerciseFilter
 import com.mpaitier.parcoeur.features.learning.domain.entities.ExerciseSeries
 import com.mpaitier.parcoeur.features.learning.domain.usecases.PickExerciseDefinitionsUseCase
+import com.mpaitier.parcoeur.features.learning.domain.usecases.ResetLearningUseCase
 import com.mpaitier.parcoeur.navigation.Route
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -48,7 +49,8 @@ class DefinitionListViewModel(
     private val sortFlashcardsUseCase: SortFlashcardsUseCase,
     private val selectFlashcardSortUseCase: SelectFlashcardSortUseCase,
     private val pickExerciseDefinitionsUseCase: PickExerciseDefinitionsUseCase,
-    private val pickFlashcardsUseCase: PickFlashcardsUseCase
+    private val pickFlashcardsUseCase: PickFlashcardsUseCase,
+    private val resetLearningUseCase: ResetLearningUseCase
 ) : ViewModel() {
     // Read by the screen for the export of the chapter
     val chapterId = savedStateHandle.toRoute<Route.DefinitionList>().chapterId
@@ -71,6 +73,11 @@ class DefinitionListViewModel(
     // The order already used is flipped, another one starts in its default direction
     fun selectFlashcardSort(order: FlashcardSortOrder) {
         viewModelScope.launch { selectFlashcardSortUseCase(order) }
+    }
+
+    // Every definition of the chapter back to the first level; the flashcards do not change
+    fun resetDefinitions() {
+        viewModelScope.launch { resetLearningUseCase.chapter(chapterId) }
     }
 
     // The games dialog is opened from the screen, which collects the state
@@ -99,7 +106,8 @@ class DefinitionListViewModel(
                     sortFlashcardsUseCase = SortFlashcardsUseCase(),
                     selectFlashcardSortUseCase = SelectFlashcardSortUseCase(AppContainer.flashcardSortRepository),
                     pickExerciseDefinitionsUseCase = PickExerciseDefinitionsUseCase(),
-                    pickFlashcardsUseCase = PickFlashcardsUseCase()
+                    pickFlashcardsUseCase = PickFlashcardsUseCase(),
+                    resetLearningUseCase = ResetLearningUseCase(AppContainer.definitionRepository)
                 )
             }
         }

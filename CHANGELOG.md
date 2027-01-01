@@ -14,6 +14,13 @@ Les changements notables de chaque version. Le format suit [Keep a Changelog](ht
 - « Appris » s'affiche en vert à côté du titre quand toutes les définitions et flashcards sont apprises. Une flashcard ratée ensuite le retire.
 - La carte d'un cours compte ses chapitres entièrement appris, sans les chapitres vides.
 
+### Définitions
+
+#### Ajouté
+
+- Un bouton en forme de flèche circulaire, à côté de « S'entraîner » sur la fiche d'une définition commencée, remet son apprentissage à zéro : niveau et révisions. Il faut maintenir le bouton de confirmation 2 secondes.
+- Un bouton à côté de la progression d'un chapitre remet toutes ses définitions à zéro, sans toucher aux flashcards. Une seconde confirmation suit la première, avec les boutons inversés.
+
 ### Flashcards
 
 #### Ajouté
