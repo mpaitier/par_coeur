@@ -3,21 +3,21 @@ package com.mpaitier.parcoeur.features.definition.presentation.screens
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -25,6 +25,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -243,19 +244,20 @@ private fun DefinitionDetailContent(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    Button(onClick = onExercise, modifier = Modifier.fillMaxWidth()) {
-                        Text(text = stringResource(exerciseActionRes(definition.level)))
-                    }
-                    if (definition.hasProgress) {
-                        TextButton(onClick = { showResetDialog = true }, modifier = Modifier.fillMaxWidth()) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_replay),
-                                contentDescription = null,
-                                modifier = Modifier
-                                    .padding(end = 8.dp)
-                                    .size(18.dp)
-                            )
-                            Text(text = stringResource(R.string.definition_reset))
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Button(onClick = onExercise, modifier = Modifier.weight(1f)) {
+                            Text(text = stringResource(exerciseActionRes(definition.level)))
+                        }
+                        if (definition.hasProgress) {
+                            OutlinedIconButton(onClick = { showResetDialog = true }) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_replay),
+                                    contentDescription = stringResource(R.string.definition_reset)
+                                )
+                            }
                         }
                     }
                 }
