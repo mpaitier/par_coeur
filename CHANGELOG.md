@@ -19,6 +19,7 @@ Les changements notables de chaque version. Le format suit [Keep a Changelog](ht
 #### Ajouté
 
 - Un bouton sur la fiche d'une définition commencée remet son apprentissage à zéro : niveau et révisions. Il faut maintenir le bouton de confirmation 2 secondes.
+- Un bouton à côté de la progression d'un chapitre remet toutes ses définitions à zéro, sans toucher aux flashcards. Une seconde confirmation suit la première, avec les boutons inversés.
 
 ### Flashcards
 

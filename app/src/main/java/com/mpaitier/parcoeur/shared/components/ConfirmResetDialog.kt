@@ -32,6 +32,26 @@ fun ConfirmResetDialog(title: String, message: String, onConfirm: () -> Unit, on
     )
 }
 
+// Last question before a large reset. The buttons have swapped places: pressing
+// again where the first dialog was confirmed cancels.
+@Composable
+fun FinalResetDialog(title: String, message: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    ResetDialog(
+        title = title,
+        message = message,
+        onDismiss = onDismiss,
+        startButton = { modifier ->
+            ResetDialogButton(
+                text = stringResource(R.string.action_reset),
+                color = MaterialTheme.colorScheme.error,
+                onClick = onConfirm,
+                modifier = modifier
+            )
+        },
+        endButton = { modifier -> CancelButton(onClick = onDismiss, modifier = modifier) }
+    )
+}
+
 // Both buttons take half of the width: their places do not depend on their texts
 @Composable
 private fun ResetDialog(

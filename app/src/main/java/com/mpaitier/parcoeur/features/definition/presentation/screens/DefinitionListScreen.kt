@@ -5,8 +5,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -15,10 +17,12 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -27,7 +31,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -37,6 +43,7 @@ import com.mpaitier.parcoeur.R
 import com.mpaitier.parcoeur.core.theme.ParCoeurTheme
 import com.mpaitier.parcoeur.features.definition.domain.entities.Definition
 import com.mpaitier.parcoeur.features.definition.presentation.components.DefinitionCard
+import com.mpaitier.parcoeur.features.definition.presentation.components.ResetChapterDialogs
 import com.mpaitier.parcoeur.features.definition.presentation.viewmodels.DefinitionListUiState
 import com.mpaitier.parcoeur.features.definition.presentation.viewmodels.DefinitionListViewModel
 import com.mpaitier.parcoeur.features.flashcard.domain.entities.FlashcardSortOrder
@@ -88,6 +95,7 @@ fun DefinitionListScreen(
         onAddFlashcard = onAddFlashcard,
         transfer = ChapterTransferActions(onImport = onImport, onExport = { exportKind = it }),
         floatingButtons = floatingButtons,
+        onResetDefinitions = viewModel::resetDefinitions,
         onSelectFlashcardSort = viewModel::selectFlashcardSort,
         countDefinitions = viewModel::countDefinitions,
         onStartGame = { filter, series ->
@@ -135,6 +143,7 @@ private fun DefinitionListContent(
     onAddFlashcard: () -> Unit,
     transfer: ChapterTransferActions,
     floatingButtons: FloatingButtonsState,
+    onResetDefinitions: () -> Unit,
     onSelectFlashcardSort: (FlashcardSortOrder) -> Unit,
     countDefinitions: (ExerciseFilter) -> Int,
     onStartGame: (filter: ExerciseFilter, series: ExerciseSeries) -> Unit,
@@ -142,6 +151,7 @@ private fun DefinitionListContent(
 ) {
     val tabs = ChapterTab.entries
     var showGames by rememberSaveable { mutableStateOf(false) }
+    var showReset by rememberSaveable { mutableStateOf(false) }
     val pagerState = rememberPagerState(pageCount = { tabs.size })
     val scope = rememberCoroutineScope()
     // On entering, a chapter with flashcards but no definition opens on its
@@ -194,7 +204,12 @@ private fun DefinitionListContent(
                 }
                 HorizontalPager(state = pagerState, modifier = Modifier.fillMaxSize()) { page ->
                     when (tabs[page]) {
-                        ChapterTab.DEFINITIONS -> DefinitionsTab(uiState = uiState, onShowDefinition = onShowDefinition)
+                        ChapterTab.DEFINITIONS -> DefinitionsTab(
+                            uiState = uiState,
+                            onShowDefinition = onShowDefinition,
+                            onReset = { showReset = true }
+                        )
+
                         ChapterTab.FLASHCARDS -> FlashcardsTab(uiState = uiState, onShowFlashcard = onShowFlashcard)
                     }
                 }
@@ -248,10 +263,25 @@ private fun DefinitionListContent(
             onDismiss = { showGames = false }
         )
     }
+
+    if (showReset) {
+        ResetChapterDialogs(
+            chapterTitle = uiState.chapterTitle,
+            onConfirm = {
+                showReset = false
+                onResetDefinitions()
+            },
+            onDismiss = { showReset = false }
+        )
+    }
 }
 
 @Composable
-private fun DefinitionsTab(uiState: DefinitionListUiState, onShowDefinition: (id: String) -> Unit) {
+private fun DefinitionsTab(
+    uiState: DefinitionListUiState,
+    onShowDefinition: (id: String) -> Unit,
+    onReset: () -> Unit
+) {
     when {
         uiState.isLoading -> Unit
 
@@ -263,10 +293,26 @@ private fun DefinitionsTab(uiState: DefinitionListUiState, onShowDefinition: (id
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             item(key = "progress") {
-                LearningProgress(
-                    definitions = uiState.definitions,
-                    modifier = Modifier.padding(bottom = 8.dp)
-                )
+                Row(
+                    modifier = Modifier.padding(bottom = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    LearningProgress(definitions = uiState.definitions, modifier = Modifier.weight(1f))
+                    // Nothing to reset while no definition is started
+                    if (uiState.definitions.any { it.hasProgress }) {
+                        TextButton(onClick = onReset) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_replay),
+                                contentDescription = null,
+                                modifier = Modifier
+                                    .padding(end = 8.dp)
+                                    .size(18.dp)
+                            )
+                            Text(text = stringResource(R.string.action_reset))
+                        }
+                    }
+                }
             }
             items(items = uiState.definitions, key = { it.id }) { definition ->
                 DefinitionCard(definition = definition, onClick = { onShowDefinition(definition.id) })
@@ -331,6 +377,7 @@ private fun DefinitionListPreview() {
             onAddFlashcard = {},
             transfer = ChapterTransferActions(onImport = {}, onExport = {}),
             floatingButtons = remember { FloatingButtonsState(emptyMap()) },
+            onResetDefinitions = {},
             onSelectFlashcardSort = {},
             countDefinitions = { 0 },
             onStartGame = { _, _ -> },

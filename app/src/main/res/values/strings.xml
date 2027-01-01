@@ -133,6 +133,10 @@
     <string name="definition_reset">Réinitialiser l’apprentissage</string>
     <string name="definition_reset_title">Réinitialiser l’apprentissage&#160;?</string>
     <string name="definition_reset_message">«&#160;%1$s&#160;» repassera à «&#160;Pas commencée&#160;» et ses révisions seront effacées. Pour confirmer, maintenir le bouton 2 secondes.</string>
+    <string name="chapter_reset_title">Réinitialiser le chapitre&#160;?</string>
+    <string name="chapter_reset_message">Toutes les définitions de «&#160;%1$s&#160;» repasseront à «&#160;Pas commencée&#160;» et leurs révisions seront effacées. Les flashcards ne changent pas. Pour confirmer, maintenir le bouton 2 secondes.</string>
+    <string name="chapter_reset_final_title">Vraiment tout réinitialiser&#160;?</string>
+    <string name="chapter_reset_final_message">Dernière vérification&#160;: la progression de ce chapitre ne pourra pas être récupérée.</string>
 
     <!-- Learning levels -->
     <string name="level_not_started">Pas commencée</string>
