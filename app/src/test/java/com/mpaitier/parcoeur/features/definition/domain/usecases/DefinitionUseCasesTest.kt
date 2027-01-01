@@ -12,11 +12,13 @@ import com.mpaitier.parcoeur.features.definition.data.datasources.DefinitionLoca
 import com.mpaitier.parcoeur.features.definition.data.repositories.DefinitionRepositoryImpl
 import com.mpaitier.parcoeur.features.flashcard.inMemoryFlashcardRepository
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningLevel
+import com.mpaitier.parcoeur.features.learning.domain.usecases.ResetLearningUseCase
 import com.mpaitier.parcoeur.features.learning.domain.usecases.ReviewDefinitionUseCase
 import com.mpaitier.parcoeur.features.learning.domain.usecases.SetLearningLevelUseCase
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -36,6 +38,7 @@ class DefinitionUseCasesTest {
     private val updateDefinition = UpdateDefinitionUseCase(repository)
     private val reviewDefinition = ReviewDefinitionUseCase(repository)
     private val setLearningLevel = SetLearningLevelUseCase(repository)
+    private val resetLearning = ResetLearningUseCase(repository)
 
     @Test
     fun newDefinitionIsTrimmedAndStartsAtNew() = runBlocking {
@@ -102,5 +105,41 @@ class DefinitionUseCasesTest {
         assertEquals(listOf(1_000L, 2_000L), definition?.practiceDates)
         assertEquals(2_000L, definition?.lastPracticedAt)
         assertEquals(LearningLevel.LEVEL_1_FEW_BLANKS, definition?.level)
+    }
+
+    @Test
+    fun resetDefinitionClearsItsLevelAndHistory() = runBlocking {
+        val id = addDefinition("chapter", "Atome", "…")
+        reviewDefinition(getDefinition(id).first()!!, known = true)
+        resetLearning.definition(id)
+
+        val definition = getDefinition(id).first()!!
+        assertEquals("Atome", definition.term)
+        assertEquals(LearningLevel.NOT_STARTED, definition.level)
+        assertTrue(definition.practiceDates.isEmpty())
+        assertFalse(definition.hasProgress)
+    }
+
+    @Test
+    fun resetChapterLeavesTheOtherChapters() = runBlocking {
+        addDefinition("chapter", "Atome", "…")
+        addDefinition("chapter", "Noyau", "…")
+        addDefinition("other", "Autre chapitre", "…")
+        (getDefinitions("chapter").first() + getDefinitions("other").first()).forEach {
+            setLearningLevel(it.id, LearningLevel.LEVEL_4)
+        }
+        resetLearning.chapter("chapter")
+
+        assertTrue(getDefinitions("chapter").first().none { it.hasProgress })
+        assertEquals(LearningLevel.LEVEL_4, getDefinitions("other").first().single().level)
+    }
+
+    @Test
+    fun aFailedExerciseCanBeReset() = runBlocking {
+        val id = addDefinition("chapter", "Atome", "…")
+        assertFalse(getDefinition(id).first()!!.hasProgress)
+        reviewDefinition(getDefinition(id).first()!!, known = false)
+
+        assertTrue(getDefinition(id).first()!!.hasProgress)
     }
 }

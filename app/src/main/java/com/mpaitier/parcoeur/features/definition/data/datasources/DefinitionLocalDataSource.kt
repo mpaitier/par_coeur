@@ -3,6 +3,7 @@ package com.mpaitier.parcoeur.features.definition.data.datasources
 import com.mpaitier.parcoeur.core.storage.ListStore
 import com.mpaitier.parcoeur.features.chapter.data.datasources.ChapterLocalDataSource
 import com.mpaitier.parcoeur.features.definition.data.models.DefinitionModel
+import com.mpaitier.parcoeur.features.definition.data.models.ProgressModel
 import com.mpaitier.parcoeur.features.image.data.models.ImageModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -44,6 +45,14 @@ class DefinitionLocalDataSource(private val store: ListStore<DefinitionModel>) :
     override suspend fun recordExercise(id: String, level: String, practicedAt: Long) {
         store.update { list ->
             list.map { if (it.id == id) it.copy(level = level, practiceDates = it.practiceDates + practicedAt) else it }
+        }
+    }
+
+    override suspend fun resetProgress(ids: Set<String>) {
+        store.update { list ->
+            list.map {
+                if (it.id in ids) it.copy(level = ProgressModel.NOT_STARTED, practiceDates = emptyList()) else it
+            }
         }
     }
 

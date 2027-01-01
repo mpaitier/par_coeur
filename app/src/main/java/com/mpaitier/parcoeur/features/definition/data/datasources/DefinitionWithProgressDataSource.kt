@@ -59,6 +59,11 @@ class DefinitionWithProgressDataSource(
         updateProgress(id) { it.copy(level = level, practiceDates = it.practiceDates + practicedAt) }
     }
 
+    // A definition without progress is not started: removing the progress is enough
+    override suspend fun resetProgress(ids: Set<String>) {
+        progress.update { list -> list.filterNot { it.definitionId in ids } }
+    }
+
     override suspend fun delete(id: String) {
         texts.update { list -> list.filterNot { it.id == id } }
         progress.update { list -> list.filterNot { it.definitionId == id } }

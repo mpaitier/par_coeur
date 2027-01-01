@@ -35,5 +35,8 @@ interface DefinitionRepository {
     // Result of an exercise: new level, and the exercise time added to the history
     suspend fun recordExercise(id: String, level: LearningLevel, practicedAt: Long)
 
+    // Back to LearningLevel.NOT_STARTED with an empty history, for all these definitions at once
+    suspend fun resetProgress(ids: Set<String>)
+
     suspend fun deleteDefinition(id: String)
 }

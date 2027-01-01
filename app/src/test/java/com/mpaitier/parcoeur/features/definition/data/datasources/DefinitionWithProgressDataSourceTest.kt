@@ -70,6 +70,19 @@ class DefinitionWithProgressDataSourceTest {
     }
 
     @Test
+    fun `resetting removes the progress and keeps the text`() = runTest {
+        dataSource.insert(newDefinition("d1"))
+        dataSource.insert(newDefinition("d2"))
+        dataSource.recordExercise("d1", "LEVEL_4", practicedAt = 10L)
+        dataSource.recordExercise("d2", "LEVEL_4", practicedAt = 20L)
+
+        dataSource.resetProgress(setOf("d1"))
+
+        assertEquals(newDefinition("d1"), dataSource.observeDefinition("d1").first())
+        assertEquals(listOf("d2"), progress.items.value.map { it.definitionId })
+    }
+
+    @Test
     fun `definitions are filtered by chapter`() = runTest {
         dataSource.insert(newDefinition("d1"))
         dataSource.insert(newDefinition("d2").copy(chapterId = "c2"))

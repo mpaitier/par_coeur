@@ -23,5 +23,8 @@ interface DefinitionDataSource {
     // Saves the new level and adds the exercise time to the history
     suspend fun recordExercise(id: String, level: String, practicedAt: Long)
 
+    // Back to the first level with an empty history, for all these definitions at once
+    suspend fun resetProgress(ids: Set<String>)
+
     suspend fun delete(id: String)
 }
