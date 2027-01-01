@@ -1,6 +1,7 @@
 package com.mpaitier.parcoeur.features.learning.presentation.screens
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -63,6 +64,7 @@ import com.mpaitier.parcoeur.features.network.presentation.components.OfflineRes
 import com.mpaitier.parcoeur.shared.components.EmptyState
 import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
 import com.mpaitier.parcoeur.shared.components.TwoFieldsDialog
+import com.mpaitier.parcoeur.shared.components.confetti.ConfettiExplosion
 import com.mpaitier.parcoeur.shared.components.markdown.MarkdownText
 
 // Exercise of the next step of a definition, then its correction. The pencil
@@ -71,23 +73,27 @@ import com.mpaitier.parcoeur.shared.components.markdown.MarkdownText
 fun ExerciseScreen(onBack: () -> Unit, viewModel: ExerciseViewModel = viewModel(factory = ExerciseViewModel.Factory)) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val isOnline by viewModel.isOnline.collectAsStateWithLifecycle()
+    val showConfetti by viewModel.showConfetti.collectAsStateWithLifecycle()
 
-    ExerciseContent(
-        uiState = uiState,
-        isOnline = isOnline,
-        onBack = onBack,
-        onBlankClick = viewModel::selectBlank,
-        onChoiceClick = viewModel::placeChoice,
-        onAnswerChange = viewModel::setAnswer,
-        onBlankPageChange = viewModel::setBlankPageText,
-        onCheck = viewModel::check,
-        onJudgeBlankPage = viewModel::judgeBlankPage,
-        onJudgeBlanks = viewModel::judgeBlanks,
-        onRetry = viewModel::start,
-        onNext = viewModel::next,
-        onRecap = viewModel::showRecap,
-        onEditDefinition = viewModel::editDefinition
-    )
+    Box {
+        ExerciseContent(
+            uiState = uiState,
+            isOnline = isOnline,
+            onBack = onBack,
+            onBlankClick = viewModel::selectBlank,
+            onChoiceClick = viewModel::placeChoice,
+            onAnswerChange = viewModel::setAnswer,
+            onBlankPageChange = viewModel::setBlankPageText,
+            onCheck = viewModel::check,
+            onJudgeBlankPage = viewModel::judgeBlankPage,
+            onJudgeBlanks = viewModel::judgeBlanks,
+            onRetry = viewModel::start,
+            onNext = viewModel::next,
+            onRecap = viewModel::showRecap,
+            onEditDefinition = viewModel::editDefinition
+        )
+        if (showConfetti) ConfettiExplosion(onEnd = viewModel::endConfetti)
+    }
 }
 
 @Composable

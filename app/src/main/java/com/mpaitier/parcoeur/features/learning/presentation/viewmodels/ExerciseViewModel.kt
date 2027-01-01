@@ -18,6 +18,7 @@ import com.mpaitier.parcoeur.features.learning.domain.entities.ExerciseKind
 import com.mpaitier.parcoeur.features.learning.domain.entities.LearningLevel
 import com.mpaitier.parcoeur.features.learning.domain.usecases.BuildExerciseUseCase
 import com.mpaitier.parcoeur.features.learning.domain.usecases.CheckExerciseUseCase
+import com.mpaitier.parcoeur.features.learning.domain.usecases.IsChapterLearnedUseCase
 import com.mpaitier.parcoeur.features.learning.domain.usecases.ReviewDefinitionUseCase
 import com.mpaitier.parcoeur.features.network.domain.usecases.ObserveNetworkUseCase
 import com.mpaitier.parcoeur.navigation.Route
@@ -111,6 +112,7 @@ class ExerciseViewModel(
     private val checkExerciseUseCase: CheckExerciseUseCase,
     private val reviewDefinitionUseCase: ReviewDefinitionUseCase,
     private val updateDefinitionUseCase: UpdateDefinitionUseCase,
+    private val isChapterLearnedUseCase: IsChapterLearnedUseCase,
     observeNetworkUseCase: ObserveNetworkUseCase
 ) : ViewModel() {
     // Offline, the recap says the results wait to be sent
@@ -129,6 +131,10 @@ class ExerciseViewModel(
 
     private val _uiState = MutableStateFlow(ExerciseUiState())
     val uiState: StateFlow<ExerciseUiState> = _uiState.asStateFlow()
+
+    // The review just saved completed the chapter: confetti, until they are gone
+    private val _showConfetti = MutableStateFlow(false)
+    val showConfetti: StateFlow<Boolean> = _showConfetti.asStateFlow()
 
     init {
         start()
@@ -261,6 +267,10 @@ class ExerciseViewModel(
                 val others = state.outcomes.filter { it.position != position }
                 state.copy(outcomes = (others + outcome).sortedBy { it.position })
             }
+            // Only the review that makes the difference: training a learned definition does not count
+            if (!reviewed.level.isLearned && level.isLearned && isChapterLearnedUseCase(reviewed.chapterId)) {
+                _showConfetti.value = true
+            }
         }
     }
 
@@ -275,6 +285,10 @@ class ExerciseViewModel(
         else -> state.answers
     }
 
+    fun endConfetti() {
+        _showConfetti.value = false
+    }
+
     companion object {
         private const val INDEX_KEY = "series_index"
 
@@ -287,6 +301,10 @@ class ExerciseViewModel(
                     checkExerciseUseCase = CheckExerciseUseCase(),
                     reviewDefinitionUseCase = ReviewDefinitionUseCase(AppContainer.definitionRepository),
                     updateDefinitionUseCase = UpdateDefinitionUseCase(AppContainer.definitionRepository),
+                    isChapterLearnedUseCase = IsChapterLearnedUseCase(
+                        AppContainer.definitionRepository,
+                        AppContainer.flashcardRepository
+                    ),
                     observeNetworkUseCase = AppContainer.observeNetworkUseCase()
                 )
             }
