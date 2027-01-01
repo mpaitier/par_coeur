@@ -22,6 +22,7 @@ import com.mpaitier.parcoeur.features.image.domain.entities.ImageQuota
 import com.mpaitier.parcoeur.features.image.domain.usecases.ObserveImageQuotaUseCase
 import com.mpaitier.parcoeur.features.image.domain.usecases.PrepareImagesUseCase
 import com.mpaitier.parcoeur.features.image.domain.usecases.ReleaseImagesUseCase
+import com.mpaitier.parcoeur.features.learning.domain.usecases.ResetLearningUseCase
 import com.mpaitier.parcoeur.navigation.Route
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -44,7 +45,8 @@ class DefinitionDetailViewModel(
     private val prepareImagesUseCase: PrepareImagesUseCase,
     private val releaseImagesUseCase: ReleaseImagesUseCase,
     private val deleteDefinitionUseCase: DeleteDefinitionUseCase,
-    private val setDefinitionVisibilityUseCase: SetDefinitionVisibilityUseCase
+    private val setDefinitionVisibilityUseCase: SetDefinitionVisibilityUseCase,
+    private val resetLearningUseCase: ResetLearningUseCase
 ) : ViewModel() {
     private val definitionId = savedStateHandle.toRoute<Route.DefinitionDetail>().definitionId
 
@@ -75,6 +77,11 @@ class DefinitionDetailViewModel(
         viewModelScope.launch { setDefinitionVisibilityUseCase(definitionId, isPublic) }
     }
 
+    // Back to the first level, with an empty history
+    fun resetLearning() {
+        viewModelScope.launch { resetLearningUseCase.definition(definitionId) }
+    }
+
     // onDeleted is called once the definition is gone, to leave the screen
     fun deleteDefinition(onDeleted: () -> Unit) {
         viewModelScope.launch {
@@ -98,7 +105,8 @@ class DefinitionDetailViewModel(
                     setDefinitionVisibilityUseCase = SetDefinitionVisibilityUseCase(
                         repository,
                         AppContainer.chapterRepository
-                    )
+                    ),
+                    resetLearningUseCase = ResetLearningUseCase(repository)
                 )
             }
         }

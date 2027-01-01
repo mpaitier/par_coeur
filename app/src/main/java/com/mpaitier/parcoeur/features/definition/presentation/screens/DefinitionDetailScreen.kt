@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -16,6 +17,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -50,6 +52,7 @@ import com.mpaitier.parcoeur.features.learning.presentation.components.exerciseA
 import com.mpaitier.parcoeur.features.learning.presentation.components.lastPracticeLabel
 import com.mpaitier.parcoeur.features.learning.presentation.components.levelLabel
 import com.mpaitier.parcoeur.shared.components.ConfirmDeleteDialog
+import com.mpaitier.parcoeur.shared.components.ConfirmResetDialog
 import com.mpaitier.parcoeur.shared.components.EmptyState
 import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
 import com.mpaitier.parcoeur.shared.components.VisibilityLabel
@@ -70,6 +73,7 @@ fun DefinitionDetailScreen(
         onExercise = onExercise,
         onUpdate = viewModel::updateDefinition,
         onDelete = { viewModel.deleteDefinition(onDeleted = onBack) },
+        onReset = viewModel::resetLearning,
         onSetVisibility = viewModel::setVisibility
     )
 }
@@ -82,6 +86,7 @@ private fun DefinitionDetailContent(
     onExercise: () -> Unit,
     onUpdate: (term: String, content: String, images: List<ImageInput>, onDone: (ImageError?) -> Unit) -> Unit,
     onDelete: () -> Unit,
+    onReset: () -> Unit,
     onSetVisibility: (isPublic: Boolean) -> Unit
 ) {
     val definition = uiState.definition
@@ -103,6 +108,7 @@ private fun DefinitionDetailContent(
         isEditing = true
     }
     var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
+    var showResetDialog by rememberSaveable { mutableStateOf(false) }
     // Opened with "Modifier": edit mode starts once the definition is loaded, only once
     var startEditingHandled by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(definition) {
@@ -240,6 +246,18 @@ private fun DefinitionDetailContent(
                     Button(onClick = onExercise, modifier = Modifier.fillMaxWidth()) {
                         Text(text = stringResource(exerciseActionRes(definition.level)))
                     }
+                    if (definition.hasProgress) {
+                        TextButton(onClick = { showResetDialog = true }, modifier = Modifier.fillMaxWidth()) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_replay),
+                                contentDescription = null,
+                                modifier = Modifier
+                                    .padding(end = 8.dp)
+                                    .size(18.dp)
+                            )
+                            Text(text = stringResource(R.string.definition_reset))
+                        }
+                    }
                 }
             }
         }
@@ -254,6 +272,18 @@ private fun DefinitionDetailContent(
                 onDelete()
             },
             onDismiss = { showDeleteDialog = false }
+        )
+    }
+
+    if (showResetDialog && definition != null) {
+        ConfirmResetDialog(
+            title = stringResource(R.string.definition_reset_title),
+            message = stringResource(R.string.definition_reset_message, definition.term),
+            onConfirm = {
+                showResetDialog = false
+                onReset()
+            },
+            onDismiss = { showResetDialog = false }
         )
     }
 }
@@ -278,6 +308,7 @@ private fun DefinitionDetailPreview() {
             onExercise = {},
             onUpdate = { _, _, _, _ -> },
             onDelete = {},
+            onReset = {},
             onSetVisibility = {}
         )
     }
