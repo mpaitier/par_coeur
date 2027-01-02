@@ -94,6 +94,7 @@ import com.mpaitier.parcoeur.features.image.presentation.components.ImageGallery
 import com.mpaitier.parcoeur.features.network.presentation.components.OfflineResultsNote
 import com.mpaitier.parcoeur.shared.components.EmptyState
 import com.mpaitier.parcoeur.shared.components.ParCoeurTopAppBar
+import com.mpaitier.parcoeur.shared.components.confetti.ConfettiExplosion
 import com.mpaitier.parcoeur.shared.components.markdown.MarkdownText
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -144,30 +145,34 @@ fun FlashcardTrainingScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val isOnline by viewModel.isOnline.collectAsStateWithLifecycle()
+    val showConfetti by viewModel.showConfetti.collectAsStateWithLifecycle()
 
-    if (uiState.showRecap) {
-        TrainingRecap(
-            outcomes = uiState.outcomes,
-            offline = !isOnline,
-            onRetryMissed = viewModel::retryMissed,
-            onGoBack = viewModel::goBack,
-            onFinish = onBack
-        )
-    } else {
-        FlashcardTrainingContent(
-            uiState = uiState,
-            onBack = onBack,
-            onAnswerChange = viewModel::setAnswer,
-            onShowHint = viewModel::showHint,
-            onAddTemplate = viewModel::addTemplate,
-            onValidate = viewModel::validate,
-            onTurn = viewModel::turnCard,
-            onJudge = viewModel::judge,
-            onCardGone = viewModel::next,
-            onPrevious = viewModel::goBack,
-            onNext = viewModel::goForward,
-            onEdit = onEdit
-        )
+    Box {
+        if (uiState.showRecap) {
+            TrainingRecap(
+                outcomes = uiState.outcomes,
+                offline = !isOnline,
+                onRetryMissed = viewModel::retryMissed,
+                onGoBack = viewModel::goBack,
+                onFinish = onBack
+            )
+        } else {
+            FlashcardTrainingContent(
+                uiState = uiState,
+                onBack = onBack,
+                onAnswerChange = viewModel::setAnswer,
+                onShowHint = viewModel::showHint,
+                onAddTemplate = viewModel::addTemplate,
+                onValidate = viewModel::validate,
+                onTurn = viewModel::turnCard,
+                onJudge = viewModel::judge,
+                onCardGone = viewModel::next,
+                onPrevious = viewModel::goBack,
+                onNext = viewModel::goForward,
+                onEdit = onEdit
+            )
+        }
+        if (showConfetti) ConfettiExplosion(onEnd = viewModel::endConfetti)
     }
 }
 

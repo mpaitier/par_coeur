@@ -11,10 +11,12 @@ import androidx.navigation.toRoute
 import com.mpaitier.parcoeur.core.di.AppContainer
 import com.mpaitier.parcoeur.features.flashcard.domain.entities.Flashcard
 import com.mpaitier.parcoeur.features.flashcard.domain.entities.FlashcardResult
+import com.mpaitier.parcoeur.features.flashcard.domain.entities.FlashcardStatus
 import com.mpaitier.parcoeur.features.flashcard.domain.usecases.CheckFlashcardAnswerUseCase
 import com.mpaitier.parcoeur.features.flashcard.domain.usecases.CorrectReviewUseCase
 import com.mpaitier.parcoeur.features.flashcard.domain.usecases.GetFlashcardsByIdUseCase
 import com.mpaitier.parcoeur.features.flashcard.domain.usecases.ReviewFlashcardUseCase
+import com.mpaitier.parcoeur.features.learning.domain.usecases.IsChapterLearnedUseCase
 import com.mpaitier.parcoeur.features.network.domain.usecases.ObserveNetworkUseCase
 import com.mpaitier.parcoeur.navigation.Route
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -84,6 +86,7 @@ class FlashcardTrainingViewModel(
     private val checkFlashcardAnswerUseCase: CheckFlashcardAnswerUseCase,
     private val reviewFlashcardUseCase: ReviewFlashcardUseCase,
     private val correctReviewUseCase: CorrectReviewUseCase,
+    private val isChapterLearnedUseCase: IsChapterLearnedUseCase,
     observeNetworkUseCase: ObserveNetworkUseCase
 ) : ViewModel() {
     // Offline, the recap says the results wait to be sent
@@ -105,6 +108,10 @@ class FlashcardTrainingViewModel(
 
     private val _uiState = MutableStateFlow(FlashcardTrainingUiState())
     val uiState: StateFlow<FlashcardTrainingUiState> = _uiState.asStateFlow()
+
+    // The review just saved completed the chapter: confetti, until they are gone
+    private val _showConfetti = MutableStateFlow(false)
+    val showConfetti: StateFlow<Boolean> = _showConfetti.asStateFlow()
 
     // Empty until the first flashcards are received
     private var flashcards: Map<String, Flashcard> = emptyMap()
@@ -225,6 +232,7 @@ class FlashcardTrainingViewModel(
         if (!state.isChecked || state.leaving != null) return
         val saved = if (result == FlashcardResult.RIGHT) state.rightResult else result
         val given = state.result
+        val wasLearned = flashcard.status == FlashcardStatus.RIGHT
         judged[index] = RoundStep(result = saved, previous = state.previousResult)
         val outcome = FlashcardOutcome(flashcard.id, flashcard.question, saved, position = index)
         _uiState.value = state.copy(
@@ -237,6 +245,10 @@ class FlashcardTrainingViewModel(
                 reviewFlashcardUseCase(flashcard.id, saved)
             } else if (given != saved) {
                 correctReviewUseCase(flashcard.id, saved)
+            }
+            // Only the review that makes the difference: training a learned flashcard does not count
+            if (!wasLearned && saved == FlashcardResult.RIGHT && isChapterLearnedUseCase(flashcard.chapterId)) {
+                _showConfetti.value = true
             }
         }
     }
@@ -285,6 +297,10 @@ class FlashcardTrainingViewModel(
         showCard()
     }
 
+    fun endConfetti() {
+        _showConfetti.value = false
+    }
+
     companion object {
         private const val IDS_KEY = "training_ids"
         private const val INDEX_KEY = "training_index"
@@ -298,6 +314,7 @@ class FlashcardTrainingViewModel(
                     checkFlashcardAnswerUseCase = CheckFlashcardAnswerUseCase(),
                     reviewFlashcardUseCase = ReviewFlashcardUseCase(repository),
                     correctReviewUseCase = CorrectReviewUseCase(repository),
+                    isChapterLearnedUseCase = IsChapterLearnedUseCase(AppContainer.definitionRepository, repository),
                     observeNetworkUseCase = AppContainer.observeNetworkUseCase()
                 )
             }
